@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XI — Sistem Ekskresi Manusia (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🫘</div>
+      <div class="brand-text"><h1>Lab Biologi XI</h1><p>Sistem Ekskresi · 3D Lab</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Ginjal &amp; Nefron 3D</div>
+      <button class="nav-item active" data-tab="ginjal" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Anatomi Ginjal 3D</b><span>Koronal korteks–medula–pelvis</span></span></button>
+      <button class="nav-item" data-tab="nefron" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Nefron &amp; Pembentukan Urin</b><span>Filtrasi, reabsorpsi &amp; ADH</span></span></button>
+      <div class="nav-title">Kulit, Hati &amp; Paru</div>
+      <button class="nav-item" data-tab="kulit" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Anatomi Kulit 3D</b><span>7 bagian &amp; termoregulasi</span></span></button>
+      <button class="nav-item" data-tab="hati-ekskresi" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Ekskresi Hati &amp; Paru</b><span>Urea, bilirubin &amp; CO₂</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title">Anatomi Ginjal 3D (Potongan Koronal)</h2><span class="pill">Biologi SMA/MA Kelas XI · Fase F</span></div>
+        <div class="tp" id="top-tp">Mengidentifikasi korteks, medula, pelvis renalis, arteri renalis, dan ureter beserta fungsinya.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <section class="panel active" id="panel-ginjal">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Atlas Ginjal 3D (BodyParts3D + Potongan Koronal)</h3><span class="hint">Klik bagian ginjal untuk lepas-pasang &amp; bedah</span></div>
+            <div class="bio3d-stage" id="stage-ginjal"></div>
+            <div class="bio-challenge" id="chal-ginjal"></div>
+            <div class="toolbar" id="tb-ginjal"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Anatomi Ginjal</h3></div>
+            <div class="body"><div id="insp-ginjal"></div><div class="part-list" id="parts-ginjal"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-nefron">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Unit Fungsional Nefron 3D</h3><span class="hint">Klik komponen nefron &amp; geser kadar hormon ADH</span></div>
+            <div class="bio3d-stage" id="stage-nefron"></div>
+            <div class="bio-challenge" id="chal-nefron"></div>
+            <div class="toolbar" id="tb-nefron"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Hormon ADH &amp; Inspektor</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="n-adh">Kadar Hormon ADH (Antidiuretik) <output id="o-adh">50%</output></label><input type="range" id="n-adh" min="0" max="100" step="5" value="50"></div>
+              <div class="read">
+                <div class="r hl"><span>Perkiraan Volume Urin</span><b id="rn-vol">2.0 L/hari</b></div>
+                <div class="r"><span>Kepekatan Urin</span><b id="rn-sifat" style="font-size:.82rem">Normal</b></div>
+              </div>
+              <div id="insp-nefron"></div>
+              <div class="part-list" id="parts-nefron"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kulit">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Atlas Penampang Kulit 3D (BodyParts3D)</h3><span class="hint">Lepas epidermis &amp; dermis untuk melihat kelenjar keringat</span></div>
+            <div class="bio3d-stage" id="stage-kulit"></div>
+            <div class="bio-challenge" id="chal-kulit"></div>
+            <div class="toolbar" id="tb-kulit"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Termoregulasi &amp; Inspektor Kulit</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="k-temp">Suhu Lingkungan <output id="o-ktemp">27 °C</output></label><input type="range" id="k-temp" min="16" max="40" step="1" value="27"></div>
+              <div class="read">
+                <div class="r hl"><span>Respon Pembuluh Kulit</span><b id="rk-pemb" style="font-size:.8rem">Normal</b></div>
+                <div class="r"><span>Kelenjar Keringat</span><b id="rk-ker" style="font-size:.8rem">Sedang</b></div>
+              </div>
+              <div id="insp-kulit"></div>
+              <div class="part-list" id="parts-kulit"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-hati-ekskresi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Sel Hati (Hepatosit) &amp; Siklus Ornitin 3D</h3><span class="hint">Merah = NH₃ beracun → Kuning = Urea · Hijau = Bilirubin empedu</span></div>
+            <div class="bio3d-stage" id="stage-hatiek"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Ringkasan 4 Organ Ekskresi</h3></div>
+            <div class="body">
+              <div class="read">
+                <div class="r hl"><span>1. Ginjal</span><b style="font-size:.84rem">Urea, Asam Urat, Garam, Air (Urin)</b></div>
+                <div class="r"><span>2. Kulit</span><b style="font-size:.84rem">Air, Garam, Sedikit Urea (Keringat)</b></div>
+                <div class="r"><span>3. Hati</span><b style="font-size:.84rem">Empedu (Bilirubin) &amp; Sintesis Urea</b></div>
+                <div class="r"><span>4. Paru-paru</span><b style="font-size:.84rem">CO₂ &amp; Uap Air (H₂O)</b></div>
+              </div>
+              <div class="formula"><small>Siklus Ornitin di Hati</small>NH₃ (beracun) + CO₂ + Ornitin → Sitrulin → Arginin → <b>Urea</b> + Ornitin<br>Perombakan Hb Eritrosit Tua → Hemin → Biliverdin → <b>Bilirubin</b> (pewarna feses &amp; urin)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Sistem Ekskresi</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Mengidentifikasi anatomi ginjal (korteks, medula, pelvis, ureter) dan lapisan kulit melalui model 3D lepas-pasang.</li>
+      <li>Menganalisis tiga tahap pembentukan urin di nefron (filtrasi, reabsorpsi, augmentasi) serta regulasi hormon ADH.</li>
+      <li>Mengevaluasi peran hati dalam siklus ornitin (urea) dan perombakan eritrosit serta membaca hasil uji urin klinis.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/sistem-ekskresi.js"></script>
+<script>
+initBioTabs({
+  ginjal: { title: 'Anatomi Ginjal 3D (Potongan Koronal)', tp: 'Mengidentifikasi korteks, medula, pelvis renalis, ureter, dan arteri renalis.' },
+  nefron: { title: 'Nefron 3D & Pembentukan Urin', tp: 'Menganalisis filtrasi glomerulus, reabsorpsi TKP, augmentasi TKD, dan kontrol ADH.' },
+  kulit:  { title: 'Anatomi Kulit 3D & Termoregulasi', tp: 'Mengidentifikasi epidermis, dermis, kelenjar keringat, serta respon kulit terhadap suhu.' },
+  'hati-ekskresi': { title: 'Ekskresi Hati & Paru-paru', tp: 'Menjelaskan sintesis urea di siklus ornitin dan perombakan hemoglobin menjadi bilirubin.' },
+  kuis:   { title: 'Uji Pemahaman Sistem Ekskresi', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai nefron, uji urin, ADH, dan ekskresi hati.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Sistem Ekskresi',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Analisis Laboratorium Urin', title: 'Hasil Pemeriksaan Urin Tiga Pasien', text: 'Sampel urin tiga pasien diuji dengan reagen Biuret (uji protein) dan Benedict + dipanaskan (uji glukosa).',
+      html: '<table><tr><th>Pasien</th><th>Uji Biuret</th><th>Uji Benedict</th><th>Volume Urin/Hari</th></tr>' +
+            '<tr><td>Pasien 1</td><td>Ungu (+)</td><td>Biru (−)</td><td>1,4 L</td></tr>' +
+            '<tr><td>Pasien 2</td><td>Biru (−)</td><td>Merah Bata (+)</td><td>2,5 L</td></tr>' +
+            '<tr><td>Pasien 3</td><td>Biru (−)</td><td>Biru (−)</td><td>12,0 L (Sangat encer)</td></tr></table>' },
+    s2: { badge: 'Stimulus 2 · Regulasi ADH', title: 'Pengaruh Minum Air vs Dehidrasi Terhadap ADH', text: 'Pada hari terik dan kurang minum, tekanan osmotik darah meningkat dan merangsang hipofisis posterior melepaskan hormon ADH.', html: '' },
+    s3: { badge: 'Stimulus 3 · Kulit & Termoregulasi', title: 'Respon Tubuh Saat Suhu Udara 38 °C vs 16 °C', text: 'Dua kelompok siswa berada pada ruangan bersuhu berbeda dan diamati pengeluaran keringat serta diameter arteriol kulitnya.', html: '' },
+    s4: { badge: 'Stimulus 4 · Ekskresi Hati', title: 'Kasus Gangguan Hati & Ikterus (Penyakit Kuning)', text: 'Seorang pasien mengalami radang hati akut akibat virus sehingga bilirubin menumpuk dalam darah dan membuat sklera mata tampak kuning.', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 1, bagian nefron yang mengalami kerusakan pada Pasien 1 dan Pasien 2 berturut-turut adalah …',
+      opts: ['Glomerulus (Pasien 1) dan Tubulus Kontortus Proksimal (Pasien 2)', 'Tubulus Kolektivus dan Pelvis Renalis', 'Ureter dan Kandung Kemih', 'Lengkung Henle dan Arteri Renalis'], ans: 0,
+      exp: 'Pasien 1 positif protein (albuminuria) akibat kebocoran filtrasi di Glomerulus. Pasien 2 positif glukosa akibat TKP tidak mampu mereabsorpsi kelebihan glukosa darah (Diabetes Melitus).' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Pasien 3 mengeluarkan 12 liter urin sangat encer tanpa glukosa maupun protein. Kondisi ini paling mungkin disebabkan oleh …',
+      opts: ['Kelebihan hormon insulin', 'Kekurangan hormon ADH (Diabetes Insipidus) sehingga reabsorpsi air di Tubulus Kolektivus terhambat', 'Batu ginjal di ureter', 'Penumpukan bilirubin di hati'], ans: 1,
+      exp: 'Diabetes Insipidus terjadi karena defisiensi hormon ADH (antidiuretik), membuat dinding tubulus distal & kolektivus kedap air sehingga air tidak diserap kembali.' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Evaluasilah tahapan pembentukan urin pada nefron.',
+      items: [['Hasil filtrasi di Glomerulus disebut urin primer yang komposisinya masih mengandung glukosa dan asam amino.', true], ['Augmentasi (penambahan ion H⁺, K⁺, dan sisa obat) terutama terjadi di Tubulus Kontortus Distal.', true], ['Glukosa secara normal dibuang dalam urin sesungguhnya untuk menjaga berat badan.', false]],
+      exp: 'Pada orang sehat, 100% glukosa diserap kembali di Tubulus Kontortus Proksimal.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Ketika seseorang berpuasa dan kurang minum di cuaca panas, bagaimana perubahan sekresi ADH dan sifat urinnya?',
+      opts: ['ADH turun → tubulus kolektivus kedap air → urin banyak dan encer', 'ADH naik → permeabilitas tubulus kolektivus terhadap air meningkat → air diserap kembali → urin sedikit dan pekat', 'ADH naik → filtrasi glomerulus berhenti total', 'ADH tidak berpengaruh pada volume urin'], ans: 1,
+      exp: 'Saat dehidrasi, ADH meningkat memicu pemasangan kanal akuaporin di tubulus kolektivus sehingga lebih banyak air diselamatkan ke darah.' },
+    { s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Tentukan Benar atau Salah mengenai fungsi struktur ginjal.',
+      items: [['Korteks renalis mengandung jutaan Badan Malpighi dan tubulus kontortus.', true], ['Lengkung Henle menukik ke daerah medula untuk menjaga gradien osmotik pemekatan urin.', true], ['Ureter mengalirkan urin dari kandung kemih keluar tubuh.', false]],
+      exp: 'Saluran dari ginjal ke kandung kemih adalah URETER; saluran dari kandung kemih keluar tubuh adalah URETRA.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Saat berada di ruangan 38 °C, mekanisme kulit untuk menurunkan suhu tubuh adalah …',
+      opts: ['Vasokonstriksi pembuluh dermis dan kontraksi otot arrektor pili', 'Vasodilatasi kapiler dermis agar kalor dilepas dan aktivasi kelenjar keringat untuk penguapan', 'Penebalan lapisan hipodermis secara mendadak', 'Penutupan seluruh pori-pori epidermis'], ans: 1,
+      exp: 'Vasodilatasi membawa darah hangat lebih dekat ke permukaan kulit dan penguapan keringat menyerap panas laten tubuh.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Evaluasilah anatomi dan fungsi lapisan kulit.',
+      items: [['Kelenjar keringat dan folikel rambut tertanam di dalam lapisan Dermis.', true], ['Lapisan Hipodermis kaya akan jaringan lemak sebagai isolator panas dan bantalan.', true], ['Epidermis memiliki anyaman pembuluh darah arteri yang sangat padat di stratum korneum.', false]],
+      exp: 'Epidermis adalah jaringan epitel avaskular (tidak memiliki pembuluh darah).' },
+    { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Zat beracun hasil pemecahan asam amino yang didetoksifikasi hati melalui Siklus Ornitin menjadi Urea adalah …',
+      opts: ['Asam laktat', 'Amonia (NH₃)', 'Glukosa', 'Hemoglobin'], ans: 1,
+      exp: 'Amonia (NH₃) dari deaminasi asam amino sangat beracun bagi otak sehingga diubah hati melalui Siklus Ornitin menjadi Urea.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Dari manakah asal pigmen Bilirubin yang menumpuk pada penderita ikterus (penyakit kuning)?',
+      opts: ['Pemecahan glikogen otot di pankreas', 'Perombakan gugus hem dari hemoglobin eritrosit tua di hati dan limpa', 'Penumpukan garam NaCl di kelenjar keringat', 'Hasil samping filtrasi di Kapsula Bowman'], ans: 1,
+      exp: 'Eritrosit tua (±120 hari) dirombak; gugus hemin diubah menjadi biliverdin lalu bilirubin yang disekresikan ke empedu.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Tentukan Benar atau Salah mengenai peran ekskresi hati dan paru-paru.',
+      items: [['Paru-paru termasuk organ ekskresi karena membuang gas CO₂ dan uap air (H₂O) sisa respirasi seluler.', true], ['Bilirubin di usus diubah menjadi sterkobilin yang memberi warna cokelat pada feses dan urobilin pada urin.', true], ['Buang air besar (defekasi) mengeluarkan sisa makanan yang tidak dicerna sehingga tergolong proses ekskresi sejati.', false]],
+      exp: 'Pengeluaran feses adalah defekasi (egesti), bukan ekskresi, karena feses adalah sisa pencernaan yang belum masuk ke metabolisme sel (kecuali pigmen empedunya).' }
+  ]
+});
+</script>
+</body>
+</html>

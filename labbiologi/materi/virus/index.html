@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi X — Virus &amp; Peranannya (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🦠</div>
+      <div class="brand-text">
+        <h1>Lab Biologi X</h1>
+        <p>Virus &amp; Peranannya · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Struktur Tubuh Virus 3D</div>
+      <button class="nav-item active" data-tab="bakteriofag" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Bakteriofag T4 3D</b><span>Kapsid, dsDNA, ekor &amp; serabut</span></span>
+      </button>
+      <button class="nav-item" data-tab="sarscov2" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Virus SARS-CoV-2 3D</b><span>Amplop lipid, Spike &amp; ssRNA</span></span>
+      </button>
+      <div class="nav-title">Replikasi &amp; Imunisasi</div>
+      <button class="nav-item" data-tab="siklus" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Siklus Litik &amp; Lisogenik</b><span>5 tahap replikasi + profag</span></span>
+      </button>
+      <button class="nav-item" data-tab="vaksin" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Vaksin &amp; Netralisasi 3D</b><span>Blokade Spike–ACE2 oleh IgG</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Biologi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Bedah Struktur Bakteriofag T4 3D</h2>
+          <span class="pill">Biologi SMA/MA Kelas X · Fase E</span>
+        </div>
+        <div class="tp" id="top-tp">Mengidentifikasi bagian penyusun bakteriofag (kapsid ikosahedral, DNA ganda, leher, selubung ekor kontraktil, dan serabut ekor).</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. BAKTERIOFAG T4 3D ================= -->
+      <section class="panel active" id="panel-bakteriofag">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Bedah Bakteriofag T4 3D (Lepas-Pasang)</h3>
+              <span class="hint">Klik komponen virus atau gunakan slider eksplosi &amp; X-Ray</span>
+            </div>
+            <div class="bio3d-stage" id="stage-fag"></div>
+            <div class="bio-challenge" id="chal-fag"></div>
+            <div class="toolbar" id="tb-fag"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Struktur Bakteriofag</h3></div>
+            <div class="body">
+              <div id="insp-fag"></div>
+              <div class="part-list" id="parts-fag"></div>
+              <div class="formula">
+                <small>Sifat Peralihan Benda Mati ↔ Makhluk Hidup</small>
+                Dapat dikristalkan di luar inang (tanpa organel/metabolisme), tetapi mampu mereplikasi DNA dan memperbanyak diri di dalam sel bakteri hidup.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. VIRUS SARS-CoV-2 3D ================= -->
+      <section class="panel" id="panel-sarscov2">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Bedah Virus Bersampul SARS-CoV-2 3D</h3>
+              <span class="hint">Klik protein Spike (S), amplop lipid, nukleokapsid, atau ssRNA</span>
+            </div>
+            <div class="bio3d-stage" id="stage-cov"></div>
+            <div class="bio-challenge" id="chal-cov"></div>
+            <div class="toolbar" id="tb-cov"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Virus Bersampul (Enveloped)</h3></div>
+            <div class="body">
+              <div id="insp-cov"></div>
+              <div class="part-list" id="parts-cov"></div>
+              <div class="formula">
+                <small>Mengapa Sabun &amp; Alkohol Efektif Mematikan Virus Ini?</small>
+                Surfaktan sabun dan alkohol 70% melarutkan <b>Amplop Fosfolipid</b> virus sehingga protein Spike rontok dan virus tak mampu menginfeksi.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. SIKLUS LITIK VS LISOGENIK ================= -->
+      <section class="panel" id="panel-siklus">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-cyc="litik">💥 Jalur Siklus Litik (Sel Inang Pecah)</button>
+          <button type="button" class="btn" data-cyc="lisogenik">🧬 Jalur Siklus Lisogenik (Pembentukan Profag)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Replikasi Virus di Sel Inang <i>E. coli</i> 3D</h3>
+              <span class="hint">Geser tahap 1–5 atau klik Putar Otomatis</span>
+            </div>
+            <div class="bio3d-stage" id="stage-siklus"></div>
+            <div class="toolbar">
+              <button type="button" class="btn primary" id="btn-cyc-play">▶ Putar Siklus 1–5</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Tahap Replikasi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="v-step">Tahapan Siklus Replikasi <output id="o-vstep">Tahap 1 / 5</output></label>
+                <input type="range" id="v-step" min="1" max="5" step="1" value="1">
+              </div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Nama Tahapan Aktif</span><b id="rv-tahap" style="font-size:.9rem">1. Adsorpsi</b></div>
+                <div class="r" style="grid-column:span 2"><span>Peristiwa Biologis di Sel Inang</span><b id="rv-desc" style="font-size:.83rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Perbedaan Kunci Litik vs Lisogenik</small>
+                <b>Litik</b>: DNA virus mengambil alih metabolisme lalu melisiskan sel inang.<br>
+                <b>Lisogenik</b>: DNA virus menyisip menjadi <b>Profag</b> dan ikut mengganda saat sel bakteri membelah.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. VAKSIN & NETRALISASI 3D ================= -->
+      <section class="panel" id="panel-vaksin">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Mekanisme Kerja Vaksin &amp; Netralisasi Spike–ACE2 3D</h3>
+              <span class="hint">Picu antibodi IgG hasil vaksinasi untuk memblokade Spike virus</span>
+            </div>
+            <div class="bio3d-stage" id="stage-vaksin"></div>
+            <div class="toolbar">
+              <button type="button" class="btn primary" id="btn-netral">🛡️ Aktivasi Netralisasi Antibodi IgG</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Platform Vaksin &amp; Respons Imun</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="v-vaktype">Jenis Teknologi Vaksin</label>
+                <select id="v-vaktype" class="field">
+                  <option value="mrna">1. Vaksin mRNA / Vektor Viral (mRNA penyandi Protein S)</option>
+                  <option value="inactivated">2. Vaksin Inaktif (Whole Virus Dimatikan)</option>
+                  <option value="subunit">3. Vaksin Subunit Protein (Fragmen Protein Spike Saja)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Mekanisme Pengenalan Imun</span><b id="rv-mech" style="font-size:.85rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Status Ikatan Spike ↔ Reseptor ACE2</span><b id="rv-prot" style="font-size:.85rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Peranan Menguntungkan Virus dalam Bioteknologi</small>
+                Vektor terapi gen, produksi vaksin rekombinan, faga pengendali bakteri patogen (<i>phage therapy</i>), dan biopestisida Baculovirus.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Virus &amp; Peranannya</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase E (Kelas X).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis struktur tubuh bakteriofag dan virus bersampul (<i>enveloped virus</i>) beserta alasan virus bersifat parasit obligat intraseluler.</li>
+      <li>Membandingkan tahapan siklus litik dan siklus lisogenik pada replikasi bakteriofag.</li>
+      <li>Mengevaluasi peranan virus yang merugikan maupun menguntungkan serta cara pencegahannya melalui vaksinasi dan protokol higienitas.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/virus.js"></script>
+<script>
+initBioTabs({
+  bakteriofag: { title: 'Bedah Struktur Bakteriofag T4 3D', tp: 'Mengidentifikasi bagian penyusun bakteriofag: kapsid ikosahedral, dsDNA, leher, selubung ekor kontraktil, dan serabut ekor.' },
+  sarscov2:    { title: 'Struktur Virus Bersampul SARS-CoV-2 3D', tp: 'Menganalisis peran glikoprotein Spike (S), amplop fosfolipid, nukleokapsid, dan genom ssRNA dalam infeksi sel inang.' },
+  siklus:      { title: 'Siklus Litik & Lisogenik Virus 3D', tp: 'Membandingkan mekanisme lisis langsung dan pembentukan profag pada replikasi virus di dalam bakteri.' },
+  vaksin:      { title: 'Vaksinasi & Netralisasi Spike–ACE2 3D', tp: 'Menjelaskan mekanisme antibodi IgG memblokade perlekatan virus pada reseptor sel inang serta peran positif virus.' },
+  kuis:        { title: 'Uji Pemahaman Virus & Peranannya', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai struktur virus, siklus replikasi, vaksinasi, dan bioteknologi virus.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Virus & Peranannya',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Karakteristik Aseluler Virus', title: 'Eksperimen Pengkulturan Bakteriofag', text: 'Peneliti mencoba membiakkan virus TMV dan bakteriofag T4 di dalam tiga cawan Petri berisi medium berbeda: (1) agar nutrisi steril tanpa sel, (2) sel bakteri E. coli mati yang dipanaskan, dan (3) biakan bakteri E. coli hidup.', html: '' },
+    s2: { badge: 'Stimulus 2 · Struktur Virus Bersampul', title: 'Uji Efektivitas Disinfektan terhadap SARS-CoV-2', text: 'Air sabun dan etanol 70% terbukti cepat menonaktifkan virus SARS-CoV-2 pada permukaan benda, tetapi kurang efektif terhadap virus telanjang tanpa amplop lipid.', html: '' },
+    s3: { badge: 'Stimulus 3 · Siklus Replikasi Faga', title: 'Perbedaan Kurva Pertumbuhan Inang pada Litik vs Lisogenik', text: 'Pada biakan bakteri yang terinfeksi faga λ, sebagian bakteri langsung pecah dalam 30 menit, sedangkan kelompok lain tetap membelah normal membawa fragmen DNA virus dalam kromosomnya.', html: '' },
+    s4: { badge: 'Stimulus 4 · Vaksin & Peran Positif Virus', title: 'Terapi Faga & Vaksin mRNA', text: 'Pada kasus infeksi bakteri kebal antibiotik (MRSA), dokter dapat menggunakan virus bakteriofag spesifik (phage therapy). Selain itu vaksin mRNA digunakan untuk melatih sistem imun melawan virus pernapasan.', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 1, pada cawan Petri manakah virus mampu memperbanyak diri dan mengapa?',
+      opts: ['Cawan (1), karena agar nutrisi menyediakan glukosa yang cukup', 'Cawan (3), karena virus merupakan parasit obligat intraseluler yang butuh mesin ribosom dan enzim sel hidup', 'Cawan (2), karena sel mati masih memiliki dinding sel', 'Ketiga cawan berhasil menumbuhkan virus'], ans: 1,
+      exp: 'Virus tidak memiliki ribosom, enzim metabolisme, maupun ATP sendiri sehingga hanya dapat bereplikasi di dalam sel inang yang masih hidup.' },
+    { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Bagian struktur bakteriofag T4 yang berfungsi mengenali reseptor permukaan bakteri dan menginjeksikan DNA ke sitoplasma inang berturut-turut adalah …',
+      opts: ['Kapsid dan leher', 'Serabut ekor (tail fibers) dan selubung ekor kontraktil', 'Nucleolus dan ribosom', 'Flagela dan pilus'], ans: 1,
+      exp: 'Serabut ekor menempel spesifik pada reseptor dinding sel bakteri (adsorpsi), lalu selubung ekor berkontraksi menyuntikkan DNA melalui inti ekor.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 2, komponen struktur virus SARS-CoV-2 apakah yang langsung dirusak oleh deterjen/sabun sehingga virus kehilangan daya infeksinya?',
+      opts: ['Inti RNA untai ganda', 'Amplop fosfolipid (lipid bilayer) tempat tertancapnya glikoprotein Spike', 'Serabut ekor protein', 'Dinding peptidoglikan'], ans: 1,
+      exp: 'Ekor hidrofobik molekul sabun menyisip dan memecah membran fosfolipid amplop virus sehingga glikoprotein Spike ikut terlepas.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai struktur dan klasifikasi virus.',
+      items: [['Virus hanya memiliki satu jenis asam nukleat saja (DNA saja atau RNA saja), tidak pernah keduanya sekaligus.', true], ['Kapsid virus tersusun atas subunit protein yang disebut kapsomer.', true], ['Semua virus memiliki membran plasma, sitoplasma, dan mitokondria mikroskopis.', false]],
+      exp: 'Virus bersifat aseluler: tidak punya membran sitoplasma metabolik, sitoplasma, maupun organel sel.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Istilah untuk DNA virus yang telah menyisip dan terintegrasi ke dalam kromosom sel bakteri pada siklus lisogenik di Stimulus 3 adalah …',
+      opts: ['Kapsomer', 'Profag (Prophage)', 'Prion', 'Plasmid F'], ans: 1,
+      exp: 'Pada tahap penggabungan siklus lisogenik, DNA bakteriofag menyatu dengan DNA bakteri dan disebut Profag.' },
+    { s: 's3', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Faktor apakah yang dapat memicu profag keluar dari kromosom bakteri (induksi) dan beralih memasuki siklus litik?',
+      opts: ['Penurunan kadar karbon dioksida ringan', 'Paparan radiasi UV atau stres kimia yang merusak sel inang', 'Pemberian glukosa melimpah', 'Suhu optimum 25°C tanpa gangguan'], ans: 1,
+      exp: 'Paparan sinar UV atau zat kimia perusak DNA menginduksi profag memisahkan diri dari kromosom inang lalu memasuki siklus litik.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Evaluasilah urutan tahapan siklus litik dan lisogenik.',
+      items: [['Tahap adsorpsi melibatkan pengikatan spesifik reseptor sel inang oleh protein permukaan atau serabut ekor virus.', true], ['Pada siklus lisogenik, sel bakteri tetap hidup dan mewariskan profag kepada kedua sel anakan saat membelah biner.', true], ['Tahap lisis terjadi sebelum tahap penetrasi materi genetik virus ke dalam sel inang.', false]],
+      exp: 'Urutan siklus litik yang benar: Adsorpsi → Penetrasi → Sintesis (Eklifase) → Perakitan → Lisis.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Pada vaksin mRNA SARS-CoV-2, bagaimana tubuh akhirnya memproduksi antibodi pelindung tanpa harus disuntik virus hidup?',
+      opts: ['mRNA langsung berubah menjadi bakteri baik', 'Ribosom sel tubuh menerjemahkan mRNA menjadi Protein Spike (antigen aman) sehingga memicu Sel B membentuk antibodi & sel memori', 'mRNA membakar membran sel inang', 'Antibodi disintesis langsung oleh mitokondria virus'], ans: 1,
+      exp: 'mRNA membawa cetak biru protein Spike saja ke sitoplasma; ribosom tubuh membuat antigen S yang merangsang antibodi IgG spesifik.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Berdasarkan Stimulus 4, mengapa penggunaan bakteriofag (phage therapy) unggul mengatasi bakteri kebal antibiotik tanpa membunuh flora bakteri baik usus?',
+      opts: ['Karena faga bersifat sangat spesifik hanya menginfeksi galur bakteri target yang cocok reseptornya', 'Karena faga berukuran lebih besar daripada sel manusia', 'Karena faga mengandung penisilin alami', 'Karena faga membunuh sel tubuh manusia juga'], ans: 0,
+      exp: 'Kekhasan ikatan serabut ekor bakteriofag terhadap reseptor dinding sel inang membuatnya sangat selektif membunuh bakteri target saja.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah mengenai peranan dan pencegahan penyakit virus.',
+      items: [['Antibodi penetralisir bekerja mencegah penempelan protein Spike virus pada reseptor ACE2 sel inang.', true], ['Virus Baculovirus dapat dimanfaatkan dalam pertanian sebagai biopestisida ramah lingkungan terhadap ulat hama.', true], ['Infeksi virus flu biasa paling tepat diobati menggunakan antibiotik dosis tinggi.', false]],
+      exp: 'Antibiotik membunuh bakteri (menyerang dinding peptidoglikan/ribosom 70S bakteri), bukan virus!' }
+  ]
+});
+</script>
+</body>
+</html>

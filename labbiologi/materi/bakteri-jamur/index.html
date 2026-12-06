@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi X — Bakteri &amp; Jamur (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🍄</div>
+      <div class="brand-text">
+        <h1>Lab Biologi X</h1>
+        <p>Bakteri &amp; Jamur · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Prokariotik (Monera)</div>
+      <button class="nav-item active" data-tab="prokariotik" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Sel Prokariotik 3D</b><span>Kapsul, peptidoglikan &amp; nukleoid</span></span>
+      </button>
+      <button class="nav-item" data-tab="gram" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Pewarnaan Gram 3D</b><span>Gram Positif vs Gram Negatif</span></span>
+      </button>
+      <div class="nav-title">Fungi &amp; Pengamatan</div>
+      <button class="nav-item" data-tab="jamur" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Anatomi Jamur &amp; Hifa 3D</b><span>Basidiomycota, lamela &amp; miselium</span></span>
+      </button>
+      <button class="nav-item" data-tab="mikroskop" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Mikroskop Virtual</b><span>Preparat bakteri, ragi &amp; kapang</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Biologi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Bedah Sel Bakteri Prokariotik 3D</h2>
+          <span class="pill">Biologi SMA/MA Kelas X · Fase E</span>
+        </div>
+        <div class="tp" id="top-tp">Mengidentifikasi struktur sel prokariotik (kapsul, dinding peptidoglikan, nukleoid tanpa membran inti, plasmid, pili, dan flagela).</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. SEL PROKARIOTIK 3D ================= -->
+      <section class="panel active" id="panel-prokariotik">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Bedah Sel Bakteri 3D (Lepas-Pasang)</h3>
+              <span class="hint">Klik kapsul, peptidoglikan, nukleoid, plasmid, atau flagela</span>
+            </div>
+            <div class="bio3d-stage" id="stage-bak"></div>
+            <div class="bio-challenge" id="chal-bak"></div>
+            <div class="toolbar" id="tb-bak"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Sel Prokariotik</h3></div>
+            <div class="body">
+              <div id="insp-bak"></div>
+              <div class="part-list" id="parts-bak"></div>
+              <div class="formula">
+                <small>Ciri Khas Sel Prokariotik</small>
+                Tidak memiliki membran inti sejati (DNA sirkular di <b>Nukleoid</b>), tidak punya organel bermembran ganda, dan ber-ribosom 70S.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. PEWARNAAN GRAM 3D ================= -->
+      <section class="panel" id="panel-gram">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Lab 3D Pewarnaan Gram: Dinding Sel Gram+ vs Gram−</h3>
+              <span class="hint">Klik tahapan reagen berurutan (1 → 4) untuk mengamati retensi warna</span>
+            </div>
+            <div class="bio3d-stage" id="stage-gram"></div>
+            <div class="toolbar">
+              <button type="button" class="btn primary" data-gstep="0">0. Awal</button>
+              <button type="button" class="btn" data-gstep="1">1. Kristal Violet</button>
+              <button type="button" class="btn" data-gstep="2">2. Lugol (Mordan)</button>
+              <button type="button" class="btn" data-gstep="3">3. Alkohol 95%</button>
+              <button type="button" class="btn" data-gstep="4">4. Safranin</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Hasil Reaksi Dinding Sel</h3></div>
+            <div class="body">
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Tahap Reagen Aktif</span><b id="rg-reagen" style="font-size:.86rem">0. Belum Diwarnai</b></div>
+                <div class="r"><span>Bakteri Gram Positif (+)</span><b id="rg-pos" style="font-size:.84rem">Peptidoglikan Tebal</b></div>
+                <div class="r"><span>Bakteri Gram Negatif (−)</span><b id="rg-neg" style="font-size:.84rem">Peptidoglikan Tipis + LPS</b></div>
+              </div>
+              <div class="formula">
+                <small>Mengapa Hasil Warna Berbeda?</small>
+                <b>Gram+</b>: Peptidoglikan tebal (±20–80 nm) mengalami dehidrasi &amp; menutup pori saat diberi alkohol → ungu kristal violet terperangkap.<br>
+                <b>Gram−</b>: Membran luar lipid larut oleh alkohol → ungu hanyut → menyerap warna merah muda safranin.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. ANATOMI JAMUR & HIFA 3D ================= -->
+      <section class="panel" id="panel-jamur">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Anatomi Basidiomycota &amp; Hifa 3D (Lepas-Pasang)</h3>
+              <span class="hint">Klik tudung (pileus), lamela penghasil spora, anulus, atau miselium</span>
+            </div>
+            <div class="bio3d-stage" id="stage-jamur"></div>
+            <div class="bio-challenge" id="chal-jamur"></div>
+            <div class="toolbar" id="tb-jamur"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Anatomi Fungi</h3></div>
+            <div class="body">
+              <div id="insp-jamur"></div>
+              <div class="part-list" id="parts-jamur"></div>
+              <div class="formula">
+                <small>Ciri Khas Kingdom Fungi</small>
+                Eukariotik, tidak berklorofil (heterotrof saprofit/parasit/simbiosis), dan berdinding sel zat <b>Kitin</b> (bukan selulosa).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. MIKROSKOP VIRTUAL & PREPARAT ================= -->
+      <section class="panel" id="panel-mikroskop">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Mikroskop Binokuler 3D &amp; Bidang Pandang Lensa Okuler</h3>
+              <span class="hint">Pilih preparat, perbesaran lensa objektif, dan atur fokus mikrometer</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="bio3d-stage" id="stage-mikro"></div>
+              <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;background:#07101f;border-radius:12px;padding:10px">
+                <canvas id="cv-mikro" width="320" height="320" style="width:100%;max-width:300px;aspect-ratio:1/1;border-radius:50%;border:3px solid #1e293b;background:#f8fafc"></canvas>
+                <span style="margin-top:8px;font-size:.78rem;color:#94a3b8;font-weight:600">Bidang Pandang Lensa Okuler (10× × Objektif)</span>
+              </div>
+            </div>
+            <div class="toolbar">
+              <button type="button" class="btn" data-mag="40">40×</button>
+              <button type="button" class="btn" data-mag="100">100×</button>
+              <button type="button" class="btn primary" data-mag="400">400×</button>
+              <button type="button" class="btn" data-mag="1000">1000× (Minyak Imersi)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Preparat Mikroba</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="m-prep">Pilih Preparat Biologis</label>
+                <select id="m-prep" class="field">
+                  <option value="coccus">1. Bakteri Kokus Bergerombol (Staphylococcus)</option>
+                  <option value="bacillus">2. Bakteri Basil / Batang (Escherichia coli)</option>
+                  <option value="spirillum">3. Bakteri Spiral (Spirillum volutans)</option>
+                  <option value="rhizopus">4. Kapang Zygomycota (Rhizopus oryzae · Hifa Senositik)</option>
+                  <option value="saccharomyces">5. Khamir Uniseluler (Saccharomyces cerevisiae · Tunas)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="m-fokus">Sekrup Fokus Mikrometer <output id="o-fokus">50 (Tajam)</output></label>
+                <input type="range" id="m-fokus" min="0" max="100" step="1" value="50">
+              </div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Perbesaran Total Aktif</span><b id="rm-mag">400× (Objektif 40×)</b></div>
+                <div class="r" style="grid-column:span 2"><span>Ciri Morfologi &amp; Peran</span><b id="rm-ket" style="font-size:.83rem">-</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Bakteri &amp; Jamur</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase E (Kelas X).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Mengidentifikasi bagian struktur sel prokariotik (bakteri) dan perannya dalam reproduksi maupun ketahanan antibiotik (plasmid).</li>
+      <li>Membedakan struktur dinding sel bakteri Gram positif dan Gram negatif melalui simulasi pewarnaan Gram 4 tahap.</li>
+      <li>Mengklasifikasikan divisi jamur berdasarkan morfologi hifa dan alat reproduksinya serta mengevaluasi peran bakteri &amp; jamur dalam ekologi/bioteknologi pangan.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/bakteri-jamur.js"></script>
+<script>
+initBioTabs({
+  prokariotik: { title: 'Bedah Sel Bakteri Prokariotik 3D', tp: 'Mengidentifikasi kapsul, dinding peptidoglikan, nukleoid sirkular, plasmid, pili, dan flagela bakteri.' },
+  gram:        { title: 'Simulasi 3D Pewarnaan Gram (Gram+ vs Gram−)', tp: 'Menganalisis perbedaan tebal peptidoglikan dan membran luar LPS terhadap hasil pewarnaan Gram.' },
+  jamur:       { title: 'Anatomi Jamur Basidiomycota & Hifa 3D', tp: 'Mengidentifikasi tudung, lamela penghasil basidiospora, anulus, tangkai, dan jalinan hifa miselium.' },
+  mikroskop:   { title: 'Mikroskop Virtual & Morfologi Mikroba', tp: 'Mengamati variasi bentuk bakteri dan jamur mikroskopis dengan pengatur perbesaran dan fokus mikrometer.' },
+  kuis:        { title: 'Uji Pemahaman Bakteri & Jamur', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai prokariotik, pewarnaan Gram, klasifikasi fungi, dan peranannya.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Bakteri & Jamur',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Rekayasa Genetika & Plasmid', title: 'Bakteri E. coli Penghasil Hormon Insulin', text: 'Ilmuwan menyisipkan gen insulin manusia ke dalam cincin DNA kecil di luar kromosom utama sel E. coli, lalu mengulturnya dalam bioreaktor sehingga insulin manusia diproduksi massal.', html: '' },
+    s2: { badge: 'Stimulus 2 · Uji Laboratorium Pewarnaan Gram', title: 'Isolat Bakteri Pasien Infeksi Saluran Kemih', text: 'Dua isolat bakteri diwarnai berturut-turut dengan Kristal Violet, Lugol, Alkohol 95%, dan Safranin.',
+      html: '<table><tr><th>Isolat</th><th>Warna Setelah Alkohol 95%</th><th>Warna Akhir Setelah Safranin</th></tr><tr><td>Bakteri X</td><td>Tetap Ungu Pekat</td><td>Ungu</td></tr><tr><td>Bakteri Y</td><td>Tidak Berwarna (Luntur)</td><td>Merah Muda</td></tr></table>' },
+    s3: { badge: 'Stimulus 3 · Bioteknologi Fermentasi Jamur', title: 'Peran Fungi pada Tempe vs Pembuatan Roti', text: 'Kedelai rebus diinokulasi jamur Rhizopus oryzae yang hifanya tidak bersekat (senositik) agar terikat menjadi tempe padat. Sementara itu adonan roti mengembang berkat fermentasi anaerob khamir uniseluler Saccharomyces cerevisiae.', html: '' },
+    s4: { badge: 'Stimulus 4 · Simbiosis Lichen & Mikoriza', title: 'Indikator Pencemaran Udara & Pertumbuhan Pinus', text: 'Lichen (lumut kerak) banyak ditemukan menempel subur pada kulit batang pohon di hutan pegunungan bersih, tetapi cepat menghilang dari kawasan industri berasap SO₂ pekat.', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Cincin DNA kecil ekstrakromosomal pada Stimulus 1 yang sering membawa gen resistensi antibiotik dan dipakai sebagai vektor rekayasa genetika adalah …',
+      opts: ['Nukleoid', 'Plasmid', 'Mesosom', 'Kapsul polisakarida'], ans: 1,
+      exp: 'Plasmid adalah DNA sirkular kecil terpisah dari kromosom utama (nukleoid) yang dapat bereplikasi mandiri dan dipindahkan saat konjugasi.' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai struktur sel bakteri.',
+      items: [['Organel lipatan membran plasma bakteri bernama mesosom berperan dalam respirasi seluler dan membantu pemisahan DNA saat membelah.', true], ['Kapsul berlendir berfungsi melindungi bakteri patogen dari penelanan (fagositosis) oleh makrofag inang.', true], ['Ribosom sel bakteri bertipe 80S dan dibungkus retikulum endoplasma kasar.', false]],
+      exp: 'Bakteri prokariotik memiliki ribosom 70S bebas di sitoplasma dan tidak memiliki retikulum endoplasma bermembran.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 2, mengapa Bakteri X tetap mempertahankan warna ungu kristal violet setelah dibilas alkohol 95%?',
+      opts: ['Karena memiliki kapsul kaca', 'Karena dinding peptidoglikannya sangat tebal sehingga mengerut oleh alkohol dan mengunci kompleks kristal violet–iodin', 'Karena tidak memiliki dinding sel sama sekali', 'Karena alkohol mengubah safranin menjadi ungu'], ans: 1,
+      exp: 'Bakteri Gram Positif (X) memiliki lapisan peptidoglikan tebal tanpa membran luar lipid; alkohol menutup pori peptidoglikan dan menahan warna ungu.' },
+    { s: 's2', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Jika dokter meresepkan antibiotik penisilin (penghambat pembentukan ikatan silang peptidoglikan), manakah yang umumnya lebih mudah ditembus & dihambat dibandingkan Bakteri Y yang memiliki membran luar LPS pelindung?',
+      opts: ['Bakteri X (Gram Positif), karena peptidoglikan tebalnya terpapar langsung di luar tanpa penghalang membran luar', 'Keduanya tidak memiliki peptidoglikan', 'Virus Influenza', 'Jamur Aspergillus'], ans: 0,
+      exp: 'Bakteri Gram+ tidak memiliki membran luar LPS seperti Gram− (Y), sehingga antibiotik β-laktam seperti penisilin lebih mudah mencapai dinding peptidoglikannya.' },
+    { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Berdasarkan Stimulus 3, kelompok divisi jamur bagi Rhizopus oryzae (hifa senositik tak bersekat) dan Saccharomyces cerevisiae (ragi penghasil askospora) berturut-turut adalah …',
+      opts: ['Basidiomycota dan Deuteromycota', 'Zygomycota dan Ascomycota', 'Ascomycota dan Zygomycota', 'Basidiomycota dan Zygomycota'], ans: 1,
+      exp: 'Rhizopus adalah Zygomycota (hifa senositik, zigospora); Saccharomyces adalah khamir uniseluler divisi Ascomycota.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Gas apakah yang dilepaskan oleh Saccharomyces cerevisiae dalam adonan roti sehingga membuat roti mengembang berpori-pori?',
+      opts: ['Gas Oksigen (O₂)', 'Gas Karbon Dioksida (CO₂) hasil fermentasi alkohol', 'Gas Nitrogen (N₂)', 'Uap Amonia (NH₃)'], ans: 1,
+      exp: 'Fermentasi alkohol mengubah glukosa menjadi etanol dan gas CO₂ yang terperangkap dalam adonan gluten sehingga roti mengembang.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Evaluasilah karakteristik struktur jamur.',
+      items: [['Dinding sel jamur tersusun atas polisakarida kitin yang kuat.', true], ['Pada jamur Basidiomycota seperti jamur merang/tiram, basidiospora diproduksi pada bilah-bilah lamela di bawah tudung (pileus).', true], ['Jamur memperoleh makanan secara autotrof karena memiliki klorofil di dalam hifanya.', false]],
+      exp: 'Jamur TIDAK memiliki klorofil; seluruh jamur bersifat heterotrof dengan mencerna makanan di luar tubuh lalu menyerapnya (absorptif).' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Lichen pada Stimulus 4 sangat sensitif terhadap polutan SO₂ sehingga dijadikan bioindikator udara bersih. Organisme apakah yang bersimbiosis mutualisme membentuk Lichen?',
+      opts: ['Bakteri Rhizobium dan akar kacang', 'Jamur (umumnya Ascomycota) dengan Alga hijau (Chlorophyta) atau Cyanobacteria', 'Jamur Basidiomycota dengan akar pinus', 'Virus dan bakteri E. coli'], ans: 1,
+      exp: 'Lichen adalah simbiosis jamur (memberi air, mineral, dan rumah) dengan alga hijau/Cyanobacteria (melakukan fotosintesis).' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Sementara itu, simbiosis Mikoriza antara hifa jamur dengan akar pohon pinus menguntungkan tanaman pinus karena …',
+      opts: ['Hifa jamur memakan seluruh akar tanaman', 'Hifa memperluas jangkauan serap air dan ion fosfat tanah bagi tanaman sekaligus menerima gula fotosintat dari akar', 'Jamur mengubah batang pohon menjadi plastik', 'Jamur menghentikan transpirasi daun'], ans: 1,
+      exp: 'Mikoriza memperluas area absorpsi air & mineral fosfat berlipat ganda, ditukar dengan karbohidrat dari tumbuhan inang.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah mengenai bakteri dan fungi dalam kehidupan sehari-hari.',
+      items: [['Rhizobium leguminosarum bersimbiosis di bintil akar polong-polongan untuk memfiksasi gas N₂ udara menjadi amonium penyubur tanah.', true], ['Penicillium notatum menghasilkan antibiotik penisilin untuk membunuh bakteri.', true], ['Perkembangbiakan aseksual khamir Saccharomyces cerevisiae dilakukan dengan membentuk spora bendera berflagel (zoospora).', false]],
+      exp: 'Saccharomyces cerevisiae bereproduksi aseksual dengan membentuk tunas (budding).' }
+  ]
+});
+</script>
+</body>
+</html>

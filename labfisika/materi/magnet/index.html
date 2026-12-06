@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Virtual Fisika XII — Kemagnetan &amp; Induksi Elektromagnetik (Mode TV Interaktif)</title>
+<meta name="theme-color" content="#0a1628">
+<style>
+  :root {
+    --sb: #0a1628; --sb2: #11223d; --sb-hover: #182f52; --sb-line: rgba(148,163,184,.16);
+    --bg: #edf3f9; --card: #fff; --alt: #f8fafc; --line: #dbe4ee;
+    --ink: #0f2942; --muted: #475569; --accent: #0284c7; --accent-soft: #e0f2fe;
+    --orange: #ea580c; --green: #059669; --red: #dc2626; --violet: #7c3aed;
+    --sb-w: 290px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-style: italic; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+
+  .app { display: flex; min-height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: var(--sb-w); flex-shrink: 0; background: var(--sb); color: #e2e8f0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .25s; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid var(--sb-line); }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#38bdf8); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { font-size: 1.05rem; margin: 0; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: #94a3b8; }
+  .close-mobile { display: none; margin-left: auto; background: none; border: 1px solid var(--sb-line); color: #e2e8f0; width: 40px; height: 40px; border-radius: 10px; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-title { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; padding: 12px 10px 6px; font-weight: 700; }
+  .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; padding: 10px; border-radius: 12px; min-height: 56px; margin-bottom: 4px; }
+  .nav-item:hover { background: var(--sb-hover); }
+  .nav-item.active { background: var(--sb2); border-color: rgba(56,189,248,.45); color: #fff; box-shadow: inset 3px 0 0 #38bdf8; }
+  .nav-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .nav-item.active .nav-num { background: #0284c7; }
+  .nav-text b { display: block; font-size: .92rem; }
+  .nav-text span { font-size: .74rem; color: #94a3b8; }
+  .sb-foot { padding: 12px; border-top: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.18); }
+  .tool { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.06); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+  .tool:hover { background: rgba(255,255,255,.12); }
+  .sb-note { font-size: .7rem; color: #64748b; text-align: center; }
+  .app.collapsed .sidebar { width: 84px; }
+  .app.collapsed .brand-text, .app.collapsed .nav-text, .app.collapsed .nav-title, .app.collapsed .tool span.t, .app.collapsed .sb-note { display: none; }
+  .app.collapsed .nav-item { justify-content: center; }
+
+  /* ---------- Workspace ---------- */
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 14px; align-items: flex-start; position: sticky; top: 0; z-index: 20; }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; flex-shrink: 0; }
+  .top-main { flex: 1; min-width: 0; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .title-row h2 { margin: 0; font-size: 1.35rem; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #075985; }
+  .tp { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .cp-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--alt); color: var(--ink); font-weight: 600; font-size: .85rem; }
+  .stage { padding: 20px 24px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,41,66,.05); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 1.02rem; }
+  .hint { font-size: .78rem; color: #0369a1; background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #f8fbff; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  .c-main { height: 340px; }
+  .c-graph { height: 190px; border-top: 1px solid var(--line); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--alt); }
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .ctrl label output { color: var(--accent); font-family: Consolas, monospace; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; background: #fff; }
+  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .r { background: var(--alt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .r span { display: block; font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .r b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .r.hl { background: #ecfeff; border-color: #a5f3fc; }
+  .formula { background: #0f2942; color: #fff; border-radius: 12px; padding: 12px 14px; font-family: 'Cambria Math', Georgia, serif; font-size: 1.1rem; line-height: 1.9; }
+  .formula small { display: block; font-family: 'Segoe UI', sans-serif; font-size: .75rem; color: #94a3b8; }
+  .concept p, .inq li { font-size: .95rem; line-height: 1.65; margin: 0 0 10px; color: #1e293b; }
+  .inq ol { margin: 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-right: 6px; text-transform: uppercase; }
+
+  /* ---------- CP modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,22,40,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-box h3 { margin: 0 0 6px; }
+  .modal-box h4 { margin: 16px 0 6px; font-size: .95rem; color: #075985; }
+  .modal-box li, .modal-box p { font-size: .93rem; line-height: 1.6; }
+
+  /* ---------- Kuis ---------- */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .stim { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; position: sticky; top: 92px; }
+  .stim-badge { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; }
+  .stim h3 { margin: 10px 0 8px; font-size: 1.1rem; }
+  .stim p { font-size: .93rem; line-height: 1.65; margin: 0 0 12px; }
+  .stim svg { width: 100%; height: auto; background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; }
+  .stim table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+  .stim th, .stim td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .stim th { background: #f1f5f9; }
+  .qcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin-bottom: 14px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: .98rem; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .k { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; font-weight: 800; flex-shrink: 0; }
+  .opt.ok { border-color: var(--green); background: #ecfdf5; }
+  .opt.ok .k { background: var(--green); color: #fff; }
+  .opt.no { border-color: var(--red); background: #fef2f2; }
+  .opt.no .k { background: var(--red); color: #fff; }
+  .bs { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .bs td { padding: 8px 10px; background: var(--alt); font-size: .95rem; line-height: 1.5; }
+  .bs td:first-child { border-radius: 12px 0 0 12px; }
+  .bs td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; width: 1%; }
+  .bs .tf { min-height: 44px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; margin-left: 4px; }
+  .bs .tf.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bs .tf.ok { background: var(--green); border-color: var(--green); color: #fff; }
+  .bs .tf.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: .93rem; line-height: 1.6; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .feedback.bad { background: #fff7ed; border: 1px solid #fed7aa; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; }
+  .dot.cur { border-color: var(--ink); }
+  .dot.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .dot.no { background: var(--red); color: #fff; border-color: var(--red); }
+  .recap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; }
+  .recap .big { font-size: 3.2rem; font-weight: 800; color: var(--accent); }
+  .recap table { margin: 16px auto 0; border-collapse: collapse; font-size: .92rem; }
+  .recap td, .recap th { border: 1px solid var(--line); padding: 8px 12px; }
+
+  /* ---------- Responsif ---------- */
+  @media (min-width: 1700px) { html { font-size: 18px; } .c-main { height: 430px; } .c-graph { height: 230px; } }
+  @media (max-width: 1120px) { .grid, .grid2, .quiz { grid-template-columns: 1fr; } .stim { position: static; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s; width: 290px !important; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+    .app.menu-open .sidebar { transform: none; }
+    .close-mobile, .menu-btn { display: inline-grid; place-items: center; }
+    #btn-collapse { display: none; }
+    .topbar { padding: 12px 14px; }
+    .stage { padding: 14px 12px 32px; }
+    .cp-btn span.t { display: none; }
+  }
+  @media (max-width: 480px) {
+    .title-row h2 { font-size: 1.1rem; }
+    .c-main { height: 260px; } .c-graph { height: 160px; }
+    .read { grid-template-columns: 1fr 1fr; }
+    .r b { font-size: 1rem; }
+    .toolbar .btn { flex: 1 1 auto; }
+  }
+  .scrim { display: none; }
+  @media (max-width: 900px) { .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 25; } }
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div class="brand-text"><h1>Lab Fisika XII</h1><p>Kemagnetan &amp; Induksi Elektromagnetik · Fase F</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Kemagnetan</div>
+      <button class="nav-item active" data-tab="medan" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Medan Magnet Kawat</b><span>Kompas di sekitar kawat berarus</span></span></button>
+      <button class="nav-item" data-tab="lorentz" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Gaya Lorentz</b><span>Partikel bermuatan dalam medan</span></span></button>
+      <div class="nav-title">Induksi</div>
+      <button class="nav-item" data-tab="induksi" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Hukum Faraday &amp; Lenz</b><span>Magnet dan kumparan</span></span></button>
+      <button class="nav-item" data-tab="generator" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Generator AC</b><span>Kumparan berputar</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Fisika"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · Fisika SMA/MA</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title"></h2><span class="pill">Fisika SMA/MA Kelas XII · Fase F</span></div>
+        <div class="tp" id="top-tp"></div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. MEDAN MAGNET KAWAT ================= -->
+      <section class="panel active" id="panel-medan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Kompas di Sekitar Kawat Lurus Berarus</h3><span class="hint">Kawat tegak lurus layar · ⊙ arus keluar, ⊗ arus masuk · ujung merah = kutub utara jarum</span></div>
+            <div class="canvas-wrap"><canvas id="cv-mg" class="c-main"></canvas><canvas id="cv-mg-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="mgPreset(10,4)">Kabel 10 A</button>
+              <button class="btn" onclick="mgPreset(-10,4)">Arah arus dibalik</button>
+              <button class="btn" onclick="mgPreset(0,4)">Arus dimatikan</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="m-I">Kuat arus <span class="math">I</span> (+ keluar layar) <output id="om-I">10 A</output></label><input type="range" id="m-I" min="-20" max="20" step="1" value="10"></div>
+              <div class="ctrl"><label for="m-a">Jarak titik P <span class="math">a</span> <output id="om-a">4 cm</output></label><input type="range" id="m-a" min="1" max="20" step="1" value="4"></div>
+              <div class="read">
+                <div class="r hl"><span>Kuat medan B di P</span><b id="rm-B">–</b></div>
+                <div class="r"><span>Arah B di P</span><b id="rm-d">–</b></div>
+                <div class="r"><span>Dibanding medan Bumi (≈ 40 μT)</span><b id="rm-E">–</b></div>
+                <div class="r"><span>B jika a dijadikan 2×</span><b id="rm-2">–</b></div>
+              </div>
+              <div class="formula"><small>μ₀ = 4π × 10⁻⁷ T·m/A</small>B = μ₀ · I / (2π · a)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Arus listrik menimbulkan <b>medan magnet</b> (percobaan Oersted). Garis medan di sekitar kawat lurus berbentuk lingkaran konsentris. Arahnya mengikuti <b>kaidah tangan kanan</b>: ibu jari searah arus, lipatan jari menunjukkan arah medan.</p>
+            <p>Kuat medan sebanding dengan arus dan berbanding terbalik dengan jarak. Jarum kompas menunjuk arah resultan medan kawat dan medan magnet Bumi, sehingga jauh dari kawat jarum kembali menunjuk utara.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Matikan arus. Ke mana semua jarum kompas menunjuk? Mengapa?</li>
+            <li><span class="tag">Memprediksi</span>Jika arus dibalik, bagaimana arah jarum di sekitar kawat? Uji dengan tombol.</li>
+            <li><span class="tag">Menganalisis</span>Pada jarak berapa medan kawat 10 A sama besar dengan medan Bumi? Gunakan grafik.</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa kompas di dekat kabel listrik rumah bisa memberi arah yang keliru?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. GAYA LORENTZ ================= -->
+      <section class="panel" id="panel-lorentz">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Partikel Bermuatan dalam Medan Magnet</h3><span class="hint">× = medan magnet masuk bidang layar · panah biru v, panah hijau F</span></div>
+            <div class="canvas-wrap"><canvas id="cv-lz" class="c-main"></canvas><canvas id="cv-lz-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="lzPreset('proton',2,0.5)">Proton</button>
+              <button class="btn" onclick="lzPreset('elektron',2,0.5)">Elektron</button>
+              <button class="btn" onclick="lzPreset('alfa',2,0.5)">Partikel alfa</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="l-p">Partikel</label><select id="l-p"><option value="proton">Proton (+e, 1,67 × 10⁻²⁷ kg)</option><option value="elektron">Elektron (−e, 9,11 × 10⁻³¹ kg)</option><option value="alfa">Partikel alfa (+2e, 6,64 × 10⁻²⁷ kg)</option></select></div>
+              <div class="ctrl"><label for="l-v">Kelajuan <span class="math">v</span> <output id="ol-v">2,0 × 10⁶ m/s</output></label><input type="range" id="l-v" min="0.5" max="5" step="0.5" value="2"></div>
+              <div class="ctrl"><label for="l-B">Kuat medan <span class="math">B</span> <output id="ol-B">0,50 T</output></label><input type="range" id="l-B" min="0.1" max="1" step="0.05" value="0.5"></div>
+              <div class="read">
+                <div class="r"><span>Gaya Lorentz F = qvB</span><b id="rl-F">–</b></div>
+                <div class="r hl"><span>Jari-jari lintasan r = mv/qB</span><b id="rl-r">–</b></div>
+                <div class="r"><span>Periode putaran T = 2πm/qB</span><b id="rl-T">–</b></div>
+                <div class="r"><span>Kelajuan setelah dibelokkan</span><b id="rl-v">–</b></div>
+              </div>
+              <div class="formula"><small>e = 1,6 × 10⁻¹⁹ C · arah: kaidah tangan kanan</small>F = q · v · B · r = m·v / (q·B)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Muatan yang bergerak dalam medan magnet mengalami <b>gaya Lorentz</b> F = qvB sin θ yang selalu tegak lurus terhadap kecepatan. Akibatnya partikel bergerak melingkar dengan kelajuan tetap; gaya Lorentz berperan sebagai gaya sentripetal.</p>
+            <p>Muatan positif dan negatif berbelok ke arah berlawanan. Prinsip ini dipakai pada <b>spektrometer massa</b>, akselerator partikel, dan menjelaskan aurora ketika partikel dari Matahari dibelokkan medan magnet Bumi. Gaya yang sama (F = BIL) memutar <b>motor listrik</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Bandingkan arah belok proton dan elektron. Apa penyebabnya?</li>
+            <li><span class="tag">Memprediksi</span>Jika B dijadikan 2×, bagaimana jari-jari lintasan? Uji dengan slider.</li>
+            <li><span class="tag">Menganalisis</span>Mengapa kelajuan partikel tidak berubah walaupun ada gaya yang bekerja?</li>
+            <li><span class="tag">Mengevaluasi</span>Bagaimana spektrometer massa dapat memisahkan dua partikel bermuatan sama tetapi massanya berbeda?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. FARADAY & LENZ ================= -->
+      <section class="panel" id="panel-induksi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Magnet Batang dan Kumparan</h3><span class="hint">Jarum galvanometer menyimpang hanya ketika fluks berubah</span></div>
+            <div class="canvas-wrap"><canvas id="cv-in" class="c-main"></canvas><canvas id="cv-in-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="inMode('in')">Dorong masuk</button>
+              <button class="btn" onclick="inMode('out')">Tarik keluar</button>
+              <button class="btn" onclick="inMode('osc')">Bolak-balik</button>
+              <button class="btn" onclick="inMode('stop')">Diam</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="i-N">Jumlah lilitan <span class="math">N</span> <output id="oi-N">200</output></label><input type="range" id="i-N" min="50" max="500" step="50" value="200"></div>
+              <div class="ctrl"><label for="i-F">Fluks maksimum magnet <output id="oi-F">4 mWb</output></label><input type="range" id="i-F" min="1" max="10" step="1" value="4"></div>
+              <div class="ctrl"><label for="i-s">Kecepatan gerak magnet <output id="oi-s">1×</output></label><input type="range" id="i-s" min="0.5" max="3" step="0.5" value="1"></div>
+              <div class="read">
+                <div class="r"><span>Fluks dalam kumparan Φ</span><b id="ri-F">–</b></div>
+                <div class="r hl"><span>GGL induksi ε</span><b id="ri-e">–</b></div>
+                <div class="r"><span>Kutub kumparan di sisi magnet</span><b id="ri-k">–</b></div>
+                <div class="r"><span>GGL puncak terukur</span><b id="ri-m">–</b></div>
+              </div>
+              <div class="formula"><small>Tanda negatif = hukum Lenz (menentang perubahan fluks)</small>ε = −N · ΔΦ / Δt</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Hukum Faraday</b>: GGL induksi timbul jika fluks magnetik yang dilingkupi kumparan <b>berubah</b>, dan besarnya sebanding dengan jumlah lilitan serta laju perubahan fluks. Magnet yang diam di dalam kumparan tidak menghasilkan GGL.</p>
+            <p><b>Hukum Lenz</b>: arah arus induksi selalu menimbulkan medan yang <b>menentang perubahan</b> fluks penyebabnya. Saat kutub utara didekatkan, ujung kumparan menjadi kutub utara (menolak); saat dijauhkan, menjadi kutub selatan (menarik).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Dorong magnet masuk lalu biarkan diam. Kapan jarum galvanometer menyimpang?</li>
+            <li><span class="tag">Membandingkan</span>Bandingkan arah simpangan saat magnet didorong masuk dan ditarik keluar.</li>
+            <li><span class="tag">Menganalisis</span>Gandakan jumlah lilitan, lalu gandakan kecepatan. Bagaimana pengaruhnya pada GGL puncak?</li>
+            <li><span class="tag">Mengevaluasi</span>Jelaskan dengan hukum Lenz mengapa mendorong magnet ke kumparan tertutup terasa sedikit lebih berat.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. GENERATOR AC ================= -->
+      <section class="panel" id="panel-generator">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Kumparan Berputar di antara Kutub Magnet</h3><span class="hint">Animasi diperlambat 10× agar putaran terlihat</span></div>
+            <div class="canvas-wrap"><canvas id="cv-gn" class="c-main"></canvas><canvas id="cv-gn-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="gnRun()" id="gn-run">Jeda</button>
+              <button class="btn" onclick="gnPreset(100,0.5,200,5)">Generator sepeda</button>
+              <button class="btn" onclick="gnPreset(400,0.8,400,10)">Generator besar</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="g-N">Jumlah lilitan <span class="math">N</span> <output id="og-N">100</output></label><input type="range" id="g-N" min="50" max="500" step="50" value="100"></div>
+              <div class="ctrl"><label for="g-B">Kuat medan <span class="math">B</span> <output id="og-B">0,50 T</output></label><input type="range" id="g-B" min="0.1" max="1" step="0.05" value="0.5"></div>
+              <div class="ctrl"><label for="g-A">Luas kumparan <span class="math">A</span> <output id="og-A">200 cm²</output></label><input type="range" id="g-A" min="50" max="400" step="50" value="200"></div>
+              <div class="ctrl"><label for="g-f">Frekuensi putaran <span class="math">f</span> <output id="og-f">5 Hz</output></label><input type="range" id="g-f" min="1" max="10" step="1" value="5"></div>
+              <div class="read">
+                <div class="r hl"><span>GGL maksimum εₘ = NBAω</span><b id="rg-m">–</b></div>
+                <div class="r"><span>GGL efektif εₘ/√2</span><b id="rg-ef">–</b></div>
+                <div class="r"><span>Kecepatan sudut ω = 2πf</span><b id="rg-w">–</b></div>
+                <div class="r"><span>GGL saat ini</span><b id="rg-e">–</b></div>
+              </div>
+              <div class="formula"><small>Φ = N B A sin ωt</small>ε = N B A ω cos ωt</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Generator</b> mengubah energi gerak menjadi energi listrik. Kumparan yang berputar dalam medan magnet mengalami perubahan fluks terus-menerus sehingga menghasilkan <b>GGL bolak-balik (AC)</b> berbentuk sinus.</p>
+            <p>GGL bernilai maksimum ketika bidang kumparan <b>sejajar</b> garis medan (fluks nol tetapi berubah paling cepat) dan nol ketika bidang kumparan tegak lurus medan. GGL maksimum dapat dinaikkan dengan menambah lilitan, luas kumparan, kuat medan, atau kecepatan putar. PLTA dan PLTMH di Indonesia memakai prinsip ini.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Jeda animasi saat lampu paling terang. Bagaimana posisi bidang kumparan terhadap garis medan?</li>
+            <li><span class="tag">Menganalisis</span>Bandingkan grafik Φ dan ε. Mengapa ε maksimum ketika Φ bernilai nol?</li>
+            <li><span class="tag">Memprediksi</span>Jika frekuensi dijadikan 2×, apa yang terjadi pada εₘ dan pada periode? Uji.</li>
+            <li><span class="tag">Merencanakan</span>Rancang generator dengan εₘ ≈ 300 V pada f = 5 Hz. Catat N, B, dan A pilihanmu.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title" onclick="if(event.target===this)openCP(false)">
+  <div class="modal-box">
+    <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran</h3>
+    <p style="color:#475569;margin:0">Fisika SMA/MA · Fase F (Kelas XII) · Topik Kemagnetan &amp; Induksi Elektromagnetik</p>
+    <h4>Capaian Pembelajaran (elemen Pemahaman Fisika)</h4>
+    <p>Peserta didik mampu menerapkan konsep dan prinsip kelistrikan, baik statis maupun dinamis, serta kemagnetan dalam berbagai penyelesaian masalah dan produk teknologi.</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis besar dan arah medan magnet di sekitar kawat lurus berarus menggunakan kaidah tangan kanan.</li>
+      <li>Menganalisis gaya Lorentz dan lintasan partikel bermuatan yang bergerak dalam medan magnet.</li>
+      <li>Menganalisis GGL induksi berdasarkan hukum Faraday dan arah arus induksi berdasarkan hukum Lenz.</li>
+      <li>Menjelaskan prinsip kerja generator AC dan mengevaluasi faktor-faktor yang memengaruhi GGL maksimumnya.</li>
+    </ol>
+    <h4>Keterampilan Proses yang Dilatih</h4>
+    <p>Mengamati · Mempertanyakan dan memprediksi · Merencanakan dan melakukan penyelidikan · Memproses dan menganalisis data · Mengevaluasi dan refleksi · Mengomunikasikan hasil.</p>
+    <h4>Profil Pelajar Pancasila</h4>
+    <p>Bernalar kritis (menghubungkan perubahan fluks dengan GGL), kreatif (merancang generator sesuai kebutuhan), mandiri (menyelidiki melalui simulasi), dan bergotong royong (mendiskusikan pemanfaatan pembangkit listrik ramah lingkungan seperti PLTMH di daerah).</p>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="openCP(false)">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= Utilitas ================= */
+const fmt = (n, d = 1) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
+const $ = (id) => document.getElementById(id);
+const g = 10;
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function hidpi(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 3, dash) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.setLineDash(dash ? [6, 4] : []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, color = '#0f2942', size = 13, align = 'left', weight = 700) {
+  ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, x, y);
+}
+function axes(ctx, L, T, R, B, xlab, ylab, xmax, ymax, xstep, ystep) {
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += xstep) { const x = L + v / xmax * (R - L); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), x, B + 14, '#64748b', 11, 'center', 600); }
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) { const y = B - v / ymax * (B - T); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), L - 6, y + 4, '#64748b', 11, 'right', 600); }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+  label(ctx, xlab, R, B - 6, '#334155', 12, 'right'); label(ctx, ylab, L + 6, T + 10, '#334155', 12, 'left');
+}
+const niceStep = (max) => max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
+
+
+
+/* ================= Navigasi ================= */
+const META = {
+  medan: ['1. Medan Magnet Kawat Berarus', 'Tujuan Pembelajaran: Menganalisis besar dan arah medan magnet di sekitar kawat lurus berarus menggunakan kaidah tangan kanan.'],
+  lorentz: ['2. Gaya Lorentz', 'Tujuan Pembelajaran: Menganalisis gaya Lorentz dan lintasan partikel bermuatan yang bergerak dalam medan magnet.'],
+  induksi: ['3. Hukum Faraday & Lenz', 'Tujuan Pembelajaran: Menganalisis GGL induksi berdasarkan hukum Faraday dan arah arus induksi berdasarkan hukum Lenz.'],
+  generator: ['4. Generator AC', 'Tujuan Pembelajaran: Menjelaskan prinsip kerja generator AC dan mengevaluasi faktor-faktor yang memengaruhi GGL maksimumnya.'],
+  kuis: ['5. Uji Pemahaman Kemagnetan & Induksi', 'Asesmen formatif berbasis stimulus: baca stimulus dengan cermat, lalu jawab soal pada panel kanan.']
+};
+
+let tab = 'medan';
+document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t));
+  $('top-title').textContent = META[t][0]; $('top-tp').textContent = META[t][1];
+  toggleMenu(false); window.scrollTo(0, 0);
+}
+function toggleMenu(open) { $('app').classList.toggle('menu-open', open); }
+function toggleCollapse() { const c = $('app').classList.toggle('collapsed'); $('collapse-ico').textContent = c ? '▶' : '◀'; }
+function toggleFullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.addEventListener('fullscreenchange', () => { $('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+function openCP(o) { $('cp-modal').classList.toggle('open', o); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openCP(false); toggleMenu(false); } });
+$('top-tp').textContent = META.medan[1];
+
+function drawBox(ctx, x, y, w, h, fill, txt) {
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(15,41,66,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (txt) label(ctx, txt, x + w / 2, y + h / 2 + 5, '#fff', 14, 'center');
+}
+
+function bars(ctx, x, B, items, max, H, bw = 34) {
+  items.forEach((it, i) => {
+    const X = x + i * (bw + 16), h = Math.max(0, Math.min(1, it.v / max)) * H;
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(X, B - H, bw, H);
+    ctx.fillStyle = it.c; ctx.fillRect(X, B - h, bw, h);
+    label(ctx, it.n, X + bw / 2, B + 16, '#334155', 12, 'center');
+    label(ctx, fmt(it.v, 0), X + bw / 2, B - h - 6, it.c, 11, 'center');
+  });
+}
+
+
+$('top-title').textContent = META.medan[0];
+
+
+const mn = (s) => String(s).replace('-', '−');
+function sci(x, u, d = 2) {
+  if (x === 0) return '0 ' + u;
+  const e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e);
+  if (e >= -2 && e <= 3) return fmt(x, x >= 100 ? 0 : d) + ' ' + u;
+  return fmt(m, d) + ' × 10' + String(e).replace('-', '⁻').replace(/\d/g, (c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]) + ' ' + u;
+}
+function nice(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p, s = (n <= 2 ? 0.5 : n <= 5 ? 1 : 2) * p;
+  return { s, m: Math.ceil(raw / s - 1e-9) * s, d: Math.max(0, -Math.floor(Math.log10(s) + 1e-9)) };
+}
+function axes2(c, L, T, R, B, xlab, ylab, xmax, xs, ny) {
+  c.strokeStyle = '#e2e8f0'; c.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += xs) { const x = L + v / xmax * (R - L); c.beginPath(); c.moveTo(x, T); c.lineTo(x, B); c.stroke(); label(c, fmt(v, xs % 1 ? 1 : 0), x, B + 14, '#64748b', 11, 'center', 600); }
+  for (let v = 0; v <= ny.m + 1e-9; v += ny.s) { const y = B - v / ny.m * (B - T); c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); label(c, fmt(v, ny.d), L - 6, y + 4, '#64748b', 11, 'right', 600); }
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(L, T); c.lineTo(L, B); c.lineTo(R, B); c.stroke();
+  label(c, xlab, R, B - 6, '#334155', 12, 'right'); label(c, ylab, L + 6, T + 10, '#334155', 12, 'left');
+}
+const fB = (T) => (T >= 1e-3 ? fmt(T * 1e3, 2) + ' mT' : fmt(T * 1e6, 1) + ' μT');
+
+/* ================= 1. MEDAN MAGNET KAWAT ================= */
+const MG = { I: 10, a: 4 };
+function mgRead() { MG.I = +$('m-I').value; MG.a = +$('m-a').value; $('om-I').textContent = mn(MG.I) + ' A'; $('om-a').textContent = MG.a + ' cm'; }
+['m-I', 'm-a'].forEach((id) => $(id).addEventListener('input', mgRead));
+function mgPreset(I, a) { $('m-I').value = I; $('m-a').value = a; mgRead(); }
+const mgB = (a) => 2e-7 * Math.abs(MG.I) / (a / 100);
+function needle(ctx, x, y, ang, al) {
+  const c = Math.cos(ang), s = Math.sin(ang), L = 13, W = 4;
+  ctx.globalAlpha = al;
+  ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(x + c * L, y + s * L); ctx.lineTo(x - s * W, y + c * W); ctx.lineTo(x + s * W, y - c * W); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.moveTo(x - c * L, y - s * L); ctx.lineTo(x - s * W, y + c * W); ctx.lineTo(x + s * W, y - c * W); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+function drawMg() {
+  const { ctx, w, h } = hidpi($('cv-mg')); ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2 + 22, sc = Math.min(w / 2 - 24, h / 2 - 10) / 20, dir = Math.sign(MG.I), Bp = mgB(MG.a);
+  if (dir) {
+    ctx.strokeStyle = 'rgba(2,132,199,.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
+    [2, 5, 10, 16].forEach((r) => { ctx.beginPath(); ctx.arc(cx, cy, r * sc, 0, 7); ctx.stroke(); });
+    ctx.setLineDash([]);
+    [2, 5, 10, 16].forEach((r) => { const R = r * sc; arrow(ctx, cx - R, cy + 6 * dir, cx - R, cy + 7 * dir + 1 * dir, 'rgba(2,132,199,.7)', 2); arrow(ctx, cx + R, cy - 6 * dir, cx + R, cy - 7 * dir - 1 * dir, 'rgba(2,132,199,.7)', 2); });
+  }
+  const gs = 42;
+  for (let x = gs / 2; x < w; x += gs) for (let y = 20; y < h; y += gs) {
+    if (x < 250 && y < 62) continue;
+    const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy); if (r < 26) continue;
+    const a = r / sc, Bw = 20 * Math.abs(MG.I) / a, bx = dir * dy / r * Bw, by = -dir * dx / r * Bw - 40;
+    needle(ctx, x, y, Math.atan2(by, bx), 0.35 + 0.65 * Math.min(1, Bw / 60));
+  }
+  ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, 7); ctx.fill(); ctx.stroke();
+  if (dir > 0) { ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, 7); ctx.fill(); }
+  if (dir < 0) { ctx.beginPath(); ctx.moveTo(cx - 8, cy - 8); ctx.lineTo(cx + 8, cy + 8); ctx.moveTo(cx + 8, cy - 8); ctx.lineTo(cx - 8, cy + 8); ctx.stroke(); }
+  const px = cx + MG.a * sc;
+  if (dir) arrow(ctx, px, cy, px, cy - dir * Math.min(70, 14 + Bp * 1e6 * 0.5), '#ea580c', 4);
+  ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(px, cy, 6, 0, 7); ctx.fill(); label(ctx, 'P', px + 10, cy + 18, '#ea580c', 13, 'left');
+  label(ctx, 'B di P = ' + fB(Bp), 16, 28, '#0f2942', 18);
+  label(ctx, !dir ? 'Tanpa arus: jarum menunjuk utara (atas)' : dir > 0 ? 'Arus keluar layar: medan berlawanan jarum jam' : 'Arus masuk layar: medan searah jarum jam', 16, 50, '#475569', 13, 'left', 600);
+  label(ctx, 'U ↑', w - 12, 24, '#dc2626', 13, 'right');
+  const G = hidpi($('cv-mg-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 50, Tg = 16, Rg = G.w - 16, Bg = G.h - 24, ny = nice(Math.max(60, 20 * Math.abs(MG.I))), X = (a) => Lg + a / 20 * (Rg - Lg), Y = (b) => Bg - Math.min(b, ny.m) / ny.m * (Bg - Tg);
+  axes2(c, Lg, Tg, Rg, Bg, 'a (cm)', 'B (μT)', 20, 5, ny);
+  c.setLineDash([5, 4]); c.strokeStyle = '#16a34a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Y(40)); c.lineTo(Rg, Y(40)); c.stroke(); c.setLineDash([]);
+  label(c, 'medan Bumi ≈ 40 μT', Rg - 4, Y(40) - 6, '#16a34a', 11, 'right');
+  if (dir) { c.strokeStyle = '#0284c7'; c.lineWidth = 2.5; c.beginPath(); for (let a = 1; a <= 20.001; a += 0.1) { const y = Y(20 * Math.abs(MG.I) / a); a > 1 ? c.lineTo(X(a), y) : c.moveTo(X(a), y); } c.stroke(); }
+  c.fillStyle = '#ea580c'; c.beginPath(); c.arc(X(MG.a), Y(Bp * 1e6), 6, 0, 7); c.fill();
+  $('rm-B').textContent = fB(Bp); $('rm-d').textContent = !dir ? '–' : dir > 0 ? 'ke atas layar' : 'ke bawah layar';
+  $('rm-E').textContent = fmt(Bp * 1e6 / 40, 2) + ' × medan Bumi'; $('rm-2').textContent = fB(Bp / 2) + ' (½×)';
+}
+
+/* ================= 2. GAYA LORENTZ ================= */
+const PT = { proton: { n: 'Proton', m: 1.67e-27, q: 1.6e-19, c: '#dc2626' }, elektron: { n: 'Elektron', m: 9.11e-31, q: -1.6e-19, c: '#2563eb' }, alfa: { n: 'Partikel alfa', m: 6.64e-27, q: 3.2e-19, c: '#ea580c' } };
+const LZ = { p: 'proton', v: 2, B: 0.5, s: 0 };
+function lzRead() { LZ.p = $('l-p').value; LZ.v = +$('l-v').value; LZ.B = +$('l-B').value; $('ol-v').textContent = fmt(LZ.v, 1) + ' × 10⁶ m/s'; $('ol-B').textContent = fmt(LZ.B, 2) + ' T'; }
+['l-p', 'l-v', 'l-B'].forEach((id) => $(id).addEventListener('input', lzRead));
+function lzPreset(p, v, B) { $('l-p').value = p; $('l-v').value = v; $('l-B').value = B; lzRead(); LZ.s = 0; }
+const lzR = (v = LZ.v, B = LZ.B) => { const P = PT[LZ.p]; return P.m * v * 1e6 / (Math.abs(P.q) * B); };
+const fLen = (r) => (r >= 0.01 ? fmt(r * 100, 2) + ' cm' : r >= 1e-4 ? fmt(r * 1000, 3) + ' mm' : fmt(r * 1e6, 1) + ' μm');
+function drawLz(dt) {
+  const { ctx, w, h } = hidpi($('cv-lz')); ctx.clearRect(0, 0, w, h);
+  const P = PT[LZ.p], r = lzR(), rRef = P.m * 2e6 / (Math.abs(P.q) * 0.5), xF = w > 520 ? w * 0.3 : 80, T = 70, B = h - 14, room = (B - T - 30) / 2, rp = Math.min(room, room * 0.7 * r / rRef), pos = P.q > 0;
+  ctx.fillStyle = 'rgba(124,58,237,.06)'; ctx.fillRect(xF, T, w - xF - 10, B - T);
+  for (let x = xF + 17; x < w - 14; x += 34) for (let y = T + 17; y < B; y += 34) label(ctx, '×', x, y + 5, '#c4b5fd', 15, 'center', 600);
+  label(ctx, 'B = ' + fmt(LZ.B, 2) + ' T (masuk)', w - 16, T + 18, '#7c3aed', 12, 'right');
+  const y0 = pos ? B - 16 : T + 16, cyc = pos ? y0 - rp : y0 + rp, sg = pos ? 1 : -1, L1 = xF - 10, L2 = Math.PI * rp, tot = L1 * 2 + L2;
+  LZ.s = (LZ.s + Math.min(240, 60 + LZ.v * 40) * dt) % tot;
+  ctx.strokeStyle = 'rgba(15,41,66,.25)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.moveTo(10, y0); ctx.lineTo(xF, y0);
+  for (let i = 0; i <= 60; i++) { const f = Math.PI * i / 60; ctx.lineTo(xF + rp * Math.sin(f), cyc + sg * rp * Math.cos(f)); }
+  ctx.lineTo(10, y0 - sg * 2 * rp); ctx.stroke(); ctx.setLineDash([]);
+  let x, y, vx, vy, inF = false;
+  if (LZ.s < L1) { x = 10 + LZ.s; y = y0; vx = 1; vy = 0; }
+  else if (LZ.s < L1 + L2) { const f = (LZ.s - L1) / rp; x = xF + rp * Math.sin(f); y = cyc + sg * rp * Math.cos(f); vx = Math.cos(f); vy = -sg * Math.sin(f); inF = true; }
+  else { x = xF - (LZ.s - L1 - L2); y = y0 - sg * 2 * rp; vx = -1; vy = 0; }
+  arrow(ctx, x, y, x + vx * 42, y + vy * 42, '#0284c7', 3);
+  if (inF) arrow(ctx, x, y, x + (xF - x) / rp * 34, y + (cyc - y) / rp * 34, '#16a34a', 3);
+  ctx.fillStyle = P.c; ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill(); label(ctx, pos ? '+' : '−', x, y + 4, '#fff', 12, 'center');
+  const F = Math.abs(P.q) * LZ.v * 1e6 * LZ.B;
+  label(ctx, 'r = ' + fLen(r), 16, 28, '#0f2942', 18);
+  label(ctx, P.n + ' · F = ' + sci(F, 'N'), 16, 50, '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-lz-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const rmax = lzR(5), cm = rmax >= 0.01, k = cm ? 100 : 1000, ny = nice(rmax * k * 1.05), Lg = 50, Tg = 16, Rg = G.w - 16, Bg = G.h - 24, X = (v) => Lg + v / 5 * (Rg - Lg), Y = (rr) => Bg - rr * k / ny.m * (Bg - Tg);
+  axes2(c, Lg, Tg, Rg, Bg, 'v (× 10⁶ m/s)', 'r (' + (cm ? 'cm' : 'mm') + ')', 5, 1, ny);
+  c.strokeStyle = P.c; c.lineWidth = 2.5; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(5), Y(rmax)); c.stroke();
+  c.fillStyle = '#ea580c'; c.beginPath(); c.arc(X(LZ.v), Y(r), 6, 0, 7); c.fill();
+  label(c, 'r ∝ v (B tetap)', Lg + 70, Tg + 10, P.c, 12, 'left');
+  $('rl-F').textContent = sci(F, 'N'); $('rl-r').textContent = fLen(r); $('rl-T').textContent = sci(2 * Math.PI * P.m / (Math.abs(P.q) * LZ.B), 's');
+  $('rl-v').textContent = fmt(LZ.v, 1) + ' × 10⁶ m/s (tetap)';
+}
+
+/* ================= 3. FARADAY & LENZ ================= */
+const IN = { N: 200, F: 4, sp: 1, mode: 'osc', p: 0, t: 0, Fp: null, e: 0, hist: [], pk: 0 };
+const inPhi = (p) => IN.F * 1e-3 / Math.pow(1 + Math.pow((1 - p) * 4, 2), 1.5);
+function inRead() {
+  IN.N = +$('i-N').value; IN.F = +$('i-F').value; IN.sp = +$('i-s').value; IN.Fp = null; IN.pk = 0;
+  $('oi-N').textContent = IN.N; $('oi-F').textContent = IN.F + ' mWb'; $('oi-s').textContent = fmt(IN.sp, 1).replace(',0', '') + '×';
+}
+['i-N', 'i-F', 'i-s'].forEach((id) => $(id).addEventListener('input', inRead));
+function inMode(m) { IN.mode = m; IN.pk = 0; if (m === 'osc') IN.t = Math.acos(Math.max(-1, Math.min(1, 1 - 2 * IN.p))) / (1.6 * IN.sp); }
+function drawIn(dt) {
+  if (IN.mode === 'osc') { IN.t += dt; IN.p = 0.5 - 0.5 * Math.cos(IN.t * 1.6 * IN.sp); }
+  else if (IN.mode === 'in') IN.p = Math.min(1, IN.p + 0.6 * IN.sp * dt);
+  else if (IN.mode === 'out') IN.p = Math.max(0, IN.p - 0.6 * IN.sp * dt);
+  const Phi = inPhi(IN.p), dPhi = IN.Fp === null ? 0 : Phi - IN.Fp;
+  if (dt > 0) IN.e = -IN.N * dPhi / dt; IN.Fp = Phi;
+  IN.hist.push(IN.e); if (IN.hist.length > 360) IN.hist.shift(); IN.pk = Math.max(IN.pk, Math.abs(IN.e));
+  const eRef = IN.N * IN.F * 1e-3 * 2.9 * IN.sp;
+  const { ctx, w, h } = hidpi($('cv-in')); ctx.clearRect(0, 0, w, h);
+  const xc = w > 520 ? w * 0.62 : w - 95, cy = h / 2 + 46, cw = 100, cr = 34, n = Math.round(4 + IN.N / 50), xm = (xc - cw / 2 - 120) + (cw / 2 + 130) * IN.p, gy = 98;
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(xc - cw / 2, cy - cr); ctx.lineTo(xc - cw / 2, gy + 16); ctx.lineTo(xc - 20, gy + 16); ctx.lineTo(xc - 20, gy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(xc + cw / 2, cy - cr); ctx.lineTo(xc + cw / 2, gy + 16); ctx.lineTo(xc + 20, gy + 16); ctx.lineTo(xc + 20, gy); ctx.stroke();
+  for (let i = 0; i < n; i++) { const x = xc - cw / 2 + i * cw / (n - 1); ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, cy, 8, cr, 0, Math.PI / 2, Math.PI * 1.5); ctx.stroke(); }
+  ctx.fillStyle = '#2563eb'; ctx.fillRect(xm - 80, cy - 13, 40, 26); ctx.fillStyle = '#dc2626'; ctx.fillRect(xm - 40, cy - 13, 40, 26);
+  label(ctx, 'S', xm - 60, cy + 5, '#fff', 14, 'center'); label(ctx, 'U', xm - 20, cy + 5, '#fff', 14, 'center');
+  for (let i = 0; i < n; i++) { const x = xc - cw / 2 + i * cw / (n - 1); ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, cy, 8, cr, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke(); }
+  label(ctx, 'N = ' + IN.N, xc, cy + cr + 22, '#92400e', 12, 'center');
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(xc, gy, 34, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  for (let k = -2; k <= 2; k++) { const a = -Math.PI / 2 + k * 0.5; ctx.beginPath(); ctx.moveTo(xc + 26 * Math.cos(a), gy + 26 * Math.sin(a)); ctx.lineTo(xc + 31 * Math.cos(a), gy + 31 * Math.sin(a)); ctx.stroke(); }
+  const na = -Math.PI / 2 + Math.max(-1.1, Math.min(1.1, IN.e / eRef * 1.1));
+  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xc, gy); ctx.lineTo(xc + 28 * Math.cos(na), gy + 28 * Math.sin(na)); ctx.stroke();
+  label(ctx, 'G', xc, gy - 8, '#334155', 12, 'center');
+  const kut = Math.abs(IN.e) < eRef * 0.02 ? '–' : dPhi > 0 ? 'Utara (menolak)' : 'Selatan (menarik)';
+  if (kut !== '–') label(ctx, kut[0], xc - cw / 2 - 14, cy - cr - 6, kut[0] === 'U' ? '#dc2626' : '#2563eb', 14, 'center');
+  label(ctx, 'ε = ' + mn(fmt(IN.e, 2)) + ' V', 16, 28, '#0f2942', 18);
+  label(ctx, 'Φ = ' + fmt(Phi * 1e3, 2) + ' mWb', 16, 50, '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-in-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const ny = nice(eRef), Lg = 50, Tg = 14, Rg = G.w - 16, Bg = G.h - 14, my = (Tg + Bg) / 2, Y = (e) => my - Math.max(-1, Math.min(1, e / ny.m)) * (Bg - Tg) / 2;
+  c.strokeStyle = '#e2e8f0'; c.lineWidth = 1; [-1, -0.5, 0.5, 1].forEach((f) => { c.beginPath(); c.moveTo(Lg, Y(f * ny.m)); c.lineTo(Rg, Y(f * ny.m)); c.stroke(); });
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Tg); c.lineTo(Lg, Bg); c.moveTo(Lg, my); c.lineTo(Rg, my); c.stroke();
+  label(c, mn(fmt(ny.m, ny.d)), Lg - 6, Tg + 4, '#64748b', 11, 'right', 600); label(c, '0', Lg - 6, my + 4, '#64748b', 11, 'right', 600); label(c, '−' + fmt(ny.m, ny.d), Lg - 6, Bg + 2, '#64748b', 11, 'right', 600);
+  label(c, 'ε (V)', Lg + 6, Tg + 10, '#334155', 12); label(c, 'waktu (6 s terakhir) →', Rg, Bg - 4, '#334155', 11, 'right', 600);
+  c.strokeStyle = '#7c3aed'; c.lineWidth = 2.2; c.beginPath(); IN.hist.forEach((e, i) => { const x = Rg - (IN.hist.length - 1 - i) / 360 * (Rg - Lg); i ? c.lineTo(x, Y(e)) : c.moveTo(x, Y(e)); }); c.stroke();
+  $('ri-F').textContent = fmt(Phi * 1e3, 2) + ' mWb'; $('ri-e').textContent = mn(fmt(IN.e, 2)) + ' V'; $('ri-k').textContent = kut; $('ri-m').textContent = fmt(IN.pk, 2) + ' V';
+}
+
+/* ================= 4. GENERATOR AC ================= */
+const GN = { N: 100, B: 0.5, A: 200, f: 5, ph: 0, run: true };
+function gnRead() {
+  GN.N = +$('g-N').value; GN.B = +$('g-B').value; GN.A = +$('g-A').value; GN.f = +$('g-f').value;
+  $('og-N').textContent = GN.N; $('og-B').textContent = fmt(GN.B, 2) + ' T'; $('og-A').textContent = GN.A + ' cm²'; $('og-f').textContent = GN.f + ' Hz';
+}
+['g-N', 'g-B', 'g-A', 'g-f'].forEach((id) => $(id).addEventListener('input', gnRead));
+function gnPreset(N, B, A, f) { $('g-N').value = N; $('g-B').value = B; $('g-A').value = A; $('g-f').value = f; gnRead(); }
+function gnRun() { GN.run = !GN.run; $('gn-run').textContent = GN.run ? 'Jeda' : 'Lanjutkan'; }
+const fV = (x) => mn(fmt(x, Math.abs(x) < 10 ? 2 : Math.abs(x) < 100 ? 1 : 0)) + ' V';
+function drawGn(dt) {
+  if (GN.run) GN.ph = (GN.ph + 2 * Math.PI * GN.f * dt / 10) % (4 * Math.PI);
+  const w0 = 2 * Math.PI * GN.f, em = GN.N * GN.B * GN.A * 1e-4 * w0, e = em * Math.cos(GN.ph);
+  const { ctx, w, h } = hidpi($('cv-gn')); ctx.clearRect(0, 0, w, h);
+  const L = w > 520 ? w * 0.16 : 14, R = w - L, cx = w / 2, cy = h / 2 + 4, pw = 38, ph = 120;
+  ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.roundRect(L, cy - ph / 2, pw, ph, 6); ctx.fill(); label(ctx, 'U', L + pw / 2, cy + 6, '#fff', 18, 'center');
+  ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.roundRect(R - pw, cy - ph / 2, pw, ph, 6); ctx.fill(); label(ctx, 'S', R - pw / 2, cy + 6, '#fff', 18, 'center');
+  [-40, 0, 40].forEach((d) => arrow(ctx, L + pw + 6, cy + d, R - pw - 6, cy + d, 'rgba(124,58,237,.25)', 1.5, true));
+  const Wc = Math.min(90, (R - L) / 2 - pw - 16), hw = Wc * Math.cos(GN.ph), H = 44, x1 = cx - hw, x2 = cx + hw;
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy - H - 14); ctx.lineTo(cx, cy + H + 26); ctx.stroke();
+  ctx.strokeStyle = '#b45309'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x1, cy - H); ctx.lineTo(x2, cy - H); ctx.moveTo(x1, cy + H); ctx.lineTo(x2, cy + H); ctx.stroke();
+  ctx.lineWidth = 5; ctx.strokeStyle = '#ea580c'; ctx.beginPath(); ctx.moveTo(x1, cy - H); ctx.lineTo(x1, cy + H); ctx.stroke();
+  ctx.strokeStyle = '#78350f'; ctx.beginPath(); ctx.moveTo(x2, cy - H); ctx.lineTo(x2, cy + H); ctx.stroke();
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; [cy + H + 12, cy + H + 22].forEach((y) => { ctx.beginPath(); ctx.ellipse(cx, y, 10, 3.5, 0, 0, 7); ctx.stroke(); });
+  const lx = cx + 70, ly = h - 26, b = Math.abs(e) / Math.max(em, 1e-9);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx + 12, cy + H + 12); ctx.lineTo(lx, cy + H + 12); ctx.lineTo(lx, ly - 17); ctx.moveTo(cx + 12, cy + H + 22); ctx.lineTo(lx - 30, cy + H + 22); ctx.lineTo(lx - 30, ly); ctx.lineTo(lx - 17, ly); ctx.stroke();
+  const gr = ctx.createRadialGradient(lx, ly, 3, lx, ly, 17 + 30 * b); gr.addColorStop(0, 'rgba(253,224,71,' + (0.2 + 0.7 * b) + ')'); gr.addColorStop(1, 'rgba(253,224,71,0)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(lx, ly, 17 + 30 * b, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(lx, ly, 12, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(250,204,21,' + b + ')'; ctx.fill(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+  const deg = Math.round(((GN.ph * 180 / Math.PI) % 180 + 180) % 180), par = deg < 10 || deg > 170, tgk = Math.abs(deg - 90) < 10;
+  label(ctx, 'ε = ' + fV(e), 16, 28, '#0f2942', 18);
+  label(ctx, par ? 'Bidang kumparan ∥ medan: ε maksimum' : tgk ? 'Bidang kumparan ⊥ medan: ε = 0' : 'εₘ = NBAω = ' + fV(em), 16, 50, '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-gn-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const ny = nice(em * 1.1), Lg = 50, Tg = 14, Rg = G.w - 16, Bg = G.h - 22, my = (Tg + Bg) / 2, X = (p) => Lg + p / (4 * Math.PI) * (Rg - Lg), Y = (v) => my - v / ny.m * (Bg - Tg) / 2;
+  c.strokeStyle = '#e2e8f0'; c.lineWidth = 1; for (let k = 1; k <= 4; k++) { c.beginPath(); c.moveTo(X(k * Math.PI), Tg); c.lineTo(X(k * Math.PI), Bg); c.stroke(); }
+  ['0', '½T', 'T', '1½T', '2T'].forEach((t, k) => label(c, t, X(k * Math.PI), Bg + 14, '#64748b', 11, 'center', 600));
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Tg); c.lineTo(Lg, Bg); c.moveTo(Lg, my); c.lineTo(Rg, my); c.stroke();
+  label(c, fmt(ny.m, ny.d), Lg - 6, Tg + 4, '#64748b', 11, 'right', 600); label(c, '−' + fmt(ny.m, ny.d), Lg - 6, Bg + 2, '#64748b', 11, 'right', 600); label(c, '0', Lg - 6, my + 4, '#64748b', 11, 'right', 600);
+  c.setLineDash([5, 4]); c.strokeStyle = '#94a3b8'; c.lineWidth = 1.5; c.beginPath(); for (let p = 0; p <= 4 * Math.PI + 0.01; p += 0.05) { const y = Y(em * Math.sin(p)); p ? c.lineTo(X(p), y) : c.moveTo(X(p), y); } c.stroke(); c.setLineDash([]);
+  c.strokeStyle = '#7c3aed'; c.lineWidth = 2.5; c.beginPath(); for (let p = 0; p <= 4 * Math.PI + 0.01; p += 0.05) { const y = Y(em * Math.cos(p)); p ? c.lineTo(X(p), y) : c.moveTo(X(p), y); } c.stroke();
+  c.fillStyle = '#ea580c'; c.beginPath(); c.arc(X(GN.ph), Y(e), 6, 0, 7); c.fill();
+  label(c, 'ε', Lg + 6, Tg + 10, '#7c3aed', 12); label(c, 'Φ (putus-putus)', Lg + 22, Tg + 10, '#94a3b8', 11, 'left', 600);
+  $('rg-m').textContent = fV(em); $('rg-ef').textContent = fV(em / Math.SQRT2); $('rg-w').textContent = fmt(w0, 1) + ' rad/s'; $('rg-e').textContent = fV(e);
+}
+
+/* ================= Loop animasi ================= */
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
+  if (tab === 'medan') drawMg();
+  if (tab === 'lorentz') drawLz(dt);
+  if (tab === 'induksi') drawIn(dt);
+  if (tab === 'generator') drawGn(dt);
+  requestAnimationFrame(loop);
+}
+mgRead(); lzRead(); inRead(); gnRead(); requestAnimationFrame(loop);
+</script>
+<script>
+/* ================= Uji Pemahaman (soal berstimulus) ================= */
+const STIM = {
+  s1: { badge: 'Stimulus 1 · Medan Magnet', title: 'Kompas di Dekat Kabel',
+    text: 'Saat praktikum, sebuah kompas diletakkan 4 cm dari kabel lurus panjang yang dialiri arus searah 10 A. Jarum kompas menyimpang dari arah utara. Medan magnet Bumi di tempat itu sekitar 40 μT. Gunakan μ₀ = 4π × 10⁻⁷ T·m/A.',
+    html: '<svg viewBox="0 0 380 110"><line x1="120" y1="8" x2="120" y2="102" stroke="#334155" stroke-width="6"/><path d="M120 30 v-14" stroke="#ea580c" stroke-width="3"/><polygon points="120,10 114,20 126,20" fill="#ea580c"/><text x="132" y="22" font-size="12" font-weight="700" fill="#ea580c">I = 10 A</text><circle cx="250" cy="60" r="26" fill="#fff" stroke="#334155" stroke-width="2"/><polygon points="250,38 245,60 255,60" fill="#dc2626"/><polygon points="250,82 245,60 255,60" fill="#94a3b8"/><line x1="124" y1="60" x2="222" y2="60" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="2"/><text x="172" y="54" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">4 cm</text><text x="290" y="64" font-size="12" font-weight="700" fill="#334155">kompas</text></svg>' },
+  s2: { badge: 'Stimulus 2 · Gaya Lorentz', title: 'Proton dalam Spektrometer',
+    text: 'Dalam sebuah spektrometer, proton (m = 1,67 × 10⁻²⁷ kg, q = 1,6 × 10⁻¹⁹ C) masuk ke daerah bermedan magnet homogen 0,5 T dengan kelajuan 2 × 10⁶ m/s dan arah gerak tegak lurus medan. Proton kemudian bergerak setengah lingkaran sebelum keluar.',
+    html: '<svg viewBox="0 0 380 110"><rect x="140" y="6" width="230" height="98" fill="#f5f3ff" stroke="#c4b5fd"/><g fill="#a78bfa" font-size="13" text-anchor="middle"><text x="170" y="30">×</text><text x="220" y="30">×</text><text x="270" y="30">×</text><text x="320" y="30">×</text><text x="170" y="62">×</text><text x="270" y="62">×</text><text x="320" y="62">×</text><text x="170" y="94">×</text><text x="220" y="94">×</text><text x="270" y="94">×</text><text x="320" y="94">×</text></g><path d="M20 92 H140 A38 38 0 0 0 140 16 H20" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="80" cy="92" r="7" fill="#dc2626"/><text x="80" y="80" font-size="11" font-weight="700" fill="#dc2626" text-anchor="middle">proton →</text><text x="300" y="100" font-size="11" font-weight="700" fill="#7c3aed">B = 0,5 T</text></svg>' },
+  s3: { badge: 'Stimulus 3 · Induksi Elektromagnetik', title: 'Percobaan Faraday di Laboratorium',
+    text: 'Sebuah kumparan 200 lilitan dihubungkan dengan galvanometer; hambatan total rangkaian 30 Ω. Kutub utara magnet batang yang semula berada di dalam kumparan ditarik keluar sehingga fluks magnetik dalam kumparan berkurang dari 4 × 10⁻³ Wb menjadi 1 × 10⁻³ Wb dalam waktu 0,1 s.',
+    html: '<table><tr><th>Besaran</th><th>Nilai</th></tr><tr><td>Jumlah lilitan</td><td>200</td></tr><tr><td>Fluks awal → akhir</td><td>4 × 10⁻³ Wb → 1 × 10⁻³ Wb</td></tr><tr><td>Selang waktu</td><td>0,1 s</td></tr><tr><td>Hambatan total rangkaian</td><td>30 Ω</td></tr></table>' },
+  s4: { badge: 'Stimulus 4 · Generator', title: 'Generator PLTMH Desa',
+    text: 'Sebuah desa di daerah perbukitan memanfaatkan aliran sungai untuk memutar generator pembangkit listrik tenaga mikrohidro (PLTMH). Kumparan generator memiliki 100 lilitan dengan luas 200 cm², berada dalam medan magnet 0,5 T, dan berputar dengan kecepatan sudut 100 rad/s.',
+    html: '<table><tr><th>Besaran</th><th>Nilai</th></tr><tr><td>Jumlah lilitan N</td><td>100</td></tr><tr><td>Luas kumparan A</td><td>200 cm² = 0,02 m²</td></tr><tr><td>Kuat medan B</td><td>0,5 T</td></tr><tr><td>Kecepatan sudut ω</td><td>100 rad/s</td></tr></table>' }
+};
+const QUIZ = [
+  { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Kuat medan magnet yang ditimbulkan kabel di posisi kompas adalah …',
+    opts: ['5 × 10⁻⁷ T', '5 × 10⁻⁶ T', '5 × 10⁻⁵ T', '5 × 10⁻⁴ T'], ans: 2,
+    exp: 'B = μ₀I/(2πa) = 4π × 10⁻⁷ × 10 / (2π × 0,04) = 5 × 10⁻⁵ T = 50 μT.' },
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan berikut.',
+    items: [['Jika kompas digeser menjadi 8 cm dari kabel, medan magnet kabel di posisi kompas menjadi 25 μT.', true], ['Jika arah arus dibalik, arah medan magnet kabel di posisi kompas juga berbalik.', true], ['Kuat medan magnet kabel sebanding dengan jaraknya dari kabel.', false], ['Medan kabel di posisi kompas lebih besar daripada medan Bumi sehingga jarum menyimpang cukup besar.', true]],
+    exp: 'B ∝ 1/a, sehingga pada 8 cm B = 50/2 = 25 μT (bukan sebanding dengan jarak). Arah medan mengikuti kaidah tangan kanan dan berbalik jika arus dibalik. 50 μT > 40 μT, sehingga jarum kompas menunjuk arah resultan yang jauh dari utara.' },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Jari-jari lintasan proton di dalam medan magnet sekitar …',
+    opts: ['0,42 cm', '2,1 cm', '4,2 cm', '8,4 cm'], ans: 2,
+    exp: 'r = mv/(qB) = 1,67 × 10⁻²⁷ × 2 × 10⁶ / (1,6 × 10⁻¹⁹ × 0,5) ≈ 4,2 × 10⁻² m = 4,2 cm.' },
+  { s: 's2', lv: 'C4 · Menganalisis', type: 'bs', q: 'Analisislah gerak proton tersebut, lalu tentukan Benar atau Salah.',
+    items: [['Kelajuan proton tetap karena gaya Lorentz selalu tegak lurus kecepatannya.', true], ['Jika B dijadikan 1,0 T, jari-jari lintasannya menjadi 8,4 cm.', false], ['Elektron berkelajuan sama akan berbelok ke arah berlawanan dengan jari-jari jauh lebih kecil.', true], ['Besar gaya Lorentz pada proton adalah 1,6 × 10⁻¹³ N.', true]],
+    exp: 'Gaya tegak lurus kecepatan tidak melakukan usaha, sehingga kelajuan tetap. r ∝ 1/B, jadi B 2× membuat r = 2,1 cm. Elektron bermuatan negatif dan massanya ≈ 1/1.836 massa proton. F = qvB = 1,6 × 10⁻¹⁹ × 2 × 10⁶ × 0,5 = 1,6 × 10⁻¹³ N.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Besar GGL induksi rata-rata yang timbul pada kumparan adalah …',
+    opts: ['0,6 V', '2 V', '6 V', '60 V'], ans: 2,
+    exp: 'ε = N·|ΔΦ|/Δt = 200 × (4 × 10⁻³ − 1 × 10⁻³) / 0,1 = 200 × 3 × 10⁻³ / 0,1 = 6 V.' },
+  { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang percobaan tersebut.',
+    items: [['Jika magnet dibiarkan diam di dalam kumparan, jarum galvanometer menunjuk nol.', true], ['Saat magnet ditarik keluar, ujung kumparan yang dekat magnet menjadi kutub selatan sehingga menarik magnet.', true], ['Kuat arus induksi rata-rata yang mengalir adalah 0,2 A.', true], ['GGL induksi bergantung pada besar fluks, bukan pada laju perubahan fluks.', false]],
+    exp: 'Tanpa perubahan fluks tidak ada GGL. Menurut hukum Lenz, arus induksi menentang berkurangnya fluks, sehingga ujung kumparan menjadi kutub selatan yang menarik kutub utara magnet. I = ε/R = 6/30 = 0,2 A. GGL bergantung pada laju perubahan fluks (ΔΦ/Δt).' },
+  { s: 's3', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Siswa ingin simpangan jarum galvanometer lebih besar dengan magnet yang sama. Usulan yang paling tepat adalah …',
+    opts: ['Menggerakkan magnet lebih lambat agar fluks berubah lebih lama', 'Menambah jumlah lilitan dan menggerakkan magnet lebih cepat', 'Membiarkan magnet diam di tengah kumparan agar fluks maksimum', 'Mengganti kawat kumparan dengan kawat berhambatan lebih besar'], ans: 1,
+    exp: 'ε = N·ΔΦ/Δt. Menambah N dan memperkecil Δt (gerak lebih cepat) memperbesar GGL dan arus. Gerak lambat memperkecil GGL, magnet diam tidak menghasilkan GGL, dan hambatan besar memperkecil arus.' },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'GGL maksimum yang dihasilkan generator PLTMH tersebut adalah …',
+    opts: ['1 V', '10 V', '100 V', '1.000 V'], ans: 2,
+    exp: 'εₘ = NBAω = 100 × 0,5 × 0,02 × 100 = 100 V.' },
+  { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang generator tersebut.',
+    items: [['Frekuensi tegangan yang dihasilkan sekitar 15,9 Hz.', true], ['GGL bernilai maksimum ketika bidang kumparan sejajar dengan garis medan magnet.', true], ['Tegangan efektif generator sekitar 70,7 V.', true], ['Jika kecepatan putar dijadikan 2×, GGL maksimum tetap tetapi frekuensinya menjadi 2×.', false]],
+    exp: 'f = ω/2π = 100/6,28 ≈ 15,9 Hz. Saat bidang kumparan sejajar medan, fluks nol tetapi laju perubahannya terbesar, sehingga GGL maksimum. ε_ef = 100/√2 ≈ 70,7 V. ω 2× membuat εₘ dan f sama-sama 2×.' },
+  { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Pengelola PLTMH ingin GGL maksimum menjadi 200 V tanpa mengubah frekuensi listrik. Langkah yang paling tepat adalah …',
+    opts: ['Memutar kumparan dua kali lebih cepat', 'Menggandakan jumlah lilitan menjadi 200', 'Mengurangi luas kumparan menjadi setengahnya', 'Mengganti magnet dengan magnet yang lebih lemah'], ans: 1,
+    exp: 'Frekuensi hanya bergantung pada kecepatan putar, jadi ω harus tetap. GGL maksimum NBAω menjadi 2× jika N digandakan (atau B atau A digandakan). Memutar lebih cepat juga menaikkan frekuensi; dua pilihan lain justru menurunkan GGL.' }
+];
+let qi = 0; const ANS = QUIZ.map(() => null); const DONE = QUIZ.map(() => false); let showRecap = false;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function isRight(i) { const q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every((it, k) => a[k] === it[1]); }
+function renderQuiz() {
+  const root = $('quiz-root');
+  if (showRecap) return renderRecap(root);
+  const q = QUIZ[qi], s = STIM[q.s], done = DONE[qi];
+  let body = '';
+  if (q.type === 'pg') {
+    body = '<div class="opts">' + q.opts.map((o, k) => {
+      let cls = 'opt'; if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; } else if (ANS[qi] === k) cls += ' ok';
+      return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    const a = ANS[qi] || [];
+    body = '<table class="bs">' + q.items.map((it, k) => {
+      const btn = (val, txt) => { let c = 'tf'; if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; } else if (a[k] === val) c += ' sel'; return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>'; };
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + btn(true, 'Benar') + btn(false, 'Salah') + '</td></tr>';
+    }).join('') + '</table>';
+    if (!done) { const full = q.items.every((_, k) => typeof a[k] === 'boolean'); body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>'; }
+  }
+  const r = isRight(qi);
+  const fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+  const dots = QUIZ.map((_, k) => { const rr = isRight(k); return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+  root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' + s.html + '</div>' +
+    '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+    '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+    '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+    (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showRecap=true;renderQuiz()">Lihat Hasil</button>') + '</div></div></div></div>';
+}
+function pickPG(k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); }
+function pickBS(k, v) { const a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); }
+function checkBS() { DONE[qi] = true; renderQuiz(); }
+function goQ(k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); }
+function renderRecap(root) {
+  const score = QUIZ.reduce((n, _, k) => n + (isRight(k) ? 1 : 0), 0), nil = Math.round(score / QUIZ.length * 100);
+  const levels = {}; QUIZ.forEach((q, k) => { const L = q.lv.split(' · ')[0]; levels[L] = levels[L] || [0, 0]; levels[L][1]++; if (isRight(k)) levels[L][0]++; });
+  const pesan = nil >= 80 ? 'Hebat! Kamu sudah memahami medan magnet, gaya Lorentz, induksi elektromagnetik, dan generator.' : nil >= 60 ? 'Cukup baik. Ulangi lab pada soal yang belum tepat.' : 'Ayo pelajari lagi simulasi tiap subbab, lalu coba kembali.';
+  root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Kemagnetan &amp; Induksi Elektromagnetik</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+    '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map((L) => '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>').join('') + '</table>' +
+    '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+}
+function resetQuiz() { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); }
+renderQuiz();
+
+</script>
+</body>
+</html>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css">
+<script src="../../assets/lab3d-studio.js"></script>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css?v=3d4">
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/magnet.js?v=3d4"></script>

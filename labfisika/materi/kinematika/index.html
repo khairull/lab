@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Virtual Fisika XI — Kinematika (Mode TV Interaktif)</title>
+<meta name="theme-color" content="#0a1628">
+<style>
+  :root {
+    --sb: #0a1628; --sb2: #11223d; --sb-hover: #182f52; --sb-line: rgba(148,163,184,.16);
+    --bg: #edf3f9; --card: #fff; --alt: #f8fafc; --line: #dbe4ee;
+    --ink: #0f2942; --muted: #475569; --accent: #0284c7; --accent-soft: #e0f2fe;
+    --orange: #ea580c; --green: #059669; --red: #dc2626; --violet: #7c3aed;
+    --sb-w: 290px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-style: italic; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+
+  .app { display: flex; min-height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: var(--sb-w); flex-shrink: 0; background: var(--sb); color: #e2e8f0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .25s; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid var(--sb-line); }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#38bdf8); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { font-size: 1.05rem; margin: 0; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: #94a3b8; }
+  .close-mobile { display: none; margin-left: auto; background: none; border: 1px solid var(--sb-line); color: #e2e8f0; width: 40px; height: 40px; border-radius: 10px; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-title { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; padding: 12px 10px 6px; font-weight: 700; }
+  .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; padding: 10px; border-radius: 12px; min-height: 56px; margin-bottom: 4px; }
+  .nav-item:hover { background: var(--sb-hover); }
+  .nav-item.active { background: var(--sb2); border-color: rgba(56,189,248,.45); color: #fff; box-shadow: inset 3px 0 0 #38bdf8; }
+  .nav-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .nav-item.active .nav-num { background: #0284c7; }
+  .nav-text b { display: block; font-size: .92rem; }
+  .nav-text span { font-size: .74rem; color: #94a3b8; }
+  .sb-foot { padding: 12px; border-top: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.18); }
+  .tool { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.06); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+  .tool:hover { background: rgba(255,255,255,.12); }
+  .sb-note { font-size: .7rem; color: #64748b; text-align: center; }
+  .app.collapsed .sidebar { width: 84px; }
+  .app.collapsed .brand-text, .app.collapsed .nav-text, .app.collapsed .nav-title, .app.collapsed .tool span.t, .app.collapsed .sb-note { display: none; }
+  .app.collapsed .nav-item { justify-content: center; }
+
+  /* ---------- Workspace ---------- */
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 14px; align-items: flex-start; position: sticky; top: 0; z-index: 20; }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; flex-shrink: 0; }
+  .top-main { flex: 1; min-width: 0; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .title-row h2 { margin: 0; font-size: 1.35rem; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #075985; }
+  .tp { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .cp-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--alt); color: var(--ink); font-weight: 600; font-size: .85rem; }
+  .stage { padding: 20px 24px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,41,66,.05); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 1.02rem; }
+  .hint { font-size: .78rem; color: #0369a1; background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #f8fbff; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  .c-main { height: 340px; }
+  .c-graph { height: 190px; border-top: 1px solid var(--line); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--alt); }
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .ctrl label output { color: var(--accent); font-family: Consolas, monospace; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; background: #fff; }
+  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .r { background: var(--alt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .r span { display: block; font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .r b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .r.hl { background: #ecfeff; border-color: #a5f3fc; }
+  .formula { background: #0f2942; color: #fff; border-radius: 12px; padding: 12px 14px; font-family: 'Cambria Math', Georgia, serif; font-size: 1.1rem; line-height: 1.9; }
+  .formula small { display: block; font-family: 'Segoe UI', sans-serif; font-size: .75rem; color: #94a3b8; }
+  .concept p, .inq li { font-size: .95rem; line-height: 1.65; margin: 0 0 10px; color: #1e293b; }
+  .inq ol { margin: 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-right: 6px; text-transform: uppercase; }
+
+  /* ---------- CP modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,22,40,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-box h3 { margin: 0 0 6px; }
+  .modal-box h4 { margin: 16px 0 6px; font-size: .95rem; color: #075985; }
+  .modal-box li, .modal-box p { font-size: .93rem; line-height: 1.6; }
+
+  /* ---------- Kuis ---------- */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .stim { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; position: sticky; top: 92px; }
+  .stim-badge { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; }
+  .stim h3 { margin: 10px 0 8px; font-size: 1.1rem; }
+  .stim p { font-size: .93rem; line-height: 1.65; margin: 0 0 12px; }
+  .stim svg { width: 100%; height: auto; background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; }
+  .stim table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+  .stim th, .stim td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .stim th { background: #f1f5f9; }
+  .qcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin-bottom: 14px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: .98rem; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .k { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; font-weight: 800; flex-shrink: 0; }
+  .opt.ok { border-color: var(--green); background: #ecfdf5; }
+  .opt.ok .k { background: var(--green); color: #fff; }
+  .opt.no { border-color: var(--red); background: #fef2f2; }
+  .opt.no .k { background: var(--red); color: #fff; }
+  .bs { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .bs td { padding: 8px 10px; background: var(--alt); font-size: .95rem; line-height: 1.5; }
+  .bs td:first-child { border-radius: 12px 0 0 12px; }
+  .bs td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; width: 1%; }
+  .bs .tf { min-height: 44px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; margin-left: 4px; }
+  .bs .tf.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bs .tf.ok { background: var(--green); border-color: var(--green); color: #fff; }
+  .bs .tf.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: .93rem; line-height: 1.6; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .feedback.bad { background: #fff7ed; border: 1px solid #fed7aa; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; }
+  .dot.cur { border-color: var(--ink); }
+  .dot.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .dot.no { background: var(--red); color: #fff; border-color: var(--red); }
+  .recap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; }
+  .recap .big { font-size: 3.2rem; font-weight: 800; color: var(--accent); }
+  .recap table { margin: 16px auto 0; border-collapse: collapse; font-size: .92rem; }
+  .recap td, .recap th { border: 1px solid var(--line); padding: 8px 12px; }
+
+  /* ---------- Responsif ---------- */
+  @media (min-width: 1700px) { html { font-size: 18px; } .c-main { height: 430px; } .c-graph { height: 230px; } }
+  @media (max-width: 1120px) { .grid, .grid2, .quiz { grid-template-columns: 1fr; } .stim { position: static; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s; width: 290px !important; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+    .app.menu-open .sidebar { transform: none; }
+    .close-mobile, .menu-btn { display: inline-grid; place-items: center; }
+    #btn-collapse { display: none; }
+    .topbar { padding: 12px 14px; }
+    .stage { padding: 14px 12px 32px; }
+    .cp-btn span.t { display: none; }
+  }
+  @media (max-width: 480px) {
+    .title-row h2 { font-size: 1.1rem; }
+    .c-main { height: 260px; } .c-graph { height: 160px; }
+    .read { grid-template-columns: 1fr 1fr; }
+    .r b { font-size: 1rem; }
+    .toolbar .btn { flex: 1 1 auto; }
+  }
+  .scrim { display: none; }
+  @media (max-width: 900px) { .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 25; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 18c3-9 9-14 18-14"/><circle cx="21" cy="4" r="1.6" fill="#fff"/><path d="M3 21h18"/></svg></div>
+      <div class="brand-text"><h1>Lab Fisika XI</h1><p>Topik Kinematika · Fase F</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Gerak Lurus</div>
+      <button class="nav-item active" data-tab="glbb" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>GLB &amp; GLBB</b><span>Grafik x–t dan v–t</span></span></button>
+      <button class="nav-item" data-tab="vertikal" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Gerak Vertikal</b><span>Lempar atas &amp; jatuh bebas</span></span></button>
+      <div class="nav-title">Gerak Dua Dimensi</div>
+      <button class="nav-item" data-tab="parabola" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Gerak Parabola</b><span>Sudut elevasi &amp; jangkauan</span></span></button>
+      <button class="nav-item" data-tab="melingkar" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Gerak Melingkar</b><span>ω, v, dan percepatan sentripetal</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C2–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Fisika"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · Fisika SMA/MA</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title">1. Gerak Lurus Beraturan &amp; Berubah Beraturan</h2><span class="pill">Fisika SMA/MA Kelas XI · Fase F</span></div>
+        <div class="tp" id="top-tp"></div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. GLB & GLBB ================= -->
+      <section class="panel active" id="panel-glbb">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Lintasan Lurus &amp; Grafik Real-time</h3><span class="hint">Atur v₀ dan a, lalu tekan Jalankan</span></div>
+            <div class="canvas-wrap"><canvas id="cv-glbb" class="c-main"></canvas><canvas id="cv-glbb-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" id="glbb-play" onclick="glbbPlay()">▶ Jalankan</button>
+              <button class="btn" onclick="glbbPreset(10,0)">GLB (a = 0)</button>
+              <button class="btn" onclick="glbbPreset(0,2)">Mulai dari diam</button>
+              <button class="btn" onclick="glbbPreset(18,-3)">Mobil mengerem</button>
+              <button class="btn warn" onclick="glbbReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="g-v0">Kecepatan awal <span class="math">v₀</span> <output id="o-v0">10 m/s</output></label><input type="range" id="g-v0" min="0" max="20" step="1" value="10"></div>
+              <div class="ctrl"><label for="g-a">Percepatan <span class="math">a</span> <output id="o-a">0 m/s²</output></label><input type="range" id="g-a" min="-4" max="4" step="0.5" value="0"></div>
+              <div class="read">
+                <div class="r"><span>Waktu t</span><b id="r-t">0,0 s</b></div>
+                <div class="r"><span>Posisi x</span><b id="r-x">0,0 m</b></div>
+                <div class="r hl"><span>Kecepatan v</span><b id="r-v">10,0 m/s</b></div>
+                <div class="r"><span>Jenis gerak</span><b id="r-jenis" style="font-size:.95rem">GLB</b></div>
+              </div>
+              <div class="formula"><small>Persamaan GLBB (GLB jika a = 0)</small>v = v₀ + a·t<br>x = v₀·t + ½·a·t²<br>v² = v₀² + 2·a·x</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>GLB</b> adalah gerak pada lintasan lurus dengan kecepatan tetap (a = 0). Grafik x–t berupa garis lurus miring; kemiringannya sama dengan kecepatan.</p>
+            <p><b>GLBB</b> adalah gerak lurus dengan percepatan tetap. Grafik v–t berupa garis lurus; <b>kemiringannya = percepatan</b> dan <b>luas di bawah grafik = perpindahan</b>. Grafik x–t berbentuk parabola.</p>
+            <p>Bila a berlawanan arah dengan v (diperlambat), benda akhirnya berhenti pada t = v₀ / |a|.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Jalankan preset GLB. Bagaimana bentuk grafik x–t dan v–t?</li>
+            <li><span class="tag">Mempertanyakan</span>Apa yang berubah pada grafik v–t jika a diperbesar dari 1 menjadi 3 m/s²?</li>
+            <li><span class="tag">Memproses</span>Pada preset "Mobil mengerem", hitung jarak pengereman dengan v² = v₀² + 2ax, lalu bandingkan dengan simulasi.</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa grafik x–t melengkung ke bawah saat mobil diperlambat?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. VERTIKAL ================= -->
+      <section class="panel" id="panel-vertikal">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Lemparan Vertikal ke Atas</h3><span class="hint">Bandingkan gravitasi Bumi, Mars, dan Bulan</span></div>
+            <div class="canvas-wrap"><canvas id="cv-vert" class="c-main" style="height:460px"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" id="vert-play" onclick="vertPlay()">▶ Lempar</button>
+              <button class="btn" onclick="vertDrop()">Jatuh bebas dari 45 m</button>
+              <button class="btn warn" onclick="vertReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="v-v0">Kecepatan lempar <span class="math">v₀</span> <output id="o-vv0">20 m/s</output></label><input type="range" id="v-v0" min="5" max="30" step="1" value="20"></div>
+              <div class="ctrl"><label for="v-g">Lokasi (percepatan gravitasi)</label>
+                <select id="v-g"><option value="9.8">Bumi — g = 9,8 m/s²</option><option value="3.7">Mars — g = 3,7 m/s²</option><option value="1.6">Bulan — g = 1,6 m/s²</option></select></div>
+              <div class="read">
+                <div class="r"><span>Waktu t</span><b id="rv-t">0,0 s</b></div>
+                <div class="r"><span>Ketinggian h</span><b id="rv-h">0,0 m</b></div>
+                <div class="r hl"><span>Kecepatan v (↑ positif)</span><b id="rv-v">0,0 m/s</b></div>
+                <div class="r"><span>Keadaan</span><b id="rv-st" style="font-size:.95rem">Siap</b></div>
+                <div class="r"><span>h maks (teori)</span><b id="rv-hm">–</b></div>
+                <div class="r"><span>t ke puncak (teori)</span><b id="rv-tp">–</b></div>
+              </div>
+              <div class="formula"><small>Gerak vertikal (arah ke atas positif)</small>v = v₀ − g·t &nbsp;·&nbsp; h = v₀·t − ½·g·t²<br>t<sub>puncak</sub> = v₀ / g &nbsp;·&nbsp; h<sub>maks</sub> = v₀² / 2g</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Gerak vertikal adalah GLBB dengan percepatan tetap <b>a = −g</b> (berlawanan arah dengan sumbu ke atas). Di titik tertinggi <b>v = 0</b>, tetapi percepatannya tetap g.</p>
+            <p>Tanpa hambatan udara, waktu naik sama dengan waktu turun, dan benda kembali ke titik lempar dengan kelajuan yang sama dengan v₀. <b>Massa benda tidak memengaruhi</b> gerak jatuhnya.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Memprediksi</span>Jika v₀ dijadikan dua kali lipat, berapa kali tinggi maksimumnya? Uji dengan simulasi.</li>
+            <li><span class="tag">Membandingkan</span>Lempar dengan v₀ yang sama di Bumi dan di Bulan. Berapa perbandingan waktu di udaranya?</li>
+            <li><span class="tag">Mengevaluasi</span>Seorang teman berkata "di puncak, percepatan bola nol". Benarkah? Jelaskan.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. PARABOLA ================= -->
+      <section class="panel" id="panel-parabola">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Peluncur Proyektil</h3><span class="hint">Lintasan sebelumnya tetap tampil untuk dibandingkan</span></div>
+            <div class="canvas-wrap"><canvas id="cv-para" class="c-main" style="height:420px"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="paraFire()">▶ Luncurkan</button>
+              <button class="btn" onclick="paraPair()">Uji 30° vs 60°</button>
+              <button class="btn" onclick="paraSet(45)">Sudut 45°</button>
+              <button class="btn warn" onclick="paraClear()">↺ Hapus lintasan</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="p-th">Sudut elevasi <span class="math">θ</span> <output id="o-th">45°</output></label><input type="range" id="p-th" min="10" max="80" step="5" value="45"></div>
+              <div class="ctrl"><label for="p-v0">Kecepatan awal <span class="math">v₀</span> <output id="o-pv0">20 m/s</output></label><input type="range" id="p-v0" min="10" max="30" step="1" value="20"></div>
+              <div class="read">
+                <div class="r"><span>v₀ₓ = v₀ cos θ</span><b id="rp-vx">–</b></div>
+                <div class="r"><span>v₀ᵧ = v₀ sin θ</span><b id="rp-vy">–</b></div>
+                <div class="r hl"><span>Jangkauan R</span><b id="rp-R">–</b></div>
+                <div class="r"><span>Tinggi maks H</span><b id="rp-H">–</b></div>
+                <div class="r"><span>Waktu di udara</span><b id="rp-tf">–</b></div>
+                <div class="r"><span>Posisi (x, y)</span><b id="rp-xy" style="font-size:.95rem">–</b></div>
+              </div>
+              <div class="formula"><small>g = 10 m/s², tanpa hambatan udara</small>x = v₀ cos θ · t &nbsp;·&nbsp; y = v₀ sin θ · t − ½gt²<br>R = v₀² sin 2θ / g &nbsp;·&nbsp; H = v₀² sin² θ / 2g</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Gerak parabola adalah perpaduan dua gerak yang <b>saling bebas</b>: GLB pada sumbu x (tidak ada percepatan mendatar) dan GLBB (gerak vertikal) pada sumbu y dengan a = −g.</p>
+            <p>Jangkauan terjauh dicapai pada <b>θ = 45°</b>. Dua sudut yang jumlahnya 90° (misalnya 30° dan 60°) menghasilkan jangkauan sama, tetapi sudut yang lebih besar lebih tinggi dan lebih lama di udara.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Merencanakan</span>Rancang percobaan untuk mencari sudut dengan jangkauan terjauh: variabel apa yang dibuat tetap?</li>
+            <li><span class="tag">Memproses</span>Catat R untuk θ = 15°, 30°, 45°, 60°, 75°. Buat tabel dan temukan polanya.</li>
+            <li><span class="tag">Mengomunikasikan</span>Jelaskan kepada teman mengapa 30° dan 60° jatuh di titik yang sama.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. MELINGKAR ================= -->
+      <section class="panel" id="panel-melingkar">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Gerak Melingkar Beraturan</h3><span class="hint">Panah biru = v, panah oranye = a<sub>s</sub></span></div>
+            <div class="canvas-wrap"><canvas id="cv-ling" class="c-main" style="height:420px"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" id="ling-play" onclick="lingToggle()">⏸ Jeda</button>
+              <button class="btn warn" onclick="lingCut()">✂ Putuskan tali</button>
+              <button class="btn" onclick="lingReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="l-r">Jari-jari <span class="math">r</span> <output id="o-r">1,5 m</output></label><input type="range" id="l-r" min="0.5" max="3" step="0.1" value="1.5"></div>
+              <div class="ctrl"><label for="l-f">Frekuensi <span class="math">f</span> <output id="o-f">0,5 Hz</output></label><input type="range" id="l-f" min="0.1" max="1.5" step="0.1" value="0.5"></div>
+              <div class="read">
+                <div class="r"><span>Periode T = 1/f</span><b id="rl-T">–</b></div>
+                <div class="r"><span>Kecepatan sudut ω</span><b id="rl-w">–</b></div>
+                <div class="r hl"><span>Kelajuan linear v</span><b id="rl-v">–</b></div>
+                <div class="r hl"><span>Perc. sentripetal a<sub>s</sub></span><b id="rl-a">–</b></div>
+              </div>
+              <div class="formula"><small>Hubungan besaran gerak melingkar</small>ω = 2πf = 2π / T &nbsp;·&nbsp; v = ω·r<br>a<sub>s</sub> = v² / r = ω²·r</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Pada gerak melingkar beraturan (GMB), <b>kelajuan</b> tetap tetapi <b>arah kecepatan</b> selalu berubah, menyinggung lintasan. Karena itu selalu ada percepatan yang mengarah ke pusat, yaitu <b>percepatan sentripetal</b>.</p>
+            <p>Jika gaya ke pusat hilang (tali putus), benda bergerak lurus <b>searah garis singgung</b> pada saat itu, bukan terlempar menjauhi pusat.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Putuskan tali di beberapa posisi. Ke mana benda bergerak?</li>
+            <li><span class="tag">Memproses</span>Dengan f tetap, jadikan r dua kali lipat. Bagaimana perubahan v dan a<sub>s</sub>?</li>
+            <li><span class="tag">Menerapkan</span>Mengapa jalan di tikungan tajam memiliki rambu batas kecepatan?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. KUIS ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title" onclick="if(event.target===this)openCP(false)">
+  <div class="modal-box">
+    <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran</h3>
+    <p style="color:#475569;margin:0">Fisika SMA/MA · Fase F (Kelas XI) · Topik Kinematika</p>
+    <h4>Capaian Pembelajaran (elemen Pemahaman Fisika)</h4>
+    <p>Peserta didik mampu menerapkan konsep vektor kedudukan, kecepatan, dan percepatan untuk mendeskripsikan gerak benda pada lintasan lurus, gerak parabola, dan gerak melingkar.</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis grafik x–t dan v–t pada GLB dan GLBB untuk menentukan kecepatan, percepatan, dan perpindahan.</li>
+      <li>Menerapkan persamaan GLBB pada gerak vertikal ke atas dan jatuh bebas di lingkungan bergravitasi berbeda.</li>
+      <li>Menganalisis gerak parabola sebagai perpaduan GLB dan GLBB serta pengaruh sudut elevasi terhadap jangkauan.</li>
+      <li>Menjelaskan hubungan periode, frekuensi, kecepatan sudut, kelajuan linear, dan percepatan sentripetal pada gerak melingkar beraturan.</li>
+    </ol>
+    <h4>Keterampilan Proses yang Dilatih</h4>
+    <p>Mengamati · Mempertanyakan dan memprediksi · Merencanakan dan melakukan penyelidikan · Memproses dan menganalisis data · Mengevaluasi dan refleksi · Mengomunikasikan hasil.</p>
+    <h4>Profil Pelajar Pancasila</h4>
+    <p>Bernalar kritis (menganalisis data simulasi) dan mandiri (menyelidiki secara aktif).</p>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="openCP(false)">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= Utilitas ================= */
+const fmt = (n, d = 1) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
+const $ = (id) => document.getElementById(id);
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function hidpi(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 3) {
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, color = '#0f2942', size = 13, align = 'left', weight = 700) {
+  ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, x, y);
+}
+
+/* ================= Navigasi ================= */
+const META = {
+  glbb: ['1. Gerak Lurus Beraturan & Berubah Beraturan', 'Tujuan Pembelajaran: Menganalisis grafik x–t dan v–t pada GLB dan GLBB untuk menentukan kecepatan, percepatan, dan perpindahan.'],
+  vertikal: ['2. Gerak Vertikal ke Atas & Jatuh Bebas', 'Tujuan Pembelajaran: Menerapkan persamaan GLBB pada gerak vertikal di lingkungan dengan percepatan gravitasi berbeda.'],
+  parabola: ['3. Gerak Parabola', 'Tujuan Pembelajaran: Menganalisis gerak parabola sebagai perpaduan GLB dan GLBB serta pengaruh sudut elevasi terhadap jangkauan.'],
+  melingkar: ['4. Gerak Melingkar Beraturan', 'Tujuan Pembelajaran: Menjelaskan hubungan T, f, ω, v, dan percepatan sentripetal pada gerak melingkar beraturan.'],
+  kuis: ['5. Uji Pemahaman Kinematika', 'Asesmen formatif berbasis stimulus: baca stimulus dengan cermat, lalu jawab soal pada panel kanan.']
+};
+let tab = 'glbb';
+document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t));
+  $('top-title').textContent = META[t][0]; $('top-tp').textContent = META[t][1];
+  toggleMenu(false); window.scrollTo(0, 0);
+}
+function toggleMenu(open) { $('app').classList.toggle('menu-open', open); }
+function toggleCollapse() { const c = $('app').classList.toggle('collapsed'); $('collapse-ico').textContent = c ? '▶' : '◀'; }
+function toggleFullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.addEventListener('fullscreenchange', () => { $('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+function openCP(o) { $('cp-modal').classList.toggle('open', o); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openCP(false); toggleMenu(false); } });
+$('top-tp').textContent = META.glbb[1];
+
+/* ================= 1. GLB & GLBB ================= */
+const G = { v0: 10, a: 0, t: 0, run: false, hist: [], T: 10 };
+function glbbState(t) {
+  let v = G.v0 + G.a * t, x = G.v0 * t + 0.5 * G.a * t * t;
+  if (G.a < 0 && G.v0 > 0) { const ts = G.v0 / -G.a; if (t > ts) { v = 0; x = G.v0 * ts + 0.5 * G.a * ts * ts; } }
+  if (G.a < 0 && G.v0 === 0) { v = 0; x = 0; }
+  return { v, x };
+}
+function glbbRead() {
+  G.v0 = +$('g-v0').value; G.a = +$('g-a').value;
+  $('o-v0').textContent = G.v0 + ' m/s'; $('o-a').textContent = fmt(G.a, 1) + ' m/s²';
+}
+['g-v0', 'g-a'].forEach((id) => $(id).addEventListener('input', () => { glbbRead(); glbbReset(); }));
+function glbbPlay() { if (G.t >= G.T) glbbReset(); G.run = !G.run; $('glbb-play').textContent = G.run ? '⏸ Jeda' : '▶ Jalankan'; }
+function glbbReset() { G.t = 0; G.run = false; G.hist = []; $('glbb-play').textContent = '▶ Jalankan'; }
+function glbbPreset(v0, a) { $('g-v0').value = v0; $('g-a').value = a; glbbRead(); glbbReset(); glbbPlay(); }
+function drawGlbb() {
+  const { ctx, w, h } = hidpi($('cv-glbb'));
+  const s = glbbState(G.t);
+  // jangkauan sumbu: posisi maksimum dalam 10 s
+  let xmax = 10; for (let t = 0; t <= G.T; t += 0.25) xmax = Math.max(xmax, glbbState(t).x);
+  xmax = Math.ceil(xmax / 20) * 20;
+  ctx.clearRect(0, 0, w, h);
+  const L = 40, Rr = w - 30, roadY = h * 0.62, sc = (Rr - L) / xmax;
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, roadY, w, 46);
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.setLineDash([18, 14]); ctx.beginPath(); ctx.moveTo(0, roadY + 23); ctx.lineTo(w, roadY + 23); ctx.stroke(); ctx.setLineDash([]);
+  // penggaris
+  const step = xmax <= 60 ? 10 : xmax <= 150 ? 20 : 50;
+  for (let m = 0; m <= xmax; m += step) { const px = L + m * sc; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, roadY + 50); ctx.lineTo(px, roadY + 60); ctx.stroke(); label(ctx, m + ' m', px, roadY + 76, '#475569', 12, 'center', 600); }
+  // jejak titik tiap 1 s (ticker tape)
+  for (let t = 0; t <= Math.min(G.t, G.T); t += 1) { const px = L + glbbState(t).x * sc; ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(px, roadY - 6, 4, 0, 7); ctx.fill(); }
+  // mobil
+  const cx = L + s.x * sc;
+  ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.roundRect(cx - 34, roadY - 40, 68, 26, 7); ctx.fill();
+  ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.roundRect(cx - 18, roadY - 54, 36, 16, 6); ctx.fill();
+  ctx.fillStyle = '#0f172a'; [cx - 20, cx + 20].forEach((wx) => { ctx.beginPath(); ctx.arc(wx, roadY - 12, 8, 0, 7); ctx.fill(); });
+  if (Math.abs(s.v) > 0.05) arrow(ctx, cx, roadY - 70, cx + Math.sign(s.v) * Math.min(120, 10 + Math.abs(s.v) * 5), roadY - 70, '#0284c7');
+  label(ctx, 'v = ' + fmt(s.v) + ' m/s', cx, roadY - 82, '#0284c7', 13, 'center');
+  if (G.a !== 0 && !(G.a < 0 && s.v === 0)) arrow(ctx, cx, roadY - 104, cx + Math.sign(G.a) * (16 + Math.abs(G.a) * 14), roadY - 104, '#ea580c', 2.5);
+  if (G.a !== 0) label(ctx, 'a', cx + Math.sign(G.a) * (24 + Math.abs(G.a) * 14), roadY - 99, '#ea580c', 13, 'center');
+  label(ctx, 'Titik biru = posisi tiap 1 sekon', 14, 22, '#475569', 12, 'left', 600);
+  // grafik
+  const g = hidpi($('cv-glbb-g')); const c2 = g.ctx; c2.clearRect(0, 0, g.w, g.h);
+  const half = g.w / 2;
+  let vmax = 5; for (let t = 0; t <= G.T; t += 0.25) vmax = Math.max(vmax, Math.abs(glbbState(t).v));
+  const plots = [{ x0: 0, title: 'Grafik x – t', fn: (t) => glbbState(t).x, max: xmax, unit: 'x (m)', col: '#7c3aed' },
+                 { x0: half, title: 'Grafik v – t', fn: (t) => glbbState(t).v, max: Math.ceil(vmax / 5) * 5, unit: 'v (m/s)', col: '#0284c7' }];
+  plots.forEach((p) => {
+    const ox = p.x0 + 46, oy = g.h - 28, pw = half - 66, ph = g.h - 58;
+    c2.strokeStyle = '#cbd5e1'; c2.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) { const yy = oy - ph * i / 4; c2.beginPath(); c2.moveTo(ox, yy); c2.lineTo(ox + pw, yy); c2.stroke(); label(c2, String(Math.round(p.max * i / 4)), ox - 6, yy + 4, '#64748b', 11, 'right', 600); }
+    c2.strokeStyle = '#334155'; c2.lineWidth = 1.5; c2.beginPath(); c2.moveTo(ox, oy - ph); c2.lineTo(ox, oy); c2.lineTo(ox + pw, oy); c2.stroke();
+    for (let i = 0; i <= 10; i += 2) label(c2, String(i), ox + pw * i / 10, oy + 15, '#64748b', 11, 'center', 600);
+    label(c2, p.title, ox, 16, '#0f2942', 13); label(c2, p.unit, ox + 4, oy - ph - 4, p.col, 11); label(c2, 't (s)', ox + pw, oy - 6, '#64748b', 11, 'right', 600);
+    c2.strokeStyle = p.col; c2.lineWidth = 3; c2.beginPath();
+    for (let t = 0; t <= G.t; t += 0.05) { const X = ox + pw * t / G.T, Y = oy - ph * p.fn(t) / p.max; t === 0 ? c2.moveTo(X, Y) : c2.lineTo(X, Y); }
+    c2.stroke();
+  });
+  $('r-t').textContent = fmt(G.t) + ' s'; $('r-x').textContent = fmt(s.x) + ' m'; $('r-v').textContent = fmt(s.v) + ' m/s';
+  $('r-jenis').textContent = G.a === 0 ? 'GLB' : (G.a > 0 ? 'GLBB dipercepat' : (s.v === 0 ? 'Berhenti' : 'GLBB diperlambat'));
+}
+
+/* ================= 2. VERTIKAL ================= */
+const V = { v0: 20, g: 9.8, t: 0, run: false, mode: 'up', h0: 0, trail: [] };
+function vertRead() {
+  V.v0 = +$('v-v0').value; V.g = +$('v-g').value; $('o-vv0').textContent = V.v0 + ' m/s';
+}
+['v-v0', 'v-g'].forEach((id) => $(id).addEventListener('input', () => { vertRead(); vertReset(); }));
+function vertState(t) {
+  if (V.mode === 'up') { const tf = 2 * V.v0 / V.g; const tt = Math.min(t, tf); return { h: V.v0 * tt - 0.5 * V.g * tt * tt, v: t >= tf ? -V.v0 : V.v0 - V.g * tt, done: t >= tf, tf }; }
+  const tf = Math.sqrt(2 * V.h0 / V.g); const tt = Math.min(t, tf); return { h: V.h0 - 0.5 * V.g * tt * tt, v: -V.g * tt, done: t >= tf, tf };
+}
+function vertPlay() { V.mode = 'up'; V.t = 0; V.trail = []; V.run = true; }
+function vertDrop() { V.mode = 'drop'; V.h0 = 45; V.t = 0; V.trail = []; V.run = true; }
+function vertReset() { V.t = 0; V.run = false; V.trail = []; V.mode = 'up'; }
+function drawVert() {
+  const { ctx, w, h } = hidpi($('cv-vert')); ctx.clearRect(0, 0, w, h);
+  let s = vertState(V.t);
+  if (s.done && V.run) { V.t = s.tf; V.run = false; s = vertState(V.t); }
+  const hm = V.mode === 'up' ? V.v0 * V.v0 / (2 * V.g) : V.h0;
+  let top = 50; while (top < hm * 1.1) top = top < 100 ? top + 25 : top < 300 ? top + 50 : top + 100;
+  const gy = h - 40, sc = (h - 80) / top, bx = w * 0.42;
+  ctx.fillStyle = V.g > 9 ? '#86efac' : V.g > 3 ? '#fdba74' : '#cbd5e1'; ctx.fillRect(0, gy, w, 40);
+  const step = top / 5;
+  for (let m = 0; m <= top; m += step) { const y = gy - m * sc; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(w - 20, y); ctx.stroke(); label(ctx, Math.round(m) + ' m', 52, y + 4, '#64748b', 12, 'right', 600); }
+  if (V.mode === 'up') { const y = gy - hm * sc; ctx.strokeStyle = '#ea580c'; ctx.setLineDash([6, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(w - 20, y); ctx.stroke(); ctx.setLineDash([]); label(ctx, 'h maks = ' + fmt(hm) + ' m', w - 24, y - 6, '#ea580c', 12, 'right'); }
+  // jejak stroboskop
+  for (let t = 0; t <= V.t; t += 0.5) { const st = vertState(t); ctx.fillStyle = 'rgba(2,132,199,.28)'; ctx.beginPath(); ctx.arc(bx + (t * 6 % 1), gy - st.h * sc - 12, 10, 0, 7); ctx.fill(); }
+  const by = gy - s.h * sc - 12;
+  ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(bx, by, 12, 0, 7); ctx.fill();
+  if (Math.abs(s.v) > 0.1) arrow(ctx, bx + 34, by, bx + 34, by - Math.sign(s.v) * Math.min(110, 12 + Math.abs(s.v) * 3.5), '#0284c7');
+  label(ctx, 'v', bx + 44, by - Math.sign(s.v) * 30, '#0284c7', 14);
+  arrow(ctx, bx - 34, by, bx - 34, by + 18 + V.g * 3, '#ea580c', 2.5); label(ctx, 'g', bx - 50, by + 24, '#ea580c', 14);
+  label(ctx, ['Bumi', 'Mars', 'Bulan'][V.g > 9 ? 0 : V.g > 3 ? 1 : 2] + ' · g = ' + fmt(V.g) + ' m/s²', 70, 24, '#0f2942', 14);
+  label(ctx, 'Bayangan bola = posisi tiap 0,5 s', 70, 44, '#64748b', 12, 'left', 600);
+  $('rv-t').textContent = fmt(V.t) + ' s'; $('rv-h').textContent = fmt(Math.max(0, s.h)) + ' m'; $('rv-v').textContent = fmt(s.v) + ' m/s';
+  $('rv-st').textContent = !V.run && V.t === 0 ? 'Siap' : s.done ? 'Mendarat' : (V.mode === 'up' && s.v > 0 ? 'Naik' : Math.abs(s.v) < 0.25 && V.mode === 'up' ? 'Di puncak' : 'Turun');
+  $('rv-hm').textContent = V.mode === 'up' ? fmt(hm) + ' m' : '–';
+  $('rv-tp').textContent = V.mode === 'up' ? fmt(V.v0 / V.g, 2) + ' s' : '–';
+  if (s.done) V.run = false;
+}
+
+/* ================= 3. PARABOLA ================= */
+const P = { th: 45, v0: 20, g: 10, shots: [], t: 0, cur: null, queue: [] };
+const PCOL = ['#0284c7', '#ea580c', '#7c3aed', '#059669', '#db2777'];
+function paraRead() {
+  P.th = +$('p-th').value; P.v0 = +$('p-v0').value;
+  $('o-th').textContent = P.th + '°'; $('o-pv0').textContent = P.v0 + ' m/s';
+  const r = P.th * Math.PI / 180;
+  $('rp-vx').textContent = fmt(P.v0 * Math.cos(r)) + ' m/s'; $('rp-vy').textContent = fmt(P.v0 * Math.sin(r)) + ' m/s';
+}
+['p-th', 'p-v0'].forEach((id) => $(id).addEventListener('input', paraRead));
+function shotOf(th, v0) { const r = th * Math.PI / 180; return { th, v0, vx: v0 * Math.cos(r), vy: v0 * Math.sin(r), tf: 2 * v0 * Math.sin(r) / P.g, R: v0 * v0 * Math.sin(2 * r) / P.g, H: Math.pow(v0 * Math.sin(r), 2) / (2 * P.g), col: PCOL[P.shots.length % PCOL.length] }; }
+function paraFire() { if (P.cur) return; P.cur = shotOf(P.th, P.v0); P.t = 0; }
+function paraSet(th) { $('p-th').value = th; paraRead(); paraFire(); }
+function paraPair() { P.shots = []; $('p-th').value = 30; paraRead(); paraFire(); P.queue = [60]; }
+function paraClear() { P.shots = []; P.cur = null; P.queue = []; }
+function drawPara() {
+  const { ctx, w, h } = hidpi($('cv-para')); ctx.clearRect(0, 0, w, h);
+  const all = P.shots.concat(P.cur ? [P.cur] : []);
+  let Rm = 50, Hm = 25; all.forEach((s) => { Rm = Math.max(Rm, s.R); Hm = Math.max(Hm, s.H); });
+  Rm = Math.max(Rm, P.v0 * P.v0 / P.g);
+  const L = 56, B = h - 40, sc = Math.min((w - L - 30) / (Rm * 1.05), (B - 30) / (Hm * 1.15));
+  ctx.fillStyle = '#bbf7d0'; ctx.fillRect(0, B, w, 40);
+  const step = Rm > 60 ? 20 : 10;
+  for (let m = 0; m <= Rm * 1.05; m += step) { const x = L + m * sc; ctx.strokeStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(x, B); ctx.lineTo(x, 20); ctx.stroke(); label(ctx, m + ' m', x, B + 18, '#475569', 11, 'center', 600); }
+  for (let m = 0; m <= Hm * 1.15; m += 10) { const y = B - m * sc; label(ctx, m + ' m', L - 8, y + 4, '#64748b', 11, 'right', 600); }
+  // peluncur
+  ctx.save(); ctx.translate(L, B); ctx.rotate(-P.th * Math.PI / 180); ctx.fillStyle = '#334155'; ctx.fillRect(0, -7, 42, 14); ctx.restore();
+  ctx.fillStyle = '#0f2942'; ctx.beginPath(); ctx.arc(L, B, 12, Math.PI, 0); ctx.fill();
+  all.forEach((s) => {
+    const tEnd = s === P.cur ? P.t : s.tf;
+    ctx.strokeStyle = s.col; ctx.lineWidth = 3; ctx.setLineDash(s === P.cur ? [] : [7, 5]); ctx.beginPath();
+    for (let t = 0; t <= tEnd + 1e-9; t += s.tf / 120) { const X = L + s.vx * t * sc, Y = B - (s.vy * t - 0.5 * P.g * t * t) * sc; t === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y); }
+    ctx.stroke(); ctx.setLineDash([]);
+    if (s !== P.cur) { label(ctx, s.th + '° → R = ' + fmt(s.R) + ' m', L + s.R * sc, B - 8, s.col, 12, 'center'); }
+  });
+  if (P.cur) {
+    const s = P.cur, t = P.t, X = L + s.vx * t * sc, y = s.vy * t - 0.5 * P.g * t * t, Y = B - y * sc;
+    ctx.fillStyle = s.col; ctx.beginPath(); ctx.arc(X, Y, 9, 0, 7); ctx.fill();
+    arrow(ctx, X, Y, X + s.vx * 2.4, Y, '#0284c7', 2.5);
+    const vy = s.vy - P.g * t; if (Math.abs(vy) > 0.3) arrow(ctx, X, Y, X, Y - vy * 2.4, '#ea580c', 2.5);
+    $('rp-xy').textContent = '(' + fmt(s.vx * t) + '; ' + fmt(Math.max(0, y)) + ') m';
+  }
+  const ref = P.cur || P.shots[P.shots.length - 1];
+  if (ref) { $('rp-R').textContent = fmt(ref.R) + ' m'; $('rp-H').textContent = fmt(ref.H) + ' m'; $('rp-tf').textContent = fmt(ref.tf, 2) + ' s'; }
+  label(ctx, 'Panah biru: vₓ (tetap) · Panah oranye: vᵧ (berubah)', L, 20, '#475569', 12, 'left', 600);
+}
+function stepPara(dt) {
+  if (!P.cur) return;
+  P.t += dt;
+  if (P.t >= P.cur.tf) { P.t = P.cur.tf; P.shots.push(P.cur); P.cur = null; if (P.shots.length > 5) P.shots.shift();
+    if (P.queue.length) { const th = P.queue.shift(); $('p-th').value = th; paraRead(); paraFire(); } }
+}
+
+/* ================= 4. MELINGKAR ================= */
+const C = { r: 1.5, f: 0.5, ang: 0, run: true, cut: null };
+function lingRead() {
+  C.r = +$('l-r').value; C.f = +$('l-f').value;
+  $('o-r').textContent = fmt(C.r) + ' m'; $('o-f').textContent = fmt(C.f) + ' Hz';
+  const w = 2 * Math.PI * C.f, v = w * C.r;
+  $('rl-T').textContent = fmt(1 / C.f, 2) + ' s'; $('rl-w').textContent = fmt(w, 2) + ' rad/s';
+  $('rl-v').textContent = fmt(v, 2) + ' m/s'; $('rl-a').textContent = fmt(v * v / C.r, 2) + ' m/s²';
+}
+['l-r', 'l-f'].forEach((id) => $(id).addEventListener('input', () => { lingRead(); C.cut = null; }));
+function lingToggle() { C.run = !C.run; $('ling-play').textContent = C.run ? '⏸ Jeda' : '▶ Putar'; }
+function lingCut() { if (C.cut) return; C.cut = { ang: C.ang, d: 0 }; C.run = true; $('ling-play').textContent = '⏸ Jeda'; }
+function lingReset() { C.cut = null; C.ang = 0; C.run = true; $('ling-play').textContent = '⏸ Jeda'; }
+function drawLing() {
+  const { ctx, w, h } = hidpi($('cv-ling')); ctx.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h / 2, sc = Math.min(w, h) * 0.38 / 3, R = C.r * sc;
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#0f2942'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 7); ctx.fill(); label(ctx, 'pusat', cx + 10, cy + 18, '#475569', 12, 'left', 600);
+  const wv = 2 * Math.PI * C.f, v = wv * C.r;
+  let px, py;
+  if (!C.cut) {
+    px = cx + R * Math.cos(C.ang); py = cy - R * Math.sin(C.ang);
+    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+    const tx = -Math.sin(C.ang), ty = -Math.cos(C.ang), vl = Math.min(130, 30 + v * 12);
+    arrow(ctx, px, py, px + tx * vl, py + ty * vl, '#0284c7'); label(ctx, 'v', px + tx * (vl + 14), py + ty * (vl + 14), '#0284c7', 15, 'center');
+    const al = Math.min(R - 14, 20 + (v * v / C.r) * 4);
+    arrow(ctx, px, py, px + (cx - px) / R * al, py + (cy - py) / R * al, '#ea580c', 3);
+  } else {
+    const a0 = C.cut.ang, x0 = cx + R * Math.cos(a0), y0 = cy - R * Math.sin(a0);
+    const tx = -Math.sin(a0), ty = -Math.cos(a0);
+    px = x0 + tx * C.cut.d * sc; py = y0 + ty * C.cut.d * sc;
+    ctx.strokeStyle = '#0284c7'; ctx.setLineDash([5, 5]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(px, py); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx, 'Tali putus: benda bergerak lurus searah garis singgung', 16, 24, '#b45309', 13);
+    if (px < -40 || px > w + 40 || py < -40 || py > h + 40) C.cut = null;
+  }
+  ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(px, py, 13, 0, 7); ctx.fill();
+}
+
+/* ================= Loop animasi ================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tab === 'glbb') { if (G.run) { G.t += dt; if (G.t >= G.T) { G.t = G.T; G.run = false; $('glbb-play').textContent = '▶ Ulangi'; } } drawGlbb(); }
+  if (tab === 'vertikal') { if (V.run) V.t += dt; drawVert(); }
+  if (tab === 'parabola') { stepPara(dt); drawPara(); }
+  if (tab === 'melingkar') { if (C.run) { if (C.cut) C.cut.d += 2 * Math.PI * C.f * C.r * dt; else C.ang += 2 * Math.PI * C.f * dt; } drawLing(); }
+  requestAnimationFrame(loop);
+}
+glbbRead(); vertRead(); paraRead(); lingRead(); requestAnimationFrame(loop);
+</script>
+<script>
+/* ================= 5. Uji Pemahaman (soal berstimulus) ================= */
+const STIM = {
+  s1: { badge: 'Stimulus 1 · Gerak Lurus', title: 'Data Speedometer Ojek Daring',
+    text: 'Seorang pengemudi ojek daring berangkat dari keadaan diam di jalan lurus. Penumpangnya mencatat angka pada speedometer setiap 2 sekon dan mengubahnya ke satuan m/s seperti pada tabel berikut.',
+    html: '<table><tr><th>t (s)</th><td>0</td><td>2</td><td>4</td><td>6</td><td>8</td><td>10</td></tr><tr><th>v (m/s)</th><td>0</td><td>4</td><td>8</td><td>12</td><td>12</td><td>12</td></tr></table>' },
+  s2: { badge: 'Stimulus 2 · Gerak Vertikal', title: 'Buah Kelapa Jatuh dan Misi ke Bulan',
+    text: 'Sebuah kelapa terlepas dari tangkainya pada ketinggian 20 m di atas tanah. Dalam diskusi kelas, siswa membayangkan percobaan yang sama dilakukan astronaut di Bulan (g = 1,6 m/s²). Hambatan udara diabaikan dan g Bumi = 10 m/s².',
+    html: '<svg viewBox="0 0 380 190"><rect x="0" y="168" width="380" height="22" fill="#86efac"/><path d="M80 168 C 84 110 92 60 104 22" stroke="#92400e" stroke-width="9" fill="none"/><path d="M104 22 q -40 -6 -60 14 M104 22 q 40 -8 62 10 M104 22 q -16 -16 -44 -14 M104 22 q 22 -14 48 -14" stroke="#15803d" stroke-width="5" fill="none"/><circle cx="114" cy="34" r="9" fill="#a16207"/><line x1="114" y1="48" x2="114" y2="160" stroke="#ea580c" stroke-width="2" stroke-dasharray="5 4"/><polygon points="114,166 108,154 120,154" fill="#ea580c"/><line x1="160" y1="34" x2="160" y2="168" stroke="#0f2942" stroke-width="2"/><text x="168" y="106" font-size="14" font-weight="700" fill="#0f2942">h = 20 m</text><circle cx="300" cy="70" r="40" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/><circle cx="288" cy="60" r="7" fill="#cbd5e1"/><circle cx="312" cy="84" r="9" fill="#cbd5e1"/><text x="300" y="134" font-size="13" font-weight="700" fill="#475569" text-anchor="middle">Bulan: g = 1,6 m/s²</text></svg>' },
+  s3: { badge: 'Stimulus 3 · Gerak Parabola', title: 'Latihan Tendangan Bola di Lapangan Sekolah',
+    text: 'Dua siswa menendang bola dari titik yang sama dengan kelajuan awal sama, v₀ = 20 m/s. Siswa A menendang dengan sudut elevasi 30°, sedangkan siswa B dengan sudut 60°. Gunakan g = 10 m/s², sin 30° = 0,5, sin 60° = cos 30° ≈ 0,87; hambatan udara diabaikan.',
+    html: '<svg viewBox="0 0 380 190"><rect x="0" y="160" width="380" height="30" fill="#bbf7d0"/><path d="M30 160 Q 180 10 330 160" fill="none" stroke="#ea580c" stroke-width="3" stroke-dasharray="7 5"/><path d="M30 160 Q 180 84 330 160" fill="none" stroke="#0284c7" stroke-width="3"/><circle cx="30" cy="160" r="7" fill="#0f2942"/><circle cx="330" cy="160" r="6" fill="#0f2942"/><text x="190" y="40" font-size="13" font-weight="700" fill="#ea580c">B (60°)</text><text x="190" y="112" font-size="13" font-weight="700" fill="#0284c7">A (30°)</text><text x="180" y="182" font-size="13" font-weight="700" fill="#0f2942" text-anchor="middle">R = ?</text></svg>' },
+  s4: { badge: 'Stimulus 4 · Gerak Melingkar', title: 'Bianglala di Pasar Malam',
+    text: 'Sebuah bianglala berjari-jari 10 m berputar beraturan dan menyelesaikan satu putaran penuh dalam 40 s. Seorang pengunjung duduk di salah satu kabin di tepi roda. Gunakan π = 3,14.',
+    html: '<svg viewBox="0 0 380 190"><rect x="0" y="176" width="380" height="14" fill="#cbd5e1"/><circle cx="190" cy="92" r="78" fill="none" stroke="#0f2942" stroke-width="4"/><g stroke="#94a3b8" stroke-width="2"><line x1="190" y1="14" x2="190" y2="170"/><line x1="112" y1="92" x2="268" y2="92"/><line x1="135" y1="37" x2="245" y2="147"/><line x1="245" y1="37" x2="135" y2="147"/></g><line x1="190" y1="92" x2="150" y2="176" stroke="#334155" stroke-width="5"/><line x1="190" y1="92" x2="230" y2="176" stroke="#334155" stroke-width="5"/><g fill="#0284c7"><rect x="181" y="6" width="18" height="14" rx="3"/><rect x="260" y="85" width="18" height="14" rx="3"/><rect x="102" y="85" width="18" height="14" rx="3"/><rect x="181" y="164" width="18" height="14" rx="3"/></g><text x="205" y="60" font-size="14" font-weight="700" fill="#ea580c">r = 10 m</text><text x="300" y="30" font-size="13" font-weight="700" fill="#0f2942">T = 40 s</text></svg>' }
+};
+const QUIZ = [
+  { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Berdasarkan data pada tabel, besar percepatan ojek selama selang waktu 0–6 s adalah …',
+    opts: ['1 m/s²', '2 m/s²', '3 m/s²', '4 m/s²'], ans: 1,
+    exp: 'Kecepatan naik 4 m/s setiap 2 s, jadi a = Δv/Δt = (12 − 0)/(6 − 0) = 2 m/s². Selang ini termasuk GLBB dipercepat.' },
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan berikut berdasarkan data tabel.',
+    items: [['Pada selang 6–10 s, ojek bergerak lurus beraturan (GLB).', true], ['Jarak yang ditempuh ojek selama 0–6 s adalah 36 m.', true], ['Jarak total yang ditempuh ojek selama 0–10 s adalah 72 m.', false], ['Pada t = 8 s, percepatan ojek sama dengan pada t = 2 s.', false]],
+    exp: 'Pada 6–10 s kecepatan tetap 12 m/s → GLB (a = 0), sehingga percepatan pada t = 8 s (0) berbeda dengan t = 2 s (2 m/s²). Jarak 0–6 s = luas segitiga = ½ × 6 × 12 = 36 m. Jarak 6–10 s = 12 × 4 = 48 m, sehingga total = 36 + 48 = 84 m, bukan 72 m.' },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Waktu yang diperlukan kelapa untuk mencapai tanah di Bumi adalah …',
+    opts: ['1 s', '2 s', '4 s', '√2 s'], ans: 1,
+    exp: 'Jatuh bebas: h = ½gt² → 20 = ½ × 10 × t² → t² = 4 → t = 2 s.' },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Kelajuan kelapa sesaat sebelum menyentuh tanah di Bumi adalah …',
+    opts: ['10 m/s', '14 m/s', '20 m/s', '40 m/s'], ans: 2,
+    exp: 'v = g·t = 10 × 2 = 20 m/s, atau v = √(2gh) = √(2 × 10 × 20) = √400 = 20 m/s.' },
+  { s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Siswa membuat beberapa dugaan jika percobaan dilakukan di Bulan dari ketinggian yang sama. Tentukan Benar atau Salah.',
+    items: [['Waktu jatuh kelapa di Bulan lebih lama daripada di Bumi.', true], ['Kelajuan kelapa saat menyentuh permukaan Bulan sama dengan di Bumi karena tingginya sama.', false], ['Kelapa yang massanya dua kali lipat akan jatuh dua kali lebih cepat.', false], ['Waktu jatuh di Bulan adalah 5 s.', true]],
+    exp: 'Di Bulan t = √(2h/g) = √(40/1,6) = √25 = 5 s, lebih lama dari 2 s di Bumi. Kelajuan akhir v = √(2gh) = √(2 × 1,6 × 20) = 8 m/s, lebih kecil dari 20 m/s. Tanpa hambatan udara, massa tidak memengaruhi gerak jatuh bebas.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Jarak mendatar terjauh (jangkauan) bola yang ditendang siswa A adalah …',
+    opts: ['20,0 m', '30,0 m', '34,8 m', '40,0 m'], ans: 2,
+    exp: 'R = v₀² sin 2θ / g = 20² × sin 60° / 10 = 400 × 0,87 / 10 = 34,8 m.' },
+  { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Bandingkan gerak bola A dan B. Tentukan Benar atau Salah setiap pernyataan.',
+    items: [['Bola A dan bola B jatuh pada jarak mendatar yang sama.', true], ['Bola B mencapai titik tertinggi yang lebih tinggi daripada bola A.', true], ['Bola B berada di udara lebih singkat daripada bola A.', false], ['Di titik tertinggi, kecepatan bola A sama dengan nol.', false]],
+    exp: 'sin 2(30°) = sin 2(60°) = sin 60°, sehingga R sama. H dan waktu di udara sebanding dengan sin θ, jadi bola B (60°) lebih tinggi dan lebih lama di udara. Di titik tertinggi hanya vᵧ = 0; vₓ = v₀ cos θ tetap ada, sehingga kecepatan bola tidak nol.' },
+  { s: 's3', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Pelatih ingin bola menempuh jarak mendatar sejauh mungkin dengan kelajuan awal yang sama. Saran yang paling tepat adalah …',
+    opts: ['Menendang dengan sudut 30° karena bola lebih cepat sampai', 'Menendang dengan sudut 45° karena nilai sin 2θ maksimum', 'Menendang dengan sudut 60° karena bola lebih tinggi', 'Menendang dengan sudut 90° agar bola paling lama di udara'], ans: 1,
+    exp: 'R = v₀² sin 2θ / g bernilai maksimum ketika sin 2θ = 1, yaitu 2θ = 90° atau θ = 45°. Pada 90° bola justru kembali ke titik awal (R = 0).' },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Kelajuan linear pengunjung yang duduk di kabin bianglala adalah …',
+    opts: ['0,79 m/s', '1,57 m/s', '3,14 m/s', '6,28 m/s'], ans: 1,
+    exp: 'v = 2πr / T = 2 × 3,14 × 10 / 40 = 62,8 / 40 = 1,57 m/s.' },
+  { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang gerak pengunjung di kabin bianglala.',
+    items: [['Kecepatan pengunjung tetap karena kelajuannya tidak berubah.', false], ['Percepatan sentripetal pengunjung sekitar 0,25 m/s² dan selalu mengarah ke pusat roda.', true], ['Jika bianglala berputar dua kali lebih cepat (T = 20 s), percepatan sentripetalnya menjadi dua kali semula.', false], ['Frekuensi putaran bianglala adalah 0,025 Hz.', true]],
+    exp: 'Kelajuan tetap tetapi arah kecepatan terus berubah, jadi kecepatan (vektor) tidak tetap. aₛ = v²/r = 1,57²/10 ≈ 0,25 m/s² ke arah pusat. Jika T menjadi setengahnya, v menjadi 2 kali sehingga aₛ = v²/r menjadi 4 kali. f = 1/T = 1/40 = 0,025 Hz.' }
+];
+let qi = 0; const ANS = QUIZ.map(() => null); const DONE = QUIZ.map(() => false); let showRecap = false;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function isRight(i) { const q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every((it, k) => a[k] === it[1]); }
+function renderQuiz() {
+  const root = $('quiz-root');
+  if (showRecap) return renderRecap(root);
+  const q = QUIZ[qi], s = STIM[q.s], done = DONE[qi];
+  let body = '';
+  if (q.type === 'pg') {
+    body = '<div class="opts">' + q.opts.map((o, k) => {
+      let cls = 'opt'; if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; } else if (ANS[qi] === k) cls += ' ok';
+      return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    const a = ANS[qi] || [];
+    body = '<table class="bs">' + q.items.map((it, k) => {
+      const btn = (val, txt) => { let c = 'tf'; if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; } else if (a[k] === val) c += ' sel'; return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>'; };
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + btn(true, 'Benar') + btn(false, 'Salah') + '</td></tr>';
+    }).join('') + '</table>';
+    if (!done) { const full = q.items.every((_, k) => typeof a[k] === 'boolean'); body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>'; }
+  }
+  const r = isRight(qi);
+  const fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+  const dots = QUIZ.map((_, k) => { const rr = isRight(k); return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+  root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' + s.html + '</div>' +
+    '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+    '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+    '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+    (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showRecap=true;renderQuiz()">Lihat Hasil</button>') + '</div></div></div></div>';
+}
+function pickPG(k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); }
+function pickBS(k, v) { const a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); }
+function checkBS() { DONE[qi] = true; renderQuiz(); }
+function goQ(k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); }
+function renderRecap(root) {
+  const score = QUIZ.reduce((n, _, k) => n + (isRight(k) ? 1 : 0), 0), nil = Math.round(score / QUIZ.length * 100);
+  const levels = {}; QUIZ.forEach((q, k) => { const L = q.lv.split(' · ')[0]; levels[L] = levels[L] || [0, 0]; levels[L][1]++; if (isRight(k)) levels[L][0]++; });
+  const pesan = nil >= 80 ? 'Sangat baik! Pemahaman kinematikamu sudah kuat.' : nil >= 60 ? 'Cukup baik. Ulangi lab pada soal yang belum tepat.' : 'Ayo pelajari lagi simulasi tiap subbab, lalu coba kembali.';
+  root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Kinematika</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+    '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map((L) => '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>').join('') + '</table>' +
+    '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+}
+function resetQuiz() { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); }
+renderQuiz();
+</script>
+</body>
+</html>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css">
+<script src="../../assets/lab3d-studio.js"></script>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css?v=3d4">
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/kinematika.js?v=3d4"></script>

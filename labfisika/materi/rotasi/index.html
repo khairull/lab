@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Virtual Fisika XI — Dinamika Rotasi &amp; Kesetimbangan (Mode TV Interaktif)</title>
+<meta name="theme-color" content="#0a1628">
+<style>
+  :root {
+    --sb: #0a1628; --sb2: #11223d; --sb-hover: #182f52; --sb-line: rgba(148,163,184,.16);
+    --bg: #edf3f9; --card: #fff; --alt: #f8fafc; --line: #dbe4ee;
+    --ink: #0f2942; --muted: #475569; --accent: #0284c7; --accent-soft: #e0f2fe;
+    --orange: #ea580c; --green: #059669; --red: #dc2626; --violet: #7c3aed;
+    --sb-w: 290px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-style: italic; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+
+  .app { display: flex; min-height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: var(--sb-w); flex-shrink: 0; background: var(--sb); color: #e2e8f0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .25s; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid var(--sb-line); }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#38bdf8); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { font-size: 1.05rem; margin: 0; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: #94a3b8; }
+  .close-mobile { display: none; margin-left: auto; background: none; border: 1px solid var(--sb-line); color: #e2e8f0; width: 40px; height: 40px; border-radius: 10px; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-title { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; padding: 12px 10px 6px; font-weight: 700; }
+  .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; padding: 10px; border-radius: 12px; min-height: 56px; margin-bottom: 4px; }
+  .nav-item:hover { background: var(--sb-hover); }
+  .nav-item.active { background: var(--sb2); border-color: rgba(56,189,248,.45); color: #fff; box-shadow: inset 3px 0 0 #38bdf8; }
+  .nav-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .nav-item.active .nav-num { background: #0284c7; }
+  .nav-text b { display: block; font-size: .92rem; }
+  .nav-text span { font-size: .74rem; color: #94a3b8; }
+  .sb-foot { padding: 12px; border-top: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.18); }
+  .tool { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.06); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+  .tool:hover { background: rgba(255,255,255,.12); }
+  .sb-note { font-size: .7rem; color: #64748b; text-align: center; }
+  .app.collapsed .sidebar { width: 84px; }
+  .app.collapsed .brand-text, .app.collapsed .nav-text, .app.collapsed .nav-title, .app.collapsed .tool span.t, .app.collapsed .sb-note { display: none; }
+  .app.collapsed .nav-item { justify-content: center; }
+
+  /* ---------- Workspace ---------- */
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 14px; align-items: flex-start; position: sticky; top: 0; z-index: 20; }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; flex-shrink: 0; }
+  .top-main { flex: 1; min-width: 0; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .title-row h2 { margin: 0; font-size: 1.35rem; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #075985; }
+  .tp { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .cp-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--alt); color: var(--ink); font-weight: 600; font-size: .85rem; }
+  .stage { padding: 20px 24px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,41,66,.05); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 1.02rem; }
+  .hint { font-size: .78rem; color: #0369a1; background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #f8fbff; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  .c-main { height: 340px; }
+  .c-graph { height: 190px; border-top: 1px solid var(--line); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--alt); }
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .ctrl label output { color: var(--accent); font-family: Consolas, monospace; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; background: #fff; }
+  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .r { background: var(--alt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .r span { display: block; font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .r b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .r.hl { background: #ecfeff; border-color: #a5f3fc; }
+  .formula { background: #0f2942; color: #fff; border-radius: 12px; padding: 12px 14px; font-family: 'Cambria Math', Georgia, serif; font-size: 1.1rem; line-height: 1.9; }
+  .formula small { display: block; font-family: 'Segoe UI', sans-serif; font-size: .75rem; color: #94a3b8; }
+  .concept p, .inq li { font-size: .95rem; line-height: 1.65; margin: 0 0 10px; color: #1e293b; }
+  .inq ol { margin: 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-right: 6px; text-transform: uppercase; }
+
+  /* ---------- CP modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,22,40,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-box h3 { margin: 0 0 6px; }
+  .modal-box h4 { margin: 16px 0 6px; font-size: .95rem; color: #075985; }
+  .modal-box li, .modal-box p { font-size: .93rem; line-height: 1.6; }
+
+  /* ---------- Kuis ---------- */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .stim { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; position: sticky; top: 92px; }
+  .stim-badge { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; }
+  .stim h3 { margin: 10px 0 8px; font-size: 1.1rem; }
+  .stim p { font-size: .93rem; line-height: 1.65; margin: 0 0 12px; }
+  .stim svg { width: 100%; height: auto; background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; }
+  .stim table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+  .stim th, .stim td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .stim th { background: #f1f5f9; }
+  .qcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin-bottom: 14px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: .98rem; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .k { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; font-weight: 800; flex-shrink: 0; }
+  .opt.ok { border-color: var(--green); background: #ecfdf5; }
+  .opt.ok .k { background: var(--green); color: #fff; }
+  .opt.no { border-color: var(--red); background: #fef2f2; }
+  .opt.no .k { background: var(--red); color: #fff; }
+  .bs { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .bs td { padding: 8px 10px; background: var(--alt); font-size: .95rem; line-height: 1.5; }
+  .bs td:first-child { border-radius: 12px 0 0 12px; }
+  .bs td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; width: 1%; }
+  .bs .tf { min-height: 44px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; margin-left: 4px; }
+  .bs .tf.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bs .tf.ok { background: var(--green); border-color: var(--green); color: #fff; }
+  .bs .tf.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: .93rem; line-height: 1.6; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .feedback.bad { background: #fff7ed; border: 1px solid #fed7aa; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; }
+  .dot.cur { border-color: var(--ink); }
+  .dot.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .dot.no { background: var(--red); color: #fff; border-color: var(--red); }
+  .recap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; }
+  .recap .big { font-size: 3.2rem; font-weight: 800; color: var(--accent); }
+  .recap table { margin: 16px auto 0; border-collapse: collapse; font-size: .92rem; }
+  .recap td, .recap th { border: 1px solid var(--line); padding: 8px 12px; }
+
+  /* ---------- Responsif ---------- */
+  @media (min-width: 1700px) { html { font-size: 18px; } .c-main { height: 430px; } .c-graph { height: 230px; } }
+  @media (max-width: 1120px) { .grid, .grid2, .quiz { grid-template-columns: 1fr; } .stim { position: static; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s; width: 290px !important; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+    .app.menu-open .sidebar { transform: none; }
+    .close-mobile, .menu-btn { display: inline-grid; place-items: center; }
+    #btn-collapse { display: none; }
+    .topbar { padding: 12px 14px; }
+    .stage { padding: 14px 12px 32px; }
+    .cp-btn span.t { display: none; }
+  }
+  @media (max-width: 480px) {
+    .title-row h2 { font-size: 1.1rem; }
+    .c-main { height: 260px; } .c-graph { height: 160px; }
+    .read { grid-template-columns: 1fr 1fr; }
+    .r b { font-size: 1rem; }
+    .toolbar .btn { flex: 1 1 auto; }
+  }
+  .scrim { display: none; }
+  @media (max-width: 900px) { .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 25; } }
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div class="brand-text"><h1>Lab Fisika XI</h1><p>Dinamika Rotasi &amp; Kesetimbangan · Fase F</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Dinamika Rotasi</div>
+      <button class="nav-item active" data-tab="torsi" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Momen Gaya (Torsi)</b><span>Kunci roda &amp; baut</span></span></button>
+      <button class="nav-item" data-tab="gelinding" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Momen Inersia</b><span>Lomba menggelinding</span></span></button>
+      <div class="nav-title">Kesetimbangan</div>
+      <button class="nav-item" data-tab="setimbang" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Kesetimbangan</b><span>Jungkat-jungkit</span></span></button>
+      <button class="nav-item" data-tab="titikberat" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Titik Berat</b><span>Bangun gabungan</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Fisika"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · Fisika SMA/MA</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title"></h2><span class="pill">Fisika SMA/MA Kelas XI · Fase F</span></div>
+        <div class="tp" id="top-tp"></div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. TORSI ================= -->
+      <section class="panel active" id="panel-torsi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Membuka Baut dengan Kunci Roda</h3><span class="hint">Baut macet baru berputar bila τ ≥ 40 N·m</span></div>
+            <div class="canvas-wrap"><canvas id="cv-tq" class="c-main"></canvas><canvas id="cv-tq-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="tqPlay()">▶ Putar kunci</button>
+              <button class="btn" onclick="tqPreset(100,0.3,90)">Tegak lurus</button>
+              <button class="btn" onclick="tqPreset(100,0.3,30)">Miring 30°</button>
+              <button class="btn" onclick="tqPreset(100,0.5,90)">Gagang panjang</button>
+              <button class="btn warn" onclick="tqReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="t-F">Gaya <span class="math">F</span> <output id="o-tF">100 N</output></label><input type="range" id="t-F" min="0" max="200" step="10" value="100"></div>
+              <div class="ctrl"><label for="t-r">Panjang gagang <span class="math">r</span> <output id="o-tr">0,30 m</output></label><input type="range" id="t-r" min="0.1" max="0.5" step="0.05" value="0.3"></div>
+              <div class="ctrl"><label for="t-th">Sudut gaya terhadap gagang <span class="math">θ</span> <output id="o-tth">90°</output></label><input type="range" id="t-th" min="0" max="180" step="15" value="90"></div>
+              <div class="read">
+                <div class="r"><span>Lengan momen d = r sin θ</span><b id="rt-d">–</b></div>
+                <div class="r hl"><span>Torsi τ = r F sin θ</span><b id="rt-tau">–</b></div>
+                <div class="r"><span>Torsi minimum baut</span><b>40 N·m</b></div>
+                <div class="r"><span>Status</span><b id="rt-st">–</b></div>
+              </div>
+              <div class="formula"><small>Torsi berlawanan arah jarum jam bernilai positif</small>τ = r × F = r F sin θ<br>τ = F · d &nbsp;(d = lengan momen)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Momen gaya (torsi)</b> adalah ukuran kemampuan gaya memutar benda terhadap poros: τ = r F sin θ (satuan N·m). Yang menentukan adalah <b>lengan momen</b> d, yaitu jarak tegak lurus dari poros ke garis kerja gaya.</p>
+            <p>Torsi terbesar dicapai saat gaya tegak lurus gagang (θ = 90°). Gaya yang sejajar gagang (θ = 0° atau 180°) garis kerjanya melalui poros sehingga torsinya nol.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Dengan F = 100 N dan r = 0,3 m, ubah θ dari 0° ke 180°. Kapan torsi maksimum? Kapan nol?</li>
+            <li><span class="tag">Memprediksi</span>Gaya Anda hanya 100 N dan sudutnya 30°. Berapa panjang gagang minimum agar baut terbuka? Uji prediksimu.</li>
+            <li><span class="tag">Memproses</span>Catat τ untuk r = 0,1; 0,2; …; 0,5 m (F dan θ tetap). Bagaimana hubungan τ dengan r?</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa montir sering memasang pipa pada gagang kunci roda? Jelaskan dengan konsep lengan momen.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. MENGGELINDING ================= -->
+      <section class="panel" id="panel-gelinding">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Lomba Menggelinding di Bidang Miring</h3><span class="hint">Semua benda dilepas bersamaan dari keadaan diam</span></div>
+            <div class="canvas-wrap"><canvas id="cv-gl" class="c-main"></canvas><canvas id="cv-gl-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="glPlay()">▶ Lepaskan</button>
+              <button class="btn" onclick="glPreset(20,1.2)">α 20°, h 1,2 m</button>
+              <button class="btn" onclick="glPreset(35,2)">Lebih curam</button>
+              <button class="btn warn" onclick="glReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="g-a">Sudut kemiringan <span class="math">α</span> <output id="o-ga">20°</output></label><input type="range" id="g-a" min="10" max="40" step="5" value="20"></div>
+              <div class="ctrl"><label for="g-h">Tinggi bidang <span class="math">h</span> <output id="o-gh">1,2 m</output></label><input type="range" id="g-h" min="0.4" max="2" step="0.2" value="1.2"></div>
+              <div class="read" id="gl-read"></div>
+              <div class="formula"><small>Menggelinding tanpa slip, I = k m R²</small>a = g sin α / (1 + k)<br>v = √(2gh / (1 + k))</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Momen inersia</b> I = Σ m r² menyatakan kelembaman benda untuk berotasi. Makin jauh massa dari poros, makin besar I. Cincin (I = mR²) lebih besar daripada silinder pejal (½mR²) dan bola pejal (⅖mR²).</p>
+            <p>Benda menggelinding membagi energi potensialnya menjadi E<sub>k</sub> translasi ½mv² dan E<sub>k</sub> rotasi ½Iω². Makin besar I, makin besar bagian rotasinya, sehingga gerak translasinya makin lambat. Massa dan jari-jari tidak berpengaruh!</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Memprediksi</span>Sebelum menekan Lepaskan, tuliskan urutan benda yang menurutmu tiba lebih dulu.</li>
+            <li><span class="tag">Mengamati</span>Bandingkan urutan sampai di dasar dengan prediksimu. Benda mana yang paling lambat?</li>
+            <li><span class="tag">Memproses</span>Hitung v silinder pejal untuk h = 1,2 m dengan rumus energi, lalu bandingkan dengan pembacaan.</li>
+            <li><span class="tag">Mengevaluasi</span>Apakah urutan berubah jika sudut atau tinggi diubah? Jelaskan mengapa.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. KESETIMBANGAN ================= -->
+      <section class="panel" id="panel-setimbang">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Jungkat-Jungkit</h3><span class="hint">Papan 4 m, massa papan diabaikan, g = 10 m/s²</span></div>
+            <div class="canvas-wrap"><canvas id="cv-sb" class="c-main" style="height:400px"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="sbSolve()">Cari posisi seimbang anak 2</button>
+              <button class="btn" onclick="sbPreset(40,1.5,30,2)">40 kg vs 30 kg</button>
+              <button class="btn" onclick="sbPreset(60,0.5,20,1.5)">Ayah &amp; anak</button>
+              <button class="btn warn" onclick="sbPreset(40,1.5,30,1.5)">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="s-m1">Massa anak 1 (kiri) <span class="math">m₁</span> <output id="o-sm1">40 kg</output></label><input type="range" id="s-m1" min="10" max="70" step="5" value="40"></div>
+              <div class="ctrl"><label for="s-d1">Jarak anak 1 ke tumpuan <span class="math">d₁</span> <output id="o-sd1">1,50 m</output></label><input type="range" id="s-d1" min="0.25" max="2" step="0.05" value="1.5"></div>
+              <div class="ctrl"><label for="s-m2">Massa anak 2 (kanan) <span class="math">m₂</span> <output id="o-sm2">30 kg</output></label><input type="range" id="s-m2" min="10" max="70" step="5" value="30"></div>
+              <div class="ctrl"><label for="s-d2">Jarak anak 2 ke tumpuan <span class="math">d₂</span> <output id="o-sd2">1,50 m</output></label><input type="range" id="s-d2" min="0.25" max="2" step="0.05" value="1.5"></div>
+              <div class="read">
+                <div class="r"><span>τ₁ = m₁ g d₁ (berlawanan jarum jam)</span><b id="rs-t1">–</b></div>
+                <div class="r"><span>τ₂ = m₂ g d₂ (searah jarum jam)</span><b id="rs-t2">–</b></div>
+                <div class="r hl"><span>Στ terhadap tumpuan</span><b id="rs-st">–</b></div>
+                <div class="r"><span>Gaya normal tumpuan N</span><b id="rs-N">–</b></div>
+                <div class="r"><span>Keadaan</span><b id="rs-k">–</b></div>
+              </div>
+              <div class="formula"><small>Syarat kesetimbangan benda tegar</small>ΣF = 0 &nbsp;dan&nbsp; Στ = 0<br>m₁ g d₁ = m₂ g d₂</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Benda tegar berada dalam <b>kesetimbangan</b> bila resultan gaya dan resultan torsinya nol: ΣF = 0 (tidak bertranslasi) dan Στ = 0 (tidak berotasi).</p>
+            <p>Pada jungkat-jungkit, anak yang lebih berat harus duduk lebih dekat ke tumpuan. Gaya normal tumpuan menyeimbangkan seluruh berat: N = (m₁ + m₂) g.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Atur 40 kg pada 1,5 m dan 30 kg pada 1,5 m. Ke mana papan miring? Bandingkan τ₁ dan τ₂.</li>
+            <li><span class="tag">Memprediksi</span>Hitung d₂ agar seimbang, lalu uji dengan menggeser penggaris d₂.</li>
+            <li><span class="tag">Memproses</span>Buat tabel m₂ dan d₂ seimbang untuk m₁d₁ = 60 kg·m. Bentuk hubungan apa yang kamu temukan?</li>
+            <li><span class="tag">Mengomunikasikan</span>Jelaskan kepada temanmu cara seorang ayah dan anak kecil bermain jungkat-jungkit dengan seimbang.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. TITIK BERAT ================= -->
+      <section class="panel" id="panel-titikberat">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Titik Berat Bangun Gabungan (Bentuk L)</h3><span class="hint">Satuan dalam cm, karton homogen</span></div>
+            <div class="canvas-wrap"><canvas id="cv-tb" class="c-main" style="height:420px"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="tbHang(1)">Gantung di P₁</button>
+              <button class="btn" onclick="tbHang(2)">Gantung di P₂</button>
+              <button class="btn" onclick="tbHang(3)">Gantung di P₃</button>
+              <button class="btn warn" onclick="tbHang(0)">↺ Tampilan datar</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="b-wa">Lebar alas A <output id="o-bwa">6 cm</output></label><input type="range" id="b-wa" min="2" max="10" step="1" value="6"></div>
+              <div class="ctrl"><label for="b-ha">Tinggi alas A <output id="o-bha">2 cm</output></label><input type="range" id="b-ha" min="1" max="4" step="1" value="2"></div>
+              <div class="ctrl"><label for="b-wb">Lebar tiang B <output id="o-bwb">2 cm</output></label><input type="range" id="b-wb" min="1" max="4" step="1" value="2"></div>
+              <div class="ctrl"><label for="b-hb">Tinggi tiang B <output id="o-bhb">4 cm</output></label><input type="range" id="b-hb" min="1" max="8" step="1" value="4"></div>
+              <div class="read">
+                <div class="r"><span>A₁ ; (x₁, y₁)</span><b id="rb-1">–</b></div>
+                <div class="r"><span>A₂ ; (x₂, y₂)</span><b id="rb-2">–</b></div>
+                <div class="r hl"><span>Titik berat (x̄, ȳ)</span><b id="rb-c">–</b></div>
+                <div class="r"><span>Letak titik berat</span><b id="rb-in">–</b></div>
+              </div>
+              <div class="formula"><small>Bidang homogen: bobot = luas</small>x̄ = (A₁x₁ + A₂x₂) / (A₁ + A₂)<br>ȳ = (A₁y₁ + A₂y₂) / (A₁ + A₂)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Titik berat</b> adalah titik tangkap resultan gaya berat seluruh bagian benda. Untuk bangun gabungan yang homogen, titik berat dihitung sebagai rata-rata letak titik berat tiap bagian dengan bobot luasnya.</p>
+            <p>Benda yang digantung bebas selalu berhenti dengan titik beratnya <b>tepat di bawah titik gantung</b>, karena hanya di posisi itu torsi gaya berat terhadap titik gantung bernilai nol. Titik berat bisa berada di luar bahan benda!</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Memproses</span>Untuk ukuran awal (A = 6 × 2, B = 2 × 4), hitung x̄ dan ȳ, lalu cocokkan dengan pembacaan.</li>
+            <li><span class="tag">Mengamati</span>Gantung bangun di P₁, P₂, dan P₃. Apa yang selalu sama dari ketiga posisi akhirnya?</li>
+            <li><span class="tag">Merencanakan</span>Rancang cara menemukan titik berat karton tak beraturan di kelas hanya dengan benang dan beban.</li>
+            <li><span class="tag">Mengevaluasi</span>Ubah ukuran hingga titik berat berada di luar bahan. Apa artinya bagi tempat menopang benda?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title" onclick="if(event.target===this)openCP(false)">
+  <div class="modal-box">
+    <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran</h3>
+    <p style="color:#475569;margin:0">Fisika SMA/MA · Fase F (Kelas XI) · Topik Dinamika Rotasi &amp; Kesetimbangan</p>
+    <h4>Capaian Pembelajaran (elemen Pemahaman Fisika)</h4>
+    <p>Peserta didik mampu menerapkan konsep dan prinsip dinamika rotasi dan kesetimbangan benda tegar, meliputi momen gaya, momen inersia, kesetimbangan, dan titik berat, untuk menyelesaikan masalah dalam kehidupan sehari-hari dan teknologi.</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis pengaruh besar gaya, panjang lengan, dan sudut gaya terhadap momen gaya (torsi).</li>
+      <li>Menjelaskan pengaruh momen inersia terhadap gerak menggelinding dan pembagian energi kinetik translasi–rotasi.</li>
+      <li>Menerapkan syarat kesetimbangan benda tegar (ΣF = 0 dan Στ = 0) pada sistem sehari-hari.</li>
+      <li>Menentukan titik berat bangun gabungan dan menjelaskan posisi benda yang digantung bebas.</li>
+    </ol>
+    <h4>Keterampilan Proses yang Dilatih</h4>
+    <p>Mengamati · Mempertanyakan dan memprediksi · Merencanakan dan melakukan penyelidikan · Memproses dan menganalisis data · Mengevaluasi dan refleksi · Mengomunikasikan hasil.</p>
+    <h4>Profil Pelajar Pancasila</h4>
+    <p>Bernalar kritis (menguji prediksi dengan data simulasi), kreatif (merancang cara mencari titik berat), dan bergotong royong (berdiskusi menyusun penjelasan).</p>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="openCP(false)">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= Utilitas ================= */
+const fmt = (n, d = 1) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
+const $ = (id) => document.getElementById(id);
+const g = 10;
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function hidpi(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 3, dash) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.setLineDash(dash ? [6, 4] : []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, color = '#0f2942', size = 13, align = 'left', weight = 700) {
+  ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, x, y);
+}
+function axes(ctx, L, T, R, B, xlab, ylab, xmax, ymax, xstep, ystep) {
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += xstep) { const x = L + v / xmax * (R - L); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), x, B + 14, '#64748b', 11, 'center', 600); }
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) { const y = B - v / ymax * (B - T); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), L - 6, y + 4, '#64748b', 11, 'right', 600); }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+  label(ctx, xlab, R, B - 6, '#334155', 12, 'right'); label(ctx, ylab, L + 6, T + 10, '#334155', 12, 'left');
+}
+const niceStep = (max) => max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
+
+
+
+/* ================= Navigasi ================= */
+const META = {
+  torsi: ['1. Momen Gaya (Torsi)', 'Tujuan Pembelajaran: Menganalisis pengaruh besar gaya, panjang lengan, dan sudut gaya terhadap momen gaya (torsi).'],
+  gelinding: ['2. Momen Inersia & Gerak Menggelinding', 'Tujuan Pembelajaran: Menjelaskan pengaruh momen inersia terhadap gerak menggelinding dan pembagian energi kinetik translasi–rotasi.'],
+  setimbang: ['3. Kesetimbangan Benda Tegar', 'Tujuan Pembelajaran: Menerapkan syarat kesetimbangan benda tegar (ΣF = 0 dan Στ = 0) pada sistem sehari-hari.'],
+  titikberat: ['4. Titik Berat', 'Tujuan Pembelajaran: Menentukan titik berat bangun gabungan dan menjelaskan posisi benda yang digantung bebas.'],
+  kuis: ['5. Uji Pemahaman Dinamika Rotasi & Kesetimbangan', 'Asesmen formatif berbasis stimulus: baca stimulus dengan cermat, lalu jawab soal pada panel kanan.']
+};
+
+let tab = 'torsi';
+document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t));
+  $('top-title').textContent = META[t][0]; $('top-tp').textContent = META[t][1];
+  toggleMenu(false); window.scrollTo(0, 0);
+}
+function toggleMenu(open) { $('app').classList.toggle('menu-open', open); }
+function toggleCollapse() { const c = $('app').classList.toggle('collapsed'); $('collapse-ico').textContent = c ? '▶' : '◀'; }
+function toggleFullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.addEventListener('fullscreenchange', () => { $('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+function openCP(o) { $('cp-modal').classList.toggle('open', o); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openCP(false); toggleMenu(false); } });
+$('top-tp').textContent = META.torsi[1];
+
+function drawBox(ctx, x, y, w, h, fill, txt) {
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(15,41,66,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (txt) label(ctx, txt, x + w / 2, y + h / 2 + 5, '#fff', 14, 'center');
+}
+
+function bars(ctx, x, B, items, max, H, bw = 34) {
+  items.forEach((it, i) => {
+    const X = x + i * (bw + 16), h = Math.max(0, Math.min(1, it.v / max)) * H;
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(X, B - H, bw, H);
+    ctx.fillStyle = it.c; ctx.fillRect(X, B - h, bw, h);
+    label(ctx, it.n, X + bw / 2, B + 16, '#334155', 12, 'center');
+    label(ctx, fmt(it.v, 0), X + bw / 2, B - h - 6, it.c, 11, 'center');
+  });
+}
+
+
+$('top-title').textContent = META.torsi[0];
+
+
+const RAD = Math.PI / 180;
+
+/* ================= 1. TORSI ================= */
+const TQ = { F: 100, r: 0.3, th: 90, phi: 0, turn: false, need: 40, msg: '', msgT: 0 };
+function tqRead() {
+  TQ.F = +$('t-F').value; TQ.r = +$('t-r').value; TQ.th = +$('t-th').value;
+  $('o-tF').textContent = TQ.F + ' N'; $('o-tr').textContent = fmt(TQ.r, 2) + ' m'; $('o-tth').textContent = TQ.th + '°';
+}
+['t-F', 't-r', 't-th'].forEach((id) => $(id).addEventListener('input', () => { tqRead(); tqReset(); }));
+const tqTau = () => { const v = TQ.r * TQ.F * Math.sin(TQ.th * RAD); return Math.abs(v) < 1e-9 ? 0 : v; };
+function tqPlay() {
+  TQ.phi = 0;
+  if (tqTau() >= TQ.need - 1e-9) { TQ.turn = true; TQ.msg = ''; TQ.msgT = 0; }
+  else { TQ.turn = false; TQ.msg = 'Torsi belum cukup: baut tidak berputar'; TQ.msgT = 3; }
+}
+function tqReset() { TQ.phi = 0; TQ.turn = false; TQ.msg = ''; TQ.msgT = 0; }
+function tqPreset(F, r, th) { $('t-F').value = F; $('t-r').value = r; $('t-th').value = th; tqRead(); tqPlay(); }
+function stepTq(dt) {
+  if (TQ.msgT > 0) { TQ.msgT -= dt; if (TQ.msgT <= 0) TQ.msg = ''; }
+  if (!TQ.turn) return;
+  TQ.phi += 0.9 * dt;
+  if (TQ.phi >= Math.PI / 6) { TQ.phi = Math.PI / 6; TQ.turn = false; TQ.msg = 'Baut berhasil diputar!'; TQ.msgT = 3; }
+}
+function drawTq() {
+  const { ctx, w, h } = hidpi($('cv-tq')); ctx.clearRect(0, 0, w, h);
+  const px = Math.max(80, w * 0.24), py = h * 0.62, sc = Math.min(w - px - 120, 560, (py - 30) * 2) / 0.5, L = TQ.r * sc;
+  const phi = TQ.phi, ex = px + L * Math.cos(phi), ey = py - L * Math.sin(phi);
+  ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(px, py, 46, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(px, py); ctx.rotate(-phi);
+  ctx.fillStyle = '#94a3b8'; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; ctx.lineTo(17 * Math.cos(a), 17 * Math.sin(a)); } ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ex, ey); ctx.stroke(); ctx.lineCap = 'butt';
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(px, py, 22, 0, 7); ctx.stroke();
+  ctx.fillStyle = '#0f2942'; ctx.beginPath(); ctx.arc(px, py, 4, 0, 7); ctx.fill();
+  label(ctx, 'poros', px, py + 66, '#475569', 12, 'center', 600);
+  label(ctx, 'r = ' + fmt(TQ.r, 2) + ' m', (px + ex) / 2 + 18 * Math.sin(phi), (py + ey) / 2 + 30 * Math.cos(phi), '#334155', 13, 'center');
+  const tau = tqTau();
+  if (TQ.F > 0) {
+    const fa = phi + TQ.th * RAD, fx = Math.cos(fa), fy = -Math.sin(fa), len = 24 + TQ.F * 0.55;
+    ctx.strokeStyle = '#fdba74'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(ex - fx * 600, ey - fy * 600); ctx.lineTo(ex + fx * 600, ey + fy * 600); ctx.stroke(); ctx.setLineDash([]);
+    const t = (px - ex) * fx + (py - ey) * fy, qx = ex + t * fx, qy = ey + t * fy;
+    if (Math.hypot(qx - px, qy - py) > 4) {
+      ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(qx, qy); ctx.stroke(); ctx.setLineDash([]);
+      const mx = (px + qx) / 2, my = (py + qy) / 2;
+      label(ctx, 'd = ' + fmt(Math.abs(tau) / Math.max(TQ.F, 1e-9), 2) + ' m', mx, my - 16, '#7c3aed', 13, 'center');
+    }
+    arrow(ctx, ex, ey, ex + fx * len, ey + fy * len, '#ea580c', 4);
+    label(ctx, 'F = ' + TQ.F + ' N', ex + fx * len + 8, ey + fy * len + (fy > 0 ? 16 : -6), '#ea580c', 14);
+    if (TQ.th > 0 && TQ.th < 180) { ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ex, ey, 26, -phi, -fa, true); ctx.stroke(); label(ctx, 'θ = ' + TQ.th + '°', ex + 30, ey - 26, '#ea580c', 12); }
+    if (tau > 0) { ctx.strokeStyle = '#059669'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px, py, 36, -0.2, -1.6, true); ctx.stroke(); arrow(ctx, px + 36 * Math.cos(-1.45), py + 36 * Math.sin(-1.45), px + 36 * Math.cos(-1.62), py + 36 * Math.sin(-1.62), '#059669', 3); }
+  }
+  const ok = tau >= TQ.need - 1e-9;
+  label(ctx, 'τ = ' + fmt(tau, 1) + ' N·m', 16, 26, ok ? '#059669' : '#0f2942', 16);
+  label(ctx, TQ.msg || (tau === 0 ? 'Garis kerja gaya melalui poros → torsi nol' : ok ? 'Torsi cukup untuk membuka baut' : 'Torsi kurang dari 40 N·m'), 16, 48, TQ.msg ? (TQ.msg[0] === 'B' ? '#059669' : '#dc2626') : '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-tq-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 46, Tg = 22, Rg = G.w - 20, Bg = G.h - 26;
+  axes(c, Lg, Tg, Rg, Bg, 'θ (°)', 'τ (N·m)', 180, 100, 30, 20);
+  const yb = (v) => Bg - v / 100 * (Bg - Tg), xb = (a) => Lg + a / 180 * (Rg - Lg);
+  c.strokeStyle = '#dc2626'; c.setLineDash([6, 4]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, yb(40)); c.lineTo(Rg, yb(40)); c.stroke(); c.setLineDash([]);
+  label(c, 'τ minimum 40 N·m', Rg - 4, yb(40) - 5, '#dc2626', 11, 'right');
+  c.strokeStyle = '#0284c7'; c.lineWidth = 2.5; c.beginPath();
+  for (let a = 0; a <= 180; a += 2) { const v = TQ.r * TQ.F * Math.sin(a * RAD); a ? c.lineTo(xb(a), yb(v)) : c.moveTo(xb(a), yb(v)); } c.stroke();
+  c.fillStyle = '#ea580c'; c.beginPath(); c.arc(xb(TQ.th), yb(tau), 6, 0, 7); c.fill();
+  $('rt-d').textContent = fmt(TQ.r * Math.sin(TQ.th * RAD), 2) + ' m';
+  $('rt-tau').textContent = fmt(tau, 1) + ' N·m';
+  $('rt-st').textContent = ok ? 'Baut dapat dibuka' : 'Belum cukup';
+}
+
+/* ================= 2. MENGGELINDING ================= */
+const BENDA = [
+  { n: 'Balok licin (meluncur)', k: 0, c: '#64748b', box: true },
+  { n: 'Bola pejal (k = 2/5)', k: 0.4, c: '#059669' },
+  { n: 'Silinder pejal (k = 1/2)', k: 0.5, c: '#0284c7' },
+  { n: 'Bola berongga (k = 2/3)', k: 2 / 3, c: '#7c3aed' },
+  { n: 'Cincin (k = 1)', k: 1, c: '#ea580c', ring: true }
+];
+const GL = { a: 20, h: 1.2, t: 0, run: false };
+const glS = () => GL.h / Math.sin(GL.a * RAD);
+const glAcc = (k) => g * Math.sin(GL.a * RAD) / (1 + k);
+const glT = (k) => Math.sqrt(2 * glS() / glAcc(k));
+const glV = (k) => Math.sqrt(2 * g * GL.h / (1 + k));
+function glRead() {
+  GL.a = +$('g-a').value; GL.h = +$('g-h').value;
+  $('o-ga').textContent = GL.a + '°'; $('o-gh').textContent = fmt(GL.h) + ' m';
+  $('gl-read').innerHTML = '<div class="r"><span>Panjang lintasan s</span><b>' + fmt(glS(), 2) + ' m</b></div>' +
+    BENDA.map((b) => '<div class="r"><span>' + b.n + '</span><b>' + fmt(glT(b.k), 2) + ' s · ' + fmt(glV(b.k), 2) + ' m/s</b></div>').join('');
+}
+['g-a', 'g-h'].forEach((id) => $(id).addEventListener('input', () => { glRead(); glReset(); }));
+function glPlay() { GL.t = 0; GL.run = true; }
+function glReset() { GL.t = 0; GL.run = false; }
+function glPreset(a, h) { $('g-a').value = a; $('g-h').value = h; glRead(); glPlay(); }
+function stepGl(dt) { if (!GL.run) return; GL.t += dt; const tm = glT(1); if (GL.t >= tm) { GL.t = tm; GL.run = false; } }
+function drawGl() {
+  const { ctx, w, h } = hidpi($('cv-gl')); ctx.clearRect(0, 0, w, h);
+  const al = GL.a * RAD, ca = Math.cos(al), sa = Math.sin(al), r = 10, sp = 2 * r + 6, off = (BENDA.length - 1) * sp + 2 * r;
+  const L = 60, B = h - 34;
+  let bx = w - L - 190, H = bx * Math.tan(al);
+  const Hmax = h - 70 - off * ca; if (H > Hmax) { H = Hmax; bx = H / Math.tan(al); }
+  const Tx = L, Ty = B - H, Spx = Math.hypot(bx, H), S = glS(), nx = sa, ny = -ca;
+  ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, B, w, h - B);
+  ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(Tx, Ty); ctx.lineTo(Tx + bx, B); ctx.lineTo(Tx, B); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(Tx + bx, B, 46, Math.PI, Math.PI + al); ctx.stroke();
+  label(ctx, 'α = ' + GL.a + '°', Tx + bx - 54, B - 10, '#ea580c', 12, 'right');
+  ctx.strokeStyle = '#059669'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Tx - 16, Ty); ctx.lineTo(Tx - 16, B); ctx.stroke();
+  label(ctx, 'h = ' + fmt(GL.h) + ' m', Tx - 22, (Ty + B) / 2, '#059669', 12, 'right');
+  const done = [];
+  BENDA.forEach((b, i) => {
+    const o = i * sp + 3;
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(Tx + nx * o, Ty + ny * o); ctx.lineTo(Tx + bx + nx * o, B + ny * o); ctx.stroke();
+    const s = Math.min(S, 0.5 * glAcc(b.k) * GL.t * GL.t), q = s / S * Spx;
+    const cx = Tx + ca * q + nx * (o + r), cy = Ty + sa * q + ny * (o + r);
+    if (b.box) {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(al); ctx.fillStyle = b.c; ctx.fillRect(-r, -r, 2 * r, 2 * r); ctx.restore();
+    } else {
+      const rot = q / r;
+      if (b.ring) { ctx.strokeStyle = b.c; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, 7); ctx.stroke(); }
+      else { ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); if (b.k > 0.6) { ctx.fillStyle = '#ede9fe'; ctx.beginPath(); ctx.arc(cx, cy, r - 4, 0, 7); ctx.fill(); } }
+      ctx.strokeStyle = b.ring ? b.c : '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + (r - 2) * Math.cos(rot), cy + (r - 2) * Math.sin(rot)); ctx.stroke();
+    }
+    if (s >= S - 1e-9) done.push([b, cx, cy]);
+  });
+  done.forEach(([b, cx, cy]) => { const rank = BENDA.filter((x) => x.k < b.k).length + 1; label(ctx, rank + '', cx + 16, cy + 5, b.c, 14); });
+  BENDA.forEach((b, i) => { const y = 22 + i * 19; ctx.fillStyle = b.c; ctx.fillRect(w - 182, y - 10, 12, 12); label(ctx, b.n, w - 164, y, '#334155', 12, 'left', 600); });
+  label(ctx, 't = ' + fmt(GL.t, 2) + ' s', 16, 24, '#0f2942', 15);
+  const G = hidpi($('cv-gl-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  label(c, 'Pembagian energi kinetik di dasar (m = 1 kg): translasi + rotasi = mgh = ' + fmt(g * GL.h, 0) + ' J', 16, 20, '#334155', 12);
+  const n = BENDA.length, bw = Math.min(70, (G.w - 60) / n - 20), base = G.h - 28, Hb = G.h - 66, E = g * GL.h;
+  BENDA.forEach((b, i) => {
+    const x = 40 + i * (bw + 20), et = E / (1 + b.k), er = E - et;
+    c.fillStyle = '#0284c7'; c.fillRect(x, base - et / E * Hb, bw, et / E * Hb);
+    c.fillStyle = '#f59e0b'; c.fillRect(x, base - Hb, bw, er / E * Hb);
+    label(c, b.n.split(' (')[0].replace(' (meluncur)', ''), x + bw / 2, base + 16, '#334155', 11, 'center', 600);
+    label(c, fmt(et, 1) + ' | ' + fmt(er, 1), x + bw / 2, base - Hb - 4, '#475569', 10, 'center', 600);
+  });
+  c.fillStyle = '#0284c7'; c.fillRect(G.w - 220, 30, 10, 10); label(c, 'Ek translasi', G.w - 205, 39, '#334155', 11, 'left', 600);
+  c.fillStyle = '#f59e0b'; c.fillRect(G.w - 120, 30, 10, 10); label(c, 'Ek rotasi', G.w - 105, 39, '#334155', 11, 'left', 600);
+}
+
+/* ================= 3. KESETIMBANGAN ================= */
+const SB = { m1: 40, d1: 1.5, m2: 30, d2: 1.5, ang: 0, note: '' };
+function sbRead() {
+  SB.m1 = +$('s-m1').value; SB.d1 = +$('s-d1').value; SB.m2 = +$('s-m2').value; SB.d2 = +$('s-d2').value; SB.note = '';
+  sbOut();
+}
+function sbOut() {
+  $('o-sm1').textContent = SB.m1 + ' kg'; $('o-sd1').textContent = fmt(SB.d1, 2) + ' m'; $('o-sm2').textContent = SB.m2 + ' kg'; $('o-sd2').textContent = fmt(SB.d2, 2) + ' m';
+}
+['s-m1', 's-d1', 's-m2', 's-d2'].forEach((id) => $(id).addEventListener('input', sbRead));
+const sbNet = () => { const v = SB.m2 * g * SB.d2 - SB.m1 * g * SB.d1; return Math.abs(v) < 1e-6 ? 0 : v; };
+function sbPreset(m1, d1, m2, d2) { $('s-m1').value = m1; $('s-d1').value = d1; $('s-m2').value = m2; $('s-d2').value = d2; sbRead(); }
+function sbSolve() {
+  const d = SB.m1 * SB.d1 / SB.m2;
+  if (d > 2 + 1e-9) { SB.note = 'Tidak mungkin seimbang: d₂ perlu ' + fmt(d, 2) + ' m (> 2 m)'; return; }
+  $('s-d2').value = d; SB.d2 = d; SB.note = 'Seimbang bila d₂ = m₁d₁/m₂ = ' + fmt(d, 2) + ' m'; sbOut();
+}
+function stepSb(dt) { const n = sbNet(), tgt = n === 0 ? 0 : Math.sign(n) * 8 * RAD; SB.ang += (tgt - SB.ang) * Math.min(1, 3 * dt); }
+function drawSb() {
+  const { ctx, w, h } = hidpi($('cv-sb')); ctx.clearRect(0, 0, w, h);
+  const px = w / 2, py = h - 120, sc = Math.min((w - 90) / 4, 230);
+  ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, py + 46, w, h - py - 46);
+  ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - 32, py + 46); ctx.lineTo(px + 32, py + 46); ctx.closePath(); ctx.fill();
+  const ca = Math.cos(SB.ang), sa = Math.sin(SB.ang), W = (u, v) => [px + u * ca - v * sa, py + u * sa + v * ca];
+  ctx.save(); ctx.translate(px, py); ctx.rotate(SB.ang);
+  ctx.fillStyle = '#d6b98c'; ctx.fillRect(-2 * sc, -10, 4 * sc, 10); ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1; ctx.strokeRect(-2 * sc, -10, 4 * sc, 10);
+  for (let m = -2; m <= 2.001; m += 0.5) { ctx.fillStyle = '#92400e'; ctx.fillRect(m * sc - 1, -10, 2, m % 1 === 0 ? 10 : 5); }
+  const kid = (d, m, col, t) => { const s = 22 + Math.sqrt(m) * 4.2; ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(d * sc - s / 2, -10 - s, s, s, 6); ctx.fill(); label(ctx, m + ' kg', d * sc, -10 - s / 2 + 5, '#fff', 12, 'center'); return s; };
+  const s1 = kid(-SB.d1, SB.m1, '#0284c7'), s2 = kid(SB.d2, SB.m2, '#7c3aed');
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2;
+  [[-SB.d1, '#0284c7', 'd₁'], [SB.d2, '#7c3aed', 'd₂']].forEach(([d, col, n]) => {
+    ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(d * sc, 22); ctx.stroke(); ctx.beginPath(); ctx.moveTo(d * sc, 14); ctx.lineTo(d * sc, 30); ctx.stroke();
+    label(ctx, n + ' = ' + fmt(Math.abs(d), 2) + ' m', d * sc / 2, 40, col, 12, 'center');
+  });
+  ctx.restore();
+  const [a1x, a1y] = W(-SB.d1 * sc, -10 - s1 / 2), [a2x, a2y] = W(SB.d2 * sc, -10 - s2 / 2);
+  arrow(ctx, a1x, a1y, a1x, a1y + 30 + SB.m1 * 1.1, '#dc2626', 3); label(ctx, 'w₁ = ' + SB.m1 * g + ' N', a1x - 8, a1y + 30 + SB.m1 * 1.1, '#dc2626', 12, 'right');
+  arrow(ctx, a2x, a2y, a2x, a2y + 30 + SB.m2 * 1.1, '#dc2626', 3); label(ctx, 'w₂ = ' + SB.m2 * g + ' N', a2x + 8, a2y + 30 + SB.m2 * 1.1, '#dc2626', 12, 'left');
+  const N = (SB.m1 + SB.m2) * g; arrow(ctx, px, py + 44, px, py + 44 - 30 - N * 0.05, '#059669', 3); label(ctx, 'N = ' + N + ' N', px + 10, py + 30, '#059669', 12);
+  const n = sbNet();
+  label(ctx, n === 0 ? 'SEIMBANG: Στ = 0' : n > 0 ? 'Tidak seimbang: papan berputar searah jarum jam (kanan turun)' : 'Tidak seimbang: papan berputar berlawanan jarum jam (kiri turun)', 16, 26, n === 0 ? '#059669' : '#b45309', 15);
+  if (SB.note) label(ctx, SB.note, 16, 48, '#334155', 13, 'left', 600);
+  $('rs-t1').textContent = fmt(SB.m1 * g * SB.d1, 0) + ' N·m'; $('rs-t2').textContent = fmt(SB.m2 * g * SB.d2, 0) + ' N·m';
+  $('rs-st').textContent = fmt(n, 0) + ' N·m'; $('rs-N').textContent = N + ' N'; $('rs-k').textContent = n === 0 ? 'Seimbang' : 'Berotasi';
+}
+
+/* ================= 4. TITIK BERAT ================= */
+const TB = { wa: 6, ha: 2, wb: 2, hb: 4, mode: 0, phi: 0, om: 0 };
+function tbRead() {
+  TB.wa = +$('b-wa').value; TB.ha = +$('b-ha').value; TB.hb = +$('b-hb').value;
+  if (+$('b-wb').value > TB.wa) $('b-wb').value = TB.wa;
+  TB.wb = +$('b-wb').value;
+  $('o-bwa').textContent = TB.wa + ' cm'; $('o-bha').textContent = TB.ha + ' cm'; $('o-bwb').textContent = TB.wb + ' cm'; $('o-bhb').textContent = TB.hb + ' cm';
+}
+['b-wa', 'b-ha', 'b-wb', 'b-hb'].forEach((id) => $(id).addEventListener('input', () => { tbRead(); TB.phi = 0; TB.om = 0; }));
+function tbCalc() {
+  const A1 = TB.wa * TB.ha, x1 = TB.wa / 2, y1 = TB.ha / 2, A2 = TB.wb * TB.hb, x2 = TB.wb / 2, y2 = TB.ha + TB.hb / 2;
+  const xc = (A1 * x1 + A2 * x2) / (A1 + A2), yc = (A1 * y1 + A2 * y2) / (A1 + A2);
+  const inside = (xc <= TB.wa && yc <= TB.ha) || (xc <= TB.wb && yc <= TB.ha + TB.hb);
+  return { A1, x1, y1, A2, x2, y2, xc, yc, inside };
+}
+const tbPiv = () => [null, [0, TB.ha + TB.hb], [TB.wa, TB.ha], [TB.wa, 0]];
+function tbTarget() { const C = tbCalc(), P = tbPiv()[TB.mode]; return Math.PI / 2 - Math.atan2(-(C.yc - P[1]), C.xc - P[0]); }
+function tbHang(i) { TB.mode = i; TB.phi = 0; TB.om = 0; }
+function stepTb(dt) {
+  if (!TB.mode) return; const tg = tbTarget(), n = 10, hh = dt / n;
+  for (let i = 0; i < n; i++) { TB.om += (-7 * Math.sin(TB.phi - tg) - 1.4 * TB.om) * hh; TB.phi += TB.om * hh; }
+}
+function tbPolys() {
+  return [[[0, 0], [TB.wa, 0], [TB.wa, TB.ha], [0, TB.ha]], [[0, TB.ha], [TB.wb, TB.ha], [TB.wb, TB.ha + TB.hb], [0, TB.ha + TB.hb]]];
+}
+function drawTb() {
+  const { ctx, w, h } = hidpi($('cv-tb')); ctx.clearRect(0, 0, w, h);
+  const C = tbCalc(), polys = tbPolys(), cols = ['rgba(2,132,199,.75)', 'rgba(124,58,237,.75)'];
+  let T;
+  if (!TB.mode) {
+    const sc = Math.min((w - 90) / 11, (h - 70) / 13), O = [50, h - 36];
+    T = (x, y) => [O[0] + x * sc, O[1] - y * sc];
+    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 11; i++) { const [x] = T(i, 0); ctx.beginPath(); ctx.moveTo(x, T(0, 12)[1]); ctx.lineTo(x, O[1]); ctx.stroke(); label(ctx, i, x, O[1] + 15, '#64748b', 10, 'center', 600); }
+    for (let j = 0; j <= 12; j++) { const [, y] = T(0, j); ctx.beginPath(); ctx.moveTo(O[0], y); ctx.lineTo(T(11, 0)[0], y); ctx.stroke(); label(ctx, j, O[0] - 6, y + 4, '#64748b', 10, 'right', 600); }
+    label(ctx, 'x (cm)', T(11, 0)[0], O[1] - 6, '#334155', 12, 'right'); label(ctx, 'y (cm)', O[0] + 6, T(0, 12)[1] + 10, '#334155', 12);
+  } else {
+    const P = tbPiv()[TB.mode], pts = polys.flat(), R = Math.max(...pts.map((p) => Math.hypot(p[0] - P[0], p[1] - P[1])));
+    const sc = Math.min((h - 70) / R, (w - 40) / (2 * R)), Pv = [w / 2, 36], c = Math.cos(TB.phi), s = Math.sin(TB.phi);
+    T = (x, y) => { const u = (x - P[0]) * sc, v = -(y - P[1]) * sc; return [Pv[0] + u * c - v * s, Pv[1] + u * s + v * c]; };
+    ctx.fillStyle = '#334155'; ctx.fillRect(Pv[0] - 50, Pv[1] - 26, 100, 8);
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(Pv[0], Pv[1] - 18); ctx.lineTo(Pv[0], Pv[1]); ctx.stroke();
+    ctx.strokeStyle = '#dc2626'; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(Pv[0], Pv[1]); ctx.lineTo(Pv[0], h - 10); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx, 'garis vertikal melalui titik gantung', Pv[0] + 8, h - 14, '#dc2626', 12);
+  }
+  polys.forEach((pg, i) => { ctx.fillStyle = cols[i]; ctx.beginPath(); pg.forEach((p) => ctx.lineTo(...T(p[0], p[1]))); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#0f2942'; ctx.lineWidth = 1.5; ctx.stroke(); });
+  const [ax, ay] = T(TB.wa / 2 + Math.max(0, TB.wb / 2) * (TB.wa > TB.wb ? 1 : 0), TB.ha / 2); label(ctx, 'A', ...T(TB.wa - 0.6, TB.ha / 2 - 0.2), '#fff', 14, 'center');
+  label(ctx, 'B', ...T(TB.wb / 2, TB.ha + TB.hb - 0.7), '#fff', 14, 'center');
+  [[C.x1, C.y1], [C.x2, C.y2]].forEach((p) => { const [x, y] = T(p[0], p[1]); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill(); });
+  const [cx, cy] = T(C.xc, C.yc);
+  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx - 12, cy); ctx.lineTo(cx + 12, cy); ctx.moveTo(cx, cy - 12); ctx.lineTo(cx, cy + 12); ctx.stroke();
+  label(ctx, 'Z (' + fmt(C.xc, 2) + '; ' + fmt(C.yc, 2) + ')', cx + 14, cy - 10, '#dc2626', 13);
+  const piv = tbPiv();
+  for (let i = 1; i <= 3; i++) { const [x, y] = T(piv[i][0], piv[i][1]); ctx.fillStyle = TB.mode === i ? '#ea580c' : '#0f2942'; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); label(ctx, 'P' + '₁₂₃'[i - 1], x + 8, y - 6, '#0f2942', 12); }
+  label(ctx, TB.mode ? 'Benda bergoyang lalu diam dengan Z tepat di bawah titik gantung' : (C.inside ? 'Titik berat Z berada di dalam bahan' : 'Titik berat Z berada di LUAR bahan!'), 16, TB.mode ? h - 34 : 22, C.inside || TB.mode ? '#334155' : '#dc2626', 13);
+  $('rb-1').textContent = C.A1 + ' cm² ; (' + fmt(C.x1, 1) + '; ' + fmt(C.y1, 1) + ')';
+  $('rb-2').textContent = C.A2 + ' cm² ; (' + fmt(C.x2, 1) + '; ' + fmt(C.y2, 1) + ')';
+  $('rb-c').textContent = '(' + fmt(C.xc, 2) + '; ' + fmt(C.yc, 2) + ') cm';
+  $('rb-in').textContent = C.inside ? 'Di dalam bahan' : 'Di luar bahan';
+}
+
+/* ================= Loop animasi ================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tab === 'torsi') { stepTq(dt); drawTq(); }
+  if (tab === 'gelinding') { stepGl(dt); drawGl(); }
+  if (tab === 'setimbang') { stepSb(dt); drawSb(); }
+  if (tab === 'titikberat') { stepTb(dt); drawTb(); }
+  requestAnimationFrame(loop);
+}
+tqRead(); glRead(); sbRead(); tbRead(); requestAnimationFrame(loop);
+</script>
+<script>
+/* ================= Uji Pemahaman (soal berstimulus) ================= */
+const STIM = {
+  s1: { badge: 'Stimulus 1 · Momen Gaya', title: 'Mengganti Ban Mobil',
+    text: 'Seorang montir membuka baut roda menggunakan kunci roda yang panjang gagangnya 40 cm (diukur dari poros baut ke titik pegangan). Ia mendorong ujung gagang dengan gaya 150 N tegak lurus gagang. Baut yang sangat kencang memerlukan torsi minimal 75 N·m untuk dapat diputar.',
+    html: '<svg viewBox="0 0 380 160"><circle cx="70" cy="100" r="30" fill="#e2e8f0"/><polygon points="85,100 77.5,113 62.5,113 55,100 62.5,87 77.5,87" fill="#94a3b8"/><line x1="70" y1="100" x2="300" y2="100" stroke="#475569" stroke-width="12" stroke-linecap="round"/><circle cx="70" cy="100" r="14" fill="none" stroke="#334155" stroke-width="6"/><line x1="300" y1="100" x2="300" y2="30" stroke="#ea580c" stroke-width="4"/><polygon points="300,20 293,34 307,34" fill="#ea580c"/><text x="310" y="40" font-size="14" font-weight="700" fill="#ea580c">F = 150 N</text><line x1="70" y1="130" x2="300" y2="130" stroke="#64748b" stroke-width="1.5"/><text x="185" y="148" font-size="13" font-weight="700" fill="#334155" text-anchor="middle">r = 40 cm</text><text x="70" y="150" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">poros</text></svg>' },
+  s2: { badge: 'Stimulus 2 · Momen Inersia', title: 'Lomba Menggelinding',
+    text: 'Dalam praktikum, sebuah silinder pejal (I = ½mR²) dan sebuah cincin tipis (I = mR²) dilepas bersamaan dari keadaan diam di puncak bidang miring setinggi 1,2 m. Keduanya menggelinding tanpa slip. Gunakan g = 10 m/s².',
+    html: '<svg viewBox="0 0 380 150"><polygon points="20,30 330,130 20,130" fill="#e2e8f0" stroke="#94a3b8"/><circle cx="48" cy="25" r="12" fill="#0284c7"/><circle cx="80" cy="36" r="11" fill="none" stroke="#ea580c" stroke-width="4"/><line x1="8" y1="30" x2="8" y2="130" stroke="#059669" stroke-width="2"/><text x="14" y="90" font-size="13" font-weight="700" fill="#059669">1,2 m</text><text x="120" y="40" font-size="12" font-weight="700" fill="#0284c7">silinder pejal</text><text x="140" y="60" font-size="12" font-weight="700" fill="#ea580c">cincin</text></svg>' },
+  s3: { badge: 'Stimulus 3 · Kesetimbangan', title: 'Bermain Jungkat-Jungkit',
+    text: 'Andi (40 kg) dan Budi (30 kg) bermain jungkat-jungkit dengan papan homogen sepanjang 4 m bermassa 20 kg yang ditumpu tepat di tengahnya. Andi duduk 1,5 m di kiri tumpuan. Gunakan g = 10 m/s².',
+    html: '<svg viewBox="0 0 380 140"><polygon points="190,92 170,126 210,126" fill="#475569"/><rect x="30" y="84" width="320" height="8" fill="#d6b98c"/><rect x="58" y="50" width="34" height="34" rx="6" fill="#0284c7"/><text x="75" y="72" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">40 kg</text><rect x="292" y="56" width="30" height="28" rx="6" fill="#7c3aed"/><text x="307" y="75" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">30 kg</text><line x1="75" y1="105" x2="190" y2="105" stroke="#64748b"/><text x="132" y="120" font-size="12" font-weight="700" fill="#0284c7" text-anchor="middle">1,5 m</text><line x1="190" y1="105" x2="307" y2="105" stroke="#64748b"/><text x="250" y="120" font-size="12" font-weight="700" fill="#7c3aed" text-anchor="middle">d = ?</text><text x="75" y="40" font-size="12" font-weight="700" fill="#0284c7" text-anchor="middle">Andi</text><text x="307" y="46" font-size="12" font-weight="700" fill="#7c3aed" text-anchor="middle">Budi</text></svg>' },
+  s4: { badge: 'Stimulus 4 · Titik Berat', title: 'Hiasan Karton Berbentuk L',
+    text: 'Siswa membuat hiasan dari karton homogen berbentuk huruf L. Bagian alas A berupa persegi panjang 6 cm × 2 cm, dan bagian tiang B berupa persegi panjang 2 cm × 4 cm yang berdiri di atas ujung kiri alas (lihat gambar, titik O sebagai pusat koordinat).',
+    html: '<svg viewBox="0 0 380 170"><g transform="translate(120,150)"><rect x="0" y="-40" width="120" height="40" fill="#0284c7" opacity=".8"/><rect x="0" y="-120" width="40" height="80" fill="#7c3aed" opacity=".8"/><text x="90" y="-14" font-size="14" font-weight="700" fill="#fff">A</text><text x="14" y="-80" font-size="14" font-weight="700" fill="#fff">B</text><circle cx="0" cy="0" r="4" fill="#0f2942"/><text x="-14" y="14" font-size="12" font-weight="700" fill="#0f2942">O</text><text x="60" y="14" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">6 cm</text><text x="128" y="-16" font-size="12" font-weight="700" fill="#334155">2 cm</text><text x="20" y="-126" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">2 cm</text><text x="46" y="-78" font-size="12" font-weight="700" fill="#334155">4 cm</text></g></svg>' }
+};
+const QUIZ = [
+  { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Besar torsi yang dihasilkan montir terhadap poros baut adalah …',
+    opts: ['6 N·m', '37,5 N·m', '60 N·m', '600 N·m'], ans: 2,
+    exp: 'τ = r F sin θ = 0,4 × 150 × sin 90° = 60 N·m. Perhatikan r harus dalam meter (40 cm = 0,4 m).' },
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Montir belum berhasil membuka baut. Tentukan Benar atau Salah setiap pernyataan berikut.',
+    items: [['Baut belum terbuka karena torsi 60 N·m masih kurang dari 75 N·m.', true], ['Dengan gaya 150 N tegak lurus, gagang sepanjang 50 cm sudah cukup untuk membuka baut.', true], ['Jika montir mendorong dengan sudut 30° terhadap gagang, torsinya menjadi lebih besar.', false], ['Mendorong gagang searah panjang gagang (menuju poros) tidak menghasilkan torsi.', true]],
+    exp: 'τ = 60 N·m < 75 N·m. Dengan r = 0,5 m: τ = 0,5 × 150 = 75 N·m, tepat cukup. Pada sudut 30°: τ = 0,4 × 150 × 0,5 = 30 N·m, justru lebih kecil. Gaya sejajar gagang garis kerjanya melalui poros sehingga lengan momennya nol.' },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Kelajuan silinder pejal ketika tiba di dasar bidang miring adalah …',
+    opts: ['2 m/s', '4 m/s', '4,9 m/s', '16 m/s'], ans: 1,
+    exp: 'mgh = ½mv² + ½Iω² = ½mv²(1 + ½). Jadi v = √(2gh / 1,5) = √(2 × 10 × 1,2 / 1,5) = √16 = 4 m/s.' },
+  { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Perbandingan energi kinetik rotasi terhadap energi kinetik translasi silinder pejal saat menggelinding adalah …',
+    opts: ['1 : 1', '1 : 2', '2 : 1', '2 : 5'], ans: 1,
+    exp: 'Ek rotasi = ½Iω² = ½(½mR²)(v/R)² = ¼mv², sedangkan Ek translasi = ½mv². Perbandingannya ¼ : ½ = 1 : 2.' },
+  { s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Beberapa siswa menyimpulkan hasil lomba tersebut. Tentukan Benar atau Salah.',
+    items: [['Silinder pejal tiba di dasar lebih dulu daripada cincin.', true], ['Cincin bermassa lebih besar akan tiba lebih cepat daripada cincin bermassa kecil.', false], ['Kelajuan cincin di dasar lebih kecil karena bagian energi rotasinya lebih besar.', true], ['Jika bidang miring licin sempurna sehingga keduanya meluncur tanpa berputar, keduanya tiba bersamaan.', true]],
+    exp: 'Percepatan a = g sin α / (1 + k): silinder (k = ½) lebih cepat daripada cincin (k = 1). Massa dan jari-jari tidak muncul dalam rumus, jadi tidak berpengaruh. Cincin menyimpan separuh energinya sebagai energi rotasi sehingga v = √(gh) ≈ 3,46 m/s < 4 m/s. Tanpa rotasi, a = g sin α untuk keduanya sehingga tiba bersamaan.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Agar jungkat-jungkit seimbang mendatar, Budi harus duduk di kanan tumpuan sejauh …',
+    opts: ['1,125 m', '1,5 m', '2 m', '2,5 m'], ans: 2,
+    exp: 'Berat papan bekerja tepat di tumpuan sehingga torsinya nol. Στ = 0: 400 × 1,5 = 300 × d → d = 600 / 300 = 2 m.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Saat seimbang, besar gaya normal yang diberikan tumpuan pada papan adalah …',
+    opts: ['300 N', '700 N', '900 N', '1.200 N'], ans: 2,
+    exp: 'ΣF = 0: N = w Andi + w Budi + w papan = 400 + 300 + 200 = 900 N.' },
+  { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang jungkat-jungkit tersebut.',
+    items: [['Jika Budi duduk 1,5 m dari tumpuan, papan akan miring dengan sisi Andi turun.', true], ['Jika Andi bergeser ke 1 m dari tumpuan, Budi harus duduk sekitar 1,33 m agar seimbang.', true], ['Papan seimbang cukup dengan syarat resultan gaya bernilai nol.', false], ['Jika Budi duduk lebih jauh dari 2 m, papan akan berputar searah jarum jam (sisi Budi turun).', true]],
+    exp: 'Pada d = 1,5 m: τ Budi = 450 N·m < τ Andi = 600 N·m, sehingga sisi Andi turun. Untuk Andi di 1 m: 400 × 1 = 300 × d → d ≈ 1,33 m. Kesetimbangan benda tegar memerlukan ΣF = 0 dan Στ = 0. Bila d > 2 m, torsi Budi lebih besar sehingga sisi Budi turun (searah jarum jam).' },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Koordinat titik berat hiasan karton berbentuk L terhadap titik O adalah …',
+    opts: ['(2,0; 2,0) cm', '(2,2; 2,2) cm', '(3,0; 1,0) cm', '(2,5; 3,0) cm'], ans: 1,
+    exp: 'A₁ = 12 cm², titik beratnya (3; 1). A₂ = 8 cm², titik beratnya (1; 4). x̄ = (12×3 + 8×1)/20 = 44/20 = 2,2 cm; ȳ = (12×1 + 8×4)/20 = 44/20 = 2,2 cm.' },
+  { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah pernyataan siswa tentang hiasan karton tersebut. Tentukan Benar atau Salah.',
+    items: [['Titik berat hiasan berada di dalam bahan karton.', false], ['Jika hiasan digantung pada salah satu sudutnya, hiasan akan diam dengan titik beratnya tepat di bawah titik gantung.', true], ['Hiasan dapat ditopang seimbang pada ujung pensil yang diletakkan tepat di titik (2,2; 2,2) cm.', false], ['Jika tiang B diperpanjang ke atas, ordinat titik berat ȳ ikut naik.', true]],
+    exp: 'Titik (2,2; 2,2) tidak berada di alas A (y > 2) dan tidak di tiang B (x > 2), jadi berada di luar bahan, sehingga tidak bisa ditopang dengan pensil di titik itu. Benda tergantung bebas selalu diam dengan titik berat di bawah titik gantung (torsi berat nol). Memperpanjang B menambah luas bagian yang letaknya tinggi sehingga ȳ naik.' }
+];
+let qi = 0; const ANS = QUIZ.map(() => null); const DONE = QUIZ.map(() => false); let showRecap = false;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function isRight(i) { const q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every((it, k) => a[k] === it[1]); }
+function renderQuiz() {
+  const root = $('quiz-root');
+  if (showRecap) return renderRecap(root);
+  const q = QUIZ[qi], s = STIM[q.s], done = DONE[qi];
+  let body = '';
+  if (q.type === 'pg') {
+    body = '<div class="opts">' + q.opts.map((o, k) => {
+      let cls = 'opt'; if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; } else if (ANS[qi] === k) cls += ' ok';
+      return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    const a = ANS[qi] || [];
+    body = '<table class="bs">' + q.items.map((it, k) => {
+      const btn = (val, txt) => { let c = 'tf'; if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; } else if (a[k] === val) c += ' sel'; return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>'; };
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + btn(true, 'Benar') + btn(false, 'Salah') + '</td></tr>';
+    }).join('') + '</table>';
+    if (!done) { const full = q.items.every((_, k) => typeof a[k] === 'boolean'); body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>'; }
+  }
+  const r = isRight(qi);
+  const fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+  const dots = QUIZ.map((_, k) => { const rr = isRight(k); return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+  root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' + s.html + '</div>' +
+    '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+    '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+    '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+    (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showRecap=true;renderQuiz()">Lihat Hasil</button>') + '</div></div></div></div>';
+}
+function pickPG(k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); }
+function pickBS(k, v) { const a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); }
+function checkBS() { DONE[qi] = true; renderQuiz(); }
+function goQ(k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); }
+function renderRecap(root) {
+  const score = QUIZ.reduce((n, _, k) => n + (isRight(k) ? 1 : 0), 0), nil = Math.round(score / QUIZ.length * 100);
+  const levels = {}; QUIZ.forEach((q, k) => { const L = q.lv.split(' · ')[0]; levels[L] = levels[L] || [0, 0]; levels[L][1]++; if (isRight(k)) levels[L][0]++; });
+  const pesan = nil >= 80 ? 'Sangat baik! Pemahaman torsi, momen inersia, dan kesetimbanganmu sudah kuat.' : nil >= 60 ? 'Cukup baik. Ulangi lab pada soal yang belum tepat.' : 'Ayo pelajari lagi simulasi tiap subbab, lalu coba kembali.';
+  root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Dinamika Rotasi &amp; Kesetimbangan</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+    '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map((L) => '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>').join('') + '</table>' +
+    '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+}
+function resetQuiz() { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); }
+renderQuiz();
+
+</script>
+</body>
+</html>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css">
+<script src="../../assets/lab3d-studio.js"></script>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css?v=3d4">
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/rotasi.js?v=3d4"></script>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XI — Sistem Sirkulasi Manusia (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Lab Biologi XI</h1>
+        <p>Sistem Sirkulasi · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Bedah Anatomi 3D</div>
+      <button class="nav-item active" data-tab="jantung" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Anatomi Jantung 3D</b><span>13 bagian lepas-pasang</span></span>
+      </button>
+      <button class="nav-item" data-tab="siklus" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Siklus &amp; Grafik EKG</b><span>Sistol, diastol &amp; curah jantung</span></span>
+      </button>
+      <div class="nav-title">Pembuluh &amp; Darah</div>
+      <button class="nav-item" data-tab="pembuluh" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Pembuluh &amp; Aterosklerosis</b><span>Arteri, vena, kapiler &amp; plak</span></span>
+      </button>
+      <button class="nav-item" data-tab="darah" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Darah &amp; Uji ABO/Rh</b><span>Sel darah 3D &amp; aglutinasi</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Biologi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Anatomi Jantung 3D (Lepas-Pasang)</h2>
+          <span class="pill">Biologi SMA/MA Kelas XI · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Mengidentifikasi struktur ruang, katup, dan pembuluh besar jantung manusia beserta kaitan fungsi dan gangguannya.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. ANATOMI JANTUNG 3D ================= -->
+      <section class="panel active" id="panel-jantung">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Bedah Jantung Manusia 3D</h3>
+              <span class="hint">Klik organ atau pin bernomor untuk lepas-pasang &amp; inspeksi</span>
+            </div>
+            <div class="bio3d-stage" id="stage-jantung"></div>
+            <div class="bio-challenge" id="chal-jantung"></div>
+            <div class="toolbar" id="tb-jantung"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Anatomi &amp; Bagian</h3></div>
+            <div class="body">
+              <div id="insp-jantung"></div>
+              <div>
+                <div style="font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">Daftar Bagian Jantung (13 Komponen)</div>
+                <div class="part-list" id="parts-jantung"></div>
+              </div>
+              <div class="formula">
+                <small>Alur Darah Normal</small>
+                Vena Cava → Atrium Ka → Katup Trikuspid → Ventrikel Ka → A. Pulmonalis → Paru → V. Pulmonalis → Atrium Ki → Katup Mitral → Ventrikel Ki → Aorta
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept">
+            <div class="card-h"><h3>Konsep Kunci Anatomi Jantung</h3></div>
+            <div class="body">
+              <p><b>Jantung manusia</b> memiliki 4 ruang: dua serambi (<b>atrium</b>) penerima darah di atas dan dua bilik (<b>ventrikel</b>) pemompa darah di bawah. Otot <b>Ventrikel Kiri</b> jauh lebih tebal (±3×) dibanding Ventrikel Kanan karena memompa darah ke seluruh tubuh, bukan hanya ke paru-paru.</p>
+              <p>Empat <b>katup jantung</b> (Trikuspidalis, Mitral/Bikuspidalis, Semilunaris Pulmonal, dan Semilunaris Aorta) menjaga aliran darah tetap satu arah.</p>
+            </div>
+          </div>
+          <div class="card inq">
+            <div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div>
+            <div class="body"><ol>
+              <li><span class="tag">Mengamati</span>Geser slider <b>Eksplosi</b> atau aktifkan <b>X-Ray</b> untuk melihat posisi <i>Katup Trikuspidalis &amp; Mitral</i> di dalam jantung.</li>
+              <li><span class="tag">Membedah</span>Klik <b>Dinding Miokardium Ventrikel</b> lalu tekan <b>Lepas Bagian</b> agar rongga Ventrikel Kanan dan Kiri terlihat utuh.</li>
+              <li><span class="tag">Mengiris</span>Aktifkan <b>Irisan Sumbu Z</b> atau <b>Y</b> untuk mengamati perbedaan ketebalan otot bilik kiri dan kanan.</li>
+              <li><span class="tag">Menguji Diri</span>Tekan <b>Mode Rakit</b> untuk merakit kembali 13 bagian jantung tanpa penunjuk!</li>
+            </ol></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. SIKLUS JANTUNG & EKG ================= -->
+      <section class="panel" id="panel-siklus">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Siklus Jantung 3D &amp; Gelombang EKG</h3>
+              <span class="hint">Merah = kaya O₂ · Biru = kaya CO₂</span>
+            </div>
+            <div class="bio3d-stage" id="stage-siklus"></div>
+            <canvas id="cv-ekg" class="c-graph"></canvas>
+            <div class="toolbar">
+              <button type="button" class="btn primary" id="btn-siklus-play">⏸ Jeda Siklus</button>
+              <button type="button" class="btn" data-bpm="48">😴 Bradikardia (48)</button>
+              <button type="button" class="btn" data-bpm="72">🧍 Istirahat (72)</button>
+              <button type="button" class="btn" data-bpm="105">🚶 Jalan Cepat (105)</button>
+              <button type="button" class="btn" data-bpm="160">🏃 Lari Sprint (160)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Fisiologi &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="s-bpm">Frekuensi Detak Jantung (HR) <output id="o-bpm">72 BPM</output></label>
+                <input type="range" id="s-bpm" min="40" max="180" step="1" value="72">
+              </div>
+              <div class="read">
+                <div class="r"><span>Detak (HR)</span><b id="rs-hr">72 bpm</b></div>
+                <div class="r"><span>Volume Sekuncup (SV)</span><b id="rs-sv">74 mL</b></div>
+                <div class="r hl"><span>Curah Jantung (CO)</span><b id="rs-co">5,33 L/mnt</b></div>
+                <div class="r"><span>Perkiraan Tekanan</span><b id="rs-bp">113/74 mmHg</b></div>
+                <div class="r"><span>Fase Siklus Aktif</span><b id="rs-fase" style="font-size:.88rem">Diastol</b></div>
+                <div class="r"><span>Status Katup</span><b id="rs-katup" style="font-size:.85rem">AV Buka</b></div>
+              </div>
+              <div class="formula">
+                <small>Persamaan Curah Jantung (Cardiac Output)</small>
+                CO = HR × SV<br>
+                Gelombang P = Depolarisasi Atrium · QRS = Sistol Ventrikel · T = Repolarisasi
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Siklus Jantung</h3></div><div class="body">
+            <p>Satu siklus jantung berlangsung ~0,8 detik pada 72 BPM. Bunyi jantung pertama (<b>"LUB"</b>) muncul akibat menutupnya katup AV saat awal sistol ventrikel; bunyi kedua (<b>"DUB"</b>) muncul akibat menutupnya katup semilunaris saat awal diastol.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Ubah preset ke <b>Lari Sprint (160)</b> dan amati perubahan jarak antar-puncak R pada grafik EKG.</li>
+            <li><span class="tag">Menganalisis</span>Bandingkan besar <b>Curah Jantung (CO)</b> saat istirahat (72 BPM) dengan saat sprint (160 BPM).</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. PEMBULUH DARAH & ATEROSKLEROSIS ================= -->
+      <section class="panel" id="panel-pembuluh">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Penampang 3D Pembuluh Darah</h3>
+              <span class="hint">Klik lapisan dinding pembuluh untuk lepas-pasang</span>
+            </div>
+            <div class="bio3d-stage" id="stage-pembuluh"></div>
+            <div class="bio-challenge" id="chal-pembuluh"></div>
+            <div class="toolbar" id="tb-pembuluh"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Parameter Pembuluh &amp; Inspektor</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="p-type">Jenis Pembuluh Darah</label>
+                <select id="p-type" class="field">
+                  <option value="arteri">Arteri (Pembuluh Nadi)</option>
+                  <option value="vena">Vena (Pembuluh Balik + Katup)</option>
+                  <option value="kapiler">Kapiler (Pertukaran Zat)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="p-plak">Penyempitan Plak Aterosklerosis (Arteri) <output id="o-plak">0%</output></label>
+                <input type="range" id="p-plak" min="0" max="75" step="5" value="0">
+              </div>
+              <div class="read">
+                <div class="r"><span>Diameter Lumen</span><b id="rp-lumen">4.00 mm</b></div>
+                <div class="r hl"><span>Laju Aliran Lokal</span><b id="rp-vel">35 cm/dtk</b></div>
+                <div class="r"><span>Tekanan Darah</span><b id="rp-tek">120 mmHg</b></div>
+                <div class="r"><span>Karakter Dinding</span><b id="rp-din" style="font-size:.86rem">Tebal &amp; elastis</b></div>
+              </div>
+              <div id="insp-pembuluh"></div>
+              <div class="part-list" id="parts-pembuluh"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. DARAH & UJI GOLONGAN ABO/RH ================= -->
+      <section class="panel" id="panel-darah">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Komponen Sel Darah &amp; Plasma 3D</h3>
+              <span class="hint">Lepas-pasang Eritrosit, Neutrofil, Limfosit, Trombosit &amp; Plasma</span>
+            </div>
+            <div class="bio3d-stage" id="stage-darah"></div>
+            <div class="bio-challenge" id="chal-darah"></div>
+            <div class="toolbar" id="tb-darah"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Simulasi Uji Serum ABO &amp; Rhesus</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="d-sample">Pilih Sampel Darah Pasien</label>
+                <select id="d-sample" class="field">
+                  <option value="AB+">Sampel 1 (AB+)</option>
+                  <option value="A+">Sampel 2 (A+)</option>
+                  <option value="B-">Sampel 3 (B−)</option>
+                  <option value="O-">Sampel 4 (O−)</option>
+                  <option value="RAND">🎲 Sampel Misteri (Acak)</option>
+                </select>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:13px">
+                <div><div style="font-size:.78rem;font-weight:700;margin-bottom:6px">Anti-A</div><div id="well-a"></div><button type="button" class="btn" style="margin-top:6px;min-height:32px;font-size:.76rem" data-drop="a">Teteskan</button></div>
+                <div><div style="font-size:.78rem;font-weight:700;margin-bottom:6px">Anti-B</div><div id="well-b"></div><button type="button" class="btn" style="margin-top:6px;min-height:32px;font-size:.76rem" data-drop="b">Teteskan</button></div>
+                <div><div style="font-size:.78rem;font-weight:700;margin-bottom:6px">Anti-D (Rh)</div><div id="well-rh"></div><button type="button" class="btn" style="margin-top:6px;min-height:32px;font-size:.76rem" data-drop="rh">Teteskan</button></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn" id="btn-drop-all">💧 Teteskan Semua Serum</button>
+                <select id="d-guess" class="field" style="flex:1;min-width:110px">
+                  <option value="A+">A+</option><option value="A-">A−</option>
+                  <option value="B+">B+</option><option value="B-">B−</option>
+                  <option value="AB+">AB+</option><option value="AB-">AB−</option>
+                  <option value="O+">O+</option><option value="O-">O−</option>
+                </select>
+                <button type="button" class="btn primary" id="btn-check-blood">Periksa Hasil</button>
+              </div>
+              <div id="d-fb" style="font-size:.88rem;font-weight:600;min-height:1.4em"></div>
+              <div id="insp-darah"></div>
+              <div class="part-list" id="parts-darah"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN (10 SOAL C3-C5) ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Modal CP & TP -->
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Sistem Sirkulasi</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XI).</p>
+    <h4>Capaian Pembelajaran (CP)</h4>
+    <p>Peserta didik menganalisis keterkaitan struktur organ pada sistem organ manusia (sistem peredaran darah) dengan fungsinya serta kelainan atau gangguan yang muncul pada sistem organ tersebut, dan mempraktikkan keterampilan proses ilmiah.</p>
+    <h4>Tujuan Pembelajaran (TP)</h4>
+    <ol>
+      <li>Mengidentifikasi 13 komponen anatomi jantung (ruang, katup, pembuluh besar, dan arteri koroner) melalui pembedahan model 3D lepas-pasang.</li>
+      <li>Menganalisis hubungan detak jantung, gelombang EKG (P-QRS-T), dan curah jantung ($CO = HR \times SV$) pada berbagai intensitas aktivitas.</li>
+      <li>Membandingkan struktur lapisan Arteri, Vena, dan Kapiler serta mengevaluasi dampak plak aterosklerosis terhadap tekanan dan aliran darah.</li>
+      <li>Menentukan golongan darah sistem ABO dan Rhesus berdasarkan reaksi aglutinasi antigen–antibodi serta kecocokan transfusi darah.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/sistem-sirkulasi.js"></script>
+<script>
+(function () {
+  initBioTabs({
+    jantung: {
+      title: 'Anatomi Jantung 3D (Lepas-Pasang)',
+      tp: 'Mengidentifikasi struktur ruang, katup, pembuluh besar, dan arteri koroner jantung beserta kaitan fungsi dan gangguannya.'
+    },
+    siklus: {
+      title: 'Siklus Jantung & Grafik EKG Real-Time',
+      tp: 'Menganalisis fase sistol–diastol, bunyi jantung, gelombang P-QRS-T, dan curah jantung (CO = HR × SV).'
+    },
+    pembuluh: {
+      title: 'Pembuluh Darah & Plak Aterosklerosis',
+      tp: 'Membandingkan tunika arteri, vena, dan kapiler serta dampak penyempitan lumen oleh plak kolesterol.'
+    },
+    darah: {
+      title: 'Komponen Darah 3D & Uji Golongan ABO/Rh',
+      tp: 'Mengidentifikasi fungsi sel darah dan plasma serta menentukan golongan darah melalui reaksi aglutinasi.'
+    },
+    kuis: {
+      title: 'Uji Pemahaman Sistem Sirkulasi',
+      tp: 'Menjawab 10 soal kontekstual berstimulus (level kognitif C3–C5) tentang anatomi jantung, EKG, pembuluh, dan transfusi darah.'
+    }
+  });
+
+  /* ---------- Bank 10 Soal Berstimulus (C3–C5) ---------- */
+  var STIM = {
+    s1: {
+      badge: 'Stimulus 1 · Anatomi Jantung',
+      title: 'Ketebalan Dinding & Arah Katup Jantung',
+      text: 'Data hasil pengukuran anatomi jantung orang dewasa sehat ditunjukkan pada tabel dan skema berikut.',
+      html: '<table><tr><th>Ruang Jantung</th><th>Tebal Miokardium</th><th>Katup Keluar</th><th>Tekanan Puncak</th></tr>' +
+            '<tr><td>Atrium Kanan</td><td>2 mm</td><td>Katup Trikuspidalis</td><td>6 mmHg</td></tr>' +
+            '<tr><td>Ventrikel Kanan</td><td>4 mm</td><td>Katup Semilunar Pulmonal</td><td>25 mmHg</td></tr>' +
+            '<tr><td>Atrium Kiri</td><td>3 mm</td><td>Katup Mitral (Bikuspidalis)</td><td>12 mmHg</td></tr>' +
+            '<tr><td>Ventrikel Kiri</td><td>14 mm</td><td>Katup Semilunar Aorta</td><td>120 mmHg</td></tr></table>'
+    },
+    s2: {
+      badge: 'Stimulus 2 · Siklus & EKG',
+      title: 'Rekaman Fisiologi Saat Istirahat vs Olahraga',
+      text: 'Seorang siswa mengukur frekuensi detak jantung (HR) dan volume sekuncup (SV) sebelum dan sesudah lari sprint.',
+      html: '<table><tr><th>Kondisi</th><th>HR (detak/mnt)</th><th>SV (mL/detak)</th><th>Gelombang Dominan Sistol Ventrikel</th></tr>' +
+            '<tr><td>Istirahat</td><td>70</td><td>75 mL</td><td>Kompleks QRS</td></tr>' +
+            '<tr><td>Lari Sprint</td><td>160</td><td>80 mL</td><td>Kompleks QRS (jarak R–R memendek)</td></tr></table>'
+    },
+    s3: {
+      badge: 'Stimulus 3 · Pembuluh & Aterosklerosis',
+      title: 'Penyempitan Arteri Koroner oleh Plak',
+      text: 'Pemeriksaan angiografi menunjukkan dua pasien dengan kondisi dinding arteri koroner berbeda.',
+      html: '<table><tr><th>Pasien</th><th>Penyempitan Lumen</th><th>Tekanan Darah</th><th>Keluhan Klinis</th></tr>' +
+            '<tr><td>Pasien P</td><td>0% (Lumen 4,0 mm)</td><td>118/76 mmHg</td><td>Tidak ada nyeri dada</td></tr>' +
+            '<tr><td>Pasien Q</td><td>70% (Plak Atheroma)</td><td>165/98 mmHg</td><td>Nyeri dada saat naik tangga</td></tr></table>'
+    },
+    s4: {
+      badge: 'Stimulus 4 · Uji Serum ABO & Rhesus',
+      title: 'Hasil Uji Aglutinasi Darah 4 Pendonor',
+      text: 'Rumah sakit menguji sampel darah 4 pendonor menggunakan serum Anti-A, Anti-B, dan Anti-D (Rh) untuk seorang pasien bergolongan darah <b>B−</b>.',
+      html: '<table><tr><th>Pendonor</th><th>Anti-A</th><th>Anti-B</th><th>Anti-D (Rh)</th></tr>' +
+            '<tr><td>Donor 1</td><td>Menggumpal (+)</td><td>Tidak (−)</td><td>Menggumpal (+)</td></tr>' +
+            '<tr><td>Donor 2</td><td>Tidak (−)</td><td>Menggumpal (+)</td><td>Tidak (−)</td></tr>' +
+            '<tr><td>Donor 3</td><td>Menggumpal (+)</td><td>Menggumpal (+)</td><td>Tidak (−)</td></tr>' +
+            '<tr><td>Donor 4</td><td>Tidak (−)</td><td>Tidak (−)</td><td>Tidak (−)</td></tr></table>'
+    }
+  };
+
+  var QUIZ = [
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa ketebalan miokardium Ventrikel Kiri mencapai 14 mm (lebih dari tiga kali Ventrikel Kanan)?',
+      opts: [
+        'Karena Ventrikel Kiri menampung volume darah jauh lebih banyak dibanding Ventrikel Kanan',
+        'Karena Ventrikel Kiri harus menghasilkan tekanan tinggi untuk memompa darah ke seluruh tubuh (sirkulasi sistemik)',
+        'Karena Ventrikel Kiri menerima darah langsung dari Vena Cava Superior',
+        'Karena Katup Mitral hanya memiliki dua daun katup sehingga lebih berat dibuka'
+      ],
+      ans: 1,
+      exp: 'Volume darah yang dipompa ventrikel kanan dan kiri per detak sama, namun ventrikel kiri melawan resistensi seluruh tubuh (120 mmHg), sedangkan ventrikel kanan hanya memompa ke paru-paru (25 mmHg).'
+    },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Evaluasilah pernyataan berikut terkait katup dan aliran darah jantung berdasarkan tabel Stimulus 1.',
+      items: [
+        ['Ketika Ventrikel Kanan berkontraksi, Katup Trikuspidalis menutup agar darah tidak kembali ke Atrium Kanan.', true],
+        ['Arteri Pulmonalis menerima darah dari Ventrikel Kanan yang kaya akan oksigen.', false],
+        ['Penutupan Katup Mitral dan Trikuspidalis secara bersamaan menghasilkan bunyi jantung pertama ("LUB").', true],
+        ['Jika Katup Semilunaris Aorta mengalami kebocoran, darah dari aorta dapat mengalir balik ke Ventrikel Kiri saat diastol.', true]
+      ],
+      exp: 'Ventrikel kanan memompa darah miskin O₂ (kaya CO₂) menuju paru-paru melalui arteri pulmonalis. Ketiga pernyataan lainnya sesuai mekanisme katup satu arah jantung.'
+    },
+    { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan data Stimulus 2, berapakah Curah Jantung (Cardiac Output) siswa tersebut saat lari sprint?',
+      opts: ['5,25 L/menit', '8,00 L/menit', '11,20 L/menit', '12,80 L/menit'],
+      ans: 2 + 1,
+      exp: 'CO = HR × SV = 160 detak/menit × 80 mL = 12.800 mL/menit = 12,80 L/menit (naik lebih dari 2× lipat dibanding saat istirahat 5,25 L/menit).'
+    },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada rekaman EKG normal, aktivitas listrik yang memicu kontraksi kuat Ventrikel Kiri dan Kanan ditunjukkan oleh …',
+      opts: ['Gelombang P', 'Kompleks QRS', 'Gelombang T', 'Segmen T–P'],
+      ans: 1,
+      exp: 'Gelombang P menunjukkan depolarisasi atrium; kompleks QRS menunjukkan depolarisasi cepat ventrikel yang memicu sistol ventrikel; gelombang T adalah repolarisasi ventrikel.'
+    },
+    { s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Tentukan Benar atau Salah kesimpulan fisiologis mengenai perbandingan kondisi Istirahat dan Lari Sprint.',
+      items: [
+        ['Waktu satu siklus jantung saat lari sprint lebih singkat (~0,375 detik) dibanding saat istirahat (~0,857 detik).', true],
+        ['Jarak antar-puncak gelombang R pada layar EKG akan tampak semakin rapat saat lari sprint.', true],
+        ['Peningkatan Curah Jantung saat berolahraga bertujuan mempercepat suplai O₂ ke sel-sel otot rangka.', true]
+      ],
+      exp: 'Pada 160 BPM, durasi satu siklus = 60/160 = 0,375 detik (lebih cepat dari 60/70 = 0,857 detik), sehingga jarak gelombang R–R di EKG lebih rapat.'
+    },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa Pasien Q mengalami nyeri dada (angina) saat menaiki tangga?',
+      opts: [
+        'Katup vena di kaki terbuka terlalu lebar sehingga darah tertahan di jantung',
+        'Plak aterosklerosis menyempitkan arteri koroner sehingga suplai O₂ ke otot miokardium tidak mencukupi saat kebutuhan meningkat',
+        'Tunika intima berubah menjadi jaringan tulang keras sehingga tidak dapat berdifusi',
+        'Terjadi kelebihan sel darah putih neutrofil yang menyumbat vena pulmonalis'
+      ],
+      ans: 1,
+      exp: 'Saat menaiki tangga, kerja jantung dan kebutuhan O₂ miokardium meningkat, tetapi lumen arteri koroner Pasien Q menyempit 70% oleh plak sehingga pasokan darah terhambat (iskemia).'
+    },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Evaluasilah pernyataan tentang struktur pembuluh darah (Arteri, Vena, dan Kapiler).',
+      items: [
+        ['Arteri memiliki Tunika Media lebih tebal daripada Vena untuk menahan tekanan tinggi dari jantung.', true],
+        ['Vena memiliki katup di sepanjang lumennya untuk mencegah darah mengalir balik akibat gravitasi.', true],
+        ['Kapiler tersusun dari tiga lapisan lengkap (eksterna, media, intima) agar pertukaran O₂ berlangsung cepat.', false],
+        ['Peningkatan plak di Tunika Intima arteri memaksa laju aliran lokal meningkat dan tekanan darah naik.', true]
+      ],
+      exp: 'Kapiler hanya tersusun oleh selapis endotelium (Tunika Intima) dan membran basal tipis agar difusi gas serta nutrien berlangsung efisien.'
+    },
+    { s: 's4', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan hasil uji aglutinasi pada Stimulus 4, golongan darah Donor 1 dan Donor 3 berturut-turut adalah …',
+      opts: ['A+ dan AB−', 'A− dan AB+', 'B+ dan O−', 'AB+ dan A−'],
+      ans: 0,
+      exp: 'Donor 1 menggumpal di Anti-A dan Anti-D → A+. Donor 3 menggumpal di Anti-A dan Anti-B tetapi negatif di Anti-D → AB−.'
+    },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg',
+      q: 'Pasien membutuhkan transfusi sel darah merah dan bergolongan darah B−. Pendonor manakah pada Stimulus 4 yang AMAN mendonorkan darahnya?',
+      opts: ['Donor 1 dan Donor 3', 'Donor 2 dan Donor 4', 'Donor 2 dan Donor 3', 'Hanya Donor 1'],
+      ans: 1,
+      exp: 'Pasien B− memiliki antibodi Anti-A dan tidak memiliki antigen Rh (bisa membentuk Anti-D jika diberi Rh+). Maka donor yang aman adalah B− (Donor 2) dan O− (Donor 4).'
+    },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai peran komponen darah dan aglutinasi.',
+      items: [
+        ['Donor 4 (O−) tidak memiliki aglutinogen A, B, maupun Rh di permukaan eritrositnya sehingga aman bagi banyak resipien.', true],
+        ['Jika pasien B− menerima darah Donor 1 (A+), antibodi Anti-A dalam plasma pasien akan menggumpalkan eritrosit donor.', true],
+        ['Pembekuan darah luka pada pembuluh dilakukan oleh Limfosit B yang mengubah fibrinogen menjadi fibrin.', false]
+      ],
+      exp: 'Pembekuan darah luka diprakarsai oleh keping darah (trombosit) yang melepaskan trombokinase, bukan Limfosit B (penghasil antibodi).'
+    }
+  ];
+
+  var qi = 0;
+  var ANS = QUIZ.map(function () { return null; });
+  var DONE = QUIZ.map(function () { return false; });
+  var showRecap = false;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function isRight(i) { var q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every(function (it, k) { return a[k] === it[1]; }); }
+
+  window.pickPG = function (k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); };
+  window.pickBS = function (k, v) { var a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); };
+  window.checkBS = function () { DONE[qi] = true; renderQuiz(); };
+  window.goQ = function (k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); };
+  window.showQuizRecap = function () { showRecap = true; renderQuiz(); };
+  window.resetQuiz = function () { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); };
+
+  function renderRecap(root) {
+    var score = QUIZ.reduce(function (n, _, k) { return n + (isRight(k) ? 1 : 0); }, 0);
+    var nil = Math.round(score / QUIZ.length * 100);
+    var levels = {};
+    QUIZ.forEach(function (q, k) {
+      var L = q.lv.split(' · ')[0];
+      levels[L] = levels[L] || [0, 0];
+      levels[L][1]++;
+      if (isRight(k)) levels[L][0]++;
+    });
+    var pesan = nil >= 80 ? 'Sangat baik! Pemahamanmu tentang anatomi jantung 3D, EKG, dan transfusi darah sudah kuat.'
+              : nil >= 60 ? 'Cukup baik. Ulangi eksplorasi model 3D pada bagian yang belum tepat.'
+              : 'Ayo bedah lagi simulasi 3D tiap subbab, lalu coba kembali.';
+    root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Sistem Sirkulasi</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+      '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map(function (L) { return '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>'; }).join('') + '</table>' +
+      '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+  }
+
+  function renderQuiz() {
+    var root = document.getElementById('quiz-root');
+    if (showRecap) return renderRecap(root);
+    var q = QUIZ[qi], s = STIM[q.s], done = DONE[qi], body = '';
+    if (q.type === 'pg') {
+      body = '<div class="opts">' + q.opts.map(function (o, k) {
+        var cls = 'opt';
+        if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; }
+        else if (ANS[qi] === k) cls += ' ok';
+        return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+      }).join('') + '</div>';
+    } else {
+      var a = ANS[qi] || [];
+      body = '<table class="bs">' + q.items.map(function (it, k) {
+        function tfBtn(val, txt) {
+          var c = 'tf';
+          if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; }
+          else if (a[k] === val) c += ' sel';
+          return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>';
+        }
+        return '<tr><td>' + esc(it[0]) + '</td><td>' + tfBtn(true, 'Benar') + tfBtn(false, 'Salah') + '</td></tr>';
+      }).join('') + '</table>';
+      if (!done) {
+        var full = q.items.every(function (_, k) { return typeof a[k] === 'boolean'; });
+        body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>';
+      }
+    }
+    var r = isRight(qi);
+    var fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+    var dots = QUIZ.map(function (_, k) {
+      var rr = isRight(k);
+      return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>';
+    }).join('');
+    root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + s.text + '</p>' + s.html + '</div>' +
+      '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+      '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+      '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+      (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showQuizRecap()">Lihat Hasil</button>') + '</div></div></div></div>';
+  }
+  renderQuiz();
+})();
+</script>
+</body>
+</html>

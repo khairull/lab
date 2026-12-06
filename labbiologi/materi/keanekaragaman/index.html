@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi X — Keanekaragaman Hayati (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🌴</div>
+      <div class="brand-text">
+        <h1>Lab Biologi X</h1>
+        <p>Biodiversitas · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Biodiversitas Indonesia</div>
+      <button class="nav-item active" data-tab="tingkat" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Tingkat Gen, Jenis, Ekosistem</b><span>Perbandingan variasi biologis 3D</span></span>
+      </button>
+      <button class="nav-item" data-tab="wallace" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Garis Wallace &amp; Weber 3D</b><span>Peta biogeografi fauna Nusantara</span></span>
+      </button>
+      <div class="nav-title">Klasifikasi &amp; Pelestarian</div>
+      <button class="nav-item" data-tab="determinasi" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Kunci Determinasi 3D</b><span>Identifikasi dikotom spesimen</span></span>
+      </button>
+      <button class="nav-item" data-tab="konservasi" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Konservasi In-Situ &amp; Ex-Situ</b><span>Fragmentasi habitat &amp; koridor</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Biologi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Keanekaragaman Tingkat Gen, Jenis &amp; Ekosistem 3D</h2>
+          <span class="pill">Biologi SMA/MA Kelas X · Fase E</span>
+        </div>
+        <div class="tp" id="top-tp">Membedakan keanekaragaman hayati tingkat gen (kultivar sejenis), tingkat jenis (spesies berbeda dalam satu famili), dan tingkat ekosistem.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. TINGKAT GEN, JENIS, EKOSISTEM ================= -->
+      <section class="panel active" id="panel-tingkat">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas 3 Tingkat Keanekaragaman Hayati 3D</h3>
+              <span class="hint">Klik model tingkat Gen, Jenis, atau Ekosistem untuk bedah konsep</span>
+            </div>
+            <div class="bio3d-stage" id="stage-tingkat"></div>
+            <div class="bio-challenge" id="chal-tingkat"></div>
+            <div class="toolbar" id="tb-tingkat"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Tingkatan Biodiversitas</h3></div>
+            <div class="body">
+              <div id="insp-tingkat"></div>
+              <div class="part-list" id="parts-tingkat"></div>
+              <div class="formula">
+                <small>Kunci Pembeda 3 Tingkatan</small>
+                <b>Gen</b>: Variasi dalam <b>1 spesies sama</b> (Apel Fuji/Malang/Golden; Mangga; Pisang).<br>
+                <b>Jenis</b>: Spesies berbeda dalam <b>1 famili</b> (<i>Asteraceae</i>: Gazania, Dandelion, Ursinia; <i>Arecaceae</i>: Kelapa, Sawit, Pinang).<br>
+                <b>Ekosistem</b>: Interaksi biotik &amp; abiotik khas (Hutan hujan, Pesisir laut dangkal, Sabana kering).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. GARIS WALLACE & WEBER 3D ================= -->
+      <section class="panel" id="panel-wallace">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Peta Relief Biogeografi Nusantara 3D (Garis Wallace &amp; Weber)</h3>
+              <span class="hint">Klik zona Asiatis, Peralihan, Australis, atau garis pembatas</span>
+            </div>
+            <div class="bio3d-stage" id="stage-wallace"></div>
+            <div class="bio-challenge" id="chal-wallace"></div>
+            <div class="toolbar" id="tb-wallace"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Zona Fauna Indonesia</h3></div>
+            <div class="body">
+              <div id="insp-wallace"></div>
+              <div class="part-list" id="parts-wallace"></div>
+              <div class="formula">
+                <small>Mengapa Fauna Barat &amp; Timur Berbeda?</small>
+                Zaman es Pleistosen menyatukan Paparan Sunda dengan Asia &amp; Paparan Sahul dengan Australia, sementara zona <b>Wallacea (Sulawesi–Nusa Tenggara)</b> terpisah laut dalam sehingga kaya fauna endemik.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. KUNCI DETERMINASI DIKOTOM 3D ================= -->
+      <section class="panel" id="panel-determinasi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Lab Identifikasi Spesimen 3D (Kunci Determinasi Dikotom)</h3>
+              <span class="hint">Amati ciri morfologi spesimen 3D lalu telusuri kunci dikotom A vs B</span>
+            </div>
+            <div class="bio3d-stage" id="stage-det"></div>
+            <div class="toolbar">
+              <button type="button" class="btn" id="btn-det-reset">🔄 Ulangi Dari Nomor 1</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Wizard Kunci Dikotom</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="det-spec">Pilih Spesimen Biologis</label>
+                <select id="det-spec" class="field">
+                  <option value="paku">Spesimen A (Tumbuhan Paku — Pteridophyta)</option>
+                  <option value="pinus">Spesimen B (Ranting &amp; Strobilus Pinus — Gymnospermae)</option>
+                  <option value="jagung">Spesimen C (Rumput Poaceae — Angiospermae Monokotil)</option>
+                  <option value="mawar">Spesimen D (Tapak Dara / Vinca — Angiospermae Dikotil)</option>
+                  <option value="jamur">Spesimen E (Jamur Kayu — Basidiomycota)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Pertanyaan Kuplet Aktif</span><b id="det-q" style="font-size:.86rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Jejak Nomor Kunci</span><b id="det-trail" style="font-size:.82rem">1</b></div>
+                <div class="r" style="grid-column:span 2"><span>Hasil Identifikasi Takson</span><b id="det-result" style="font-size:.86rem">Pilih 1a atau 1b di bawah</b></div>
+              </div>
+              <div style="display:grid;gap:8px;margin-top:12px">
+                <button type="button" class="btn primary" id="btn-det-a">Pilihan A</button>
+                <button type="button" class="btn" id="btn-det-b">Pilihan B</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. KONSERVASI & FRAGMENTASI HABITAT 3D ================= -->
+      <section class="panel" id="panel-konservasi">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-kons="insitu">🌳 Konservasi In-Situ + Koridor Satwa</button>
+          <button type="button" class="btn" data-kons="exsitu">🏛️ Konservasi Ex-Situ (Kebun Raya/Penangkaran)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Fragmentasi Hutan &amp; Indeks Keanekaragaman 3D</h3>
+              <span class="hint">Geser tingkat fragmentasi hutan untuk melihat dampaknya pada populasi</span>
+            </div>
+            <div class="bio3d-stage" id="stage-kons"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Analisis Ekologi Konservasi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="k-frag">Tingkat Fragmentasi &amp; Pembukaan Lahan <output id="o-frag">20%</output></label>
+                <input type="range" id="k-frag" min="0" max="90" step="5" value="20">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Indeks Shannon-Wiener (H')</span><b id="rk-h" style="font-size:.9rem">3,12 (Tinggi)</b></div>
+                <div class="r"><span>Status Populasi Endemik</span><b id="rk-stat" style="font-size:.84rem">Stabil</b></div>
+                <div class="r" style="grid-column:span 2"><span>Strategi Konservasi</span><b id="rk-aksi" style="font-size:.82rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>In-Situ vs Ex-Situ</small>
+                <b>In-Situ</b>: Pelestarian di habitat asli (Taman Nasional Ujung Kulon, Komodo, Tanjung Puting).<br>
+                <b>Ex-Situ</b>: Di luar habitat asli (Kebun Raya Bogor, Taman Safari, bank plasma nutfah).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Keanekaragaman Hayati</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase E (Kelas X).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis perbedaan keanekaragaman hayati tingkat gen, jenis, dan ekosistem berdasarkan ciri morfologi maupun interaksi habitatnya.</li>
+      <li>Memetakan persebaran fauna Indonesia berdasarkan Garis Wallace dan Garis Weber serta mengidentifikasi spesies endemik tiap zona.</li>
+      <li>Menggunakan kunci determinasi dikotom untuk mengklasifikasikan berbagai organisme dan merumuskan upaya pelestarian in-situ serta ex-situ.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/keanekaragaman.js"></script>
+<script>
+initBioTabs({
+  tingkat:     { title: 'Tingkat Keanekaragaman Gen, Jenis & Ekosistem 3D', tp: 'Membedakan variasi dalam satu spesies (gen), antarspesies sefamili (jenis), dan antarekosistem.' },
+  wallace:     { title: 'Garis Wallace & Weber: Biogeografi Nusantara 3D', tp: 'Mengidentifikasi pembagian fauna Asiatis, Peralihan (Wallacea), dan Australis beserta fauna endemiknya.' },
+  determinasi: { title: 'Kunci Determinasi Dikotom 3D', tp: 'Mengklasifikasikan spesimen tumbuhan dan jamur berdasarkan ciri morfologi berpasangan.' },
+  konservasi:  { title: 'Konservasi In-Situ & Ex-Situ', tp: 'Mengevaluasi dampak fragmentasi habitat terhadap indeks keanekaragaman serta peran koridor satwa.' },
+  kuis:        { title: 'Uji Pemahaman Keanekaragaman Hayati', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai biodiversitas Indonesia, biogeografi, klasifikasi, dan konservasi.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Keanekaragaman Hayati',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Klasifikasi Biodiversitas', title: 'Pengamatan Kebun Botani Nusantara', text: 'Dalam satu kebun penelitian terdapat: Plot 1 berisi tanaman pisang Ambon, pisang Raja, dan pisang Kepok (semuanya Musa paradisiaca). Plot 2 berisi pohon kelapa (Cocos nucifera), kelapa sawit (Elaeis guineensis), dan pinang (Areca catechu) dalam famili Arecaceae.', html: '' },
+    s2: { badge: 'Stimulus 2 · Biogeografi Fauna Indonesia', title: 'Ekspedisi Kepulauan Nusantara', text: 'Tim peneliti mencatat ditemukannya gajah & harimau di Sumatra–Kalimantan, anoa & komodo di Sulawesi–Nusa Tenggara, serta cenderawasih & kanguru pohon di Papua.', html: '' },
+    s3: { badge: 'Stimulus 3 · Kunci Dikotom Tumbuhan', title: 'Kunci Determinasi Sederhana', text: '1a. Berklorofil → 2 | 1b. Tidak berklorofil, dinding kitin → Fungi. 2a. Berspora dengan daun muda menggulung → Pteridophyta | 2b. Berbiji → 3. 3a. Biji terbuka pada strobilus → Gymnospermae | 3b. Biji tertutup bakal buah → Angiospermae.', html: '' },
+    s4: { badge: 'Stimulus 4 · Konservasi Orangutan & Badak', title: 'Data Penurunan Tutupan Hutan', text: 'Pembukaan jalan tol dan perkebunan tunggal memecah satu hutan primer menjadi lima petak hutan kecil terpisah tanpa jembatan kanopi satwa.', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Berdasarkan Stimulus 1, variasi pada Plot 1 dan Plot 2 berturut-turut menunjukkan keanekaragaman hayati tingkat …',
+      opts: ['Ekosistem dan Gen', 'Gen dan Jenis (Spesies)', 'Jenis dan Ekosistem', 'Keduanya tingkat Jenis'], ans: 1,
+      exp: 'Plot 1 masih satu spesies Musa paradisiaca (varietas berbeda) = tingkat Gen. Plot 2 berbeda genus/spesies dalam satu famili Arecaceae = tingkat Jenis.' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan tentang tingkatan keanekaragaman hayati.',
+      items: [['Perbedaan warna bulu pada ayam kampung, ayam kate, dan ayam pelung tergolong keanekaragaman tingkat gen.', true], ['Kacang tanah, kacang hijau, dan kacang kedelai menunjukkan keanekaragaman tingkat jenis dalam famili Fabaceae.', true], ['Berasal dari famili yang sama membuat harimau dan kucing rumahan dapat menghasilkan keturunan fertil secara alami.', false]],
+      exp: 'Berbeda spesies memiliki isolasi reproduksi sehingga umumnya tidak menghasilkan keturunan fertil.' },
+    { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Garis imajiner yang memisahkan fauna tipe Asiatis (Sumatra, Kalimantan, Jawa, Bali) dengan fauna tipe Peralihan (Sulawesi & Nusa Tenggara) di Stimulus 2 adalah …',
+      opts: ['Garis Khatulistiwa', 'Garis Wallace', 'Garis Weber', 'Garis Lydekker'], ans: 1,
+      exp: 'Garis Wallace membentang di Selat Makassar–Lombok memisahkan Paparan Sunda (Asiatis) dan wilayah Wallacea (Peralihan).' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Manakah kelompok hewan endemik yang seluruhnya berasal dari zona Peralihan (Wallacea) antara Garis Wallace dan Garis Weber?',
+      opts: ['Harimau sumatra, badak bercula satu, orangutan', 'Anoa, babirusa, maleo, dan komodo', 'Kasuari, kuskus, walabi, dan cenderawasih', 'Gajah, tapir, dan jalak bali'], ans: 1,
+      exp: 'Anoa, babirusa, burung maleo (Sulawesi) serta komodo (NTT) adalah satwa endemik khas zona Peralihan.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'bs', q: 'Evaluasilah ciri-ciri fauna di Indonesia.',
+      items: [['Fauna tipe Asiatis dicirikan banyak mamalia berukuran besar (gajah, harimau, badak) dan beragam primata.', true], ['Fauna tipe Australis didominasi mamalia berkantung (marsupialia) dan burung berwarna cerah seperti cenderawasih.', true], ['Garis Weber memisahkan Pulau Sumatra dari Pulau Kalimantan.', false]],
+      exp: 'Garis Weber terletak di sebelah timur Sulawesi–Kepulauan Sunda Kecil, memisahkan fauna Peralihan dengan Australis.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Menggunakan kunci dikotom pada Stimulus 3, bagaimanakah urutan kunci determinasi bagi tumbuhan pakis/paku-pakuan yang memiliki daun muda menggulung dan sori berspora?',
+      opts: ['1a → 2a (Pteridophyta)', '1b (Fungi)', '1a → 2b → 3a (Gymnospermae)', '1a → 2b → 3b (Angiospermae)'], ans: 0,
+      exp: 'Pakis berklorofil (1a) lalu berspora dengan daun muda menggulung (2a → Pteridophyta).' },
+    { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Dalam sistem tata nama ganda (Binomial Nomenklatur) pada Oryza sativa, kata Oryza dan sativa berturut-turut menunjukkan …',
+      opts: ['Famili dan Ordo', 'Genus (huruf awal kapital) dan penunjuk Spesies (huruf kecil)', 'Kelas dan Divisi', 'Spesies dan Varietas'], ans: 1,
+      exp: 'Aturan Linnaeus: kata pertama adalah Genus (diawali huruf kapital), kata kedua penunjuk spesies (huruf kecil), keduanya dicetak miring atau digarisbawahi.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Berdasarkan Stimulus 4, dampak genetik paling berbahaya jika lima petak hutan terisolasi tanpa koridor satwa dalam jangka panjang adalah …',
+      opts: ['Meningkatnya variasi genetik secara drastis', 'Terjadinya perkawinan sekerabat (inbreeding) yang menurunkan keragaman genetik dan ketahanan terhadap penyakit', 'Terbentuknya hujan es tropis', 'Orangutan berubah menjadi hewan air'], ans: 1,
+      exp: 'Fragmentasi habitat mengisolasi populasi kecil sehingga mempertinggi inbreeding, hanyutan genetik, dan risiko kepunahan lokal.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Contoh upaya pelestarian keanekaragaman hayati secara In-Situ dan Ex-Situ di Indonesia berturut-turut yang paling tepat adalah …',
+      opts: ['Kebun Raya Bogor dan Taman Nasional Komodo', 'Taman Nasional Ujung Kulon (Badak Jawa) dan Kebun Raya Purwodadi', 'Taman Safari Cisarua dan Penangkaran Jalak Bali di kebun binatang', 'Bank Biji Kementan dan Herbarium Bogoriense'], ans: 1,
+      exp: 'In-Situ di habitat asli (TN Ujung Kulon); Ex-Situ di luar habitat asli (Kebun Raya Purwodadi/Bogor).' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai konservasi biodiversitas.',
+      items: [['Pembangunan jembatan kanopi atau koridor hijau antarkawasan hutan lindung membantu aliran gen antarpopulasi satwa terfragmentasi.', true], ['Introduksi spesies asing invasif (mis. eceng gondok atau ikan predator asing) sering menekan spesies asli daerah tersebut.', true], ['Mengubah seluruh hutan hujan tropis menjadi kebun sawit monokultur akan meningkatkan indeks keanekaragaman ekosistem.', false]],
+      exp: 'Monokultur menurunkan drastis keanekaragaman jenis flora dan fauna dibandingkan hutan alami.' }
+  ]
+});
+</script>
+</body>
+</html>

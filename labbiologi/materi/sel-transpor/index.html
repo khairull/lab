@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XI — Sel &amp; Transpor Membran (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="11" r="3"/><path d="M7 16c1.5-1 3.5-1 5 0"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Lab Biologi XI</h1>
+        <p>Sel &amp; Transpor · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Bedah Organel Sel 3D</div>
+      <button class="nav-item active" data-tab="sel-hewan" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Sel Hewan 3D</b><span>10 organel lepas-pasang</span></span>
+      </button>
+      <button class="nav-item" data-tab="sel-tumbuhan" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Sel Tumbuhan 3D</b><span>Dinding sel, kloroplas &amp; vakuola</span></span>
+      </button>
+      <div class="nav-title">Membran &amp; Bioproses</div>
+      <button class="nav-item" data-tab="membran" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Membran Bilayer 3D</b><span>Model mosaik fluida lepas-pasang</span></span>
+      </button>
+      <button class="nav-item" data-tab="transpor" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Transpor Membran</b><span>Difusi, osmosis &amp; pompa ATP</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Biologi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Sel Hewan 3D (Lepas-Pasang)</h2>
+          <span class="pill">Biologi SMA/MA Kelas XI · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Mengidentifikasi struktur dan fungsi 10 organel sel hewan melalui model 3D lepas-pasang beserta keterkaitan endomembrannya.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. SEL HEWAN 3D ================= -->
+      <section class="panel active" id="panel-sel-hewan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Bedah Sel Hewan 3D</h3>
+              <span class="hint">Klik organel untuk melepas, mengisolasi, atau membedah</span>
+            </div>
+            <div class="bio3d-stage" id="stage-hewan"></div>
+            <div class="bio-challenge" id="chal-hewan"></div>
+            <div class="toolbar" id="tb-hewan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Organel Sel Hewan</h3></div>
+            <div class="body">
+              <div id="insp-hewan"></div>
+              <div>
+                <div style="font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">Daftar Organel (10 Komponen)</div>
+                <div class="part-list" id="parts-hewan"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Sel Hewan</h3></div><div class="body">
+            <p><b>Sel hewan</b> adalah sel eukariotik tanpa dinding sel dan tanpa kloroplas sehingga bentuknya fleksibel. Ciri khasnya memiliki <b>Sentrosom (sepasang sentriol)</b> untuk pembelahan sel dan <b>Lisosom</b> untuk pencernaan intraseluler.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Lepaskan <b>Membran Plasma</b> dan <b>Sitoplasma</b>, lalu amati hubungan fisik antara <b>Nukleus → RE Kasar → Badan Golgi</b>.</li>
+            <li><span class="tag">Mengisolasi</span>Klik <b>Mitokondria</b> lalu tekan <b>Isolasi</b> untuk melihat lipatan krista membran dalamnya.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. SEL TUMBUHAN 3D ================= -->
+      <section class="panel" id="panel-sel-tumbuhan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Bedah Sel Tumbuhan 3D</h3>
+              <span class="hint">Dinding sel selulosa, kloroplas berklorofil &amp; vakuola sentral</span>
+            </div>
+            <div class="bio3d-stage" id="stage-tumbuhan"></div>
+            <div class="bio-challenge" id="chal-tumbuhan"></div>
+            <div class="toolbar" id="tb-tumbuhan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Organel Sel Tumbuhan</h3></div>
+            <div class="body">
+              <div id="insp-tumbuhan"></div>
+              <div>
+                <div style="font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">Daftar Organel (10 Komponen)</div>
+                <div class="part-list" id="parts-tumbuhan"></div>
+              </div>
+              <div class="formula">
+                <small>Pembeda Utama Sel Tumbuhan vs Hewan</small>
+                + Dinding Sel Selulosa &amp; Plasmodesmata<br>
+                + Plastida (Kloroplas &amp; Amiloplas)<br>
+                + Vakuola Sentral Besar · − Sentriol
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. MEMBRAN FOSFOLIPID BILAYER 3D ================= -->
+      <section class="panel" id="panel-membran">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Model Mosaik Fluida Membran Plasma 3D</h3>
+              <span class="hint">Klik komponen membran untuk lepas-pasang &amp; ubah suhu</span>
+            </div>
+            <div class="bio3d-stage" id="stage-membran"></div>
+            <div class="bio-challenge" id="chal-membran"></div>
+            <div class="toolbar" id="tb-membran"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Fluiditas &amp; Inspektor Membran</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="m-temp">Suhu Lingkungan (Fluiditas Lipid) <output id="o-temp">37 °C</output></label>
+                <input type="range" id="m-temp" min="5" max="45" step="1" value="37">
+              </div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Status Fluiditas Membran</span><b id="rm-stat">Optimum (Mosaik Fluida)</b></div>
+              </div>
+              <div id="insp-membran"></div>
+              <div class="part-list" id="parts-membran"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. TRANSPOR MEMBRAN ================= -->
+      <section class="panel" id="panel-transpor">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Bioproses Transpor Membran 3D</h3>
+              <span class="hint">Difusi · Osmosis (Sel Hewan vs Tumbuhan) · Pompa Na⁺/K⁺</span>
+            </div>
+            <div class="bio3d-stage" id="stage-transpor"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pengamatan Bioproses</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="tr-mode">Mekanisme Transpor</label>
+                <select id="tr-mode" class="field">
+                  <option value="difusi">1. Difusi Sederhana &amp; Terfasilitasi (Pasif)</option>
+                  <option value="osmosis">2. Osmosis: Hipotonik · Isotonik · Hipertonik</option>
+                  <option value="aktif">3. Transpor Aktif (Pompa Na⁺/K⁺ ATPase)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="tr-param" id="lbl-tr-param">Gradien Konsentrasi Ekstrasel <output id="o-tr-param">50%</output></label>
+                <input type="range" id="tr-param" min="0" max="100" step="1" value="50">
+              </div>
+              <div class="read">
+                <div class="r"><span>Arah Pergerakan</span><b id="rt-arah" style="font-size:.86rem">Tinggi → Rendah</b></div>
+                <div class="r hl"><span>Kebutuhan Energi</span><b id="rt-atp" style="font-size:.86rem">0 ATP (Pasif)</b></div>
+                <div class="r"><span>Tahap / Respon Sel Hewan</span><b id="rt-hewan" style="font-size:.84rem">Normal</b></div>
+                <div class="r"><span>Keterangan / Sel Tumbuhan</span><b id="rt-tumb" style="font-size:.84rem">Normal</b></div>
+              </div>
+              <div class="formula" id="tr-legend">
+                <small>Legenda Partikel &amp; Arah</small>
+                🟢 O₂/CO₂ (Difusi Sederhana) · 🔵 Glukosa/Ion via Kanal · 💧 H₂O (Osmosis)<br>
+                🟠 3 Na⁺ (Dipompa Keluar ↑) · 🔵 2 K⁺ (Dipompa Masuk ↓) · 🟡 ATP → ADP + Pi
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN (10 SOAL C3-C5) ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Modal CP & TP -->
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Sel &amp; Transpor Membran</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XI).</p>
+    <h4>Capaian Pembelajaran (CP)</h4>
+    <p>Peserta didik menganalisis struktur sel, fungsi organel sel, keterkaitan sistem endomembran, serta bioproses transpor zat melalui membran sel (transpor pasif dan aktif) melalui penyelidikan dan pemodelan 3D.</p>
+    <h4>Tujuan Pembelajaran (TP)</h4>
+    <ol>
+      <li>Membedah dan membandingkan struktur 10 organel utama pada sel hewan dan sel tumbuhan beserta perbedaannya (dinding sel, plastida, vakuola sentral, sentriol).</li>
+      <li>Menganalisis komponen model mosaik fluida membran plasma (fosfolipid, protein integral/perifer, kolesterol, glikoprotein) serta faktor fluiditasnya.</li>
+      <li>Memprediksi efek larutan hipotonik, isotonik, dan hipertonik terhadap bentuk sel hewan (lisis/krenasi) dan sel tumbuhan (turgid/plasmolisis).</li>
+      <li>Membedakan transpor pasif (difusi &amp; osmosis) dengan transpor aktif pompa Na⁺/K⁺ yang membutuhkan ATP.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/sel-transpor.js"></script>
+<script>
+(function () {
+  initBioTabs({
+    'sel-hewan': {
+      title: 'Sel Hewan 3D (Lepas-Pasang)',
+      tp: 'Mengidentifikasi struktur dan fungsi 10 organel sel hewan melalui model 3D lepas-pasang.'
+    },
+    'sel-tumbuhan': {
+      title: 'Sel Tumbuhan 3D (Lepas-Pasang)',
+      tp: 'Menganalisis dinding sel, kloroplas, vakuola sentral, dan organel khas sel tumbuhan.'
+    },
+    membran: {
+      title: 'Membran Fosfolipid Bilayer 3D',
+      tp: 'Menelaah model mosaik fluida: fosfolipid, protein kanal, glikoprotein, glikolipid, dan kolesterol.'
+    },
+    transpor: {
+      title: 'Simulasi Transpor Membran 3D',
+      tp: 'Membandingkan difusi, osmosis (hipotonik/isotonik/hipertonik), dan transpor aktif pompa Na⁺/K⁺.'
+    },
+    kuis: {
+      title: 'Uji Pemahaman Sel & Transpor Membran',
+      tp: 'Menjawab 10 soal kontekstual berstimulus (level kognitif C3–C5) tentang organel dan transpor membran.'
+    }
+  });
+
+  var STIM = {
+    s1: {
+      badge: 'Stimulus 1 · Organel & Sistem Endomembran',
+      title: 'Data Profil Organel Tiga Jenis Sel Manusia',
+      text: 'Peneliti membandingkan kelimpahan relatif organel pada tiga jaringan tubuh manusia.',
+      html: '<table><tr><th>Tipe Sel</th><th>Mitokondria</th><th>RE Kasar &amp; Golgi</th><th>Lisosom</th></tr>' +
+            '<tr><td>Sel Otot Jantung</td><td>Sangat Banyak</td><td>Sedang</td><td>Sedikit</td></tr>' +
+            '<tr><td>Sel Pankreas (Penghasil Enzim)</td><td>Banyak</td><td>Sangat Banyak</td><td>Sedang</td></tr>' +
+            '<tr><td>Sel Makrofag Imun</td><td>Sedang</td><td>Banyak</td><td>Sangat Banyak</td></tr></table>'
+    },
+    s2: {
+      badge: 'Stimulus 2 · Perbandingan Sel Hewan vs Tumbuhan',
+      title: 'Pengamatan Spesimen Mikroskop Dua Jaringan',
+      text: 'Seorang siswa mengamati dua preparat sel (Sel P dan Sel Q) dan mencatat struktur yang ditemukan.',
+      html: '<table><tr><th>Struktur Teramati</th><th>Sel P</th><th>Sel Q</th></tr>' +
+            '<tr><td>Dinding sel selulosa &amp; Plasmodesmata</td><td>Ada</td><td>Tidak Ada</td></tr>' +
+            '<tr><td>Sentrosom dengan sepasang sentriol</td><td>Tidak Ada</td><td>Ada</td></tr>' +
+            '<tr><td>Vakuola sentral besar &amp; Kloroplas</td><td>Ada</td><td>Tidak Ada</td></tr>' +
+            '<tr><td>Membran plasma, Nukleus &amp; Mitokondria</td><td>Ada</td><td>Ada</td></tr></table>'
+    },
+    s3: {
+      badge: 'Stimulus 3 · Praktikum Osmosis',
+      title: 'Perubahan Massa Irisan Kentang &amp; Bentuk Eritrosit',
+      text: 'Irisan umbi kentang (massa awal 5,00 g) dan sel darah merah direndam selama 30 menit dalam tiga tabung larutan NaCl berbeda.',
+      html: '<table><tr><th>Tabung</th><th>Konsentrasi NaCl</th><th>Massa Akhir Kentang</th><th>Kondisi Sel Darah Merah</th></tr>' +
+            '<tr><td>A</td><td>0,0% (Akuades)</td><td>5,75 g (Keras/Turgid)</td><td>Membengkak lalu Pecah (Lisis)</td></tr>' +
+            '<tr><td>B</td><td>0,9% NaCl</td><td>5,02 g</td><td>Bikonkaf Normal</td></tr>' +
+            '<tr><td>C</td><td>5,0% NaCl</td><td>4,10 g (Lembek)</td><td>Mengkerut Berduri (Krenasi)</td></tr></table>'
+    },
+    s4: {
+      badge: 'Stimulus 4 · Membran & Transpor Aktif',
+      title: 'Percobaan Pompa Ion Na⁺/K⁺ &amp; Suhu Membran',
+      text: 'Sel saraf diberi inhibitor respirasi seluler (sianida) yang menghentikan produksi ATP di mitokondria. Gradien Na⁺ luar sel dan K⁺ dalam sel diamati selama 20 menit.',
+      html: '<table><tr><th>Perlakuan</th><th>Produksi ATP</th><th>Laju Difusi O₂</th><th>Laju Pompa Na⁺/K⁺</th></tr>' +
+            '<tr><td>Normal (37 °C)</td><td>100%</td><td>Tetap</td><td>Normal (3 Na⁺ keluar / 2 K⁺ masuk)</td></tr>' +
+            '<tr><td>Diberi Sianida</td><td>~0%</td><td>Tetap</td><td>Berhenti total</td></tr></table>'
+    }
+  };
+
+  var QUIZ = [
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa sel pankreas penghasil enzim pencernaan memiliki RE Kasar dan Badan Golgi yang sangat melimpah?',
+      opts: [
+        'Karena RE Kasar menghasilkan energi ATP untuk membakar lemak',
+        'Karena enzim adalah protein yang disintesis di RE Kasar lalu dimodifikasi dan dikemas ke vesikula oleh Badan Golgi untuk disekresikan',
+        'Karena Badan Golgi menyimpan cadangan air agar pankreas tetap turgid',
+        'Karena RE Kasar berfungsi memfagositosis bakteri di usus'
+      ],
+      ans: 1,
+      exp: 'Enzim pencernaan adalah protein sekretori. Jalur sistem endomembrannya: sintesis di ribosom RE Kasar → modifikasi & pengemasan di Badan Golgi → eksositosis via vesikula.'
+    },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Evaluasilah hubungan kelimpahan organel dan fungsi jaringan pada Stimulus 1.',
+      items: [
+        ['Sel otot jantung membutuhkan sangat banyak Mitokondria karena terus berkontraksi tanpa henti sepanjang hidup.', true],
+        ['Tingginya jumlah Lisosom pada makrofag diperlukan untuk mencerna bakteri yang ditelan lewat fagositosis.', true],
+        ['Jika enzim hidrolitik lisosom gagal berfungsi, makrofag akan makin cepat membunuh bakteri.', false]
+      ],
+      exp: 'Tanpa enzim hidrolitik lisosom, bakteri atau sampah seluler yang difagositosis tidak dapat dicerna.'
+    },
+    { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan tabel Stimulus 2, identitas dan perbedaan utama Sel P dan Sel Q yang benar adalah …',
+      opts: [
+        'Sel P adalah sel hewan; Sel Q adalah sel tumbuhan',
+        'Sel P adalah sel tumbuhan (berkloroplas & berdinding sel); Sel Q adalah sel hewan (bersentriol)',
+        'Keduanya adalah sel bakteri prokariotik karena sama-sama bermembran plasma',
+        'Sel P tidak dapat melakukan respirasi seluler karena tidak punya mitokondria'
+      ],
+      ans: 1,
+      exp: 'Dinding sel selulosa, plasmodesmata, vakuola sentral besar, dan kloroplas adalah ciri sel tumbuhan (Sel P). Sentriol adalah ciri khas sel hewan (Sel Q). Keduanya punya mitokondria.'
+    },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai struktur khas Sel Tumbuhan dan Sel Hewan.',
+      items: [
+        ['Plasmodesmata pada Sel P memungkinkan pertukaran air dan sinyal antar-sel menembus dinding sel.', true],
+        ['Vakuola sentral pada Sel P berfungsi menyimpan air serta mempertahankan tekanan turgor.', true],
+        ['Sel hewan tidak memiliki dinding sel maupun membran plasma sehingga mudah berubah bentuk.', false]
+      ],
+      exp: 'Sel hewan memang tidak memiliki dinding sel, tetapi tetap memiliki MEMBRAN PLASMA fosfolipid bilayer sebagai pembatas luar sel.'
+    },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa pada Tabung A (Akuades 0,0%), eritrosit pecah (lisis) sedangkan irisan kentang hanya bertambah massa menjadi keras (turgid) tanpa pecah?',
+      opts: [
+        'Membran sel darah merah tidak bersifat selektif permeabel terhadap air',
+        'Sel kentang memiliki dinding sel selulosa yang kaku untuk menahan tekanan turgor saat air masuk secara osmosis',
+        'Sel darah merah justru melepaskan semua airnya ke akuades',
+        'Konsentrasi sitoplasma kentang sama dengan 0,0% NaCl'
+      ],
+      ans: 1,
+      exp: 'Dalam larutan hipotonik, air berosmosis masuk ke kedua sel. Eritrosit tidak berdinding sel sehingga pecah (hemolisis), sedangkan dinding sel selulosa kentang menahan pengembangan sehingga sel menjadi turgid.'
+    },
+    { s: 's3', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Pada Tabung C (NaCl 5,0%), persentase penyusutan massa irisan kentang dan fenomena yang terjadi pada membran sel kentang adalah …',
+      opts: [
+        'Susut 18% · terjadi plasmolisis (membran plasma terlepas dari dinding sel)',
+        'Susut 9% · terjadi turgiditas maksimum',
+        'Susut 18% · terjadi hemolisis vakuola',
+        'Bertambah 18% · terjadi krenasi'
+      ],
+      ans: 0,
+      exp: 'Penyusutan = (5,00 − 4,10) / 5,00 × 100% = 0,90 / 5,00 × 100% = 18%. Karena larutan 5,0% hipertonik, air keluar dari vakuola sehingga membran plasma terlepas dari dinding sel (plasmolisis).'
+    },
+    { s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah simpulan percobaan osmosis pada Stimulus 3.',
+      items: [
+        ['Larutan NaCl 0,9% bersifat isotonik terhadap sitoplasma sel darah merah maupun jaringan kentang.', true],
+        ['Pada Tabung C, molekul air bergerak keluar sel menuruni gradien potensial air (dari konsentrasi air tinggi di sel ke konsentrasi air rendah di larutan garam).', true],
+        ['Memberi pupuk garam pekat berlebihan di tanah sawah dapat menyebabkan sel akar mengalami plasmolisis dan tanaman mati layu.', true]
+      ],
+      exp: 'Semua pernyataan benar secara fisiologis: osmosis adalah perpindahan pelarut (air) dari potensial air tinggi (hipotonik) ke potensial air rendah (hipertonik).'
+    },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan Stimulus 4, mengapa pemberian sianida menghentikan pompa Na⁺/K⁺ tetapi TIDAK menghentikan difusi O₂?',
+      opts: [
+        'Karena difusi O₂ melewati fosfolipid bilayer adalah transpor pasif tanpa ATP, sedangkan pompa Na⁺/K⁺ adalah transpor aktif yang mutlak memerlukan ATP',
+        'Karena sianida hanya merusak kepala fosfat hidrofilik di sisi luar',
+        'Karena molekul O₂ dipompa keluar oleh protein perifer tanpa mitokondria',
+        'Karena kolesterol menggantikan fungsi ATP pada difusi gas'
+      ],
+      ans: 0,
+      exp: 'Difusi sederhana O₂ menuruni gradien konsentrasi tidak membutuhkan ATP (transpor pasif). Sebaliknya, pompa Na⁺/K⁺ memompa ion melawan gradien sehingga terhenti begitu pasokan ATP mitokondria putus.'
+    },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Komponen membran plasma yang menjaga bilayer tidak membeku pada suhu dingin dan tidak terlalu cair pada suhu panas adalah …',
+      opts: ['Protein perifer', 'Kolesterol di antara ekor asam lemak', 'Rantai gula glikolipid', 'Ribosom membran'],
+      ans: 1,
+      exp: 'Kolesterol terselip di antara ekor hidrofobik fosfolipid berfungsi sebagai penyangga (buffer) fluiditas membran terhadap perubahan suhu.'
+    },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai struktur dan fungsi membran sel.',
+      items: [
+        ['Bagian ekor asam lemak fosfolipid bersifat hidrofobik sehingga mengarah ke bagian tengah bilayer menjauhi air.', true],
+        ['Ion bermuatan seperti Na⁺ dan K⁺ dapat menembus inti lipid hidrofobik dengan bebas tanpa protein transmembran.', false],
+        ['Glikoprotein dan glikolipid terletak di permukaan luar membran untuk pengenalan identitas antar-sel.', true]
+      ],
+      exp: 'Ion bermuatan bersifat hidrofilik dan terhalang inti lipid hidrofobik sehingga memerlukan protein kanal atau protein pompa untuk melintasi membran.'
+    }
+  ];
+
+  var qi = 0;
+  var ANS = QUIZ.map(function () { return null; });
+  var DONE = QUIZ.map(function () { return false; });
+  var showRecap = false;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function isRight(i) { var q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every(function (it, k) { return a[k] === it[1]; }); }
+
+  window.pickPG = function (k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); };
+  window.pickBS = function (k, v) { var a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); };
+  window.checkBS = function () { DONE[qi] = true; renderQuiz(); };
+  window.goQ = function (k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); };
+  window.showQuizRecap = function () { showRecap = true; renderQuiz(); };
+  window.resetQuiz = function () { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); };
+
+  function renderRecap(root) {
+    var score = QUIZ.reduce(function (n, _, k) { return n + (isRight(k) ? 1 : 0); }, 0);
+    var nil = Math.round(score / QUIZ.length * 100);
+    var levels = {};
+    QUIZ.forEach(function (q, k) {
+      var L = q.lv.split(' · ')[0];
+      levels[L] = levels[L] || [0, 0];
+      levels[L][1]++;
+      if (isRight(k)) levels[L][0]++;
+    });
+    var pesan = nil >= 80 ? 'Sangat baik! Pemahamanmu tentang struktur organel sel 3D dan transpor membran sudah kuat.'
+              : nil >= 60 ? 'Cukup baik. Ulangi bedah model 3D pada bagian yang masih keliru.'
+              : 'Ayo jelajahi lagi organel 3D dan simulasi osmosis tiap subbab, lalu coba kembali.';
+    root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Sel &amp; Transpor Membran</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+      '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map(function (L) { return '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>'; }).join('') + '</table>' +
+      '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+  }
+
+  function renderQuiz() {
+    var root = document.getElementById('quiz-root');
+    if (showRecap) return renderRecap(root);
+    var q = QUIZ[qi], s = STIM[q.s], done = DONE[qi], body = '';
+    if (q.type === 'pg') {
+      body = '<div class="opts">' + q.opts.map(function (o, k) {
+        var cls = 'opt';
+        if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; }
+        else if (ANS[qi] === k) cls += ' ok';
+        return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+      }).join('') + '</div>';
+    } else {
+      var a = ANS[qi] || [];
+      body = '<table class="bs">' + q.items.map(function (it, k) {
+        function tfBtn(val, txt) {
+          var c = 'tf';
+          if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; }
+          else if (a[k] === val) c += ' sel';
+          return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>';
+        }
+        return '<tr><td>' + esc(it[0]) + '</td><td>' + tfBtn(true, 'Benar') + tfBtn(false, 'Salah') + '</td></tr>';
+      }).join('') + '</table>';
+      if (!done) {
+        var full = q.items.every(function (_, k) { return typeof a[k] === 'boolean'; });
+        body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>';
+      }
+    }
+    var r = isRight(qi);
+    var fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+    var dots = QUIZ.map(function (_, k) {
+      var rr = isRight(k);
+      return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>';
+    }).join('');
+    root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + s.text + '</p>' + s.html + '</div>' +
+      '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+      '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+      '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+      (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showQuizRecap()">Lihat Hasil</button>') + '</div></div></div></div>';
+  }
+  renderQuiz();
+})();
+</script>
+</body>
+</html>

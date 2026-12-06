@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XI — Sistem Pencernaan Manusia (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🍽️</div>
+      <div class="brand-text"><h1>Lab Biologi XI</h1><p>Pencernaan · 3D Lab</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Anatomi Saluran Cerna 3D</div>
+      <button class="nav-item active" data-tab="pencernaan" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Organ Pencernaan 3D</b><span>8 organ lepas-pasang</span></span></button>
+      <button class="nav-item" data-tab="vili" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Vili Usus Halus 3D</b><span>Kapiler darah &amp; lakteal</span></span></button>
+      <div class="nav-title">Kelenjar &amp; Uji Enzim</div>
+      <button class="nav-item" data-tab="hati" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Hati &amp; Empedu 3D</b><span>Lobus, empedu &amp; vena porta</span></span></button>
+      <button class="nav-item" data-tab="uji-makanan" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Uji Zat Makanan &amp; pH</b><span>Lugol, Benedict, Biuret</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title">Organ Pencernaan 3D (Lepas-Pasang)</h2><span class="pill">Biologi SMA/MA Kelas XI · Fase F</span></div>
+        <div class="tp" id="top-tp">Mengidentifikasi saluran dan kelenjar pencernaan manusia beserta enzim dan gangguannya.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <section class="panel active" id="panel-pencernaan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Atlas Traktus Digestivus 3D</h3><span class="hint">Klik organ untuk lepas-pasang &amp; bedah</span></div>
+            <div class="bio3d-stage" id="stage-pencernaan"></div>
+            <div class="bio-challenge" id="chal-pencernaan"></div>
+            <div class="toolbar" id="tb-pencernaan"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Organ Pencernaan</h3></div>
+            <div class="body"><div id="insp-pencernaan"></div><div class="part-list" id="parts-pencernaan"></div></div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Pencernaan</h3></div><div class="body"><p>Pencernaan terdiri dari tahap <b>mekanis</b> (gigi &amp; gerak peristaltik otot polos) dan <b>kimiawi</b> (enzim ptialin di mulut; pepsin &amp; HCl di lambung; amilase, tripsin, lipase pankreas serta empedu hati di usus halus).</p></div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol><li><span class="tag">Membedah</span>Lepaskan <b>Lambung</b> untuk melihat posisi <b>Pankreas</b> dan <b>Duodenum</b> di belakangnya.</li><li><span class="tag">Menguji Diri</span>Gunakan <b>Mode Rakit</b> untuk merakit seluruh saluran pencernaan dari esofagus hingga rektum.</li></ol></div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-vili">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Jonjot Vili Usus Halus 3D</h3><span class="hint">Biru = Glukosa/Asam Amino (Kapiler) · Kuning = Lemak (Lakteal)</span></div>
+            <div class="bio3d-stage" id="stage-vili"></div>
+            <div class="bio-challenge" id="chal-vili"></div>
+            <div class="toolbar" id="tb-vili"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Struktur Vili</h3></div>
+            <div class="body"><div id="insp-vili"></div><div class="part-list" id="parts-vili"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-hati">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Atlas Hati &amp; Empedu 3D (BodyParts3D)</h3><span class="hint">Klik lobus hati, kantung empedu, atau vena porta</span></div>
+            <div class="bio3d-stage" id="stage-hati"></div>
+            <div class="bio-challenge" id="chal-hati"></div>
+            <div class="toolbar" id="tb-hati"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Hati &amp; Vaskularisasi</h3></div>
+            <div class="body"><div id="insp-hati"></div><div class="part-list" id="parts-hati"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-uji-makanan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Tabung Reaksi 3D Uji Zat Makanan</h3><span class="hint">Kiri ke kanan: Tabung Lugol · Benedict · Biuret · Lemak</span></div>
+            <div class="bio3d-stage" id="stage-uji"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Sampel &amp; pH Enzim</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="u-food">Pilih Sampel Bahan Makanan</label>
+                <select id="u-food" class="field">
+                  <option value="nasi">Ekstrak Nasi (Karbohidrat/Amilum)</option>
+                  <option value="telur">Putih Telur (Protein)</option>
+                  <option value="minyak">Minyak Goreng (Lipid/Lemak)</option>
+                  <option value="glukosa">Larutan Glukosa (Gula Reduksi)</option>
+                  <option value="susu">Susu Segar (Campuran)</option>
+                </select>
+              </div>
+              <button type="button" class="btn primary" id="btn-uji-drop">🧪 Teteskan Semua Reagen &amp; Panaskan Benedict</button>
+              <div class="read">
+                <div class="r"><span>1. Reagen Lugol (Amilum)</span><b id="ru-lugol" style="font-size:.82rem">-</b></div>
+                <div class="r"><span>2. Benedict + Panas (Glukosa)</span><b id="ru-ben" style="font-size:.82rem">-</b></div>
+                <div class="r"><span>3. Reagen Biuret (Protein)</span><b id="ru-biu" style="font-size:.82rem">-</b></div>
+                <div class="r"><span>4. Kertas Buram / Lemak</span><b id="ru-lem" style="font-size:.82rem">-</b></div>
+              </div>
+              <div class="ctrl"><label for="u-ph">Simulasi pH Saluran Cerna <output id="o-uph">pH 7</output></label><input type="range" id="u-ph" min="1" max="11" step="0.5" value="7"></div>
+              <div class="read"><div class="r hl" style="grid-column:span 2"><span>Enzim Paling Aktif pada pH Ini</span><b id="ru-enz">-</b></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Sistem Pencernaan</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Mengidentifikasi anatomi saluran pencernaan dan kelenjar pencernaan melalui bedah 3D lepas-pasang.</li>
+      <li>Membedakan jalur penyerapan nutrien di vili usus halus (kapiler darah vs pembuluh lakteal).</li>
+      <li>Menganalisis hasil uji zat makanan (Lugol, Benedict, Biuret, kertas buram) serta pH optimum kerja enzim pencernaan.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/sistem-pencernaan.js"></script>
+<script>
+initBioTabs({
+  pencernaan: { title: 'Organ Pencernaan 3D (Lepas-Pasang)', tp: 'Mengidentifikasi organ saluran dan kelenjar pencernaan beserta enzimnya.' },
+  vili: { title: 'Vili Usus Halus 3D', tp: 'Menganalisis penyerapan glukosa & asam amino ke kapiler darah serta lemak ke pembuluh lakteal.' },
+  hati: { title: 'Kelenjar Hati & Empedu 3D', tp: 'Mengidentifikasi peran empedu dalam emulsi lemak dan fungsi vena porta hepatica.' },
+  'uji-makanan': { title: 'Lab Virtual Uji Zat Makanan & pH Enzim', tp: 'Menguji kandungan amilum, glukosa, protein, lemak dan menganalisis pH optimum enzim.' },
+  kuis: { title: 'Uji Pemahaman Sistem Pencernaan', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai enzim, absorpsi vili, dan uji bahan makanan.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Sistem Pencernaan',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Uji Zat Makanan', title: 'Data Hasil Pengujian 4 Menu Bekal Siswa', text: 'Ekstrak 4 makanan diuji dengan reagen Lugol, Benedict (dipanaskan), Biuret, dan kertas buram.',
+      html: '<table><tr><th>Sampel</th><th>Lugol</th><th>Benedict</th><th>Biuret</th><th>Kertas Buram</th></tr>' +
+            '<tr><td>Menu A</td><td>Biru hitam</td><td>Biru</td><td>Biru</td><td>Tidak transparan</td></tr>' +
+            '<tr><td>Menu B</td><td>Cokelat</td><td>Merah bata</td><td>Ungu</td><td>Transparan</td></tr>' +
+            '<tr><td>Menu C</td><td>Biru hitam</td><td>Biru</td><td>Ungu</td><td>Tidak transparan</td></tr></table>' },
+    s2: { badge: 'Stimulus 2 · pH Enzim Pencernaan', title: 'Kecepatan Reaksi Tiga Enzim pada Variasi pH', text: 'Aktivitas enzim Pepsin, Amilase, dan Lipase diukur dari pH 1 hingga pH 10.',
+      html: '<table><tr><th>Enzim</th><th>pH Optimum</th><th>Substrat Utama</th><th>Produk Akhir</th></tr>' +
+            '<tr><td>Pepsin</td><td>1,5 – 2,0</td><td>Protein</td><td>Pepton / Polipeptida</td></tr>' +
+            '<tr><td>Amilase</td><td>6,8 – 7,2</td><td>Amilum</td><td>Maltosa</td></tr>' +
+            '<tr><td>Lipase Pankreas</td><td>8,0</td><td>Emulsi Lemak</td><td>Asam Lemak + Gliserol</td></tr></table>' },
+    s3: { badge: 'Stimulus 3 · Absorpsi Vili Usus', title: 'Pengukuran Zat di Vena Porta vs Pembuluh Lakteal', text: 'Setelah menyantap sarapan roti telur dan mentega, kadar zat di kapiler darah (Vena Porta) dan cairan limfe (Lakteal) dianalisis.', html: '' },
+    s4: { badge: 'Stimulus 4 · Gangguan Pencernaan', title: 'Kasus Operasi Pengangkatan Kantung Empedu', text: 'Seorang pasien pasca-operasi batu empedu (kolesistektomi) disarankan dokter untuk mengurangi konsumsi makanan tinggi lemak sekaligus dalam satu kali makan.', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Berdasarkan tabel Stimulus 1, kandungan zat gizi yang terdapat pada Menu B adalah …',
+      opts: ['Amilum dan Protein', 'Glukosa, Protein, dan Lemak', 'Hanya Amilum saja', 'Amilum dan Lemak'], ans: 1,
+      exp: 'Benedict merah bata = positif glukosa (gula reduksi); Biuret ungu = positif protein; kertas buram transparan = positif lemak.' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Evaluasilah hasil uji makanan pada Stimulus 1.',
+      items: [['Menu A paling cocok sebagai sumber energi cepat pati/karbohidrat kompleks.', true], ['Menu C mengandung kombinasi amilum dan protein.', true], ['Menu B mengandung kadar amilum tinggi karena reaksi Lugol berwarna cokelat.', false]],
+      exp: 'Warna cokelat pada Lugol menandakan hasil NEGATIF amilum (jika positif berwarna biru kehitaman).' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Mengapa enzim Amilase air liur (ptialin) menjadi tidak aktif begitu bolus makanan mencapai rongga lambung?',
+      opts: ['Suhu lambung terlalu dingin untuk amilase', 'HCl lambung menurunkan pH menjadi ~2 sehingga struktur tiga dimensi amilase terdenaturasi', 'Pepsin mengubah amilum langsung menjadi gliserol', 'Empedu menghambat kerja amilase di lambung'], ans: 1,
+      exp: 'Amilase bekerja optimum di pH netral (~7). Asam lambung (HCl, pH 1,5–2) merusak konformasi enzim amilase.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai enzim pencernaan pada Stimulus 2.',
+      items: [['Duodenum mensekresikan natrium bikarbonat dari pankreas untuk menaikkan pH kimus agar Lipase dan Tripsin dapat bekerja.', true], ['Pepsin di lambung memecah lemak menjadi asam lemak dan gliserol.', false], ['Lipase memerlukan bantuan cairan empedu terlebih dahulu agar tetesan lemak terpecah menjadi butiran kecil.', true]],
+      exp: 'Pepsin hanya memecah protein menjadi pepton; pemecahan lemak dilakukan oleh lipase setelah diemulsikan oleh empedu.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Setelah sarapan tersebut dicerna, zat manakah yang kadarnya melonjak di Pembuluh Lakteal vili usus halus?',
+      opts: ['Glukosa dan Asam Amino', 'Kilomikron (Asam Lemak & Gliserol)', 'Vitamin C dan Ion Natrium', 'Gas O₂ dan CO₂'], ans: 1,
+      exp: 'Glukosa dan asam amino diserap ke kapiler darah (Vena Porta Hepatica), sedangkan asam lemak & gliserol masuk ke pembuluh lakteal (limfe).' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Struktur pada dinding epitel vili yang paling berperan memperluas bidang penyerapan sari makanan adalah …',
+      opts: ['Umbai cacing (apendiks)', 'Mikrovili (brush border)', 'Sfingter pilorus', 'Lapisan serosa'], ans: 1,
+      exp: 'Lipatan dinding usus, vili, dan mikrovili pada sel epitel meningkatkan luas permukaan penyerapan usus halus hingga ratusan meter persegi.' },
+    { s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah pernyataan mengenai peran usus besar dan pembuluh darah usus.',
+      items: [['Glukosa yang diserap kapiler vili akan diangkut terlebih dahulu ke hati melalui Vena Porta Hepatica.', true], ['Bakteri Escherichia coli di usus besar bersifat mutualistik karena membantu mensintesis vitamin K.', true], ['Usus besar merupakan lokasi utama pencernaan enzimatik protein oleh pepsin.', false]],
+      exp: 'Usus besar tidak mencerna protein dengan pepsin, melainkan menyerap kembali air, elektrolit, dan membusukkan sisa makanan.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Mengapa pasien pada Stimulus 4 disarankan membatasi makanan berlemak dalam porsi besar sekaligus?',
+      opts: ['Hati tidak lagi mampu menghasilkan enzim lipase', 'Tanpa kantung empedu sebagai penampung, cairan empedu yang menetes ke duodenum tidak cukup pekat untuk mengemulsikan lemak dalam jumlah besar sekaligus', 'Lambung kehilangan kemampuan menghasilkan HCl', 'Usus halus tidak lagi memiliki pembuluh lakteal'], ans: 1,
+      exp: 'Empedu tetap diproduksi oleh hati, tetapi tanpa kantung empedu tidak ada cadangan empedu pekat yang siap disemprotkan saat makan lemak porsi besar.' },
+    { s: 's4', lv: 'C4 · Menerapkan', type: 'pg', q: 'Cairan empedu membantu pencernaan lemak bukan sebagai enzim, melainkan sebagai …',
+      opts: ['Pengoksidasi asam amino', 'Pengemulsi (memecah globula lemak besar menjadi tetesan kecil agar luas permukaan kerja lipase meningkat)', 'Penghidrolisis ikatan peptida', 'Pemicu gerak peristaltik esofagus'], ans: 1,
+      exp: 'Garam empedu mengemulsikan lemak secara fisik sehingga enzim lipase pankreas dapat menghidrolisis trigliserida dengan cepat.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai kelainan sistem pencernaan.',
+      items: [['Kekurangan serat dan air memperlambat gerak usus besar sehingga air terserap berlebihan dan menyebabkan sembelit (konstipasi).', true], ['Diare terjadi ketika penyerapan air di usus besar terganggu akibat infeksi atau iritasi.', true], ['GERD disebabkan oleh tidak adanya enzim amilase di rongga mulut.', false]],
+      exp: 'GERD disebabkan oleh melemahnya sfingter esofagus bawah sehingga asam lambung naik ke kerongkongan.' }
+  ]
+});
+</script>
+</body>
+</html>

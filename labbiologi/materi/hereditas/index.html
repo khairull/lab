@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XII — Pola Pewarisan Sifat 3D (Mendel, Penyimpangan Semu, Pautan &amp; Pedigree)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🌱</div>
+      <div class="brand-text">
+        <h1>Lab Biologi XII</h1>
+        <p>Hereditas · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Pewarisan Mendel</div>
+      <button class="nav-item active" data-tab="mendel" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Hukum Mendel I &amp; II</b><span>Segregasi &amp; asortasi Pisum sativum</span></span>
+      </button>
+      <button class="nav-item" data-tab="semu" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Penyimpangan Semu</b><span>Atavisme, kriptomeri, epistasis, polimeri</span></span>
+      </button>
+      <div class="nav-title">Kromosom &amp; Manusia</div>
+      <button class="nav-item" data-tab="pautan" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Pautan &amp; Pindah Silang</b><span>Pautan seks XX/XY &amp; hitung NPS</span></span>
+      </button>
+      <button class="nav-item" data-tab="pedigree" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Pedigree Manusia</b><span>Analisis peta silsilah 3 generasi</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Biologi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Hukum Mendel I &amp; II pada Biji Pisum sativum 3D</h2>
+          <span class="pill">Biologi SMA/MA Kelas XII · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Memprediksi rasio genotipe dan fenotipe keturunan F₂ monohibrid, dihibrid, serta uji silang (testcross) berbasis segregasi dan asortasi bebas.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. HUKUM MENDEL I & II ================= -->
+      <section class="panel active" id="panel-mendel">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-mcross="dihibrid">Dihibrid (BbKk × BbKk · 9:3:3:1)</button>
+          <button type="button" class="btn" data-mcross="monohibrid">Monohibrid (Bb × Bb · 3:1)</button>
+          <button type="button" class="btn" data-mcross="testcross">Testcross (BbKk × bbkk · 1:1:1:1)</button>
+          <button type="button" class="btn" data-mcross="backcross">Backcross (BbKk × BBKK)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Nampan Papan Catur Punnett 3D &amp; Morfologi Biji Ercis (Lepas-Pasang)</h3>
+              <span class="hint">Klik kelompok fenotipe atau geser Lepas-Pasang untuk memeriksa biji Bulat vs Kisut dan Kuning vs Hijau</span>
+            </div>
+            <div class="bio3d-stage" id="stage-mendel"></div>
+            <div class="bio-challenge" id="chal-mendel"></div>
+            <div class="toolbar" id="tb-mendel"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Rasio Mendel &amp; Fenotipe</h3></div>
+            <div class="body">
+              <div class="read">
+                <div class="r hl"><span>Hukum Mendel Aktif</span><b id="rme-law" style="font-size:.84rem">-</b></div>
+                <div class="r"><span>Rasio Fenotipe</span><b id="rme-ratio" style="font-size:.86rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Gamet Parental (P₁ × P₂)</span><b id="rme-gamet" style="font-size:.82rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Interpretasi Genetik</span><b id="rme-desc" style="font-size:.8rem">-</b></div>
+              </div>
+              <div id="insp-mendel"></div>
+              <div class="part-list" id="parts-mendel"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. PENYIMPANGAN SEMU ================= -->
+      <section class="panel" id="panel-semu">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-semu="kriptomeri">🌸 Kriptomeri (9:3:4)</button>
+          <button type="button" class="btn" data-semu="atavisme">🐓 Atavisme Jengger (9:3:3:1)</button>
+          <button type="button" class="btn" data-semu="epistasis">🌾 Epistasis–Hipostasis (12:3:1)</button>
+          <button type="button" class="btn" data-semu="polimeri">🌾 Polimeri (15:1)</button>
+          <button type="button" class="btn" data-semu="komplementer">🌺 Komplementer (9:7)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Lab Rumah Kaca &amp; Spesimen Penyimpangan Semu Hukum Mendel 3D</h3>
+              <span class="hint">Bandingkan 16 kombinasi F₂ pada tiap jenis interaksi antar-lokus gen non-alelik</span>
+            </div>
+            <div class="bio3d-stage" id="stage-semu"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Analisis Interaksi Gen &amp; Rasio Modifikasi</h3></div>
+            <div class="body">
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Pola Penyimpangan Semu</span><b id="rsm-nama" style="font-size:.88rem">-</b></div>
+                <div class="r"><span>Rasio Fenotipe F₂</span><b id="rsm-rasio" style="font-size:.86rem">-</b></div>
+                <div class="r"><span>Jumlah Fenotipe</span><b id="rsm-jml" style="font-size:.86rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Pemetaan Genotipe F₂</span><b id="rsm-geno" style="font-size:.8rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Mekanisme Biokimiawi</span><b id="rsm-mek" style="font-size:.8rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Mengapa Disebut Penyimpangan "Semu"?</small>
+                Secara rasio akhir bukan 9:3:3:1, namun jumlah kombinasi F₂ tetap <b>16 sel Punnett</b> (penjumlahan koefisien selalu 16) sehingga tetap mematuhi Hukum Mendel II.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. PAUTAN, PINDAH SILANG & PAUTAN SEKS ================= -->
+      <section class="panel" id="panel-pautan">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-pmode="seks">🧬 Pautan Seks (Kromosom X &amp; Y)</button>
+          <button type="button" class="btn" data-pmode="nps">✂️ Pautan Gen &amp; Nilai Pindah Silang (NPS)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Sitogenetika Pautan Seks (XX/XY) &amp; Pindah Silang Kromosom 3D</h3>
+              <span class="hint">Amati pewarisan alel X^H/X^h pada 4 anak atau ubah jarak gen (cM) untuk melihat rekombinasi</span>
+            </div>
+            <div class="bio3d-stage" id="stage-pautan"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kalkulator Pautan &amp; Pindah Silang</h3></div>
+            <div class="body">
+              <div id="ctrl-seks-box">
+                <div class="ctrl">
+                  <label for="sel-seks">Pilih Persilangan Terpaut Kromosom X (Hemofilia)</label>
+                  <select id="sel-seks" class="field">
+                    <option value="carrier_normal">Ibu Carrier (XᴴXʰ) × Ayah Normal (XᴴY)</option>
+                    <option value="carrier_hemo">Ibu Carrier (XᴴXʰ) × Ayah Hemofilia (XʰY)</option>
+                    <option value="normal_hemo">Ibu Normal (XᴴXᴴ) × Ayah Hemofilia (XʰY)</option>
+                    <option value="hemo_normal">Ibu Hemofilia (XʰXʰ) × Ayah Normal (XᴴY)</option>
+                  </select>
+                </div>
+              </div>
+              <div id="ctrl-nps-box" style="display:none">
+                <div class="ctrl">
+                  <label for="sl-cm">Jarak Peta Gen A–B (Nilai Pindah Silang) <output id="o-cm">18 cM</output></label>
+                  <input type="range" id="sl-cm" min="0" max="50" step="2" value="18">
+                </div>
+              </div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Mode Analisis</span><b id="rp-mode" style="font-size:.86rem">-</b></div>
+                <div class="r"><span>Proporsi Keturunan / KP</span><b id="rp-kp" style="font-size:.82rem">-</b></div>
+                <div class="r"><span>Penderita / Rekombinan (RK)</span><b id="rp-rk" style="font-size:.82rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Keterangan Genetis</span><b id="rp-desc" style="font-size:.8rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Rumus Nilai Pindah Silang (NPS)</small>
+                <b>NPS = (&Sigma; Rekombinan / &Sigma; Keturunan Total) &times; 100%</b><br>
+                <i>Catatan: 1% rekombinasi = 1 sentimorgan (1 cM) jarak peta gen.</i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. PEDIGREE MANUSIA 3D ================= -->
+      <section class="panel" id="panel-pedigree">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-ped="auto_res">Autosomal Resesif (Albino · aa)</button>
+          <button type="button" class="btn" data-ped="auto_dom">Autosomal Dominan (Polidaktili · P_)</button>
+          <button type="button" class="btn" data-ped="x_res">Terpaut X Resesif (Hemofilia · Xʰ)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Pohon Silsilah Klinis 3 Generasi 3D (Kubus = Laki-laki · Bola = Perempuan)</h3>
+              <span class="hint">Hijau bening = Normal · Setengah oranye-biru = Carrier · Merah menyala = Penderita</span>
+            </div>
+            <div class="bio3d-stage" id="stage-pedigree"></div>
+            <div class="toolbar">
+              <button type="button" class="btn primary" id="ped-carrier">👁️ Tampilkan Pembawa (Carrier)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Diagnostik Peta Silsilah</h3></div>
+            <div class="body">
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Pola Pewarisan Kasus</span><b id="rped-pola" style="font-size:.88rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Ciri Kunci Pengenalan Peta</span><b id="rped-ciri" style="font-size:.82rem">-</b></div>
+                <div class="r"><span>Genotipe Orang Tua (I-1 × I-2)</span><b id="rped-p1" style="font-size:.84rem">-</b></div>
+                <div class="r"><span>Peluang Anak Berikutnya</span><b id="rped-prob" style="font-size:.84rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Aturan Emas Analisis Pedigree</small>
+                Jika <b>kedua orang tua normal</b> memiliki <b>anak penderita</b>, sifat dipastikan <b>resesif</b>. Jika anak perempuan menderita kelainan terpaut X resesif, ayahnya <b>pasti penderita</b>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Pola Pewarisan Sifat</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XII).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menerapkan Hukum Mendel I dan II untuk menghitung rasio genotipe dan fenotipe pada persilangan monohibrid, dihibrid, serta uji silang.</li>
+      <li>Membedakan mekanisme interaksi antar-lokus gen pada penyimpangan semu Hukum Mendel (atavisme, kriptomeri, epistasis–hipostasis, polimeri, dan komplementer).</li>
+      <li>Menghitung Nilai Pindah Silang (NPS), jarak peta gen, peluang kelainan terpaut kromosom seks (hemofilia/buta warna), dan menentukan pola pewarisan dari peta silsilah (pedigree) manusia.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/hereditas.js"></script>
+<script>
+initBioTabs({
+  mendel:   { title: 'Hukum Mendel I & II pada Biji Pisum sativum 3D', tp: 'Memprediksi rasio genotipe dan fenotipe keturunan F₂ monohibrid, dihibrid, serta uji silang (testcross) berbasis segregasi dan asortasi bebas.' },
+  semu:     { title: 'Penyimpangan Semu Hukum Mendel 3D', tp: 'Menganalisis modifikasi rasio F₂ pada atavisme, kriptomeri, epistasis–hipostasis, polimeri, dan komplementer akibat interaksi gen non-alelik.' },
+  pautan:   { title: 'Pautan, Pindah Silang & Pautan Seks (XX/XY) 3D', tp: 'Menghitung Nilai Pindah Silang (NPS), jarak peta kromosom (cM), dan peluang pewarisan kelainan terpaut kromosom X.' },
+  pedigree: { title: 'Analisis Peta Silsilah (Pedigree) Manusia 3D', tp: 'Mengidentifikasi pola pewarisan autosomal resesif, autosomal dominan, maupun terpaut X resesif melalui silsilah tiga generasi.' },
+  kuis:     { title: 'Uji Pemahaman Pola Pewarisan Sifat', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai Hukum Mendel, penyimpangan semu, pautan seks, NPS, dan pedigree.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Pola Pewarisan Sifat',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Persilangan Dihibrid & Uji Silang Tanaman Ercis', title: 'Sifat Biji Bulat-Kuning (B_K_) vs Kisut-Hijau (bbkk)', text: 'Persilangan tanaman ercis berbiji bulat kuning heterozigot (BbKk) dengan sesamanya menghasilkan 640 biji F₂. Pada percobaan kedua, satu individu F₁ (BbKk) diuji silang dengan tanaman kisut hijau (bbkk).', html: '' },
+    s2: { badge: 'Stimulus 2 · Pemuliaan Bunga Linaria maroccana & Jengger Ayam', title: 'Interaksi Gen Non-Alelik dalam Skala Kebun', text: 'Peternak menyilangkan ayam berjengger Rose (RRpp) dengan Pea (rrPP) menghasilkan F₁ semuanya Walnut (RrPp), lalu disilangkan sesamanya (F₂ = 320 ekor). Di rumah kaca sebelah, bunga Linaria maroccana merah (AAbb) disilangkan dengan putih (aaBB) menghasilkan F₁ ungu (AaBb).', html: '' },
+    s3: { badge: 'Stimulus 3 · Pemetaan Gen Terpaut pada Drosophila', title: 'Uji Silang Lalat Buah Sayap Panjang–Mata Merah', text: 'Hasil testcross Drosophila betina heterozigot berbadan kelabu sayap panjang (BbVv) dengan jantan hitam sayap pendek (bbvv) menghasilkan: Kelabu–Panjang = 830, Hitam–Pendek = 810, Kelabu–Pendek = 185, Hitam–Panjang = 175 ekor.', html: '' },
+    s4: { badge: 'Stimulus 4 · Konseling Genetika Kelainan Darah Keluarga', title: 'Peta Silsilah Hemofilia Terpaut X Resesif', text: 'Rani memiliki penglihatan normal dan pembekuan darah normal, tetapi ayah kandungnya menderita hemofilia (XʰY). Rani menikah dengan Bimo yang berdarah normal (XᴴY).', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Dari total 640 biji F₂ persilangan BbKk × BbKk pada Stimulus 1, berapakah perkiraan jumlah biji yang berfenotipe bulat hijau (B_kk)?',
+      opts: ['40 biji', '120 biji', '360 biji', '160 biji'], ans: 1,
+      exp: 'Pada rasio 9:3:3:1, proporsi bulat hijau (B_kk) adalah 3/16. Maka 3/16 × 640 = 120 biji.' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Jika individu F₁ (BbKk) pada Stimulus 1 dilakukan testcross dengan bbkk dan gen B–K tidak terpaut, rasio fenotipe keturunan yang diharapkan adalah …',
+      opts: ['9 : 3 : 3 : 1', '12 : 3 : 1', '1 : 1 : 1 : 1 (25% masing-masing)', '3 : 1'], ans: 2,
+      exp: 'BbKk menghasilkan 4 macam gamet (BK, Bk, bK, bk) sama banyak bertemu satu macam gamet bk, menghasilkan 4 fenotipe dengan peluang seimbang 1:1:1:1.' },
+    { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Pada F₂ penyilangan jengger ayam RrPp × RrPp berjumlah 320 ekor (Stimulus 2), berapa ekor ayam yang diprediksi berjengger Walnut (R_P_) dan Single (rrpp)?',
+      opts: ['Walnut 180 ekor dan Single 20 ekor', 'Walnut 240 ekor dan Single 80 ekor', 'Walnut 180 ekor dan Single 60 ekor', 'Walnut 60 ekor dan Single 20 ekor'], ans: 0,
+      exp: 'Atavisme menghasilkan rasio 9 Walnut : 3 Rose : 3 Pea : 1 Single. Jadi Walnut = 9/16 × 320 = 180 ekor, dan Single = 1/16 × 320 = 20 ekor.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Mengapa F₂ persilangan bunga Linaria maroccana AaBb × AaBb menghasilkan rasio Kriptomeri 9 Ungu : 3 Merah : 4 Putih?',
+      opts: ['Gen A bersifat epistasis dominan menutup seluruh ekspresi B', 'Gen B hanya memengaruhi keasaman vakuola menjadi basa jika antosianin (gen A) sudah terbentuk; tanpa gen A, pigmen tidak ada sehingga bunga tetap putih', 'Dua pasangan gen menyandi sifat yang sama secara aditif', 'Terjadi pautan penuh antara alel A dan B'], ans: 1,
+      exp: 'Pada kriptomeri, gen dominan B (pH basa → ungu) tersembunyi (kriptos) bila tidak ada gen dominan A pembentuk antosianin (aaB_ dan aabb sama-sama putih = 3 + 1 = 4).' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah karakteristik penyimpangan semu Hukum Mendel.',
+      items: [['Pada Epistasis–Hipostasis (12:3:1), satu alel dominan di lokus pertama menutup ekspresi alel dominan maupun resesif di lokus kedua.', true], ['Pada Polimeri gandum (M₁m₁M₂m₂ × M₁m₁M₂m₂), intensitas warna merah semakin tua seiring bertambahnya jumlah alel dominan dan menghasilkan 1/16 biji putih.', true], ['Pada peristiwa Komplementer (9:7), individu bergenotipe CCpp sudah mampu menghasilkan bunga berwarna ungu pekat.', false]],
+      exp: 'Pada gen komplementer, kedua gen dominan (C_P_) harus hadir bersama agar jalur sintesis pigmen lengkap; C_pp, ccP_, maupun ccpp semuanya putih (9:7).' },
+    { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Berdasarkan data testcross Drosophila pada Stimulus 3, berapakah Nilai Pindah Silang (NPS) serta jarak peta antara gen B dan V?',
+      opts: ['18% dan jarak gen 18 cM', '36% dan jarak gen 36 cM', '82% dan jarak gen 82 cM', '9% dan jarak gen 9 cM'], ans: 0,
+      exp: 'Total = 830 + 810 + 185 + 175 = 2000. Rekombinan (RK) = 185 + 175 = 360. NPS = (360 / 2000) × 100% = 18%, setara jarak peta 18 cM.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Bagaimana susunan kromosom lalat betina induk heterozigot pada Stimulus 3 jika kelompok terbanyak merupakan Kombinasi Parental?',
+      opts: ['Konfigurasi trans (Ab/aB atau Bv/bV)', 'Konfigurasi cis (BV/bv)', 'Terpaut pada kromosom Y', 'Memisah secara bebas di kromosom berbeda'], ans: 1,
+      exp: 'Karena sifat terbanyak adalah Kelabu-Panjang (BbVv → BV) dan Hitam-Pendek (bbvv → bv), gen dominan BV dan resesif bv berada dalam fase sis (cis: BV/bv).' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 4, apa genotipe Rani dan berapa peluang pasangan Rani × Bimo melahirkan seorang anak laki-laki penderita hemofilia?',
+      opts: ['Genotipe Rani XᴴXᴴ; peluang anak laki-laki hemofilia 0%', 'Genotipe Rani XᴴXʰ (carrier); peluang 25% dari seluruh anak atau 50% dari anak laki-laki', 'Genotipe Rani XʰXʰ; peluang 50% dari seluruh anak', 'Genotipe Rani XᴴXʰ; peluang 100% anak laki-laki hemofilia'], ans: 1,
+      exp: 'Karena ayah kandungnya hemofilia (XʰY) dan Rani normal, Rani pasti mewarisi Xʰ dari ayahnya (carrier XᴴXʰ). Dari XᴴXʰ × XᴴY → 1/4 XᴴXᴴ, 1/4 XᴴXʰ, 1/4 XᴴY, 1/4 XʰY (25% total keturunan).' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Dalam suatu peta silsilah keluarga, ayah normal menikah dengan ibu normal dan mempunyai 2 anak laki-laki normal serta 1 anak perempuan menderita kelainan X. Kesimpulan genetik paling tepat untuk kelainan X adalah …',
+      opts: ['Terpaut kromosom X resesif', 'Autosomal resesif (kedua orang tua merupakan carrier heterozigot)', 'Terpaut kromosom Y holandrik', 'Autosomal dominan dengan penetransi 100%'], ans: 1,
+      exp: 'Anak perempuan tidak mungkin menderita kelainan terpaut X resesif jika ayahnya normal (ayah menyumbangkan X dominan normal). Karena kedua orang tua normal melahirkan anak sakit, sifat itu autosomal resesif.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah prinsip pewarisan golongan darah sistem ABO & Rhesus serta konseling genetika.',
+      items: [['Pasangan bergolongan darah Iᴬi dan Iᴮi memiliki peluang masing-masing 25% melahirkan anak bergolongan darah A, B, AB, dan O.', true], ['Eritroblastosis fetalis berisiko terjadi jika ibu Rh⁻ (dd) mengandung janin Rh⁺ (Dd) pada kehamilan kedua akibat pembentukan antibodi anti-D ibu.', true], ['Seorang pria buta warna (XᶜY) dapat mewariskan alel buta warnanya langsung kepada anak laki-lakinya melalui kromosom Y.', false]],
+      exp: 'Pria mewariskan kromosom Y (bukan Xᶜ) ke anak laki-lakinya dan mewariskan Xᶜ ke seluruh anak perempuannya (criss-cross inheritance).' }
+  ]
+});
+</script>
+</body>
+</html>

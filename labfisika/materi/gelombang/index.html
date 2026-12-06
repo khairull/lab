@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Virtual Fisika XI — Gelombang &amp; Bunyi (Mode TV Interaktif)</title>
+<meta name="theme-color" content="#0a1628">
+<style>
+  :root {
+    --sb: #0a1628; --sb2: #11223d; --sb-hover: #182f52; --sb-line: rgba(148,163,184,.16);
+    --bg: #edf3f9; --card: #fff; --alt: #f8fafc; --line: #dbe4ee;
+    --ink: #0f2942; --muted: #475569; --accent: #0284c7; --accent-soft: #e0f2fe;
+    --orange: #ea580c; --green: #059669; --red: #dc2626; --violet: #7c3aed;
+    --sb-w: 290px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-style: italic; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+
+  .app { display: flex; min-height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: var(--sb-w); flex-shrink: 0; background: var(--sb); color: #e2e8f0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .25s; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid var(--sb-line); }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#38bdf8); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { font-size: 1.05rem; margin: 0; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: #94a3b8; }
+  .close-mobile { display: none; margin-left: auto; background: none; border: 1px solid var(--sb-line); color: #e2e8f0; width: 40px; height: 40px; border-radius: 10px; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-title { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; padding: 12px 10px 6px; font-weight: 700; }
+  .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; padding: 10px; border-radius: 12px; min-height: 56px; margin-bottom: 4px; }
+  .nav-item:hover { background: var(--sb-hover); }
+  .nav-item.active { background: var(--sb2); border-color: rgba(56,189,248,.45); color: #fff; box-shadow: inset 3px 0 0 #38bdf8; }
+  .nav-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .nav-item.active .nav-num { background: #0284c7; }
+  .nav-text b { display: block; font-size: .92rem; }
+  .nav-text span { font-size: .74rem; color: #94a3b8; }
+  .sb-foot { padding: 12px; border-top: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.18); }
+  .tool { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.06); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+  .tool:hover { background: rgba(255,255,255,.12); }
+  .sb-note { font-size: .7rem; color: #64748b; text-align: center; }
+  .app.collapsed .sidebar { width: 84px; }
+  .app.collapsed .brand-text, .app.collapsed .nav-text, .app.collapsed .nav-title, .app.collapsed .tool span.t, .app.collapsed .sb-note { display: none; }
+  .app.collapsed .nav-item { justify-content: center; }
+
+  /* ---------- Workspace ---------- */
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 14px; align-items: flex-start; position: sticky; top: 0; z-index: 20; }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; flex-shrink: 0; }
+  .top-main { flex: 1; min-width: 0; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .title-row h2 { margin: 0; font-size: 1.35rem; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #075985; }
+  .tp { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .cp-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--alt); color: var(--ink); font-weight: 600; font-size: .85rem; }
+  .stage { padding: 20px 24px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,41,66,.05); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 1.02rem; }
+  .hint { font-size: .78rem; color: #0369a1; background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #f8fbff; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  .c-main { height: 340px; }
+  .c-graph { height: 190px; border-top: 1px solid var(--line); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--alt); }
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .ctrl label output { color: var(--accent); font-family: Consolas, monospace; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; background: #fff; }
+  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .r { background: var(--alt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .r span { display: block; font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .r b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .r.hl { background: #ecfeff; border-color: #a5f3fc; }
+  .formula { background: #0f2942; color: #fff; border-radius: 12px; padding: 12px 14px; font-family: 'Cambria Math', Georgia, serif; font-size: 1.1rem; line-height: 1.9; }
+  .formula small { display: block; font-family: 'Segoe UI', sans-serif; font-size: .75rem; color: #94a3b8; }
+  .concept p, .inq li { font-size: .95rem; line-height: 1.65; margin: 0 0 10px; color: #1e293b; }
+  .inq ol { margin: 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-right: 6px; text-transform: uppercase; }
+
+  /* ---------- CP modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,22,40,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-box h3 { margin: 0 0 6px; }
+  .modal-box h4 { margin: 16px 0 6px; font-size: .95rem; color: #075985; }
+  .modal-box li, .modal-box p { font-size: .93rem; line-height: 1.6; }
+
+  /* ---------- Kuis ---------- */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .stim { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; position: sticky; top: 92px; }
+  .stim-badge { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; }
+  .stim h3 { margin: 10px 0 8px; font-size: 1.1rem; }
+  .stim p { font-size: .93rem; line-height: 1.65; margin: 0 0 12px; }
+  .stim svg { width: 100%; height: auto; background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; }
+  .stim table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+  .stim th, .stim td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .stim th { background: #f1f5f9; }
+  .qcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin-bottom: 14px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: .98rem; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .k { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; font-weight: 800; flex-shrink: 0; }
+  .opt.ok { border-color: var(--green); background: #ecfdf5; }
+  .opt.ok .k { background: var(--green); color: #fff; }
+  .opt.no { border-color: var(--red); background: #fef2f2; }
+  .opt.no .k { background: var(--red); color: #fff; }
+  .bs { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .bs td { padding: 8px 10px; background: var(--alt); font-size: .95rem; line-height: 1.5; }
+  .bs td:first-child { border-radius: 12px 0 0 12px; }
+  .bs td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; width: 1%; }
+  .bs .tf { min-height: 44px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; margin-left: 4px; }
+  .bs .tf.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bs .tf.ok { background: var(--green); border-color: var(--green); color: #fff; }
+  .bs .tf.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: .93rem; line-height: 1.6; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .feedback.bad { background: #fff7ed; border: 1px solid #fed7aa; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; }
+  .dot.cur { border-color: var(--ink); }
+  .dot.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .dot.no { background: var(--red); color: #fff; border-color: var(--red); }
+  .recap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; }
+  .recap .big { font-size: 3.2rem; font-weight: 800; color: var(--accent); }
+  .recap table { margin: 16px auto 0; border-collapse: collapse; font-size: .92rem; }
+  .recap td, .recap th { border: 1px solid var(--line); padding: 8px 12px; }
+
+  /* ---------- Responsif ---------- */
+  @media (min-width: 1700px) { html { font-size: 18px; } .c-main { height: 430px; } .c-graph { height: 230px; } }
+  @media (max-width: 1120px) { .grid, .grid2, .quiz { grid-template-columns: 1fr; } .stim { position: static; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s; width: 290px !important; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+    .app.menu-open .sidebar { transform: none; }
+    .close-mobile, .menu-btn { display: inline-grid; place-items: center; }
+    #btn-collapse { display: none; }
+    .topbar { padding: 12px 14px; }
+    .stage { padding: 14px 12px 32px; }
+    .cp-btn span.t { display: none; }
+  }
+  @media (max-width: 480px) {
+    .title-row h2 { font-size: 1.1rem; }
+    .c-main { height: 260px; } .c-graph { height: 160px; }
+    .read { grid-template-columns: 1fr 1fr; }
+    .r b { font-size: 1rem; }
+    .toolbar .btn { flex: 1 1 auto; }
+  }
+  .scrim { display: none; }
+  @media (max-width: 900px) { .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 25; } }
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div class="brand-text"><h1>Lab Fisika XI</h1><p>Gelombang &amp; Bunyi · Fase F</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Gelombang Mekanik</div>
+      <button class="nav-item active" data-tab="berjalan" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Gelombang Berjalan</b><span>Transversal &amp; longitudinal</span></span></button>
+      <button class="nav-item" data-tab="stasioner" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Gelombang Stasioner</b><span>Dawai gitar</span></span></button>
+      <div class="nav-title">Bunyi</div>
+      <button class="nav-item" data-tab="doppler" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Efek Doppler</b><span>Sirene ambulans</span></span></button>
+      <button class="nav-item" data-tab="intensitas" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Intensitas Bunyi</b><span>Taraf intensitas (dB)</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Fisika"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · Fisika SMA/MA</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title"></h2><span class="pill">Fisika SMA/MA Kelas XI · Fase F</span></div>
+        <div class="tp" id="top-tp"></div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. GELOMBANG BERJALAN ================= -->
+      <section class="panel active" id="panel-berjalan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Gelombang pada Tali dan Pegas</h3><span class="hint">Titik merah = satu partikel medium di x = 2 m</span></div>
+            <div class="canvas-wrap"><canvas id="cv-gb" class="c-main"></canvas><canvas id="cv-gb-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" id="gb-btn" onclick="gbToggle()">⏸ Jeda</button>
+              <button class="btn" id="gb-mode" onclick="gbMode()">Ganti ke longitudinal</button>
+              <button class="btn warn" onclick="gbReset()">↺ Mulai dari sumber</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="w-A">Amplitudo <span class="math">A</span> <output id="o-wA">6 cm</output></label><input type="range" id="w-A" min="2" max="10" step="1" value="6"></div>
+              <div class="ctrl"><label for="w-f">Frekuensi <span class="math">f</span> <output id="o-wf">1,00 Hz</output></label><input type="range" id="w-f" min="0.5" max="3" step="0.25" value="1"></div>
+              <div class="ctrl"><label for="w-v">Cepat rambat <span class="math">v</span> <output id="o-wv">2,0 m/s</output></label><input type="range" id="w-v" min="1" max="6" step="0.5" value="2"></div>
+              <div class="read">
+                <div class="r"><span>Periode T = 1/f</span><b id="rw-T">–</b></div>
+                <div class="r hl"><span>Panjang gelombang λ = v/f</span><b id="rw-l">–</b></div>
+                <div class="r"><span>Bilangan gelombang k = 2π/λ</span><b id="rw-k">–</b></div>
+                <div class="r"><span>Simpangan partikel (x = 2 m)</span><b id="rw-y">–</b></div>
+              </div>
+              <div class="formula"><small>Gelombang merambat ke kanan</small>v = λ · f<br>y = A sin(ωt − kx)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Gelombang</b> adalah rambatan energi melalui getaran. Partikel medium hanya bergetar di sekitar posisi setimbangnya, <b>tidak ikut merambat</b>. Perhatikan titik merah yang hanya naik-turun.</p>
+            <p>Pada gelombang <b>transversal</b> arah getar tegak lurus arah rambat (bukit–lembah). Pada gelombang <b>longitudinal</b> arah getar sejajar arah rambat (rapatan–renggangan), contohnya bunyi.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Ikuti titik merah. Apakah ia ikut berpindah ke kanan bersama gelombang?</li>
+            <li><span class="tag">Memprediksi</span>Jika f dinaikkan dua kali dengan v tetap, apa yang terjadi pada λ? Uji di simulasi.</li>
+            <li><span class="tag">Memproses</span>Ukur jarak dua puncak berdekatan dan bandingkan dengan v/f.</li>
+            <li><span class="tag">Mengevaluasi</span>Apakah amplitudo memengaruhi cepat rambat? Jelaskan berdasarkan pengamatanmu.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. STASIONER ================= -->
+      <section class="panel" id="panel-stasioner">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Gelombang Stasioner pada Dawai Gitar</h3><span class="hint">Kedua ujung terikat · gerak diperlambat agar terlihat</span></div>
+            <div class="canvas-wrap"><canvas id="cv-st" class="c-main"></canvas><canvas id="cv-st-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="stSound()">🔊 Dengarkan nada</button>
+              <button class="btn" onclick="stSet(1)">Nada dasar</button>
+              <button class="btn" onclick="stSet(2)">Nada atas 1</button>
+              <button class="btn" onclick="stSet(3)">Nada atas 2</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="s-n">Harmonik ke-<span class="math">n</span> <output id="o-sn">1</output></label><input type="range" id="s-n" min="1" max="6" step="1" value="1"></div>
+              <div class="ctrl"><label for="s-L">Panjang dawai <span class="math">L</span> <output id="o-sL">64 cm</output></label><input type="range" id="s-L" min="0.32" max="1" step="0.04" value="0.64"></div>
+              <div class="ctrl"><label for="s-v">Cepat rambat di dawai <span class="math">v</span> <output id="o-sv">320 m/s</output></label><input type="range" id="s-v" min="160" max="480" step="20" value="320"></div>
+              <div class="read">
+                <div class="r"><span>Nama nada</span><b id="rs-nm">–</b></div>
+                <div class="r"><span>λₙ = 2L/n</span><b id="rs-l">–</b></div>
+                <div class="r hl"><span>fₙ = n v / 2L</span><b id="rs-f">–</b></div>
+                <div class="r"><span>Jumlah simpul / perut</span><b id="rs-sp">–</b></div>
+              </div>
+              <div class="formula"><small>Dawai kedua ujung terikat</small>fₙ = n · v / 2L &nbsp;(n = 1, 2, 3, …)<br>v = √(F/μ)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Gelombang stasioner</b> terbentuk dari perpaduan gelombang datang dan gelombang pantul yang identik. Ada titik yang selalu diam (<b>simpul</b>, S) dan titik yang bergetar paling kuat (<b>perut</b>, P).</p>
+            <p>Pada dawai, hanya frekuensi tertentu yang dapat terbentuk: fₙ = n v/2L. Dawai lebih pendek atau lebih tegang (v besar) menghasilkan nada lebih tinggi. Inilah prinsip menekan fret gitar.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Ubah n dari 1 sampai 6. Hitung jumlah simpul dan perut. Pola apa yang kamu temukan?</li>
+            <li><span class="tag">Memprediksi</span>Bila L dijadikan setengahnya, berapa frekuensi nada dasar? Dengarkan perbedaannya.</li>
+            <li><span class="tag">Memproses</span>Tunjukkan bahwa f₂ : f₃ : f₄ = 2 : 3 : 4 dengan data di grafik batang.</li>
+            <li><span class="tag">Mengomunikasikan</span>Jelaskan cara pemain gitar menyetel dawai yang nadanya terlalu rendah.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. DOPPLER ================= -->
+      <section class="panel" id="panel-doppler">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Efek Doppler: Ambulans Melintas</h3><span class="hint">Lingkaran = muka gelombang bunyi · v bunyi = 340 m/s</span></div>
+            <div class="canvas-wrap"><canvas id="cv-dp" class="c-main" style="height:400px"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="dpPlay()">▶ Jalankan ambulans</button>
+              <button class="btn" onclick="dpSound()">🔊 Dengarkan perbedaan</button>
+              <button class="btn" onclick="dpPreset(20,0)">Ambulans 20 m/s</button>
+              <button class="btn" onclick="dpPreset(60,10)">Lebih cepat</button>
+              <button class="btn warn" onclick="dpReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="d-f">Frekuensi sirene <span class="math">fₛ</span> <output id="o-df">680 Hz</output></label><input type="range" id="d-f" min="300" max="1000" step="20" value="680"></div>
+              <div class="ctrl"><label for="d-vs">Kecepatan ambulans <span class="math">vₛ</span> <output id="o-dvs">20 m/s</output></label><input type="range" id="d-vs" min="0" max="100" step="5" value="20"></div>
+              <div class="ctrl"><label for="d-vp">Kecepatan pendengar <span class="math">vₚ</span> <output id="o-dvp">0 m/s</output></label><input type="range" id="d-vp" min="0" max="30" step="5" value="0"></div>
+              <div class="read">
+                <div class="r"><span>Saat mendekat</span><b id="rd-a">–</b></div>
+                <div class="r"><span>Saat menjauh</span><b id="rd-b">–</b></div>
+                <div class="r hl"><span>Didengar sekarang fₚ</span><b id="rd-now">–</b></div>
+              </div>
+              <div class="formula"><small>Tanda atas: saling mendekat · tanda bawah: saling menjauh</small>fₚ = fₛ (v ± vₚ) / (v ∓ vₛ)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Efek Doppler</b> adalah perubahan frekuensi yang didengar akibat gerak relatif sumber dan pendengar. Saat sumber mendekat, muka gelombang di depannya merapat sehingga frekuensi terdengar lebih tinggi.</p>
+            <p>Saat sumber menjauh, muka gelombang merenggang sehingga frekuensi terdengar lebih rendah. Frekuensi yang dipancarkan sirene sendiri <b>tidak berubah</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Jalankan ambulans. Bandingkan jarak antarmuka gelombang di depan dan di belakang ambulans.</li>
+            <li><span class="tag">Memproses</span>Hitung fₚ saat ambulans 20 m/s mendekat dan menjauh, lalu cocokkan dengan pembacaan.</li>
+            <li><span class="tag">Memprediksi</span>Apa yang terjadi pada muka gelombang bila vₛ mendekati 340 m/s?</li>
+            <li><span class="tag">Mengevaluasi</span>Bagaimana radar polisi memanfaatkan efek Doppler untuk mengukur kecepatan kendaraan?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. INTENSITAS ================= -->
+      <section class="panel" id="panel-intensitas">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Intensitas dan Taraf Intensitas Bunyi</h3><span class="hint">Sumber titik memancar ke segala arah · I₀ = 10⁻¹² W/m²</span></div>
+            <div class="canvas-wrap"><canvas id="cv-ti" class="c-main"></canvas><canvas id="cv-ti-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="tiPreset(-5,1,1)">1 mesin, 1 m</button>
+              <button class="btn" onclick="tiPreset(-5,1,3)">10 mesin</button>
+              <button class="btn" onclick="tiPreset(-5,10,1)">Jarak 10 m</button>
+              <button class="btn" onclick="tiSound()">🔊 Dengarkan bunyi</button>
+              <button class="btn warn" onclick="tiPreset(-5,1,0)">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="i-P">Daya satu sumber <span class="math">P</span> <output id="o-iP">10⁻⁵ W</output></label><input type="range" id="i-P" min="-8" max="0" step="1" value="-5"></div>
+              <div class="ctrl"><label for="i-n">Jumlah sumber identik <span class="math">n</span> <output id="o-in">1</output></label><input type="range" id="i-n" min="0" max="6" step="1" value="0"></div>
+              <div class="ctrl"><label for="i-r">Jarak pendengar <span class="math">r</span> <output id="o-ir">1 m</output></label><input type="range" id="i-r" min="1" max="20" step="1" value="1"></div>
+              <div class="read">
+                <div class="r"><span>I = nP / (4πr²)</span><b id="ri-I">–</b></div>
+                <div class="r hl"><span>Taraf intensitas TI</span><b id="ri-TI">–</b></div>
+                <div class="r"><span>Setara dengan</span><b id="ri-eq">–</b></div>
+              </div>
+              <div class="formula"><small>Taraf intensitas dalam desibel</small>TI = 10 log (I / I₀)<br>TIₙ = TI₁ + 10 log n · TI₂ = TI₁ − 20 log (r₂/r₁)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Intensitas bunyi</b> adalah daya per satuan luas yang tegak lurus arah rambat (W/m²). Untuk sumber titik, energi tersebar pada permukaan bola sehingga I berbanding terbalik dengan r².</p>
+            <p><b>Taraf intensitas</b> (dB) memakai skala logaritma: intensitas 10 kali lebih besar hanya menambah 10 dB. Paparan di atas 85 dB dalam waktu lama dapat merusak pendengaran.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Ubah n dari 1 ke 10 ke 100. Berapa dB pertambahan TI setiap kali n dikali 10?</li>
+            <li><span class="tag">Memprediksi</span>Jika jarak dijadikan 2 kali, berapa penurunan TI? Uji di simulasi.</li>
+            <li><span class="tag">Memproses</span>Gunakan grafik TI–r untuk menentukan jarak aman (TI ≤ 85 dB) dari sumber 1 W.</li>
+            <li><span class="tag">Mengevaluasi</span>Usulkan cara mengurangi kebisingan di kelas yang dekat jalan raya.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title" onclick="if(event.target===this)openCP(false)">
+  <div class="modal-box">
+    <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran</h3>
+    <p style="color:#475569;margin:0">Fisika SMA/MA · Fase F (Kelas XI) · Topik Gelombang &amp; Bunyi</p>
+    <h4>Capaian Pembelajaran (elemen Pemahaman Fisika)</h4>
+    <p>Peserta didik mampu menerapkan konsep dan prinsip gelombang mekanik, gelombang bunyi, efek Doppler, serta intensitas bunyi untuk menjelaskan fenomena dan teknologi dalam kehidupan sehari-hari.</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis besaran-besaran gelombang berjalan (A, f, T, λ, v) serta membedakan gelombang transversal dan longitudinal.</li>
+      <li>Menganalisis pembentukan gelombang stasioner dan frekuensi harmonik pada dawai.</li>
+      <li>Menerapkan persamaan efek Doppler untuk sumber dan pendengar yang bergerak.</li>
+      <li>Menghitung intensitas dan taraf intensitas bunyi untuk berbagai jarak dan jumlah sumber.</li>
+    </ol>
+    <h4>Keterampilan Proses yang Dilatih</h4>
+    <p>Mengamati · Mempertanyakan dan memprediksi · Merencanakan dan melakukan penyelidikan · Memproses dan menganalisis data · Mengevaluasi dan refleksi · Mengomunikasikan hasil.</p>
+    <h4>Profil Pelajar Pancasila</h4>
+    <p>Bernalar kritis (menghubungkan model dengan pengamatan), kreatif (merancang solusi kebisingan), dan peduli sesama (menjaga kesehatan pendengaran).</p>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="openCP(false)">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= Utilitas ================= */
+const fmt = (n, d = 1) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
+const $ = (id) => document.getElementById(id);
+const g = 10;
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function hidpi(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 3, dash) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.setLineDash(dash ? [6, 4] : []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, color = '#0f2942', size = 13, align = 'left', weight = 700) {
+  ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, x, y);
+}
+function axes(ctx, L, T, R, B, xlab, ylab, xmax, ymax, xstep, ystep) {
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += xstep) { const x = L + v / xmax * (R - L); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), x, B + 14, '#64748b', 11, 'center', 600); }
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) { const y = B - v / ymax * (B - T); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), L - 6, y + 4, '#64748b', 11, 'right', 600); }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+  label(ctx, xlab, R, B - 6, '#334155', 12, 'right'); label(ctx, ylab, L + 6, T + 10, '#334155', 12, 'left');
+}
+const niceStep = (max) => max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
+
+
+
+/* ================= Navigasi ================= */
+const META = {
+  berjalan: ['1. Gelombang Berjalan', 'Tujuan Pembelajaran: Menganalisis besaran-besaran gelombang berjalan (A, f, T, λ, v) serta membedakan gelombang transversal dan longitudinal.'],
+  stasioner: ['2. Gelombang Stasioner pada Dawai', 'Tujuan Pembelajaran: Menganalisis pembentukan gelombang stasioner dan frekuensi harmonik pada dawai.'],
+  doppler: ['3. Efek Doppler', 'Tujuan Pembelajaran: Menerapkan persamaan efek Doppler untuk sumber dan pendengar yang bergerak.'],
+  intensitas: ['4. Intensitas & Taraf Intensitas Bunyi', 'Tujuan Pembelajaran: Menghitung intensitas dan taraf intensitas bunyi untuk berbagai jarak dan jumlah sumber.'],
+  kuis: ['5. Uji Pemahaman Gelombang & Bunyi', 'Asesmen formatif berbasis stimulus: baca stimulus dengan cermat, lalu jawab soal pada panel kanan.']
+};
+
+let tab = 'berjalan';
+document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t));
+  $('top-title').textContent = META[t][0]; $('top-tp').textContent = META[t][1];
+  toggleMenu(false); window.scrollTo(0, 0);
+}
+function toggleMenu(open) { $('app').classList.toggle('menu-open', open); }
+function toggleCollapse() { const c = $('app').classList.toggle('collapsed'); $('collapse-ico').textContent = c ? '▶' : '◀'; }
+function toggleFullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.addEventListener('fullscreenchange', () => { $('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+function openCP(o) { $('cp-modal').classList.toggle('open', o); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openCP(false); toggleMenu(false); } });
+$('top-tp').textContent = META.berjalan[1];
+
+function drawBox(ctx, x, y, w, h, fill, txt) {
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(15,41,66,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (txt) label(ctx, txt, x + w / 2, y + h / 2 + 5, '#fff', 14, 'center');
+}
+
+function bars(ctx, x, B, items, max, H, bw = 34) {
+  items.forEach((it, i) => {
+    const X = x + i * (bw + 16), h = Math.max(0, Math.min(1, it.v / max)) * H;
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(X, B - H, bw, H);
+    ctx.fillStyle = it.c; ctx.fillRect(X, B - h, bw, h);
+    label(ctx, it.n, X + bw / 2, B + 16, '#334155', 12, 'center');
+    label(ctx, fmt(it.v, 0), X + bw / 2, B - h - 6, it.c, 11, 'center');
+  });
+}
+
+
+$('top-title').textContent = META.berjalan[0];
+
+
+let AC = null;
+function tone(freqs, dur) {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    let t0 = AC.currentTime + 0.05;
+    freqs.forEach((f) => {
+      const o = AC.createOscillator(), gn = AC.createGain(); o.type = 'triangle'; o.frequency.value = f;
+      gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(0.18, t0 + 0.04); gn.gain.setValueAtTime(0.18, t0 + dur - 0.08); gn.gain.linearRampToValueAtTime(0, t0 + dur);
+      o.connect(gn).connect(AC.destination); o.start(t0); o.stop(t0 + dur + 0.02); t0 += dur + 0.15;
+    });
+  } catch (e) { /* audio tidak tersedia */ }
+}
+
+/* ================= 1. GELOMBANG BERJALAN ================= */
+const GB = { A: 6, f: 1, v: 2, t: 0, run: true, lon: false, hist: [] };
+function gbRead() {
+  GB.A = +$('w-A').value; GB.f = +$('w-f').value; GB.v = +$('w-v').value;
+  $('o-wA').textContent = GB.A + ' cm'; $('o-wf').textContent = fmt(GB.f, 2) + ' Hz'; $('o-wv').textContent = fmt(GB.v) + ' m/s';
+}
+['w-A', 'w-f', 'w-v'].forEach((id) => $(id).addEventListener('input', () => { gbRead(); gbReset(); }));
+function gbToggle() { GB.run = !GB.run; $('gb-btn').textContent = GB.run ? '⏸ Jeda' : '▶ Lanjutkan'; }
+function gbMode() { GB.lon = !GB.lon; $('gb-mode').textContent = GB.lon ? 'Ganti ke transversal' : 'Ganti ke longitudinal'; }
+function gbReset() { GB.t = 0; GB.hist = []; }
+const gbY = (x, t) => (x > GB.v * t ? 0 : GB.A * Math.sin(2 * Math.PI * GB.f * t - 2 * Math.PI * GB.f / GB.v * x));
+function stepGb(dt) { if (!GB.run) return; GB.t += dt; GB.hist.push([GB.t, gbY(2, GB.t)]); while (GB.hist.length && GB.hist[0][0] < GB.t - 4) GB.hist.shift(); }
+function drawGb() {
+  const { ctx, w, h } = hidpi($('cv-gb')); ctx.clearRect(0, 0, w, h);
+  const L = 40, R = w - 20, Xm = 8, sx = (R - L) / Xm, y0 = h / 2 + 10, sy = 7, lam = GB.v / GB.f;
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; for (let m = 0; m <= Xm; m++) { const x = L + m * sx; ctx.beginPath(); ctx.moveTo(x, 50); ctx.lineTo(x, h - 30); ctx.stroke(); label(ctx, m + ' m', x, h - 14, '#64748b', 11, 'center', 600); }
+  ctx.fillStyle = '#334155'; ctx.fillRect(L - 26, y0 - 22, 16, 44); label(ctx, 'sumber', L - 18, y0 + 40, '#475569', 11, 'center', 600);
+  if (!GB.lon) {
+    ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(L, y0); ctx.lineTo(R, y0); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3; ctx.beginPath();
+    for (let px = 0; px <= R - L; px += 2) { const x = px / sx, y = y0 - gbY(x, GB.t) * sy; px ? ctx.lineTo(L + px, y) : ctx.moveTo(L + px, y); } ctx.stroke();
+    for (let x = 0; x <= Xm; x += 0.25) { ctx.fillStyle = '#0f2942'; ctx.beginPath(); ctx.arc(L + x * sx, y0 - gbY(x, GB.t) * sy, 2.5, 0, 7); ctx.fill(); }
+    const yp = y0 - gbY(2, GB.t) * sy; ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(L + 2 * sx, yp, 7, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L + 2 * sx + 14, y0 - GB.A * sy); ctx.lineTo(L + 2 * sx + 14, y0 + GB.A * sy); ctx.stroke();
+    if (GB.v * GB.t > 2 * lam + 0.5 && lam < Xm - 0.5) {
+      const ph = 2 * Math.PI * GB.f * GB.t, xc = ((ph - Math.PI / 2) / (2 * Math.PI) * lam % lam + lam) % lam;
+      const x1 = xc, x2 = xc + lam;
+      if (x2 <= Math.min(Xm, GB.v * GB.t)) { const yy = y0 - GB.A * sy - 18; arrow(ctx, L + x1 * sx, yy, L + x2 * sx, yy, '#7c3aed', 2); arrow(ctx, L + x2 * sx, yy, L + x1 * sx, yy, '#7c3aed', 2); label(ctx, 'λ = ' + fmt(lam, 2) + ' m', L + (x1 + x2) / 2 * sx, yy - 8, '#7c3aed', 13, 'center'); }
+    }
+    label(ctx, 'Transversal: partikel bergetar naik-turun, gelombang merambat ke kanan →', 16, 26, '#0f2942', 14);
+  } else {
+    for (let x = 0; x <= Xm; x += 0.1) { const xx = L + (x + (x > GB.v * GB.t ? 0 : gbY(x, GB.t) / 100 * 2.2)) * sx; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xx, y0 - 40); ctx.lineTo(xx, y0 + 40); ctx.stroke(); }
+    const xp = L + (2 + gbY(2, GB.t) / 100 * 2.2) * sx; ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(xp, y0, 7, 0, 7); ctx.fill();
+    label(ctx, 'Longitudinal: partikel bergetar maju-mundur; terbentuk rapatan dan renggangan', 16, 26, '#0f2942', 14);
+    label(ctx, '(simpangan mendatar diperbesar agar terlihat)', 16, 46, '#64748b', 12, 'left', 600);
+  }
+  label(ctx, 't = ' + fmt(GB.t, 2) + ' s', R, 26, '#475569', 13, 'right');
+  const G = hidpi($('cv-gb-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 46, Tg = 22, Rg = G.w - 20, Bg = G.h - 26, ym = (Tg + Bg) / 2;
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Tg); c.lineTo(Lg, Bg); c.moveTo(Lg, ym); c.lineTo(Rg, ym); c.stroke();
+  label(c, 'y (cm) partikel x = 2 m', Lg + 6, Tg + 4, '#334155', 12); label(c, 't (4 s terakhir)', Rg, ym - 6, '#334155', 12, 'right');
+  label(c, '+10', Lg - 6, Tg + 4, '#64748b', 11, 'right', 600); label(c, '−10', Lg - 6, Bg, '#64748b', 11, 'right', 600);
+  c.strokeStyle = '#dc2626'; c.lineWidth = 2.5; c.beginPath();
+  GB.hist.forEach((p, i) => { const x = Rg - (GB.t - p[0]) / 4 * (Rg - Lg), y = ym - p[1] / 10 * (Bg - Tg) / 2; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+  $('rw-T').textContent = fmt(1 / GB.f, 2) + ' s'; $('rw-l').textContent = fmt(lam, 2) + ' m'; $('rw-k').textContent = fmt(2 * Math.PI / lam, 2) + ' rad/m'; $('rw-y').textContent = fmt(gbY(2, GB.t), 1) + ' cm';
+}
+
+/* ================= 2. STASIONER ================= */
+const ST = { n: 1, L: 0.64, v: 320, t: 0 };
+const NADA = ['Nada dasar', 'Nada atas pertama', 'Nada atas kedua', 'Nada atas ketiga', 'Nada atas keempat', 'Nada atas kelima'];
+function stRead() {
+  ST.n = +$('s-n').value; ST.L = +$('s-L').value; ST.v = +$('s-v').value;
+  $('o-sn').textContent = ST.n; $('o-sL').textContent = fmt(ST.L * 100, 0) + ' cm'; $('o-sv').textContent = ST.v + ' m/s';
+}
+['s-n', 's-L', 's-v'].forEach((id) => $(id).addEventListener('input', stRead));
+const stF = (n) => n * ST.v / (2 * ST.L);
+function stSet(n) { $('s-n').value = n; stRead(); stSound(); }
+function stSound() { tone([stF(ST.n)], 0.9); }
+function stepSt(dt) { ST.t += dt; }
+function drawSt() {
+  const { ctx, w, h } = hidpi($('cv-st')); ctx.clearRect(0, 0, w, h);
+  const L = 60, Rmax = w - 60, Lpx = (Rmax - L) * ST.L, R = L + Lpx, y0 = h / 2 + 14, A = Math.min(70, h / 2 - 50);
+  ctx.fillStyle = '#d6b98c'; ctx.fillRect(L - 30, y0 + 70, Rmax - L + 60, 16);
+  [L, R].forEach((x) => { ctx.fillStyle = '#334155'; ctx.fillRect(x - 5, y0 - 8, 10, 78); });
+  ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+  [1, -1].forEach((s) => { ctx.beginPath(); for (let px = 0; px <= Lpx; px += 2) { const y = y0 - s * A * Math.sin(ST.n * Math.PI * px / Lpx); px ? ctx.lineTo(L + px, y) : ctx.moveTo(L + px, y); } ctx.stroke(); });
+  ctx.setLineDash([]);
+  const c = Math.cos(2 * Math.PI * 0.8 * ST.t);
+  ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let px = 0; px <= Lpx; px += 2) { const y = y0 - A * Math.sin(ST.n * Math.PI * px / Lpx) * c; px ? ctx.lineTo(L + px, y) : ctx.moveTo(L + px, y); } ctx.stroke();
+  for (let k = 0; k <= ST.n; k++) { const x = L + k * Lpx / ST.n; ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(x, y0, 6, 0, 7); ctx.fill(); label(ctx, 'S', x, y0 + 26, '#dc2626', 13, 'center'); }
+  for (let k = 0; k < ST.n; k++) { const x = L + (k + 0.5) * Lpx / ST.n; label(ctx, 'P', x, y0 - A - 10, '#059669', 13, 'center'); }
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, y0 + 100); ctx.lineTo(R, y0 + 100); ctx.stroke();
+  label(ctx, 'L = ' + fmt(ST.L * 100, 0) + ' cm', (L + R) / 2, y0 + 116, '#334155', 12, 'center');
+  label(ctx, NADA[ST.n - 1] + ' · f = ' + fmt(stF(ST.n), 0) + ' Hz', 16, 26, '#0f2942', 15);
+  label(ctx, 'S = simpul (selalu diam) · P = perut (getaran maksimum)', 16, 48, '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-st-g')), g2 = G.ctx; g2.clearRect(0, 0, G.w, G.h);
+  label(g2, 'Deret frekuensi harmonik (Hz)', 16, 20, '#334155', 12);
+  const fmax = stF(6), bw = Math.min(70, (G.w - 80) / 6 - 16), B = G.h - 28, H = G.h - 66;
+  for (let n = 1; n <= 6; n++) { const x = 40 + (n - 1) * (bw + 16), hh = stF(n) / fmax * H; g2.fillStyle = n === ST.n ? '#0284c7' : '#bae6fd'; g2.fillRect(x, B - hh, bw, hh); label(g2, 'f' + n, x + bw / 2, B + 16, '#334155', 12, 'center'); label(g2, fmt(stF(n), 0), x + bw / 2, B - hh - 5, '#0369a1', 11, 'center'); }
+  $('rs-nm').textContent = NADA[ST.n - 1]; $('rs-l').textContent = fmt(2 * ST.L / ST.n, 3) + ' m'; $('rs-f').textContent = fmt(stF(ST.n), 1) + ' Hz'; $('rs-sp').textContent = (ST.n + 1) + ' simpul · ' + ST.n + ' perut';
+}
+
+/* ================= 3. DOPPLER ================= */
+const VB = 340;
+const DP = { f: 680, vs: 20, vp: 0, t: 0, run: false, fronts: [], last: 0 };
+function dpRead() {
+  DP.f = +$('d-f').value; DP.vs = +$('d-vs').value; DP.vp = +$('d-vp').value;
+  $('o-df').textContent = DP.f + ' Hz'; $('o-dvs').textContent = DP.vs + ' m/s'; $('o-dvp').textContent = DP.vp + ' m/s';
+}
+['d-f', 'd-vs', 'd-vp'].forEach((id) => $(id).addEventListener('input', () => { dpRead(); dpReset(); }));
+const dpA = () => DP.f * (VB + DP.vp) / (VB - DP.vs), dpB = () => DP.f * (VB - DP.vp) / (VB + DP.vs);
+const SCL = 1.15;
+function dpPos(t, w) { return { xs: 60 + DP.vs * SCL * t, xp: w * 0.66 - DP.vp * SCL * t }; }
+function _dpLiveStart() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!window._dpAC) window._dpAC = new AC();
+    const ac = window._dpAC;
+    if (ac.state === 'suspended') ac.resume();
+    _dpLiveStop();
+    const t0 = ac.currentTime;
+    const osc = ac.createOscillator(), oscSub = ac.createOscillator();
+    const lfo = ac.createOscillator(), lfoGain = ac.createGain();
+    const gain = ac.createGain(), flt = ac.createBiquadFilter();
+    osc.type = 'sawtooth'; oscSub.type = 'triangle';
+    lfo.type = 'sine'; lfo.frequency.setValueAtTime(1.6, t0);
+    lfoGain.gain.setValueAtTime(DP.f * 0.14, t0);
+    flt.type = 'lowpass'; flt.frequency.setValueAtTime(1900, t0);
+    osc.frequency.setValueAtTime(dpA(), t0);
+    oscSub.frequency.setValueAtTime(dpA() * 0.5, t0);
+    gain.gain.setValueAtTime(0.05, t0);
+    lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+    osc.connect(flt); oscSub.connect(flt); flt.connect(gain); gain.connect(ac.destination);
+    lfo.start(t0); osc.start(t0); oscSub.start(t0);
+    window._dpLive = { ac, osc, oscSub, lfo, gain };
+  } catch (_) {}
+}
+function _dpLiveStop() {
+  if (!window._dpLive) return;
+  try {
+    const L = window._dpLive;
+    L.gain.gain.setTargetAtTime(0.0001, L.ac.currentTime, 0.03);
+    setTimeout(() => { try { L.osc.stop(); L.oscSub.stop(); L.lfo.stop(); } catch (_) {} }, 120);
+  } catch (_) {}
+  window._dpLive = null;
+}
+function dpPlay() { DP.t = 0; DP.fronts = []; DP.last = -1; DP.run = true; _dpLiveStart(); }
+function dpReset() { DP.t = 0; DP.fronts = []; DP.run = false; _dpLiveStop(); }
+function dpPreset(vs, vp) { $('d-vs').value = vs; $('d-vp').value = vp; dpRead(); dpPlay(); }
+function dpSound() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { tone([dpA(), dpB()], 0.8); return; }
+    if (!window._dpAC) window._dpAC = new AC();
+    const ac = window._dpAC;
+    if (ac.state === 'suspended') ac.resume();
+    if (window._dpStop) { try { window._dpStop(); } catch (_) {} }
+
+    const t0 = ac.currentTime, dur = 3.4, N = 68;
+    const osc = ac.createOscillator();
+    const oscSub = ac.createOscillator();
+    const lfo = ac.createOscillator();
+    const lfoGain = ac.createGain();
+    const masterGain = ac.createGain();
+    const flt = ac.createBiquadFilter();
+
+    osc.type = 'sawtooth';
+    oscSub.type = 'triangle';
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(1.6, t0); // classic ambulance wail cycle
+    lfoGain.gain.setValueAtTime(DP.f * 0.16, t0);
+
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(1900, t0);
+
+    const fCurve = new Float32Array(N);
+    const fSubCurve = new Float32Array(N);
+    const gCurve = new Float32Array(N);
+    const y0 = 2.6;
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1);
+      const x = (u - 0.5) * 44; // -22 m .. +22 m
+      const dist = Math.hypot(x, y0);
+      const cosT = -x / dist;
+      const fObs = DP.f * (VB + DP.vp * cosT) / (VB - DP.vs * cosT);
+      fCurve[i] = fObs;
+      fSubCurve[i] = fObs * 0.5;
+      const env = Math.min(1, u * 8) * Math.min(1, (1 - u) * 8);
+      gCurve[i] = (0.06 + 0.52 * (y0 / dist)) * env;
+    }
+
+    osc.frequency.setValueCurveAtTime(fCurve, t0, dur);
+    oscSub.frequency.setValueCurveAtTime(fSubCurve, t0, dur);
+    masterGain.gain.setValueCurveAtTime(gCurve, t0, dur);
+
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+    osc.connect(flt);
+    oscSub.connect(flt);
+    flt.connect(masterGain);
+    masterGain.connect(ac.destination);
+
+    lfo.start(t0); osc.start(t0); oscSub.start(t0);
+    lfo.stop(t0 + dur); osc.stop(t0 + dur); oscSub.stop(t0 + dur);
+    window._dpStop = () => { osc.stop(); oscSub.stop(); lfo.stop(); };
+  } catch (e) { tone([dpA(), dpB()], 0.8); }
+}
+let dpW = 800;
+function stepDp(dt) {
+  if (!DP.run) return; DP.t += dt;
+  const k = Math.floor(DP.t / 0.28); if (k > DP.last) { DP.last = k; DP.fronts.push({ x: dpPos(DP.t, dpW).xs, t0: DP.t }); }
+  DP.fronts = DP.fronts.filter((f) => (DP.t - f.t0) * VB * SCL < 2200);
+  if (window._dpLive) {
+    const L = window._dpLive, P = dpPos(DP.t, dpW);
+    const dx = (P.xp - P.xs) / 45, dist = Math.hypot(dx, 1.4), cosT = dx / dist;
+    const fObs = DP.f * (VB + DP.vp * cosT) / (VB - DP.vs * cosT);
+    const vol = 0.07 + 0.45 * (1.4 / dist);
+    L.osc.frequency.setTargetAtTime(fObs, L.ac.currentTime, 0.025);
+    L.oscSub.frequency.setTargetAtTime(fObs * 0.5, L.ac.currentTime, 0.025);
+    L.gain.gain.setTargetAtTime(vol, L.ac.currentTime, 0.03);
+  }
+  if (dpPos(DP.t, dpW).xs > dpW + 40 || DP.t > 25) { DP.run = false; _dpLiveStop(); }
+}
+function drawDp() {
+  const { ctx, w, h } = hidpi($('cv-dp')); dpW = w; ctx.clearRect(0, 0, w, h);
+  const yr = h * 0.56, P = dpPos(DP.t, w);
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, yr + 26, w, 40);
+  ctx.strokeStyle = '#fff'; ctx.setLineDash([20, 14]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, yr + 46); ctx.lineTo(w, yr + 46); ctx.stroke(); ctx.setLineDash([]);
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip();
+  DP.fronts.forEach((f) => { const r = (DP.t - f.t0) * VB * SCL; ctx.strokeStyle = 'rgba(2,132,199,' + Math.max(0.12, 0.7 - r / 1400) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, yr, r, 0, 7); ctx.stroke(); });
+  ctx.restore();
+  drawBox(ctx, P.xs - 34, yr - 20, 68, 40, '#f8fafc'); ctx.fillStyle = '#dc2626'; ctx.fillRect(P.xs - 6, yr - 28, 12, 8); label(ctx, '🚑', P.xs, yr + 8, '#dc2626', 22, 'center');
+  ctx.fillStyle = '#0f2942'; ctx.beginPath(); ctx.arc(P.xp, yr - 34, 9, 0, 7); ctx.fill(); ctx.fillRect(P.xp - 6, yr - 24, 12, 30); label(ctx, 'pendengar', P.xp, yr - 52, '#0f2942', 12, 'center');
+  const appr = P.xs < P.xp, fnow = DP.run || DP.t > 0 ? (appr ? dpA() : dpB()) : DP.f;
+  label(ctx, DP.t === 0 ? 'Tekan Jalankan ambulans' : (appr ? 'Ambulans MENDEKAT: muka gelombang di depan rapat → nada lebih tinggi' : 'Ambulans MENJAUH: muka gelombang di belakang renggang → nada lebih rendah'), 16, 26, appr ? '#b45309' : '#0369a1', 14);
+  label(ctx, 'Pendengar mendengar ' + fmt(fnow, 1) + ' Hz (sirene memancarkan ' + DP.f + ' Hz)', 16, 48, '#334155', 13, 'left', 600);
+  $('rd-a').textContent = fmt(dpA(), 1) + ' Hz'; $('rd-b').textContent = fmt(dpB(), 1) + ' Hz'; $('rd-now').textContent = fmt(fnow, 1) + ' Hz';
+}
+
+/* ================= 4. INTENSITAS ================= */
+const NLIST = [1, 2, 5, 10, 20, 50, 100];
+const TI = { p: -5, n: 1, r: 1 };
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const pow10 = (e) => (e === 0 ? '1' : '10' + String(e).split('').map((c) => SUP[c]).join(''));
+function sci(x) { const e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); return (Math.abs(m - 1) < 1e-9 ? '' : fmt(m, 2) + ' × ') + pow10(e); }
+function tiRead() {
+  TI.p = +$('i-P').value; TI.n = NLIST[+$('i-n').value]; TI.r = +$('i-r').value;
+  $('o-iP').textContent = pow10(TI.p) + ' W'; $('o-in').textContent = TI.n; $('o-ir').textContent = TI.r + ' m';
+}
+['i-P', 'i-n', 'i-r'].forEach((id) => $(id).addEventListener('input', tiRead));
+function tiPreset(p, r, ni) { $('i-P').value = p; $('i-r').value = r; $('i-n').value = ni; tiRead(); }
+function tiSound() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!window._dpAC) window._dpAC = new AC();
+    const ac = window._dpAC;
+    if (ac.state === 'suspended') ac.resume();
+    const t0 = ac.currentTime, dur = 1.1;
+    const db = Math.max(0, Math.min(120, tiDB(TI.r)));
+    // Map 0..120 dB perceptually to audible gain 0.01..0.90 (with clear 59 dB ~0.35)
+    const amp = 0.01 + Math.pow(db / 120, 1.35) * 0.88;
+    const osc = ac.createOscillator(), osc2 = ac.createOscillator(), g = ac.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(440, t0);
+    osc2.type = 'triangle'; osc2.frequency.setValueAtTime(220, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(amp, t0 + 0.06);
+    g.gain.setValueAtTime(amp, t0 + dur - 0.15);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); osc2.connect(g); g.connect(ac.destination);
+    osc.start(t0); osc2.start(t0); osc.stop(t0 + dur); osc2.stop(t0 + dur);
+  } catch (_) {}
+}
+const tiI = (r) => TI.n * Math.pow(10, TI.p) / (4 * Math.PI * r * r);
+const tiDB = (r) => 10 * Math.log10(tiI(r) / 1e-12);
+const ZONA = [[0, 'Ambang dengar'], [20, 'Desir daun'], [30, 'Bisikan'], [60, 'Percakapan normal'], [80, 'Lalu lintas padat'], [100, 'Konser musik keras'], [120, 'Ambang nyeri']];
+function stepTi() { }
+function drawTi() {
+  const { ctx, w, h } = hidpi($('cv-ti')); ctx.clearRect(0, 0, w, h);
+  const sx = 90, y0 = h / 2 + 10, scR = (w - 360) / 20, xp = sx + 40 + TI.r * scR, t = performance.now() / 1000;
+  for (let k = 0; k < 6; k++) { const r = ((t * 60 + k * 40) % 240); ctx.strokeStyle = 'rgba(2,132,199,' + (0.5 - r / 500) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, y0, r, 0, 7); ctx.stroke(); }
+  ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(sx - 30, y0 - 34, 36, 68, 6); ctx.fill(); ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.arc(sx - 12, y0, 12, 0, 7); ctx.fill();
+  label(ctx, '× ' + TI.n, sx - 12, y0 + 56, '#334155', 14, 'center');
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(sx, y0 + 76); ctx.lineTo(xp, y0 + 76); ctx.stroke(); label(ctx, 'r = ' + TI.r + ' m', (sx + xp) / 2, y0 + 92, '#334155', 12, 'center');
+  ctx.fillStyle = '#0f2942'; ctx.beginPath(); ctx.arc(xp, y0 - 24, 10, 0, 7); ctx.fill(); ctx.fillRect(xp - 7, y0 - 13, 14, 36);
+  const db = tiDB(TI.r), mx = w - 150, my = 40, mh = h - 80;
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(mx, my, 34, mh); ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(mx, my, 34, mh);
+  const yd = (d) => my + mh - Math.max(0, Math.min(140, d)) / 140 * mh;
+  const grd = ctx.createLinearGradient(0, my + mh, 0, my); grd.addColorStop(0, '#22c55e'); grd.addColorStop(0.6, '#f59e0b'); grd.addColorStop(0.85, '#dc2626'); ctx.fillStyle = grd; ctx.fillRect(mx, yd(db), 34, my + mh - yd(db));
+  ZONA.forEach(([d, n]) => { ctx.fillStyle = '#64748b'; ctx.fillRect(mx + 34, yd(d) - 1, 6, 2); label(ctx, d + ' ' + n, mx + 44, yd(d) + 4, '#475569', 10, 'left', 600); });
+  label(ctx, 'TI = ' + fmt(db, 1) + ' dB', 16, 26, db > 85 ? '#dc2626' : '#0f2942', 16);
+  label(ctx, db > 85 ? 'Di atas 85 dB: berbahaya bila didengar lama' : 'I = ' + sci(tiI(TI.r)) + ' W/m²', 16, 48, db > 85 ? '#dc2626' : '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-ti-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 46, Tg = 22, Rg = G.w - 20, Bg = G.h - 26;
+  axes(c, Lg, Tg, Rg, Bg, 'r (m)', 'TI (dB)', 20, 140, 2, 20);
+  c.strokeStyle = '#dc2626'; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(Lg, Bg - 85 / 140 * (Bg - Tg)); c.lineTo(Rg, Bg - 85 / 140 * (Bg - Tg)); c.stroke(); c.setLineDash([]); label(c, '85 dB', Rg - 4, Bg - 85 / 140 * (Bg - Tg) - 5, '#dc2626', 11, 'right');
+  c.strokeStyle = '#0284c7'; c.lineWidth = 2.5; c.beginPath(); for (let r = 0.5; r <= 20; r += 0.1) { const y = Bg - Math.max(0, Math.min(140, tiDB(r))) / 140 * (Bg - Tg), x = Lg + r / 20 * (Rg - Lg); r > 0.5 ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+  c.fillStyle = '#ea580c'; c.beginPath(); c.arc(Lg + TI.r / 20 * (Rg - Lg), Bg - Math.max(0, Math.min(140, db)) / 140 * (Bg - Tg), 6, 0, 7); c.fill();
+  let eq = ZONA[0][1]; ZONA.forEach(([d, n]) => { if (db >= d - 5) eq = n; });
+  $('ri-I').textContent = sci(tiI(TI.r)) + ' W/m²'; $('ri-TI').textContent = fmt(db, 1) + ' dB'; $('ri-eq').textContent = eq;
+}
+
+/* ================= Loop animasi ================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tab === 'berjalan') { stepGb(dt); drawGb(); }
+  if (tab === 'stasioner') { stepSt(dt); drawSt(); }
+  if (tab === 'doppler') { stepDp(dt); drawDp(); }
+  if (tab === 'intensitas') { stepTi(dt); drawTi(); }
+  requestAnimationFrame(loop);
+}
+gbRead(); stRead(); dpRead(); tiRead(); requestAnimationFrame(loop);
+</script>
+<script>
+/* ================= Uji Pemahaman (soal berstimulus) ================= */
+const STIM = {
+  s1: { badge: 'Stimulus 1 · Gelombang Berjalan', title: 'Gabus di Kolam',
+    text: 'Seorang siswa menjatuhkan batu ke kolam yang tenang. Sebuah gabus yang mengapung terlihat naik-turun sebanyak 20 kali dalam 10 sekon. Jarak antara dua puncak gelombang yang berdekatan diukur 1,5 m.',
+    html: '<svg viewBox="0 0 380 120"><rect x="0" y="60" width="380" height="60" fill="#bae6fd"/><path d="M0 60 Q 37 30 75 60 T 150 60 T 225 60 T 300 60 T 375 60" fill="none" stroke="#0284c7" stroke-width="3"/><ellipse cx="187" cy="58" rx="12" ry="6" fill="#b45309"/><line x1="37" y1="24" x2="187" y2="24" stroke="#7c3aed" stroke-width="2"/><text x="112" y="18" font-size="12" font-weight="700" fill="#7c3aed" text-anchor="middle">1,5 m</text><text x="200" y="40" font-size="12" font-weight="700" fill="#b45309">gabus</text></svg>' },
+  s2: { badge: 'Stimulus 2 · Gelombang Stasioner', title: 'Dawai Gitar',
+    text: 'Sebuah dawai gitar sepanjang 64 cm (jarak antara dua tumpuan) dipetik sehingga bergetar pada nada dasarnya. Cepat rambat gelombang pada dawai tersebut 320 m/s.',
+    html: '<svg viewBox="0 0 380 110"><rect x="30" y="70" width="320" height="12" fill="#d6b98c"/><rect x="40" y="40" width="8" height="32" fill="#334155"/><rect x="332" y="40" width="8" height="32" fill="#334155"/><path d="M44 50 Q 190 10 336 50" fill="none" stroke="#0284c7" stroke-width="3"/><path d="M44 50 Q 190 90 336 50" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/><text x="190" y="104" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">L = 64 cm</text></svg>' },
+  s3: { badge: 'Stimulus 3 · Efek Doppler', title: 'Ambulans Melintas',
+    text: 'Sebuah ambulans membunyikan sirene berfrekuensi 680 Hz sambil bergerak dengan kecepatan 20 m/s. Seorang pejalan kaki berdiri diam di trotoar. Cepat rambat bunyi di udara 340 m/s.',
+    html: '<svg viewBox="0 0 380 110"><rect x="0" y="70" width="380" height="40" fill="#e2e8f0"/><circle cx="80" cy="55" r="12" fill="none" stroke="#0284c7" stroke-width="2"/><circle cx="90" cy="55" r="30" fill="none" stroke="#0284c7" stroke-width="2"/><circle cx="100" cy="55" r="48" fill="none" stroke="#0284c7" stroke-width="2"/><rect x="60" y="42" width="60" height="28" rx="5" fill="#fff" stroke="#dc2626" stroke-width="2"/><text x="90" y="62" font-size="11" font-weight="700" fill="#dc2626" text-anchor="middle">AMB</text><line x1="130" y1="30" x2="170" y2="30" stroke="#dc2626" stroke-width="3"/><polygon points="178,30 166,24 166,36" fill="#dc2626"/><text x="150" y="22" font-size="12" font-weight="700" fill="#dc2626" text-anchor="middle">20 m/s</text><circle cx="300" cy="38" r="8" fill="#0f2942"/><rect x="294" y="46" width="12" height="24" fill="#0f2942"/></svg>' },
+  s4: { badge: 'Stimulus 4 · Taraf Intensitas', title: 'Bengkel Konveksi',
+    text: 'Di sebuah bengkel konveksi, sebuah mesin jahit yang bekerja menghasilkan taraf intensitas 60 dB bagi pekerja yang berada 1 m darinya. Pemilik bengkel ingin mengoperasikan beberapa mesin identik sekaligus. Intensitas ambang I₀ = 10⁻¹² W/m².',
+    html: '<table><tr><th>Jumlah mesin</th><th>Jarak</th><th>Taraf intensitas</th></tr><tr><td>1</td><td>1 m</td><td>60 dB</td></tr><tr><td>10</td><td>1 m</td><td>?</td></tr><tr><td>100</td><td>1 m</td><td>?</td></tr></table>' }
+};
+const QUIZ = [
+  { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Cepat rambat gelombang air tersebut adalah …',
+    opts: ['0,75 m/s', '1,5 m/s', '3 m/s', '30 m/s'], ans: 2,
+    exp: 'f = 20 getaran / 10 s = 2 Hz dan λ = 1,5 m, sehingga v = λf = 1,5 × 2 = 3 m/s.' },
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang gelombang di kolam.',
+    items: [['Periode gelombang tersebut 0,5 s.', true], ['Gabus ikut terbawa gelombang hingga ke tepi kolam.', false], ['Jika frekuensi menjadi 4 Hz dengan cepat rambat tetap, panjang gelombangnya menjadi 0,75 m.', true], ['Batu yang lebih besar menghasilkan amplitudo lebih besar sehingga gelombang merambat lebih cepat.', false]],
+    exp: 'T = 1/f = 0,5 s. Gelombang memindahkan energi, bukan medium; gabus hanya naik-turun. λ = v/f = 3/4 = 0,75 m. Cepat rambat ditentukan oleh sifat medium, bukan amplitudo.' },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Frekuensi nada dasar dawai gitar tersebut adalah …',
+    opts: ['125 Hz', '250 Hz', '500 Hz', '640 Hz'], ans: 1,
+    exp: 'Nada dasar: L = ½λ sehingga λ = 1,28 m. f₁ = v/2L = 320 / (2 × 0,64) = 250 Hz.' },
+  { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Frekuensi nada atas kedua dawai tersebut adalah …',
+    opts: ['500 Hz', '625 Hz', '750 Hz', '1.000 Hz'], ans: 2,
+    exp: 'Nada atas kedua adalah harmonik ke-3: f₃ = 3 × f₁ = 3 × 250 = 750 Hz.' },
+  { s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah pernyataan pemain gitar berikut. Tentukan Benar atau Salah.',
+    items: [['Menekan fret sehingga panjang dawai yang bergetar menjadi 32 cm membuat nada dasarnya menjadi 500 Hz.', true], ['Pada nada dasar terdapat 2 simpul dan 1 perut.', true], ['Mengencangkan dawai (menambah tegangan) membuat nadanya lebih rendah.', false], ['Panjang gelombang nada dasar dawai tersebut 1,28 m.', true]],
+    exp: 'f₁ = v/2L: L setengahnya membuat f dua kali, 500 Hz. Nada dasar: simpul di kedua ujung dan satu perut di tengah. Tegangan lebih besar memperbesar v = √(F/μ) sehingga f naik. λ₁ = 2L = 1,28 m.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Frekuensi sirene yang didengar pejalan kaki saat ambulans mendekat adalah …',
+    opts: ['640 Hz', '680 Hz', '722,5 Hz', '760 Hz'], ans: 2,
+    exp: 'fₚ = fₛ · v / (v − vₛ) = 680 × 340 / (340 − 20) = 680 × 340/320 = 722,5 Hz.' },
+  { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang peristiwa tersebut.',
+    items: [['Setelah ambulans melewati pejalan kaki, frekuensi yang terdengar sekitar 642 Hz.', true], ['Frekuensi yang dipancarkan sirene berubah ketika ambulans bergerak.', false], ['Jika pejalan kaki berlari mendekati ambulans yang mendekat, frekuensi yang didengarnya lebih tinggi dari 722,5 Hz.', true], ['Sopir ambulans mendengar sirene dengan frekuensi 680 Hz.', true]],
+    exp: 'Menjauh: fₚ = 680 × 340/360 ≈ 642,2 Hz. Sirene tetap memancarkan 680 Hz; yang berubah adalah frekuensi yang diterima. Pendengar mendekat menambah (v + vₚ) sehingga fₚ makin tinggi. Sopir bergerak bersama sumber (tidak ada gerak relatif) sehingga mendengar 680 Hz.' },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Taraf intensitas yang didengar pekerja pada jarak 1 m ketika 10 mesin identik bekerja bersamaan adalah …',
+    opts: ['61 dB', '70 dB', '80 dB', '600 dB'], ans: 1,
+    exp: 'TIₙ = TI₁ + 10 log n = 60 + 10 log 10 = 60 + 10 = 70 dB.' },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Intensitas bunyi satu mesin jahit pada jarak 1 m adalah …',
+    opts: ['10⁻¹² W/m²', '10⁻⁶ W/m²', '6 × 10⁻¹² W/m²', '60 W/m²'], ans: 1,
+    exp: 'TI = 10 log (I/I₀) → 60 = 10 log (I/10⁻¹²) → I/10⁻¹² = 10⁶ → I = 10⁻⁶ W/m².' },
+  { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Pemilik bengkel membuat beberapa kesimpulan. Tentukan Benar atau Salah.',
+    items: [['Jika 100 mesin bekerja bersamaan, taraf intensitas pada jarak 1 m menjadi 80 dB.', true], ['Jika pekerja menjauh hingga 10 m dari satu mesin, taraf intensitasnya turun menjadi 40 dB.', true], ['Taraf intensitas 10 mesin adalah 10 × 60 dB = 600 dB.', false], ['Intensitas bunyi berbanding terbalik dengan kuadrat jarak dari sumber.', true]],
+    exp: '100 mesin: 60 + 10 log 100 = 80 dB. Jarak 10 kali: TI turun 20 log 10 = 20 dB menjadi 40 dB. Skala desibel adalah logaritmik sehingga tidak dijumlahkan biasa. Untuk sumber titik I = P/(4πr²), jadi I ∝ 1/r².' }
+];
+let qi = 0; const ANS = QUIZ.map(() => null); const DONE = QUIZ.map(() => false); let showRecap = false;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function isRight(i) { const q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every((it, k) => a[k] === it[1]); }
+function renderQuiz() {
+  const root = $('quiz-root');
+  if (showRecap) return renderRecap(root);
+  const q = QUIZ[qi], s = STIM[q.s], done = DONE[qi];
+  let body = '';
+  if (q.type === 'pg') {
+    body = '<div class="opts">' + q.opts.map((o, k) => {
+      let cls = 'opt'; if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; } else if (ANS[qi] === k) cls += ' ok';
+      return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    const a = ANS[qi] || [];
+    body = '<table class="bs">' + q.items.map((it, k) => {
+      const btn = (val, txt) => { let c = 'tf'; if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; } else if (a[k] === val) c += ' sel'; return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>'; };
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + btn(true, 'Benar') + btn(false, 'Salah') + '</td></tr>';
+    }).join('') + '</table>';
+    if (!done) { const full = q.items.every((_, k) => typeof a[k] === 'boolean'); body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>'; }
+  }
+  const r = isRight(qi);
+  const fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+  const dots = QUIZ.map((_, k) => { const rr = isRight(k); return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+  root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' + s.html + '</div>' +
+    '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+    '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+    '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+    (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showRecap=true;renderQuiz()">Lihat Hasil</button>') + '</div></div></div></div>';
+}
+function pickPG(k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); }
+function pickBS(k, v) { const a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); }
+function checkBS() { DONE[qi] = true; renderQuiz(); }
+function goQ(k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); }
+function renderRecap(root) {
+  const score = QUIZ.reduce((n, _, k) => n + (isRight(k) ? 1 : 0), 0), nil = Math.round(score / QUIZ.length * 100);
+  const levels = {}; QUIZ.forEach((q, k) => { const L = q.lv.split(' · ')[0]; levels[L] = levels[L] || [0, 0]; levels[L][1]++; if (isRight(k)) levels[L][0]++; });
+  const pesan = nil >= 80 ? 'Sangat baik! Pemahaman gelombang dan bunyimu sudah kuat.' : nil >= 60 ? 'Cukup baik. Ulangi lab pada soal yang belum tepat.' : 'Ayo pelajari lagi simulasi tiap subbab, lalu coba kembali.';
+  root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Gelombang &amp; Bunyi</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+    '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map((L) => '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>').join('') + '</table>' +
+    '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+}
+function resetQuiz() { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); }
+renderQuiz();
+
+</script>
+</body>
+</html>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css">
+<script src="../../assets/lab3d-studio.js"></script>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css?v=3d4">
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/gelombang.js?v=3d4"></script>

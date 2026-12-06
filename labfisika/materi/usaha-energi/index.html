@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Virtual Fisika XI — Usaha, Energi &amp; Momentum (Mode TV Interaktif)</title>
+<meta name="theme-color" content="#0a1628">
+<style>
+  :root {
+    --sb: #0a1628; --sb2: #11223d; --sb-hover: #182f52; --sb-line: rgba(148,163,184,.16);
+    --bg: #edf3f9; --card: #fff; --alt: #f8fafc; --line: #dbe4ee;
+    --ink: #0f2942; --muted: #475569; --accent: #0284c7; --accent-soft: #e0f2fe;
+    --orange: #ea580c; --green: #059669; --red: #dc2626; --violet: #7c3aed;
+    --sb-w: 290px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-style: italic; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+
+  .app { display: flex; min-height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: var(--sb-w); flex-shrink: 0; background: var(--sb); color: #e2e8f0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .25s; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid var(--sb-line); }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#38bdf8); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { font-size: 1.05rem; margin: 0; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: #94a3b8; }
+  .close-mobile { display: none; margin-left: auto; background: none; border: 1px solid var(--sb-line); color: #e2e8f0; width: 40px; height: 40px; border-radius: 10px; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-title { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; padding: 12px 10px 6px; font-weight: 700; }
+  .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; padding: 10px; border-radius: 12px; min-height: 56px; margin-bottom: 4px; }
+  .nav-item:hover { background: var(--sb-hover); }
+  .nav-item.active { background: var(--sb2); border-color: rgba(56,189,248,.45); color: #fff; box-shadow: inset 3px 0 0 #38bdf8; }
+  .nav-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .nav-item.active .nav-num { background: #0284c7; }
+  .nav-text b { display: block; font-size: .92rem; }
+  .nav-text span { font-size: .74rem; color: #94a3b8; }
+  .sb-foot { padding: 12px; border-top: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.18); }
+  .tool { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.06); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+  .tool:hover { background: rgba(255,255,255,.12); }
+  .sb-note { font-size: .7rem; color: #64748b; text-align: center; }
+  .app.collapsed .sidebar { width: 84px; }
+  .app.collapsed .brand-text, .app.collapsed .nav-text, .app.collapsed .nav-title, .app.collapsed .tool span.t, .app.collapsed .sb-note { display: none; }
+  .app.collapsed .nav-item { justify-content: center; }
+
+  /* ---------- Workspace ---------- */
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 14px; align-items: flex-start; position: sticky; top: 0; z-index: 20; }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; flex-shrink: 0; }
+  .top-main { flex: 1; min-width: 0; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .title-row h2 { margin: 0; font-size: 1.35rem; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #075985; }
+  .tp { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .cp-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--alt); color: var(--ink); font-weight: 600; font-size: .85rem; }
+  .stage { padding: 20px 24px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,41,66,.05); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 1.02rem; }
+  .hint { font-size: .78rem; color: #0369a1; background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #f8fbff; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  .c-main { height: 340px; }
+  .c-graph { height: 190px; border-top: 1px solid var(--line); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--alt); }
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .ctrl label output { color: var(--accent); font-family: Consolas, monospace; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; background: #fff; }
+  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .r { background: var(--alt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .r span { display: block; font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .r b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .r.hl { background: #ecfeff; border-color: #a5f3fc; }
+  .formula { background: #0f2942; color: #fff; border-radius: 12px; padding: 12px 14px; font-family: 'Cambria Math', Georgia, serif; font-size: 1.1rem; line-height: 1.9; }
+  .formula small { display: block; font-family: 'Segoe UI', sans-serif; font-size: .75rem; color: #94a3b8; }
+  .concept p, .inq li { font-size: .95rem; line-height: 1.65; margin: 0 0 10px; color: #1e293b; }
+  .inq ol { margin: 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-right: 6px; text-transform: uppercase; }
+
+  /* ---------- CP modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,22,40,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-box h3 { margin: 0 0 6px; }
+  .modal-box h4 { margin: 16px 0 6px; font-size: .95rem; color: #075985; }
+  .modal-box li, .modal-box p { font-size: .93rem; line-height: 1.6; }
+
+  /* ---------- Kuis ---------- */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .stim { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; position: sticky; top: 92px; }
+  .stim-badge { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; }
+  .stim h3 { margin: 10px 0 8px; font-size: 1.1rem; }
+  .stim p { font-size: .93rem; line-height: 1.65; margin: 0 0 12px; }
+  .stim svg { width: 100%; height: auto; background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; }
+  .stim table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+  .stim th, .stim td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .stim th { background: #f1f5f9; }
+  .qcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin-bottom: 14px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: .98rem; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .k { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; font-weight: 800; flex-shrink: 0; }
+  .opt.ok { border-color: var(--green); background: #ecfdf5; }
+  .opt.ok .k { background: var(--green); color: #fff; }
+  .opt.no { border-color: var(--red); background: #fef2f2; }
+  .opt.no .k { background: var(--red); color: #fff; }
+  .bs { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .bs td { padding: 8px 10px; background: var(--alt); font-size: .95rem; line-height: 1.5; }
+  .bs td:first-child { border-radius: 12px 0 0 12px; }
+  .bs td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; width: 1%; }
+  .bs .tf { min-height: 44px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; margin-left: 4px; }
+  .bs .tf.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bs .tf.ok { background: var(--green); border-color: var(--green); color: #fff; }
+  .bs .tf.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: .93rem; line-height: 1.6; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .feedback.bad { background: #fff7ed; border: 1px solid #fed7aa; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; }
+  .dot.cur { border-color: var(--ink); }
+  .dot.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .dot.no { background: var(--red); color: #fff; border-color: var(--red); }
+  .recap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; }
+  .recap .big { font-size: 3.2rem; font-weight: 800; color: var(--accent); }
+  .recap table { margin: 16px auto 0; border-collapse: collapse; font-size: .92rem; }
+  .recap td, .recap th { border: 1px solid var(--line); padding: 8px 12px; }
+
+  /* ---------- Responsif ---------- */
+  @media (min-width: 1700px) { html { font-size: 18px; } .c-main { height: 430px; } .c-graph { height: 230px; } }
+  @media (max-width: 1120px) { .grid, .grid2, .quiz { grid-template-columns: 1fr; } .stim { position: static; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s; width: 290px !important; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+    .app.menu-open .sidebar { transform: none; }
+    .close-mobile, .menu-btn { display: inline-grid; place-items: center; }
+    #btn-collapse { display: none; }
+    .topbar { padding: 12px 14px; }
+    .stage { padding: 14px 12px 32px; }
+    .cp-btn span.t { display: none; }
+  }
+  @media (max-width: 480px) {
+    .title-row h2 { font-size: 1.1rem; }
+    .c-main { height: 260px; } .c-graph { height: 160px; }
+    .read { grid-template-columns: 1fr 1fr; }
+    .r b { font-size: 1rem; }
+    .toolbar .btn { flex: 1 1 auto; }
+  }
+  .scrim { display: none; }
+  @media (max-width: 900px) { .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 25; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div class="brand-text"><h1>Lab Fisika XI</h1><p>Usaha, Energi &amp; Momentum · Fase F</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Usaha &amp; Energi</div>
+      <button class="nav-item active" data-tab="usaha" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Usaha &amp; Energi Kinetik</b><span>Teorema usaha–energi</span></span></button>
+      <button class="nav-item" data-tab="bandul" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Kekekalan Energi</b><span>Bandul sederhana</span></span></button>
+      <div class="nav-title">Momentum</div>
+      <button class="nav-item" data-tab="impuls" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Impuls</b><span>Uji jatuh telur</span></span></button>
+      <button class="nav-item" data-tab="tumbukan" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Tumbukan</b><span>Lenting &amp; tidak lenting</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Fisika"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · Fisika SMA/MA</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title">1. Usaha &amp; Energi Kinetik</h2><span class="pill">Fisika SMA/MA Kelas XI · Fase F</span></div>
+        <div class="tp" id="top-tp"></div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. USAHA ================= -->
+      <section class="panel active" id="panel-usaha">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Menarik Kotak di Lantai Licin</h3><span class="hint">Bandingkan batang W dan E<sub>k</sub> saat kotak bergerak</span></div>
+            <div class="canvas-wrap"><canvas id="cv-us" class="c-main"></canvas><canvas id="cv-us-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="usPlay()">▶ Tarik sejauh 10 m</button>
+              <button class="btn" onclick="usPreset(20,0)">F 20 N mendatar</button>
+              <button class="btn" onclick="usPreset(20,60)">Sudut 60°</button>
+              <button class="btn" onclick="usPreset(40,0)">Gaya 2×</button>
+              <button class="btn warn" onclick="usReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="u-F">Gaya tarik <span class="math">F</span> <output id="o-uF">20 N</output></label><input type="range" id="u-F" min="0" max="50" step="5" value="20"></div>
+              <div class="ctrl"><label for="u-th">Sudut tali terhadap lantai <span class="math">θ</span> <output id="o-uth">0°</output></label><input type="range" id="u-th" min="0" max="80" step="10" value="0"></div>
+              <div class="ctrl"><label for="u-m">Massa kotak <span class="math">m</span> <output id="o-um">4 kg</output></label><input type="range" id="u-m" min="1" max="10" step="1" value="4"></div>
+              <div class="read">
+                <div class="r"><span>F cos θ (searah gerak)</span><b id="ru-Fx">–</b></div>
+                <div class="r"><span>Perpindahan s</span><b id="ru-s">0,0 m</b></div>
+                <div class="r hl"><span>Usaha W = F cos θ · s</span><b id="ru-W">0 J</b></div>
+                <div class="r hl"><span>Energi kinetik E<sub>k</sub></span><b id="ru-Ek">0 J</b></div>
+                <div class="r"><span>Kecepatan v</span><b id="ru-v">0,0 m/s</b></div>
+                <div class="r"><span>Percepatan a</span><b id="ru-a">–</b></div>
+              </div>
+              <div class="formula"><small>Kotak mula-mula diam, gesekan diabaikan</small>W = F · s · cos θ<br>E<sub>k</sub> = ½ m v² &nbsp;·&nbsp; W<sub>total</sub> = ΔE<sub>k</sub></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Usaha</b> dilakukan gaya bila benda berpindah searah komponen gaya tersebut: W = F·s·cos θ (satuan joule). Gaya yang tegak lurus perpindahan, seperti gaya berat dan gaya normal pada lantai datar, <b>tidak melakukan usaha</b>.</p>
+            <p><b>Teorema usaha–energi:</b> usaha total pada benda sama dengan perubahan energi kinetiknya, W = ΔE<sub>k</sub>. Perhatikan batang W dan E<sub>k</sub> selalu sama tinggi.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Tarik dengan F = 20 N mendatar, lalu dengan sudut 60°. Berapa usaha masing-masing setelah 10 m?</li>
+            <li><span class="tag">Memprediksi</span>Jika massa kotak dijadikan 4 kali dengan gaya tetap, apakah energi kinetik akhirnya berubah? Bagaimana dengan kecepatannya?</li>
+            <li><span class="tag">Memproses</span>Hitung v akhir dari W = ½mv² untuk F = 40 N, m = 4 kg, lalu bandingkan dengan simulasi.</li>
+            <li><span class="tag">Mengevaluasi</span>Pada sudut 90°, tali ditarik sekuat apa pun kotak tidak bertambah cepat. Jelaskan dengan konsep usaha.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. BANDUL ================= -->
+      <section class="panel" id="panel-bandul">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Bandul Sederhana &amp; Diagram Batang Energi</h3><span class="hint">Garis putus-putus = titik terendah (h = 0)</span></div>
+            <div class="canvas-wrap"><canvas id="cv-bd" class="c-main" style="height:440px"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="bdPlay()">▶ Lepaskan</button>
+              <button class="btn" id="bd-damp" onclick="bdDamp()">Hambatan udara: mati</button>
+              <button class="btn warn" onclick="bdReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="b-L">Panjang tali <span class="math">L</span> <output id="o-bL">2,0 m</output></label><input type="range" id="b-L" min="1" max="3" step="0.5" value="2"></div>
+              <div class="ctrl"><label for="b-th">Simpangan awal <span class="math">θ₀</span> <output id="o-bth">40°</output></label><input type="range" id="b-th" min="10" max="70" step="5" value="40"></div>
+              <div class="ctrl"><label for="b-m">Massa beban <span class="math">m</span> <output id="o-bm">1,0 kg</output></label><input type="range" id="b-m" min="0.5" max="5" step="0.5" value="1"></div>
+              <div class="read">
+                <div class="r"><span>Ketinggian h</span><b id="rb-h">–</b></div>
+                <div class="r"><span>Kelajuan v</span><b id="rb-v">–</b></div>
+                <div class="r"><span>E<sub>p</sub> = mgh</span><b id="rb-Ep">–</b></div>
+                <div class="r"><span>E<sub>k</sub> = ½mv²</span><b id="rb-Ek">–</b></div>
+                <div class="r hl"><span>E<sub>m</sub> = E<sub>p</sub> + E<sub>k</sub></span><b id="rb-Em">–</b></div>
+                <div class="r"><span>v maks (teori) = √(2gh₀)</span><b id="rb-vm">–</b></div>
+              </div>
+              <div class="formula"><small>g = 10 m/s², h diukur dari titik terendah</small>h = L (1 − cos θ)<br>E<sub>p1</sub> + E<sub>k1</sub> = E<sub>p2</sub> + E<sub>k2</sub> (tanpa gesekan)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Jika hanya gaya konservatif (gaya berat) yang melakukan usaha, <b>energi mekanik tetap</b>: energi potensial berubah menjadi energi kinetik dan sebaliknya. Di titik terendah E<sub>k</sub> maksimum; di titik simpangan terjauh E<sub>p</sub> maksimum dan v = 0.</p>
+            <p>Kelajuan di titik terendah v = √(2gh₀) <b>tidak bergantung pada massa</b>. Bila ada hambatan udara, sebagian energi mekanik berubah menjadi kalor sehingga simpangan bandul makin kecil.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Perhatikan diagram batang. Di posisi mana E<sub>k</sub> = E<sub>p</sub>?</li>
+            <li><span class="tag">Memprediksi</span>Massa beban dijadikan 5 kg. Apakah kelajuan di titik terendah berubah? Bagaimana dengan energi mekaniknya?</li>
+            <li><span class="tag">Memproses</span>Untuk L = 2 m dan θ₀ = 60°, hitung h₀ dan v maks, lalu cocokkan dengan simulasi.</li>
+            <li><span class="tag">Mengevaluasi</span>Nyalakan hambatan udara. Apakah hukum kekekalan energi dilanggar? Ke mana energi yang "hilang"?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. IMPULS ================= -->
+      <section class="panel" id="panel-impuls">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Uji Jatuh Telur</h3><span class="hint">Grafik F–t: luas di bawah kurva = impuls</span></div>
+            <div class="canvas-wrap"><canvas id="cv-im" class="c-main"></canvas><canvas id="cv-im-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="imPlay()">▶ Jatuhkan telur</button>
+              <button class="btn" onclick="imPreset(0)">Lantai keramik</button>
+              <button class="btn" onclick="imPreset(1)">Kardus</button>
+              <button class="btn" onclick="imPreset(2)">Bantal busa</button>
+              <button class="btn warn" onclick="imReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="i-h">Tinggi jatuh <span class="math">h</span> <output id="o-ih">1,25 m</output></label><input type="range" id="i-h" min="0.25" max="3" step="0.25" value="1.25"></div>
+              <div class="ctrl"><label for="i-sf">Alas pendaratan</label>
+                <select id="i-sf"><option value="0">Lantai keramik — Δt ≈ 0,005 s</option><option value="1">Kardus — Δt ≈ 0,03 s</option><option value="2">Bantal busa — Δt ≈ 0,15 s</option></select></div>
+              <div class="read">
+                <div class="r"><span>Massa telur</span><b>60 g</b></div>
+                <div class="r"><span>v saat menyentuh alas</span><b id="ri-v">–</b></div>
+                <div class="r hl"><span>Impuls I = Δp</span><b id="ri-I">–</b></div>
+                <div class="r"><span>Waktu kontak Δt</span><b id="ri-dt">–</b></div>
+                <div class="r hl"><span>Gaya rata-rata F</span><b id="ri-F">–</b></div>
+                <div class="r"><span>Hasil</span><b id="ri-st" style="font-size:.95rem">–</b></div>
+              </div>
+              <div class="formula"><small>g = 10 m/s², telur berhenti (tidak memantul)</small>v = √(2gh) &nbsp;·&nbsp; p = m·v<br>I = F·Δt = Δp → F = Δp / Δt</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Momentum</b> p = m·v adalah besaran vektor. <b>Impuls</b> I = F·Δt sama dengan perubahan momentum: <b>I = Δp</b>. Dari ketinggian yang sama, perubahan momentum telur sama di alas mana pun.</p>
+            <p>Yang berbeda adalah <b>waktu kontak</b>. Alas lunak memperpanjang Δt sehingga gaya rata-rata F = Δp/Δt jauh lebih kecil. Prinsip ini dipakai pada kantong udara mobil, helm, dan matras olahraga. (Batas pecah telur di simulasi ini dianggap sekitar 25 N.)</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Jatuhkan telur dari 1,25 m ke tiga alas. Apakah impulsnya berbeda? Apakah gayanya berbeda?</li>
+            <li><span class="tag">Merencanakan</span>Rancang "pelindung telur" dari bahan di sekitarmu. Besaran apa yang ingin kamu perbesar?</li>
+            <li><span class="tag">Memproses</span>Pada kardus, cari tinggi jatuh maksimum agar telur tetap utuh. Buktikan dengan perhitungan.</li>
+            <li><span class="tag">Mengomunikasikan</span>Jelaskan mengapa pemain voli menekuk lutut saat mendarat setelah melompat.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. TUMBUKAN ================= -->
+      <section class="panel" id="panel-tumbukan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Tumbukan Dua Troli</h3><span class="hint">Arah ke kanan bernilai positif</span></div>
+            <div class="canvas-wrap"><canvas id="cv-tb" class="c-main"></canvas><canvas id="cv-tb-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="tbPlay()">▶ Jalankan</button>
+              <button class="btn" onclick="tbPreset(1,1,4,0,0)">Bola biliar</button>
+              <button class="btn" onclick="tbPreset(2,1,3,0,2)">Gerbong tersambung</button>
+              <button class="btn" onclick="tbPreset(2,2,3,-3,0)">Berlawanan arah</button>
+              <button class="btn warn" onclick="tbReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="t-m1">Massa troli A <span class="math">m₁</span> <output id="o-tm1">2 kg</output></label><input type="range" id="t-m1" min="1" max="5" step="1" value="2"></div>
+              <div class="ctrl"><label for="t-v1">Kecepatan A <span class="math">v₁</span> <output id="o-tv1">3 m/s</output></label><input type="range" id="t-v1" min="0" max="6" step="0.5" value="3"></div>
+              <div class="ctrl"><label for="t-m2">Massa troli B <span class="math">m₂</span> <output id="o-tm2">1 kg</output></label><input type="range" id="t-m2" min="1" max="5" step="1" value="1"></div>
+              <div class="ctrl"><label for="t-v2">Kecepatan B <span class="math">v₂</span> <output id="o-tv2">0 m/s</output></label><input type="range" id="t-v2" min="-4" max="4" step="0.5" value="0"></div>
+              <div class="ctrl"><label for="t-e">Jenis tumbukan</label>
+                <select id="t-e"><option value="1">Lenting sempurna (e = 1)</option><option value="0.5">Lenting sebagian (e = 0,5)</option><option value="0">Tidak lenting sama sekali (e = 0)</option></select></div>
+              <div class="read">
+                <div class="r"><span>v₁′ · v₂′ (sesudah)</span><b id="rt-v" style="font-size:.95rem">–</b></div>
+                <div class="r hl"><span>Σp sebelum → sesudah</span><b id="rt-p" style="font-size:.95rem">–</b></div>
+                <div class="r"><span>ΣE<sub>k</sub> sebelum → sesudah</span><b id="rt-E" style="font-size:.95rem">–</b></div>
+                <div class="r"><span>E<sub>k</sub> yang hilang</span><b id="rt-dE">–</b></div>
+              </div>
+              <div class="formula"><small>Hukum kekekalan momentum &amp; koefisien restitusi</small>m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′<br>e = −(v₂′ − v₁′) / (v₂ − v₁)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Pada setiap tumbukan tanpa gaya luar, <b>momentum total selalu kekal</b>. Yang membedakan jenis tumbukan adalah energi kinetiknya: <b>lenting sempurna</b> (e = 1) E<sub>k</sub> kekal; <b>lenting sebagian</b> (0 &lt; e &lt; 1) sebagian E<sub>k</sub> hilang; <b>tidak lenting</b> (e = 0) kedua benda menyatu dan kehilangan E<sub>k</sub> terbesar.</p>
+            <p>Dua benda bermassa sama yang bertumbukan lenting sempurna akan <b>bertukar kecepatan</b>, seperti bola biliar.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Jalankan preset "Bola biliar". Apa yang terjadi pada kecepatan kedua troli?</li>
+            <li><span class="tag">Membandingkan</span>Dengan massa dan kecepatan yang sama, ubah jenis tumbukan. Besaran mana yang selalu kekal?</li>
+            <li><span class="tag">Memproses</span>Hitung kecepatan gabungan pada preset "Gerbong tersambung" dan energi kinetik yang hilang.</li>
+            <li><span class="tag">Mengevaluasi</span>Ke mana energi kinetik yang hilang pada tumbukan tidak lenting? Berikan contoh nyata.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. KUIS ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title" onclick="if(event.target===this)openCP(false)">
+  <div class="modal-box">
+    <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran</h3>
+    <p style="color:#475569;margin:0">Fisika SMA/MA · Fase F (Kelas XI) · Topik Usaha, Energi &amp; Momentum</p>
+    <h4>Capaian Pembelajaran (elemen Pemahaman Fisika)</h4>
+    <p>Peserta didik mampu menerapkan konsep usaha, energi, dan hukum kekekalan energi mekanik, serta momentum, impuls, dan hukum kekekalan momentum untuk menganalisis gerak dan interaksi benda dalam kehidupan sehari-hari.</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menghitung usaha oleh gaya yang membentuk sudut terhadap perpindahan dan menerapkan teorema usaha–energi kinetik.</li>
+      <li>Menganalisis perubahan energi potensial dan energi kinetik serta menerapkan hukum kekekalan energi mekanik.</li>
+      <li>Menjelaskan hubungan impuls, perubahan momentum, dan waktu kontak pada teknologi keselamatan.</li>
+      <li>Menerapkan hukum kekekalan momentum untuk menganalisis tumbukan lenting sempurna, lenting sebagian, dan tidak lenting.</li>
+    </ol>
+    <h4>Keterampilan Proses yang Dilatih</h4>
+    <p>Mengamati · Mempertanyakan dan memprediksi · Merencanakan dan melakukan penyelidikan · Memproses dan menganalisis data · Mengevaluasi dan refleksi · Mengomunikasikan hasil.</p>
+    <h4>Profil Pelajar Pancasila</h4>
+    <p>Bernalar kritis (menganalisis data simulasi), kreatif (merancang pelindung telur), dan mandiri (menyelidiki secara aktif).</p>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="openCP(false)">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= Utilitas ================= */
+const fmt = (n, d = 1) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
+const $ = (id) => document.getElementById(id);
+const g = 10;
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function hidpi(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 3, dash) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.setLineDash(dash ? [6, 4] : []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, color = '#0f2942', size = 13, align = 'left', weight = 700) {
+  ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, x, y);
+}
+function axes(ctx, L, T, R, B, xlab, ylab, xmax, ymax, xstep, ystep) {
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += xstep) { const x = L + v / xmax * (R - L); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), x, B + 14, '#64748b', 11, 'center', 600); }
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) { const y = B - v / ymax * (B - T); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), L - 6, y + 4, '#64748b', 11, 'right', 600); }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+  label(ctx, xlab, R, B - 6, '#334155', 12, 'right'); label(ctx, ylab, L + 6, T + 10, '#334155', 12, 'left');
+}
+const niceStep = (max) => max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
+
+/* ================= Navigasi ================= */
+const META = {
+  usaha: ['1. Usaha & Energi Kinetik', 'Tujuan Pembelajaran: Menghitung usaha oleh gaya yang membentuk sudut terhadap perpindahan dan menerapkan teorema usaha–energi kinetik.'],
+  bandul: ['2. Hukum Kekekalan Energi Mekanik', 'Tujuan Pembelajaran: Menganalisis perubahan energi potensial dan kinetik serta menerapkan hukum kekekalan energi mekanik.'],
+  impuls: ['3. Impuls & Perubahan Momentum', 'Tujuan Pembelajaran: Menjelaskan hubungan impuls, perubahan momentum, dan waktu kontak pada teknologi keselamatan.'],
+  tumbukan: ['4. Tumbukan & Kekekalan Momentum', 'Tujuan Pembelajaran: Menerapkan hukum kekekalan momentum untuk menganalisis tumbukan lenting sempurna, lenting sebagian, dan tidak lenting.'],
+  kuis: ['5. Uji Pemahaman Usaha, Energi & Momentum', 'Asesmen formatif berbasis stimulus: baca stimulus dengan cermat, lalu jawab soal pada panel kanan.']
+};
+let tab = 'usaha';
+document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t));
+  $('top-title').textContent = META[t][0]; $('top-tp').textContent = META[t][1];
+  toggleMenu(false); window.scrollTo(0, 0);
+}
+function toggleMenu(open) { $('app').classList.toggle('menu-open', open); }
+function toggleCollapse() { const c = $('app').classList.toggle('collapsed'); $('collapse-ico').textContent = c ? '▶' : '◀'; }
+function toggleFullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.addEventListener('fullscreenchange', () => { $('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+function openCP(o) { $('cp-modal').classList.toggle('open', o); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openCP(false); toggleMenu(false); } });
+$('top-tp').textContent = META.usaha[1];
+
+function drawBox(ctx, x, y, w, h, fill, txt) {
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(15,41,66,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (txt) label(ctx, txt, x + w / 2, y + h / 2 + 5, '#fff', 14, 'center');
+}
+
+function bars(ctx, x, B, items, max, H, bw = 34) {
+  items.forEach((it, i) => {
+    const X = x + i * (bw + 16), h = Math.max(0, Math.min(1, it.v / max)) * H;
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(X, B - H, bw, H);
+    ctx.fillStyle = it.c; ctx.fillRect(X, B - h, bw, h);
+    label(ctx, it.n, X + bw / 2, B + 16, '#334155', 12, 'center');
+    label(ctx, fmt(it.v, 0), X + bw / 2, B - h - 6, it.c, 11, 'center');
+  });
+}
+
+/* ================= 1. USAHA ================= */
+const US = { F: 20, th: 0, m: 4, s: 0, v: 0, run: false, D: 10 };
+function usRead() {
+  US.F = +$('u-F').value; US.th = +$('u-th').value; US.m = +$('u-m').value;
+  $('o-uF').textContent = US.F + ' N'; $('o-uth').textContent = US.th + '°'; $('o-um').textContent = US.m + ' kg';
+}
+['u-F', 'u-th', 'u-m'].forEach((id) => $(id).addEventListener('input', () => { usRead(); usReset(); }));
+const usFx = () => US.F * Math.cos(US.th * Math.PI / 180);
+function usPlay() { US.s = 0; US.v = 0; US.run = usFx() > 1e-6; }
+function usReset() { US.s = 0; US.v = 0; US.run = false; }
+function usPreset(F, th) { $('u-F').value = F; $('u-th').value = th; usRead(); usPlay(); }
+function stepUs(dt) {
+  if (!US.run) return; const a = usFx() / US.m;
+  US.v += a * dt; US.s += US.v * dt;
+  if (US.s >= US.D) { US.s = US.D; US.v = Math.sqrt(2 * a * US.D); US.run = false; }
+}
+function drawUs() {
+  const { ctx, w, h } = hidpi($('cv-us')); ctx.clearRect(0, 0, w, h);
+  const L = 50, R = w - Math.min(210, w * 0.32), B = h - 50, sc = (R - L) / US.D;
+  ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, B, w, h - B);
+  for (let m = 0; m <= US.D; m += 2) { const x = L + m * sc; ctx.fillStyle = '#64748b'; ctx.fillRect(x - 1, B, 2, 10); label(ctx, m + ' m', x, B + 26, '#475569', 11, 'center', 600); }
+  const bw = 56 + US.m * 3, bh = 40 + US.m * 1.5, cx = L + US.s * sc, top = B - bh;
+  drawBox(ctx, cx - bw / 2, top, bw, bh, '#0284c7', US.m + ' kg');
+  const r = US.th * Math.PI / 180, ax = cx + bw / 2, ay = top + bh / 2, len = 30 + US.F * 2.6;
+  if (US.F > 0) {
+    arrow(ctx, ax, ay, ax + len * Math.cos(r), ay - len * Math.sin(r), '#ea580c', 4);
+    label(ctx, 'F = ' + US.F + ' N', ax + len * Math.cos(r) + 6, ay - len * Math.sin(r) - 4, '#ea580c', 13);
+    if (US.th > 0) {
+      arrow(ctx, ax, ay, ax + len * Math.cos(r), ay, '#7c3aed', 2.5, true); label(ctx, 'F cos θ', ax + len * Math.cos(r) + 6, ay + 16, '#7c3aed', 12);
+      ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ax, ay, 28, -r, 0); ctx.stroke(); label(ctx, 'θ', ax + 34, ay - 6, '#ea580c', 13);
+    }
+  }
+  arrow(ctx, cx - 6, top + bh / 2, cx - 6, top + bh / 2 + 46, '#64748b', 2.5); label(ctx, 'W', cx - 2, top + bh / 2 + 58, '#64748b', 12, 'center');
+  label(ctx, US.th >= 80 ? 'Hampir tegak lurus: hampir tidak ada usaha pada arah gerak' : 'Gaya berat dan gaya normal tegak lurus perpindahan → usahanya nol', 16, 24, '#475569', 13, 'left', 600);
+  const W = usFx() * US.s, Ek = 0.5 * US.m * US.v * US.v;
+  const G = hidpi($('cv-us-g')); const c2 = G.ctx; c2.clearRect(0, 0, G.w, G.h);
+  label(c2, 'Diagram batang (joule)', 16, 20, '#334155', 12);
+  bars(c2, 40, G.h - 28, [{ n: 'W', v: W, c: '#ea580c' }, { n: 'Ek', v: Ek, c: '#0284c7' }], 500, G.h - 70, 60);
+  label(c2, 'Skala maksimum 500 J', G.w - 16, 20, '#64748b', 11, 'right', 600);
+  $('ru-Fx').textContent = fmt(usFx()) + ' N'; $('ru-s').textContent = fmt(US.s) + ' m';
+  $('ru-W').textContent = fmt(W, 0) + ' J'; $('ru-Ek').textContent = fmt(Ek, 0) + ' J';
+  $('ru-v').textContent = fmt(US.v) + ' m/s'; $('ru-a').textContent = fmt(usFx() / US.m, 2) + ' m/s²';
+}
+
+/* ================= 2. BANDUL ================= */
+const BD = { L: 2, th0: 40, m: 1, th: 40 * Math.PI / 180, om: 0, run: false, damp: false };
+function bdRead() {
+  BD.L = +$('b-L').value; BD.th0 = +$('b-th').value; BD.m = +$('b-m').value;
+  $('o-bL').textContent = fmt(BD.L) + ' m'; $('o-bth').textContent = BD.th0 + '°'; $('o-bm').textContent = fmt(BD.m) + ' kg';
+}
+['b-L', 'b-th', 'b-m'].forEach((id) => $(id).addEventListener('input', () => { bdRead(); bdReset(); }));
+function bdPlay() { BD.th = BD.th0 * Math.PI / 180; BD.om = 0; BD.run = true; }
+function bdReset() { BD.th = BD.th0 * Math.PI / 180; BD.om = 0; BD.run = false; }
+function bdDamp() { BD.damp = !BD.damp; $('bd-damp').textContent = 'Hambatan udara: ' + (BD.damp ? 'nyala' : 'mati'); }
+function stepBd(dt) {
+  if (!BD.run) return;
+  const n = 20, h = dt / n;
+  for (let i = 0; i < n; i++) { BD.om += (-(g / BD.L) * Math.sin(BD.th) - (BD.damp ? 0.25 * BD.om : 0)) * h; BD.th += BD.om * h; }
+}
+function drawBd() {
+  const { ctx, w, h } = hidpi($('cv-bd')); ctx.clearRect(0, 0, w, h);
+  const px = w * 0.34, py = 40, sc = Math.min((h - 110) / 3, (w * 0.3) / (3 * Math.sin(70 * Math.PI / 180)) * 1.1);
+  const Lp = BD.L * sc, bx = px + Lp * Math.sin(BD.th), by = py + Lp * Math.cos(BD.th);
+  ctx.fillStyle = '#334155'; ctx.fillRect(px - 60, py - 10, 120, 10);
+  ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+  const a0 = BD.th0 * Math.PI / 180; ctx.beginPath(); ctx.arc(px, py, Lp, Math.PI / 2 - a0, Math.PI / 2 + a0); ctx.stroke();
+  ctx.strokeStyle = '#ea580c'; ctx.beginPath(); ctx.moveTo(px - Lp * 0.8, py + Lp); ctx.lineTo(px + Lp * 0.8, py + Lp); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx, 'h = 0', px + Lp * 0.8 + 6, py + Lp + 4, '#ea580c', 12);
+  ctx.strokeStyle = '#0f2942'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
+  const hh = BD.L * (1 - Math.cos(BD.th));
+  if (hh > 0.02) { ctx.strokeStyle = '#059669'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx + 22, by); ctx.lineTo(bx + 22, py + Lp); ctx.stroke(); label(ctx, 'h', bx + 28, (by + py + Lp) / 2 + 4, '#059669', 13); }
+  ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(bx, by, 10 + BD.m * 2, 0, 7); ctx.fill();
+  const v = Math.abs(BD.om) * BD.L, Ep = BD.m * g * hh, Ek = 0.5 * BD.m * v * v, Em = Ep + Ek, E0 = BD.m * g * BD.L * (1 - Math.cos(a0));
+  const loss = Math.max(0, E0 - Em);
+  const items = [{ n: 'Ep', v: Ep, c: '#059669' }, { n: 'Ek', v: Ek, c: '#0284c7' }, { n: 'Em', v: Em, c: '#0f2942' }];
+  if (BD.damp) items.push({ n: 'Kalor', v: loss, c: '#dc2626' });
+  const bxs = w * 0.68; label(ctx, 'Energi (J)', bxs, 28, '#334155', 13);
+  bars(ctx, bxs, h - 40, items, Math.max(E0, 1) * 1.1, h - 110, Math.min(38, (w - bxs - 40) / items.length - 16));
+  label(ctx, BD.damp ? 'Hambatan udara: energi mekanik berkurang menjadi kalor' : 'Tanpa gesekan: energi mekanik tetap', 16, h - 12, BD.damp ? '#b45309' : '#475569', 13);
+  $('rb-h').textContent = fmt(hh, 2) + ' m'; $('rb-v').textContent = fmt(v, 2) + ' m/s';
+  $('rb-Ep').textContent = fmt(Ep) + ' J'; $('rb-Ek').textContent = fmt(Ek) + ' J'; $('rb-Em').textContent = fmt(Em) + ' J';
+  $('rb-vm').textContent = fmt(Math.sqrt(2 * g * BD.L * (1 - Math.cos(a0))), 2) + ' m/s';
+}
+
+/* ================= 3. IMPULS ================= */
+const SURF_I = [{ n: 'Lantai keramik', dt: 0.005, c: '#94a3b8' }, { n: 'Kardus', dt: 0.03, c: '#d6b98c' }, { n: 'Bantal busa', dt: 0.15, c: '#fbcfe8' }];
+const IM = { h: 1.25, sf: 0, m: 0.06, y: 0, vy: 0, phase: 'ready', limit: 25 };
+function imRead() { IM.h = +$('i-h').value; IM.sf = +$('i-sf').value; $('o-ih').textContent = fmt(IM.h, 2) + ' m'; }
+['i-h', 'i-sf'].forEach((id) => $(id).addEventListener('input', () => { imRead(); imReset(); }));
+function imPhys() { const v = Math.sqrt(2 * g * IM.h), p = IM.m * v, dt = SURF_I[IM.sf].dt; return { v, p, dt, F: p / dt, broken: p / dt > IM.limit }; }
+function imPlay() { IM.y = 0; IM.vy = 0; IM.phase = 'fall'; }
+function imReset() { IM.y = 0; IM.vy = 0; IM.phase = 'ready'; }
+function imPreset(sf) { $('i-sf').value = sf; imRead(); imPlay(); }
+function stepIm(dt) {
+  if (IM.phase !== 'fall') return;
+  IM.vy += g * dt; IM.y += IM.vy * dt;
+  if (IM.y >= IM.h) { IM.y = IM.h; IM.phase = 'land'; }
+}
+function egg(ctx, x, y, r, broken) {
+  if (broken) {
+    ctx.fillStyle = '#fff7ed'; ctx.beginPath(); ctx.ellipse(x, y - 4, r * 2.2, 6, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(x + 4, y - 6, r * 0.6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fde7c7'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.5;
+    [[-r * 1.8, -10], [r * 1.4, -12]].forEach((o) => { ctx.beginPath(); ctx.moveTo(x + o[0], y - 4); ctx.lineTo(x + o[0] + 8, y + o[1]); ctx.lineTo(x + o[0] + 16, y - 4); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+    return;
+  }
+  ctx.fillStyle = '#fde7c7'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(x, y - r * 1.3, r, r * 1.3, 0, 0, 7); ctx.fill(); ctx.stroke();
+}
+function drawIm() {
+  const { ctx, w, h } = hidpi($('cv-im')); ctx.clearRect(0, 0, w, h);
+  const P = imPhys(), s = SURF_I[IM.sf], B = h - 40, top = 40, sc = (B - top - 40) / 3, x = w * 0.35, thick = [8, 22, 34][IM.sf];
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, B, w, h - B);
+  ctx.fillStyle = s.c; ctx.beginPath(); ctx.roundRect(x - 90, B - thick, 180, thick, 6); ctx.fill();
+  label(ctx, s.n, x, B + 24, '#334155', 12, 'center');
+  const surf = B - thick, y0 = surf - IM.h * sc;
+  ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + 40, y0); ctx.lineTo(x + 40, surf); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx, 'h = ' + fmt(IM.h, 2) + ' m', x + 48, (y0 + surf) / 2, '#475569', 12);
+  const ey = IM.phase === 'ready' ? y0 : y0 + IM.y * sc;
+  egg(ctx, x, ey, 13, IM.phase === 'land' && P.broken);
+  if (IM.phase === 'fall' && IM.vy > 0.3) { arrow(ctx, x - 30, ey - 20, x - 30, ey - 20 + Math.min(70, IM.vy * 10), '#0284c7', 2.5); label(ctx, 'v', x - 40, ey, '#0284c7', 13, 'right'); }
+  if (IM.phase === 'land') label(ctx, P.broken ? 'PECAH! F rata-rata ' + fmt(P.F, 0) + ' N melebihi ±25 N' : 'UTUH. F rata-rata hanya ' + fmt(P.F, 1) + ' N', x + 110, B - 50, P.broken ? '#dc2626' : '#059669', 15);
+  label(ctx, 'Telur 60 g', 16, 24, '#475569', 13, 'left', 600);
+  // grafik F–t: pulsa setengah sinus dengan luas = Δp
+  const G = hidpi($('cv-im-g')); const c2 = G.ctx; c2.clearRect(0, 0, G.w, G.h);
+  const tmax = 0.2, peaks = SURF_I.map((q) => Math.PI / 2 * P.p / q.dt), fmax = Math.max(40, Math.ceil(Math.max(...peaks) / 20) * 20);
+  const L = 46, R = G.w - 16, T = 14, Bt = G.h - 24;
+  axes(c2, L, T, R, Bt, 't (s)', 'F (N)', tmax, fmax, 0.05, niceStep(fmax));
+  const X = (t) => L + t / tmax * (R - L), Y = (f) => Bt - f / fmax * (Bt - T);
+  c2.strokeStyle = '#dc2626'; c2.setLineDash([5, 4]); c2.lineWidth = 1.5; c2.beginPath(); c2.moveTo(L, Y(IM.limit)); c2.lineTo(R, Y(IM.limit)); c2.stroke(); c2.setLineDash([]);
+  label(c2, 'batas pecah ±25 N', R - 4, Y(IM.limit) - 4, '#dc2626', 11, 'right');
+  SURF_I.forEach((q, i) => {
+    const pk = peaks[i], cur = i === IM.sf;
+    c2.beginPath(); c2.moveTo(X(0), Y(0));
+    for (let k = 0; k <= 60; k++) { const t = q.dt * k / 60; c2.lineTo(X(t), Y(pk * Math.sin(Math.PI * k / 60))); }
+    c2.closePath(); c2.fillStyle = cur ? 'rgba(2,132,199,.35)' : 'rgba(148,163,184,.18)'; c2.fill();
+    c2.strokeStyle = cur ? '#0284c7' : '#94a3b8'; c2.lineWidth = cur ? 2.5 : 1.5; c2.stroke();
+  });
+  $('ri-v').textContent = fmt(P.v, 2) + ' m/s'; $('ri-I').textContent = fmt(P.p, 2) + ' N·s'; $('ri-dt').textContent = String(s.dt).replace('.', ',') + ' s';
+  $('ri-F').textContent = fmt(P.F, P.F < 10 ? 1 : 0) + ' N'; $('ri-st').textContent = P.broken ? 'Pecah' : 'Utuh';
+}
+
+/* ================= 4. TUMBUKAN ================= */
+const TB = { m1: 2, m2: 1, v1: 3, v2: 0, e: 1, x1: 2.5, x2: 6.5, u1: 3, u2: 0, hit: false, run: false, Ltr: 12 };
+function tbRead() {
+  TB.m1 = +$('t-m1').value; TB.m2 = +$('t-m2').value; TB.v1 = +$('t-v1').value; TB.v2 = +$('t-v2').value; TB.e = +$('t-e').value;
+  $('o-tm1').textContent = TB.m1 + ' kg'; $('o-tm2').textContent = TB.m2 + ' kg';
+  $('o-tv1').textContent = fmt(TB.v1, TB.v1 % 1 ? 1 : 0) + ' m/s'; $('o-tv2').textContent = fmt(TB.v2, TB.v2 % 1 ? 1 : 0) + ' m/s';
+}
+['t-m1', 't-m2', 't-v1', 't-v2', 't-e'].forEach((id) => $(id).addEventListener('input', () => { tbRead(); tbReset(); }));
+const tbW = (m) => 0.7 + 0.15 * m;
+function tbAfter() {
+  const { m1, m2, v1, v2, e } = TB, P = m1 * v1 + m2 * v2, M = m1 + m2;
+  return { a: (P - m2 * e * (v1 - v2)) / M, b: (P + m1 * e * (v1 - v2)) / M, willHit: v1 > v2 };
+}
+function tbPlay() { TB.x1 = 2.5; TB.x2 = 6.5; TB.u1 = TB.v1; TB.u2 = TB.v2; TB.hit = false; TB.run = true; }
+function tbReset() { TB.x1 = 2.5; TB.x2 = 6.5; TB.u1 = TB.v1; TB.u2 = TB.v2; TB.hit = false; TB.run = false; }
+function tbPreset(m1, m2, v1, v2, ei) { $('t-m1').value = m1; $('t-m2').value = m2; $('t-v1').value = v1; $('t-v2').value = v2; $('t-e').selectedIndex = ei; tbRead(); tbPlay(); }
+function stepTb(dt) {
+  if (!TB.run) return;
+  TB.x1 += TB.u1 * dt; TB.x2 += TB.u2 * dt;
+  if (!TB.hit && TB.x2 - TB.x1 <= (tbW(TB.m1) + tbW(TB.m2)) / 2) { const A = tbAfter(); TB.u1 = A.a; TB.u2 = A.b; TB.hit = true; }
+  const out = (x) => x < -1 || x > TB.Ltr + 1;
+  if (out(TB.x1) || out(TB.x2)) TB.run = false;
+}
+function drawTb() {
+  const { ctx, w, h } = hidpi($('cv-tb')); ctx.clearRect(0, 0, w, h);
+  const L = 20, R = w - 20, B = h - 60, sc = (R - L) / TB.Ltr;
+  ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, B, w, 8); ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, B + 8, w, h - B - 8);
+  const cart = (x, m, u, col, name) => {
+    const cw = tbW(m) * sc, ch = 30 + m * 5, cx = L + x * sc, top = B - ch - 12;
+    drawBox(ctx, cx - cw / 2, top, cw, ch, col, name + ' ' + m + ' kg');
+    ctx.fillStyle = '#0f2942'; ctx.beginPath(); ctx.arc(cx - cw / 3, B - 6, 6, 0, 7); ctx.arc(cx + cw / 3, B - 6, 6, 0, 7); ctx.fill();
+    if (Math.abs(u) > 0.05) { const al = u * 14; arrow(ctx, cx, top - 14, cx + al, top - 14, col, 3); label(ctx, fmt(u, 2) + ' m/s', cx + al / 2, top - 22, col, 12, 'center'); }
+  };
+  cart(TB.x1, TB.m1, TB.u1, '#0284c7', 'A'); cart(TB.x2, TB.m2, TB.u2, '#7c3aed', 'B');
+  const A = tbAfter();
+  label(ctx, !A.willHit ? 'Troli tidak akan bertumbukan: v₁ harus lebih besar dari v₂' : TB.hit ? 'Sesudah tumbukan' : 'Sebelum tumbukan', 16, 24, !A.willHit ? '#b45309' : '#475569', 13);
+  const p0 = TB.m1 * TB.v1 + TB.m2 * TB.v2, E0 = 0.5 * TB.m1 * TB.v1 ** 2 + 0.5 * TB.m2 * TB.v2 ** 2;
+  const p1 = A.willHit ? TB.m1 * A.a + TB.m2 * A.b : p0, E1 = A.willHit ? 0.5 * TB.m1 * A.a ** 2 + 0.5 * TB.m2 * A.b ** 2 : E0;
+  const G = hidpi($('cv-tb-g')); const c2 = G.ctx; c2.clearRect(0, 0, G.w, G.h);
+  label(c2, 'Momentum (kg·m/s)', 30, 20, '#334155', 12); label(c2, 'Energi kinetik (J)', G.w / 2 + 20, 20, '#334155', 12);
+  const Bt = G.h - 28, H = G.h - 70;
+  bars(c2, 40, Bt, [{ n: 'sebelum', v: Math.abs(p0), c: '#0284c7' }, { n: 'sesudah', v: Math.abs(TB.hit ? p1 : p0), c: '#0f2942' }], Math.max(Math.abs(p0), 1) * 1.15, H, 54);
+  bars(c2, G.w / 2 + 30, Bt, [{ n: 'sebelum', v: E0, c: '#ea580c' }, { n: 'sesudah', v: TB.hit ? E1 : E0, c: '#b45309' }], Math.max(E0, 1) * 1.15, H, 54);
+  $('rt-v').textContent = A.willHit ? fmt(A.a, 2) + ' · ' + fmt(A.b, 2) + ' m/s' : '–';
+  $('rt-p').textContent = fmt(p0, 1) + ' → ' + fmt(p1, 1); $('rt-E').textContent = fmt(E0, 1) + ' → ' + fmt(E1, 1) + ' J';
+  $('rt-dE').textContent = fmt(E0 - E1, 1) + ' J';
+}
+
+/* ================= Loop animasi ================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tab === 'usaha') { stepUs(dt); drawUs(); }
+  if (tab === 'bandul') { stepBd(dt); drawBd(); }
+  if (tab === 'impuls') { stepIm(dt); drawIm(); }
+  if (tab === 'tumbukan') { stepTb(dt); drawTb(); }
+  requestAnimationFrame(loop);
+}
+usRead(); bdRead(); bdReset(); imRead(); tbRead(); tbReset(); requestAnimationFrame(loop);
+</script>
+<script>
+/* ================= 5. Uji Pemahaman (soal berstimulus) ================= */
+const STIM = {
+  s1: { badge: 'Stimulus 1 · Usaha', title: 'Menarik Koper di Bandara',
+    text: 'Seorang penumpang menarik koper beroda bermassa 20 kg dari keadaan diam sejauh 40 m di lantai bandara yang licin. Tali penarik membentuk sudut 60° terhadap lantai dengan gaya tarik tetap 50 N. Gesekan diabaikan; cos 60° = 0,5.',
+    html: '<svg viewBox="0 0 380 170"><rect x="0" y="140" width="380" height="30" fill="#e0f2fe"/><rect x="120" y="70" width="70" height="66" rx="8" fill="#0284c7"/><circle cx="134" cy="140" r="6" fill="#0f2942"/><circle cx="176" cy="140" r="6" fill="#0f2942"/><line x1="190" y1="80" x2="224" y2="22" stroke="#ea580c" stroke-width="4"/><polygon points="229,13 218,22 230,27" fill="#ea580c"/><text x="236" y="30" font-size="14" font-weight="700" fill="#ea580c">F = 50 N</text><path d="M218 80 A 28 28 0 0 0 204 56" fill="none" stroke="#ea580c" stroke-width="2"/><text x="222" y="72" font-size="13" font-weight="700" fill="#ea580c">60°</text><line x1="190" y1="80" x2="250" y2="80" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/><text x="155" y="108" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">20 kg</text><text x="30" y="162" font-size="12" font-weight="700" fill="#475569">s = 40 m →</text></svg>' },
+  s2: { badge: 'Stimulus 2 · Energi Mekanik', title: 'Bermain Ayunan di Taman',
+    text: 'Seorang anak bermassa 30 kg duduk di ayunan. Ayunan ditarik ke belakang hingga kursinya berada 0,8 m lebih tinggi daripada titik terendahnya, lalu dilepas dari keadaan diam. Gunakan g = 10 m/s²; titik terendah sebagai acuan h = 0, dan gesekan diabaikan kecuali disebutkan.',
+    html: '<svg viewBox="0 0 380 170"><line x1="60" y1="10" x2="320" y2="10" stroke="#334155" stroke-width="6"/><line x1="190" y1="10" x2="190" y2="140" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 4"/><line x1="190" y1="10" x2="106" y2="110" stroke="#0f2942" stroke-width="2"/><rect x="92" y="108" width="28" height="8" fill="#92400e"/><circle cx="106" cy="94" r="9" fill="#0284c7"/><rect x="176" y="138" width="28" height="8" fill="#d6b98c"/><line x1="70" y1="112" x2="70" y2="142" stroke="#059669" stroke-width="2"/><polygon points="70,108 65,116 75,116" fill="#059669"/><polygon points="70,146 65,138 75,138" fill="#059669"/><text x="20" y="132" font-size="13" font-weight="700" fill="#059669">0,8 m</text><line x1="60" y1="142" x2="320" y2="142" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="5 4"/><text x="300" y="136" font-size="12" font-weight="700" fill="#ea580c">h = 0</text></svg>' },
+  s3: { badge: 'Stimulus 3 · Impuls', title: 'Kantong Udara (Airbag) Mobil',
+    text: 'Dalam uji tabrak, sebuah boneka uji bermassa 60 kg di dalam mobil bergerak 20 m/s lalu berhenti saat mobil menabrak dinding. Tanpa airbag, boneka berhenti dalam 0,05 s karena membentur setir. Dengan airbag, boneka berhenti dalam 0,5 s.',
+    html: '<table><tr><th>Kondisi</th><th>m (kg)</th><th>v awal (m/s)</th><th>v akhir (m/s)</th><th>Δt (s)</th></tr><tr><td>Tanpa airbag</td><td>60</td><td>20</td><td>0</td><td>0,05</td></tr><tr><td>Dengan airbag</td><td>60</td><td>20</td><td>0</td><td>0,5</td></tr></table>' },
+  s4: { badge: 'Stimulus 4 · Tumbukan', title: 'Penyambungan Gerbong Kereta',
+    text: 'Di stasiun langsir, gerbong A bermassa 2.000 kg bergerak 3 m/s ke kanan menumbuk gerbong B bermassa 1.000 kg yang diam. Setelah bertumbukan, kedua gerbong tersambung dan bergerak bersama. Gesekan rel diabaikan.',
+    html: '<svg viewBox="0 0 380 150"><rect x="0" y="118" width="380" height="6" fill="#64748b"/><rect x="0" y="124" width="380" height="26" fill="#e2e8f0"/><rect x="30" y="60" width="130" height="52" rx="6" fill="#0284c7"/><text x="95" y="92" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">A · 2.000 kg</text><circle cx="55" cy="116" r="8" fill="#0f2942"/><circle cx="135" cy="116" r="8" fill="#0f2942"/><line x1="70" y1="44" x2="140" y2="44" stroke="#0284c7" stroke-width="3"/><polygon points="146,44 136,38 136,50" fill="#0284c7"/><text x="74" y="36" font-size="13" font-weight="700" fill="#0284c7">3 m/s</text><rect x="220" y="70" width="100" height="42" rx="6" fill="#7c3aed"/><text x="270" y="96" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">B · 1.000 kg</text><circle cx="242" cy="116" r="8" fill="#0f2942"/><circle cx="298" cy="116" r="8" fill="#0f2942"/><text x="270" y="58" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">diam</text></svg>' }
+};
+const QUIZ = [
+  { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Usaha yang dilakukan gaya tarik penumpang pada koper selama perpindahan 40 m adalah …',
+    opts: ['500 J', '1.000 J', '1.732 J', '2.000 J'], ans: 1,
+    exp: 'W = F · s · cos θ = 50 × 40 × 0,5 = 1.000 J. Hanya komponen gaya yang searah perpindahan (F cos θ = 25 N) yang melakukan usaha.' },
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang gerak koper.',
+    items: [['Gaya berat koper tidak melakukan usaha karena arahnya tegak lurus perpindahan.', true], ['Kecepatan koper setelah ditarik sejauh 40 m adalah 10 m/s.', true], ['Jika sudut tali diperkecil menjadi 30° dengan gaya yang sama, usahanya menjadi lebih kecil.', false], ['Gaya normal lantai melakukan usaha sebesar 50 J pada koper.', false]],
+    exp: 'Gaya berat dan gaya normal tegak lurus perpindahan sehingga usahanya nol. Dengan teorema usaha–energi: 1.000 = ½ × 20 × v², sehingga v² = 100 dan v = 10 m/s. Karena cos 30° (≈ 0,87) lebih besar dari cos 60° (0,5), usaha pada sudut 30° justru lebih besar.' },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Kelajuan anak ketika ayunan melewati titik terendah adalah …',
+    opts: ['2 m/s', '4 m/s', '8 m/s', '16 m/s'], ans: 1,
+    exp: 'Kekekalan energi mekanik: mgh = ½mv², sehingga v = √(2gh) = √(2 × 10 × 0,8) = √16 = 4 m/s.' },
+  { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Kelajuan anak ketika kursi ayunan berada 0,35 m di atas titik terendah adalah …',
+    opts: ['1 m/s', '3 m/s', '4 m/s', '9 m/s'], ans: 1,
+    exp: 'mgh₁ = mgh₂ + ½mv², massa saling menghapus: v = √(2g(h₁ − h₂)) = √(2 × 10 × 0,45) = √9 = 3 m/s.' },
+  { s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Beberapa siswa memberi pernyataan tentang ayunan tersebut. Tentukan Benar atau Salah.',
+    items: [['Energi mekanik anak di titik tertinggi adalah 240 J.', true], ['Di titik terendah energi kinetik anak maksimum dan energi potensialnya minimum.', true], ['Anak dengan massa dua kali lipat akan melaju dua kali lebih cepat di titik terendah.', false], ['Ayunan yang dibiarkan lama-lama berhenti karena sebagian energi mekaniknya berubah menjadi kalor akibat gesekan.', true]],
+    exp: 'Em = mgh = 30 × 10 × 0,8 = 240 J (v = 0 di titik tertinggi). Di titik terendah h = 0, sehingga seluruh energi berupa energi kinetik. v = √(2gh) tidak bergantung massa. Dalam kenyataan, gesekan udara dan engsel mengubah energi mekanik menjadi kalor, sehingga simpangan makin kecil.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Besar impuls yang dialami boneka uji saat berhenti adalah …',
+    opts: ['120 N·s', '600 N·s', '1.200 N·s', '2.400 N·s'], ans: 2,
+    exp: 'I = Δp = m(v akhir − v awal) = 60 × (0 − 20) = −1.200 N·s. Besarnya 1.200 N·s (tanda negatif menunjukkan arah berlawanan gerak), sama untuk kedua kondisi.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Besar gaya rata-rata yang dialami boneka uji ketika menggunakan airbag adalah …',
+    opts: ['240 N', '2.400 N', '24.000 N', '60.000 N'], ans: 1,
+    exp: 'F = Δp / Δt = 1.200 / 0,5 = 2.400 N. Tanpa airbag: F = 1.200 / 0,05 = 24.000 N.' },
+  { s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah pendapat berikut tentang fungsi airbag. Tentukan Benar atau Salah.',
+    items: [['Airbag melindungi penumpang dengan cara memperkecil perubahan momentumnya.', false], ['Airbag memperpanjang waktu kontak sehingga gaya rata-rata pada penumpang menjadi lebih kecil.', true], ['Gaya rata-rata tanpa airbag sepuluh kali lebih besar daripada dengan airbag.', true], ['Prinsip yang sama digunakan pada matras pendaratan lompat tinggi.', true]],
+    exp: 'Perubahan momentum sama besar (1.200 N·s) dengan atau tanpa airbag. Airbag memperpanjang Δt dari 0,05 s menjadi 0,5 s (10 kali), sehingga F = Δp/Δt menjadi 10 kali lebih kecil: 24.000 N menjadi 2.400 N. Matras lompat tinggi bekerja dengan prinsip yang sama.' },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Kecepatan kedua gerbong sesaat setelah tersambung adalah …',
+    opts: ['1 m/s', '1,5 m/s', '2 m/s', '3 m/s'], ans: 2,
+    exp: 'Kekekalan momentum: mA·vA + mB·vB = (mA + mB)·v′ → 2.000 × 3 + 0 = 3.000 × v′ → v′ = 2 m/s ke kanan.' },
+  { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang tumbukan gerbong.',
+    items: [['Momentum total sebelum dan sesudah tumbukan sama, yaitu 6.000 kg·m/s.', true], ['Energi kinetik total sebelum dan sesudah tumbukan sama.', false], ['Energi kinetik yang hilang selama tumbukan sebesar 3.000 J.', true], ['Jika tumbukannya lenting sempurna, gerbong A tetap bergerak ke kanan setelah tumbukan.', true]],
+    exp: 'Σp = 2.000 × 3 = 6.000 kg·m/s, tetap sesudahnya (3.000 × 2). Ek sebelum = ½ × 2.000 × 3² = 9.000 J; sesudah = ½ × 3.000 × 2² = 6.000 J, jadi 3.000 J hilang (berubah menjadi bunyi, kalor, dan deformasi). Pada lenting sempurna, vA′ = (mA − mB)/(mA + mB) × vA = 1.000/3.000 × 3 = 1 m/s, masih ke kanan.' }
+];
+let qi = 0; const ANS = QUIZ.map(() => null); const DONE = QUIZ.map(() => false); let showRecap = false;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function isRight(i) { const q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every((it, k) => a[k] === it[1]); }
+function renderQuiz() {
+  const root = $('quiz-root');
+  if (showRecap) return renderRecap(root);
+  const q = QUIZ[qi], s = STIM[q.s], done = DONE[qi];
+  let body = '';
+  if (q.type === 'pg') {
+    body = '<div class="opts">' + q.opts.map((o, k) => {
+      let cls = 'opt'; if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; } else if (ANS[qi] === k) cls += ' ok';
+      return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    const a = ANS[qi] || [];
+    body = '<table class="bs">' + q.items.map((it, k) => {
+      const btn = (val, txt) => { let c = 'tf'; if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; } else if (a[k] === val) c += ' sel'; return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>'; };
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + btn(true, 'Benar') + btn(false, 'Salah') + '</td></tr>';
+    }).join('') + '</table>';
+    if (!done) { const full = q.items.every((_, k) => typeof a[k] === 'boolean'); body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>'; }
+  }
+  const r = isRight(qi);
+  const fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+  const dots = QUIZ.map((_, k) => { const rr = isRight(k); return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+  root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' + s.html + '</div>' +
+    '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+    '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+    '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+    (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showRecap=true;renderQuiz()">Lihat Hasil</button>') + '</div></div></div></div>';
+}
+function pickPG(k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); }
+function pickBS(k, v) { const a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); }
+function checkBS() { DONE[qi] = true; renderQuiz(); }
+function goQ(k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); }
+function renderRecap(root) {
+  const score = QUIZ.reduce((n, _, k) => n + (isRight(k) ? 1 : 0), 0), nil = Math.round(score / QUIZ.length * 100);
+  const levels = {}; QUIZ.forEach((q, k) => { const L = q.lv.split(' · ')[0]; levels[L] = levels[L] || [0, 0]; levels[L][1]++; if (isRight(k)) levels[L][0]++; });
+  const pesan = nil >= 80 ? 'Sangat baik! Pemahaman usaha, energi, dan momentummu sudah kuat.' : nil >= 60 ? 'Cukup baik. Ulangi lab pada soal yang belum tepat.' : 'Ayo pelajari lagi simulasi tiap subbab, lalu coba kembali.';
+  root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Usaha, Energi & Momentum</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+    '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map((L) => '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>').join('') + '</table>' +
+    '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+}
+function resetQuiz() { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); }
+renderQuiz();
+</script>
+</body>
+</html>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css">
+<script src="../../assets/lab3d-studio.js"></script>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css?v=3d4">
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/usaha-energi.js?v=3d4"></script>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi X — Ekosistem &amp; Perubahan Iklim (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🌍</div>
+      <div class="brand-text">
+        <h1>Lab Biologi X</h1>
+        <p>Ekosistem &amp; Iklim · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Aliran Energi &amp; Materi</div>
+      <button class="nav-item active" data-tab="piramida" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Piramida Ekologi 3D</b><span>Hukum 10% energi &amp; dekomposer</span></span>
+      </button>
+      <button class="nav-item" data-tab="biogeokimia" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Daur Biogeokimia 3D</b><span>Siklus Karbon &amp; Siklus Nitrogen</span></span>
+      </button>
+      <div class="nav-title">Dinamika Lingkungan</div>
+      <button class="nav-item" data-tab="pencemaran" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Eutrofikasi Perairan 3D</b><span>Ledakan alga &amp; hipoksia ikan</span></span>
+      </button>
+      <button class="nav-item" data-tab="iklim" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Efek Rumah Kaca &amp; Iklim</b><span>Pantulan inframerah &amp; es kutub</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Biologi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Piramida Ekologi &amp; Aliran Energi 3D</h2>
+          <span class="pill">Biologi SMA/MA Kelas X · Fase E</span>
+        </div>
+        <div class="tp" id="top-tp">Menganalisis transfer energi antartingkat trofik (aturan 10%) serta peran produsen, konsumen, dan dekomposer dalam ekosistem.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. PIRAMIDA EKOLOGI 3D ================= -->
+      <section class="panel active" id="panel-piramida">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Piramida Energi &amp; Trofik 3D (Lepas-Pasang)</h3>
+              <span class="hint">Klik tiap tingkat trofik atau ubah energi dasar produsen</span>
+            </div>
+            <div class="bio3d-stage" id="stage-piramida"></div>
+            <div class="bio-challenge" id="chal-piramida"></div>
+            <div class="toolbar" id="tb-piramida"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kalkulator Energi 10% &amp; Inspektor Trofik</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="e-prod">Energi Primer Produsen <output id="o-eprod">10.000 kkal</output></label>
+                <input type="range" id="e-prod" min="1000" max="50000" step="1000" value="10000">
+              </div>
+              <div class="read">
+                <div class="r"><span>Produsen (Trofik I)</span><b id="re-p">10.000 kkal</b></div>
+                <div class="r"><span>Konsumen I (10%)</span><b id="re-k1">1.000 kkal</b></div>
+                <div class="r"><span>Konsumen II (1%)</span><b id="re-k2">100 kkal</b></div>
+                <div class="r hl"><span>Konsumen Puncak (0,1%)</span><b id="re-k3">10 kkal</b></div>
+              </div>
+              <div id="insp-piramida"></div>
+              <div class="part-list" id="parts-piramida"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. DAUR BIOGEOKIMIA 3D ================= -->
+      <section class="panel" id="panel-biogeokimia">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-daur="karbon">♻️ Daur Karbon (Fotosintesis ↔ Respirasi &amp; Emisi)</button>
+          <button type="button" class="btn" data-daur="nitrogen">🌱 Daur Nitrogen (Fiksasi Rhizobium &amp; Nitrifikasi)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Daur Biogeokimia Lanskap 3D</h3>
+              <span class="hint">Amati aliran partikel unsur antar-atmosfer, biosfer, hidrosfer &amp; tanah</span>
+            </div>
+            <div class="bio3d-stage" id="stage-daur"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Analisis Siklus Unsur</h3></div>
+            <div class="body">
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Siklus Aktif</span><b id="rd-judul" style="font-size:.9rem">Daur Karbon (C)</b></div>
+                <div class="r" style="grid-column:span 2"><span>Proses Utama Penyerap &amp; Pelepas</span><b id="rd-proses" style="font-size:.82rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Mikroorganisme / Organisme Kunci</span><b id="rd-peran" style="font-size:.82rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Peran Bakteri dalam Daur Nitrogen</small>
+                <b>Rhizobium / Azotobacter</b> (Fiksasi N₂ → NH₄⁺) → <b>Nitrosomonas</b> (NH₄⁺ → NO₂⁻) → <b>Nitrobacter</b> (NO₂⁻ → NO₃⁻ siap diserap akar) → <b>Pseudomonas</b> (Denitrifikasi → N₂).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. DAMPAK PENCEMARAN (EUTROFIKASI) 3D ================= -->
+      <section class="panel" id="panel-pencemaran">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Eutrofikasi Danau Air Tawar 3D</h3>
+              <span class="hint">Tingkatkan limpasan pupuk nitrat/fosfat untuk melihat blooming alga</span>
+            </div>
+            <div class="bio3d-stage" id="stage-cemar"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Parameter Kualitas Air</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="p-pupuk">Limpasan Limbah Pupuk (NO₃⁻ &amp; PO₄³⁻) <output id="o-pupuk">15%</output></label>
+                <input type="range" id="p-pupuk" min="0" max="100" step="5" value="15">
+              </div>
+              <div class="read">
+                <div class="r"><span>Kepadatan Alga Permukaan</span><b id="rp-alga">Rendah (Jernih)</b></div>
+                <div class="r hl"><span>Oksigen Terlarut (DO)</span><b id="rp-do">8,4 mg/L</b></div>
+                <div class="r" style="grid-column:span 2"><span>Kondisi Ekosistem Ikan &amp; Tumbuhan Dasar</span><b id="rp-stat" style="font-size:.83rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Rantai Kejadian Eutrofikasi</small>
+                Pupuk berlebih → <i>Algal bloom</i> menutup cahaya matahari → tumbuhan dasar mati → bakteri pengurai meledak &amp; menghabiskan O₂ → kematian massal ikan!
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. EFEK RUMAH KACA & PERUBAHAN IKLIM 3D ================= -->
+      <section class="panel" id="panel-iklim">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Efek Rumah Kaca &amp; Pemanasan Global 3D</h3>
+              <span class="hint">Geser kadar CO₂ atmosfer untuk melihat pantulan inframerah &amp; mencairnya es kutub</span>
+            </div>
+            <div class="bio3d-stage" id="stage-iklim"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Konsentrasi Gas Rumah Kaca</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="c-ppm">Konsentrasi CO₂ Atmosfer <output id="o-cppm">420 ppm (Saat Ini)</output></label>
+                <input type="range" id="c-ppm" min="280" max="560" step="10" value="420">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Kenaikan Suhu Global</span><b id="rc-temp">+1,3 °C</b></div>
+                <div class="r"><span>Volume Es Kutub Tersisa</span><b id="rc-es">65%</b></div>
+                <div class="r" style="grid-column:span 2"><span>Mitigasi Jejak Karbon</span><b id="rc-aksi" style="font-size:.82rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Gas Rumah Kaca Utama (GRK)</small>
+                CO₂ (pembakaran fosil), CH₄ (metana peternakan &amp; rawa), N₂O (pupuk nitrogen), dan CFC/HFC.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Ekosistem &amp; Perubahan Iklim</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase E (Kelas X).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis interaksi komponen ekosistem, rantai makanan, serta efisiensi transfer energi 10% pada piramida ekologi.</li>
+      <li>Menjelaskan peran bakteri dan organisme lain dalam daur biogeokimia karbon serta nitrogen.</li>
+      <li>Mengevaluasi penyebab serta dampak eutrofikasi, efek rumah kaca, dan perubahan iklim beserta solusi mitigasi berkelanjutan.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/ekosistem.js"></script>
+<script>
+initBioTabs({
+  piramida:    { title: 'Piramida Ekologi & Aliran Energi 3D', tp: 'Menganalisis perpindahan energi antartrofik (10%) serta peran vital dekomposer mengembalikan materi ke tanah.' },
+  biogeokimia: { title: 'Daur Biogeokimia Karbon & Nitrogen 3D', tp: 'Menjelaskan jalur fiksasi, nitrifikasi, asimilasi, respirasi, dan penguraian unsur hara ekosistem.' },
+  pencemaran:  { title: 'Pencemaran Air & Eutrofikasi 3D', tp: 'Menganalisis mekanisme ledakan populasi alga akibat limbah fosfat–nitrat yang memicu penurunan oksigen terlarut.' },
+  iklim:       { title: 'Efek Rumah Kaca & Perubahan Iklim 3D', tp: 'Menjelaskan perangkap radiasi inframerah oleh gas rumah kaca, pencairan es kutub, dan mitigasi emisi karbon.' },
+  kuis:        { title: 'Uji Pemahaman Ekosistem & Perubahan Iklim', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai aliran energi, daur materi, eutrofikasi, dan krisis iklim.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Ekosistem & Perubahan Iklim',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Piramida Energi Ekosistem Sawah', title: 'Rantai Makanan Sawah & Efisiensi 10%', text: 'Sebuah ekosistem sawah memiliki produktivitas primer bersih tumbuhan padi sebesar 25.000 kkal. Energi berpindah berurutan ke belalang → katak → ular → elang dengan efisiensi 10% per tingkat.', html: '' },
+    s2: { badge: 'Stimulus 2 · Daur Nitrogen Pertanian', title: 'Rotasi Tanaman Kacang Kedelai vs Padi', text: 'Petani menanam kedelai bergantian dengan padi tanpa menambah pupuk kimia nitrogen. Akar kedelai tampak memiliki bintil-bintil kecil berisi bakteri simbion.', html: '' },
+    s3: { badge: 'Stimulus 3 · Pencemaran Danau Perikanan', title: 'Kematian Massal Ikan di Waduk Dekat Lahan Pupuk', text: 'Setelah musim hujan menghanyutkan pupuk urea dan fosfat ke waduk, permukaan air tertutup selapis tebal alga hijau pekat dan keesokan paginya ribuan ikan mengambang mati.', html: '' },
+    s4: { badge: 'Stimulus 4 · Perubahan Iklim & Terumbu Karang', title: 'Peningkatan CO₂ Atmosfer 280 ppm → 420 ppm', text: 'Selain memicu pemanasan global melalui perangkap radiasi inframerah, sekitar 25–30% emisi CO₂ larut ke samudra membentuk asam karbonat (H₂CO₃).', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Berdasarkan aturan transfer energi 10% pada Stimulus 1, berapakah energi yang tersedia pada tingkat trofik Konsumen III (Ular)?',
+      opts: ['2.500 kkal', '250 kkal', '25 kkal', '2,5 kkal'], ans: 2,
+      exp: 'Padi 25.000 → Belalang (KI) 2.500 → Katak (KII) 250 → Ular (KIII) 25 kkal!' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Mengapa rantai makanan di alam jarang memiliki lebih dari 4–5 tingkat trofik dan sekitar 90% energi hilang di tiap tingkatan?',
+      opts: ['Karena dekomposer memakan elang hidup-hidup', 'Karena sebagian besar energi digunakan untuk respirasi seluler, gerak, dan terbuang sebagai panas tubuh sehingga sisa energi trofik puncak sangat sedikit', 'Karena matahari berhenti menyinari konsumen', 'Karena hukum kekekalan energi hanya berlaku di tumbuhan'], ans: 1,
+      exp: 'Sebesar ~90% energi dipakai organisme untuk aktivitas metabolisme, respirasi (dilepas sebagai kalor), dan sisa feses tak tercerna.' },
+    { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Bakteri yang hidup di bintil akar kedelai (Stimulus 2) dan kemampuannya menyuburkan tanah adalah …',
+      opts: ['Nitrosomonas — mengubah nitrit menjadi gas N₂', 'Rhizobium leguminosarum — memfiksasi nitrogen bebas N₂ udara menjadi amonium (NH₄⁺)', 'Pseudomonas — melarutkan seluruh oksigen akar', 'Thiobacillus — mengubah sulfur menjadi fosfat'], ans: 1,
+      exp: 'Rhizobium bersimbiosis di bintil akar Leguminosae mengikat gas N₂ atmosfer menjadi senyawa nitrogen organik/amonium.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai daur biogeokimia.',
+      items: [['Proses nitrifikasi mengubah amonia menjadi nitrit (oleh Nitrosomonas) lalu nitrat (oleh Nitrobacter) dalam kondisi aerob.', true], ['Fotosintesis dan penyerapan karbon laut menurunkan konsentrasi gas CO₂ di atmosfer.', true], ['Denitrifikasi adalah proses pengikatan gas N₂ langsung dari udara oleh akar tanaman.', false]],
+      exp: 'Denitrifikasi justru mengembalikan nitrat tanah menjadi gas N₂ kembali ke atmosfer oleh bakteri anaerob seperti Pseudomonas.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Fenomena pada Stimulus 3 dikenal sebagai eutrofikasi. Mengapa blooming alga hijau justru menyebabkan ikan mati lemas kekurangan oksigen (hipoksia)?',
+      opts: ['Ikan memakan alga beracun sehingga langsung membeku', 'Alga yang menumpuk menghalangi cahaya ke dasar, lalu saat alga mati terjadi ledakan bakteri pengurai aerob yang menguras habis oksigen terlarut (DO)', 'Alga mengubah H₂O menjadi minyak tanah', 'Pupuk membekukan insang ikan seketika'], ans: 1,
+      exp: 'Kematian massal alga blooming diikuti pembusukan oleh dekomposer aerob yang menghabiskan oksigen terlarut air hingga ikan mati kehabisan napas.' },
+    { s: 's3', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Apakah istilah bagi meningkatnya konsentrasi senyawa beracun (seperti merkuri atau pestisida DDT) secara berlipat ganda dari produsen ke konsumen puncak?',
+      opts: ['Bioremediasi', 'Biomagnifikasi (akumulasi trofik)', 'Suksesi primer', 'Amensalisme'], ans: 1,
+      exp: 'Biomagnifikasi membuat predator puncak menumpuk konsentrasi racun persisten paling tinggi dalam jaringan lemaknya.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Evaluasilah mekanisme pencemaran dan perbaikan ekosistem.',
+      items: [['Penggunaan bakteri atau jamur untuk menguraikan tumpahan minyak dan limbah logam berat secara alami disebut bioremediasi.', true], ['Suksesi primer terjadi di atas lahan kosong tak bervegetasi sama sekali (seperti pulau vulkanik baru pasca letusan Krakatau) diawali vegetasi perintis lumut kerak.', true], ['Aliran energi di ekosistem bersiklus memutar tertutup tanpa memerlukan cahaya matahari terus-menerus.', false]],
+      exp: 'Materi/unsur (C, N, P) bersiklus tertutup, sedangkan ENERGI mengalir satu arah (terbuka) dan terus butuh pasokan matahari.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Bagaimana mekanisme fisika-biologis gas CO₂ dan CH₄ memicu pemanasan global?',
+      opts: ['Gas rumah kaca memblokir 100% cahaya matahari masuk ke Bumi', 'Gas rumah kaca meloloskan radiasi matahari gelombang pendek ke Bumi, namun menyerap dan memantulkan kembali radiasi panas inframerah gelombang panjang dari permukaan Bumi', 'Gas rumah kaca mendinginkan inti Bumi', 'Gas rumah kaca mengubah nitrogen menjadi emas'], ans: 1,
+      exp: 'Efek rumah kaca terjadi karena gas atmosfer memerangkap panas inframerah yang dipancarkan balik oleh permukaan Bumi.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Dampak lanjutan larutnya kelebihan CO₂ menjadi asam karbonat di laut pada Stimulus 4 (pengasaman laut / ocean acidification) bagi organisme laut adalah …',
+      opts: ['Mempercepat pertumbuhan cangkang kerang dan karang', 'Mengurangi ion karbonat sehingga merapuhkan pembentukan rangka kapur (CaCO₃) terumbu karang dan kerang', 'Menghilangkan seluruh garam di laut', 'Menaikkan pH laut menjadi sangat basa (>10)'], ans: 1,
+      exp: 'Asidifikasi laut menurunkan pH air laut dan mengikat ion karbonat, sehingga karang, moluska, dan plankton berkalsium kesulitan membentuk cangkangnya.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai mitigasi perubahan iklim.',
+      items: [['Menjaga ekosistem mangrove dan hutan gambut tropis penting karena keduanya adalah penyerap karbon (blue carbon & forest sink) berkapasitas besar.', true], ['Transisi menuju energi terbarukan (surya, angin, panas bumi) serta transportasi publik menurunkan jejak karbon individu.', true], ['Pembakaran limbah plastik terbuka tidak menambah emisi gas rumah kaca ke atmosfer.', false]],
+      exp: 'Pembakaran plastik melepaskan gas CO₂ dan polutan toksik berbahaya (dioksin) ke atmosfer.' }
+  ]
+});
+</script>
+</body>
+</html>

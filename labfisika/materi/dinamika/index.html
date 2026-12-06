@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Virtual Fisika XI — Dinamika &amp; Hukum Newton (Mode TV Interaktif)</title>
+<meta name="theme-color" content="#0a1628">
+<style>
+  :root {
+    --sb: #0a1628; --sb2: #11223d; --sb-hover: #182f52; --sb-line: rgba(148,163,184,.16);
+    --bg: #edf3f9; --card: #fff; --alt: #f8fafc; --line: #dbe4ee;
+    --ink: #0f2942; --muted: #475569; --accent: #0284c7; --accent-soft: #e0f2fe;
+    --orange: #ea580c; --green: #059669; --red: #dc2626; --violet: #7c3aed;
+    --sb-w: 290px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-style: italic; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+
+  .app { display: flex; min-height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: var(--sb-w); flex-shrink: 0; background: var(--sb); color: #e2e8f0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .25s; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid var(--sb-line); }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#38bdf8); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { font-size: 1.05rem; margin: 0; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: #94a3b8; }
+  .close-mobile { display: none; margin-left: auto; background: none; border: 1px solid var(--sb-line); color: #e2e8f0; width: 40px; height: 40px; border-radius: 10px; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-title { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; padding: 12px 10px 6px; font-weight: 700; }
+  .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; padding: 10px; border-radius: 12px; min-height: 56px; margin-bottom: 4px; }
+  .nav-item:hover { background: var(--sb-hover); }
+  .nav-item.active { background: var(--sb2); border-color: rgba(56,189,248,.45); color: #fff; box-shadow: inset 3px 0 0 #38bdf8; }
+  .nav-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .nav-item.active .nav-num { background: #0284c7; }
+  .nav-text b { display: block; font-size: .92rem; }
+  .nav-text span { font-size: .74rem; color: #94a3b8; }
+  .sb-foot { padding: 12px; border-top: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.18); }
+  .tool { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.06); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+  .tool:hover { background: rgba(255,255,255,.12); }
+  .sb-note { font-size: .7rem; color: #64748b; text-align: center; }
+  .app.collapsed .sidebar { width: 84px; }
+  .app.collapsed .brand-text, .app.collapsed .nav-text, .app.collapsed .nav-title, .app.collapsed .tool span.t, .app.collapsed .sb-note { display: none; }
+  .app.collapsed .nav-item { justify-content: center; }
+
+  /* ---------- Workspace ---------- */
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 14px; align-items: flex-start; position: sticky; top: 0; z-index: 20; }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; flex-shrink: 0; }
+  .top-main { flex: 1; min-width: 0; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .title-row h2 { margin: 0; font-size: 1.35rem; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #075985; }
+  .tp { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .cp-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--alt); color: var(--ink); font-weight: 600; font-size: .85rem; }
+  .stage { padding: 20px 24px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,41,66,.05); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 1.02rem; }
+  .hint { font-size: .78rem; color: #0369a1; background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #f8fbff; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  .c-main { height: 340px; }
+  .c-graph { height: 190px; border-top: 1px solid var(--line); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--alt); }
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .ctrl label output { color: var(--accent); font-family: Consolas, monospace; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; background: #fff; }
+  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .r { background: var(--alt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .r span { display: block; font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .r b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .r.hl { background: #ecfeff; border-color: #a5f3fc; }
+  .formula { background: #0f2942; color: #fff; border-radius: 12px; padding: 12px 14px; font-family: 'Cambria Math', Georgia, serif; font-size: 1.1rem; line-height: 1.9; }
+  .formula small { display: block; font-family: 'Segoe UI', sans-serif; font-size: .75rem; color: #94a3b8; }
+  .concept p, .inq li { font-size: .95rem; line-height: 1.65; margin: 0 0 10px; color: #1e293b; }
+  .inq ol { margin: 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-right: 6px; text-transform: uppercase; }
+
+  /* ---------- CP modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,22,40,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-box h3 { margin: 0 0 6px; }
+  .modal-box h4 { margin: 16px 0 6px; font-size: .95rem; color: #075985; }
+  .modal-box li, .modal-box p { font-size: .93rem; line-height: 1.6; }
+
+  /* ---------- Kuis ---------- */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .stim { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; position: sticky; top: 92px; }
+  .stim-badge { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; }
+  .stim h3 { margin: 10px 0 8px; font-size: 1.1rem; }
+  .stim p { font-size: .93rem; line-height: 1.65; margin: 0 0 12px; }
+  .stim svg { width: 100%; height: auto; background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; }
+  .stim table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+  .stim th, .stim td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .stim th { background: #f1f5f9; }
+  .qcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin-bottom: 14px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: .98rem; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .k { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; font-weight: 800; flex-shrink: 0; }
+  .opt.ok { border-color: var(--green); background: #ecfdf5; }
+  .opt.ok .k { background: var(--green); color: #fff; }
+  .opt.no { border-color: var(--red); background: #fef2f2; }
+  .opt.no .k { background: var(--red); color: #fff; }
+  .bs { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .bs td { padding: 8px 10px; background: var(--alt); font-size: .95rem; line-height: 1.5; }
+  .bs td:first-child { border-radius: 12px 0 0 12px; }
+  .bs td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; width: 1%; }
+  .bs .tf { min-height: 44px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; margin-left: 4px; }
+  .bs .tf.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bs .tf.ok { background: var(--green); border-color: var(--green); color: #fff; }
+  .bs .tf.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: .93rem; line-height: 1.6; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .feedback.bad { background: #fff7ed; border: 1px solid #fed7aa; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; }
+  .dot.cur { border-color: var(--ink); }
+  .dot.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .dot.no { background: var(--red); color: #fff; border-color: var(--red); }
+  .recap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; }
+  .recap .big { font-size: 3.2rem; font-weight: 800; color: var(--accent); }
+  .recap table { margin: 16px auto 0; border-collapse: collapse; font-size: .92rem; }
+  .recap td, .recap th { border: 1px solid var(--line); padding: 8px 12px; }
+
+  /* ---------- Responsif ---------- */
+  @media (min-width: 1700px) { html { font-size: 18px; } .c-main { height: 430px; } .c-graph { height: 230px; } }
+  @media (max-width: 1120px) { .grid, .grid2, .quiz { grid-template-columns: 1fr; } .stim { position: static; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s; width: 290px !important; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+    .app.menu-open .sidebar { transform: none; }
+    .close-mobile, .menu-btn { display: inline-grid; place-items: center; }
+    #btn-collapse { display: none; }
+    .topbar { padding: 12px 14px; }
+    .stage { padding: 14px 12px 32px; }
+    .cp-btn span.t { display: none; }
+  }
+  @media (max-width: 480px) {
+    .title-row h2 { font-size: 1.1rem; }
+    .c-main { height: 260px; } .c-graph { height: 160px; }
+    .read { grid-template-columns: 1fr 1fr; }
+    .r b { font-size: 1rem; }
+    .toolbar .btn { flex: 1 1 auto; }
+  }
+  .scrim { display: none; }
+  @media (max-width: 900px) { .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 25; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="9" width="9" height="8" rx="1"/><path d="M12 13h9M18 10l3 3-3 3"/><path d="M2 20h20"/></svg></div>
+      <div class="brand-text"><h1>Lab Fisika XI</h1><p>Topik Dinamika · Fase F</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Hukum Newton</div>
+      <button class="nav-item active" data-tab="newton" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Hukum I &amp; II Newton</b><span>Gaya, massa, percepatan</span></span></button>
+      <button class="nav-item" data-tab="gesek" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Gaya Gesek</b><span>Statis &amp; kinetis</span></span></button>
+      <div class="nav-title">Penerapan</div>
+      <button class="nav-item" data-tab="miring" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Bidang Miring</b><span>Menguraikan gaya berat</span></span></button>
+      <button class="nav-item" data-tab="katrol" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Sistem Katrol</b><span>Tegangan tali &amp; Hukum III</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Fisika"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · Fisika SMA/MA</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title">1. Hukum I &amp; II Newton</h2><span class="pill">Fisika SMA/MA Kelas XI · Fase F</span></div>
+        <div class="tp" id="top-tp"></div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. HUKUM NEWTON ================= -->
+      <section class="panel active" id="panel-newton">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Troli di Lintasan Licin</h3><span class="hint">Grafik v–t tergambar saat troli bergerak</span></div>
+            <div class="canvas-wrap"><canvas id="cv-nw" class="c-main"></canvas><canvas id="cv-nw-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="nwPlay()">▶ Dorong</button>
+              <button class="btn" id="nw-off" onclick="nwOff()">✋ Hentikan gaya</button>
+              <button class="btn" onclick="nwPreset(20,4)">F 20 N · m 4 kg</button>
+              <button class="btn" onclick="nwPreset(20,8)">Massa 2×</button>
+              <button class="btn" onclick="nwPreset(40,4)">Gaya 2×</button>
+              <button class="btn warn" onclick="nwReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="n-F">Gaya dorong <span class="math">F</span> <output id="o-nF">20 N</output></label><input type="range" id="n-F" min="0" max="40" step="2" value="20"></div>
+              <div class="ctrl"><label for="n-m">Massa troli <span class="math">m</span> <output id="o-nm">4 kg</output></label><input type="range" id="n-m" min="1" max="10" step="1" value="4"></div>
+              <div class="read">
+                <div class="r"><span>Resultan gaya ΣF</span><b id="rn-F">–</b></div>
+                <div class="r hl"><span>Percepatan a</span><b id="rn-a">–</b></div>
+                <div class="r"><span>Kecepatan v</span><b id="rn-v">0,0 m/s</b></div>
+                <div class="r"><span>Waktu · posisi</span><b id="rn-tx" style="font-size:.95rem">0,0 s · 0,0 m</b></div>
+              </div>
+              <div class="formula"><small>Hukum I &amp; II Newton</small>ΣF = 0 → v tetap (diam / GLB)<br>ΣF = m·a → a = ΣF / m</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Hukum I Newton (inersia):</b> jika resultan gaya nol, benda yang diam tetap diam dan benda yang bergerak tetap bergerak lurus beraturan. Tekan "Hentikan gaya" saat troli melaju: troli tidak berhenti, melainkan terus bergerak dengan kecepatan tetap.</p>
+            <p><b>Hukum II Newton:</b> percepatan sebanding dengan resultan gaya dan berbanding terbalik dengan massa, <b>a = ΣF / m</b>. Satuan gaya 1 N = 1 kg·m/s².</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Memprediksi</span>Jika massa troli dijadikan dua kali lipat dengan gaya tetap, apa yang terjadi pada percepatannya? Uji dengan preset.</li>
+            <li><span class="tag">Merencanakan</span>Rancang percobaan untuk membuktikan a sebanding dengan F. Variabel apa yang dikontrol?</li>
+            <li><span class="tag">Memproses</span>Catat a untuk F = 10, 20, 30, 40 N (m = 5 kg). Buat grafik a–F dan tentukan kemiringannya.</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa kemiringan grafik v–t berubah menjadi nol ketika gaya dihentikan?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. GAYA GESEK ================= -->
+      <section class="panel" id="panel-gesek">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Menarik Balok di Lantai Kasar</h3><span class="hint">Naikkan F perlahan dan amati grafik f–F</span></div>
+            <div class="canvas-wrap"><canvas id="cv-gs" class="c-main"></canvas><canvas id="cv-gs-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="gsRamp()">▶ Tarik perlahan (otomatis)</button>
+              <button class="btn" onclick="gsSetF(0)">Lepas tarikan</button>
+              <button class="btn warn" onclick="gsReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="s-F">Gaya tarik <span class="math">F</span> <output id="o-sF">0 N</output></label><input type="range" id="s-F" min="0" max="200" step="2" value="0"></div>
+              <div class="ctrl"><label for="s-m">Massa balok <span class="math">m</span> <output id="o-sm">10 kg</output></label><input type="range" id="s-m" min="2" max="20" step="1" value="10"></div>
+              <div class="ctrl"><label for="s-sf">Pasangan permukaan</label>
+                <select id="s-sf"><option value="0">Kayu di atas kayu — μs 0,5 · μk 0,3</option><option value="1">Karet di atas aspal — μs 0,9 · μk 0,7</option><option value="2">Balok di atas es — μs 0,1 · μk 0,05</option></select></div>
+              <div class="read">
+                <div class="r"><span>Gaya normal N</span><b id="rs-N">–</b></div>
+                <div class="r"><span>f<sub>s maks</sub> = μs·N</span><b id="rs-fs">–</b></div>
+                <div class="r"><span>f<sub>k</sub> = μk·N</span><b id="rs-fk">–</b></div>
+                <div class="r hl"><span>Gaya gesek saat ini</span><b id="rs-f">–</b></div>
+                <div class="r"><span>Percepatan a</span><b id="rs-a">–</b></div>
+                <div class="r"><span>Keadaan</span><b id="rs-st" style="font-size:.9rem">Diam</b></div>
+              </div>
+              <div class="formula"><small>g = 10 m/s², bidang datar</small>Diam: f<sub>s</sub> = F (selama F ≤ μs·N)<br>Bergerak: f<sub>k</sub> = μk·N · a = (F − f<sub>k</sub>) / m</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Gaya gesek statis</b> bekerja saat benda masih diam. Besarnya menyesuaikan gaya tarik (f<sub>s</sub> = F) sampai mencapai nilai maksimum <b>f<sub>s maks</sub> = μs·N</b>. Setelah itu benda mulai bergerak.</p>
+            <p>Saat bergerak, bekerja <b>gaya gesek kinetis f<sub>k</sub> = μk·N</b> yang besarnya tetap dan lebih kecil dari f<sub>s maks</sub> (μk &lt; μs). Karena itu, mendorong lemari terasa paling berat di awal.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Tekan "Tarik perlahan". Pada nilai F berapa balok mulai bergerak? Apa yang terjadi pada grafik f–F saat itu?</li>
+            <li><span class="tag">Memproses</span>Ubah massa balok menjadi 2 kali. Bagaimana perubahan f<sub>s maks</sub> dan f<sub>k</sub>?</li>
+            <li><span class="tag">Membandingkan</span>Bandingkan ketiga pasangan permukaan. Mengapa ban kendaraan dibuat dari karet bergerigi?</li>
+            <li><span class="tag">Mengevaluasi</span>Setelah balok bergerak, turunkan F sampai sama dengan f<sub>k</sub>. Mengapa balok tetap bergerak dengan kecepatan tetap?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. BIDANG MIRING ================= -->
+      <section class="panel" id="panel-miring">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Balok pada Bidang Miring</h3><span class="hint">Garis putus-putus = komponen gaya berat</span></div>
+            <div class="canvas-wrap"><canvas id="cv-mr" class="c-main" style="height:420px"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="mrPlay()">▶ Lepaskan balok</button>
+              <button class="btn" onclick="mrPreset(30,0)">30° licin</button>
+              <button class="btn" onclick="mrPreset(20,1)">20° kayu</button>
+              <button class="btn" onclick="mrPreset(40,1)">40° kayu</button>
+              <button class="btn warn" onclick="mrReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="m-th">Sudut kemiringan <span class="math">θ</span> <output id="o-mth">30°</output></label><input type="range" id="m-th" min="0" max="60" step="1" value="30"></div>
+              <div class="ctrl"><label for="m-m">Massa balok <span class="math">m</span> <output id="o-mm">5 kg</output></label><input type="range" id="m-m" min="1" max="20" step="1" value="5"></div>
+              <div class="ctrl"><label for="m-sf">Permukaan bidang</label>
+                <select id="m-sf"><option value="0">Licin — tanpa gesekan</option><option value="1">Kayu — μs 0,5 · μk 0,3</option><option value="2">Karet — μs 0,9 · μk 0,7</option></select></div>
+              <div class="read">
+                <div class="r"><span>Berat W = m·g</span><b id="rm-W">–</b></div>
+                <div class="r"><span>W sin θ (sejajar bidang)</span><b id="rm-Ws">–</b></div>
+                <div class="r"><span>N = W cos θ</span><b id="rm-N">–</b></div>
+                <div class="r"><span>Gaya gesek f</span><b id="rm-f">–</b></div>
+                <div class="r hl"><span>Percepatan a</span><b id="rm-a">–</b></div>
+                <div class="r"><span>tan θ vs μs</span><b id="rm-st" style="font-size:.9rem">–</b></div>
+              </div>
+              <div class="formula"><small>g = 10 m/s², sumbu x sejajar bidang</small>N = m·g·cos θ<br>a = g (sin θ − μk cos θ) &nbsp;·&nbsp; licin: a = g sin θ<br>Mulai meluncur jika tan θ &gt; μs</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Pada bidang miring, gaya berat diuraikan menjadi <b>W sin θ</b> (sejajar bidang, mendorong benda turun) dan <b>W cos θ</b> (tegak lurus bidang, diimbangi gaya normal). Akibatnya <b>gaya normal tidak sama dengan berat</b>, melainkan N = W cos θ.</p>
+            <p>Pada bidang licin, a = g sin θ dan <b>tidak bergantung massa</b>. Pada bidang kasar, benda baru meluncur jika W sin θ &gt; μs·N, yaitu jika <b>tan θ &gt; μs</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Pada bidang licin, ubah massa dari 1 kg ke 20 kg. Apakah percepatannya berubah?</li>
+            <li><span class="tag">Memprediksi</span>Pada bidang kayu (μs = 0,5), perkirakan sudut terkecil agar balok mulai meluncur. Uji dengan menaikkan θ sedikit demi sedikit.</li>
+            <li><span class="tag">Memproses</span>Hitung a untuk θ = 40° pada bidang kayu, lalu bandingkan dengan pembacaan simulasi.</li>
+            <li><span class="tag">Mengomunikasikan</span>Jelaskan mengapa jalan menanjak yang terlalu curam berbahaya saat hujan.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. KATROL ================= -->
+      <section class="panel" id="panel-katrol">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Balok di Meja Terhubung Beban Gantung</h3><span class="hint">Panah hijau = tegangan tali</span></div>
+            <div class="canvas-wrap"><canvas id="cv-kt" class="c-main" style="height:420px"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="ktPlay()">▶ Lepaskan</button>
+              <button class="btn" onclick="ktPreset(6,4,0)">Meja licin</button>
+              <button class="btn" onclick="ktPreset(6,4,0.2)">μ = 0,2</button>
+              <button class="btn" onclick="ktPreset(6,2,0.5)">Gesekan besar</button>
+              <button class="btn warn" onclick="ktReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="k-m1">Massa balok di meja <span class="math">m₁</span> <output id="o-km1">6 kg</output></label><input type="range" id="k-m1" min="1" max="10" step="1" value="6"></div>
+              <div class="ctrl"><label for="k-m2">Massa beban gantung <span class="math">m₂</span> <output id="o-km2">4 kg</output></label><input type="range" id="k-m2" min="1" max="10" step="1" value="4"></div>
+              <div class="ctrl"><label for="k-mu">Koefisien gesek meja <span class="math">μ</span> <output id="o-kmu">0</output></label><input type="range" id="k-mu" min="0" max="0.6" step="0.05" value="0"></div>
+              <div class="read">
+                <div class="r"><span>Berat beban W₂</span><b id="rk-W">–</b></div>
+                <div class="r"><span>Gaya gesek f</span><b id="rk-f">–</b></div>
+                <div class="r hl"><span>Percepatan sistem a</span><b id="rk-a">–</b></div>
+                <div class="r hl"><span>Tegangan tali T</span><b id="rk-T">–</b></div>
+                <div class="r"><span>Kecepatan v</span><b id="rk-v">0,00 m/s</b></div>
+                <div class="r"><span>Keadaan</span><b id="rk-st" style="font-size:.9rem">Siap</b></div>
+              </div>
+              <div class="formula"><small>g = 10 m/s², tali dan katrol ideal (μ dianggap sama untuk statis &amp; kinetis)</small>a = (m₂·g − μ·m₁·g) / (m₁ + m₂)<br>T = m₂ (g − a) = m₁·a + μ·m₁·g</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Benda-benda yang dihubungkan tali tak bermassa bergerak dengan <b>percepatan yang sama</b>. Terapkan ΣF = m·a pada tiap benda, lalu gabungkan: gaya penggerak sistem adalah W₂, penghambatnya gaya gesek pada m₁.</p>
+            <p><b>Hukum III Newton:</b> tali menarik balok, dan balok menarik tali dengan gaya sama besar berlawanan arah (aksi–reaksi, bekerja pada benda berbeda). Saat sistem dipercepat, <b>T lebih kecil dari W₂</b>; T = W₂ hanya jika sistem diam atau bergerak dengan kecepatan tetap.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Pada meja licin, bandingkan nilai T dengan W₂. Mana yang lebih besar?</li>
+            <li><span class="tag">Memprediksi</span>Dengan μ = 0,5 dan m₁ = 6 kg, berapa massa beban gantung minimum agar sistem bergerak? Uji dugaanmu.</li>
+            <li><span class="tag">Memproses</span>Hitung a dan T untuk m₁ = 6 kg, m₂ = 4 kg, μ = 0,2, lalu cocokkan dengan simulasi.</li>
+            <li><span class="tag">Mengevaluasi</span>Sebutkan dua pasang gaya aksi–reaksi pada sistem ini dan benda tempat masing-masing gaya bekerja.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. KUIS ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title" onclick="if(event.target===this)openCP(false)">
+  <div class="modal-box">
+    <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran</h3>
+    <p style="color:#475569;margin:0">Fisika SMA/MA · Fase F (Kelas XI) · Topik Dinamika Partikel</p>
+    <h4>Capaian Pembelajaran (elemen Pemahaman Fisika)</h4>
+    <p>Peserta didik mampu menerapkan hukum-hukum Newton tentang gerak untuk menganalisis gerak benda, termasuk peran gaya gesek, pada bidang datar, bidang miring, dan sistem benda yang dihubungkan tali.</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis hubungan resultan gaya, massa, dan percepatan (Hukum I dan II Newton) melalui eksperimen virtual.</li>
+      <li>Membedakan gaya gesek statis dan kinetis serta menentukan syarat benda mulai bergerak.</li>
+      <li>Menguraikan gaya berat pada bidang miring dan menghitung percepatan benda dengan dan tanpa gesekan.</li>
+      <li>Menerapkan Hukum II dan III Newton pada sistem benda yang dihubungkan tali melalui katrol.</li>
+    </ol>
+    <h4>Keterampilan Proses yang Dilatih</h4>
+    <p>Mengamati · Mempertanyakan dan memprediksi · Merencanakan dan melakukan penyelidikan · Memproses dan menganalisis data · Mengevaluasi dan refleksi · Mengomunikasikan hasil.</p>
+    <h4>Profil Pelajar Pancasila</h4>
+    <p>Bernalar kritis (menganalisis gaya dan data simulasi), mandiri (menyelidiki secara aktif), dan bergotong royong (diskusi hasil penyelidikan).</p>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="openCP(false)">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= Utilitas ================= */
+const fmt = (n, d = 1) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
+const $ = (id) => document.getElementById(id);
+const g = 10;
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function hidpi(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 3, dash) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.setLineDash(dash ? [6, 4] : []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, color = '#0f2942', size = 13, align = 'left', weight = 700) {
+  ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, x, y);
+}
+function axes(ctx, L, T, R, B, xlab, ylab, xmax, ymax, xstep, ystep) {
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += xstep) { const x = L + v / xmax * (R - L); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), x, B + 14, '#64748b', 11, 'center', 600); }
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) { const y = B - v / ymax * (B - T); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), L - 6, y + 4, '#64748b', 11, 'right', 600); }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+  label(ctx, xlab, R, B - 6, '#334155', 12, 'right'); label(ctx, ylab, L + 6, T + 10, '#334155', 12, 'left');
+}
+const niceStep = (max) => max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
+
+/* ================= Navigasi ================= */
+const META = {
+  newton: ['1. Hukum I & II Newton', 'Tujuan Pembelajaran: Menganalisis hubungan resultan gaya, massa, dan percepatan (Hukum I dan II Newton) melalui eksperimen virtual.'],
+  gesek: ['2. Gaya Gesek Statis & Kinetis', 'Tujuan Pembelajaran: Membedakan gaya gesek statis dan kinetis serta menentukan syarat benda mulai bergerak.'],
+  miring: ['3. Gerak pada Bidang Miring', 'Tujuan Pembelajaran: Menguraikan gaya berat pada bidang miring dan menghitung percepatan benda dengan dan tanpa gesekan.'],
+  katrol: ['4. Sistem Katrol & Hukum III Newton', 'Tujuan Pembelajaran: Menerapkan Hukum II dan III Newton pada sistem benda yang dihubungkan tali melalui katrol.'],
+  kuis: ['5. Uji Pemahaman Dinamika', 'Asesmen formatif berbasis stimulus: baca stimulus dengan cermat, lalu jawab soal pada panel kanan.']
+};
+let tab = 'newton';
+document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t));
+  $('top-title').textContent = META[t][0]; $('top-tp').textContent = META[t][1];
+  toggleMenu(false); window.scrollTo(0, 0);
+}
+function toggleMenu(open) { $('app').classList.toggle('menu-open', open); }
+function toggleCollapse() { const c = $('app').classList.toggle('collapsed'); $('collapse-ico').textContent = c ? '▶' : '◀'; }
+function toggleFullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.addEventListener('fullscreenchange', () => { $('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+function openCP(o) { $('cp-modal').classList.toggle('open', o); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openCP(false); toggleMenu(false); } });
+$('top-tp').textContent = META.newton[1];
+
+function drawBox(ctx, x, y, w, h, fill, txt) {
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(15,41,66,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (txt) label(ctx, txt, x + w / 2, y + h / 2 + 5, '#fff', 14, 'center');
+}
+
+/* ================= 1. HUKUM NEWTON ================= */
+const NW = { F: 20, m: 4, v: 0, x: 0, t: 0, run: false, off: false, hist: [], L: 60 };
+function nwRead() {
+  NW.F = +$('n-F').value; NW.m = +$('n-m').value;
+  $('o-nF').textContent = NW.F + ' N'; $('o-nm').textContent = NW.m + ' kg';
+}
+['n-F', 'n-m'].forEach((id) => $(id).addEventListener('input', () => { nwRead(); if (!NW.run) nwReset(); }));
+function nwForce() { return NW.off ? 0 : NW.F; }
+function nwPlay() { NW.v = 0; NW.x = 0; NW.t = 0; NW.hist = [[0, 0]]; NW.off = false; NW.run = true; }
+function nwOff() { if (NW.run) NW.off = true; }
+function nwReset() { NW.v = 0; NW.x = 0; NW.t = 0; NW.hist = []; NW.off = false; NW.run = false; }
+function nwPreset(F, m) { $('n-F').value = F; $('n-m').value = m; nwRead(); nwPlay(); }
+function stepNw(dt) {
+  if (!NW.run) return;
+  const a = nwForce() / NW.m;
+  NW.v += a * dt; NW.x += NW.v * dt; NW.t += dt;
+  if (!NW.hist.length || NW.t - NW.hist[NW.hist.length - 1][0] > 0.05) NW.hist.push([NW.t, NW.v]);
+  if (NW.x >= NW.L || NW.t >= 15) { NW.x = Math.min(NW.x, NW.L); NW.run = false; }
+}
+function drawNw() {
+  const { ctx, w, h } = hidpi($('cv-nw')); ctx.clearRect(0, 0, w, h);
+  const L = 40, R = w - 40, B = h - 60, sc = (R - L) / NW.L;
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, B, w, 8); ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, B + 8, w, h - B - 8);
+  for (let m = 0; m <= NW.L; m += 10) { const x = L + m * sc; ctx.fillStyle = '#64748b'; ctx.fillRect(x - 1, B, 2, 10); label(ctx, m + ' m', x, B + 28, '#475569', 11, 'center', 600); }
+  const cw = 76, ch = 40, cx = L + NW.x * sc, top = B - ch - 12;
+  drawBox(ctx, cx - cw / 2, top, cw, ch, '#0284c7', NW.m + ' kg');
+  ctx.fillStyle = '#0f2942'; ctx.beginPath(); ctx.arc(cx - 22, B - 6, 7, 0, 7); ctx.arc(cx + 22, B - 6, 7, 0, 7); ctx.fill();
+  const F = nwForce();
+  if (F > 0) { arrow(ctx, cx - cw / 2 - 8 - F * 2.5, top + ch / 2, cx - cw / 2 - 4, top + ch / 2, '#ea580c', 4); label(ctx, 'F = ' + F + ' N', cx - cw / 2 - 10, top + ch / 2 - 10, '#ea580c', 13, 'right'); }
+  const wl = 30 + NW.m * 4;
+  arrow(ctx, cx + 4, top + ch / 2, cx + 4, top + ch / 2 + wl, '#64748b', 2.5); label(ctx, 'W', cx + 12, top + ch / 2 + wl, '#64748b', 13);
+  arrow(ctx, cx - 4, top + ch / 2, cx - 4, top + ch / 2 - wl, '#059669', 2.5); label(ctx, 'N', cx - 14, top + ch / 2 - wl + 6, '#059669', 13, 'right');
+  if (NW.v > 0.05) { arrow(ctx, cx + cw / 2 + 6, top - 12, cx + cw / 2 + 6 + Math.min(150, NW.v * 8), top - 12, '#0284c7', 2.5); label(ctx, 'v', cx + cw / 2 + 12 + Math.min(150, NW.v * 8), top - 8, '#0284c7', 14); }
+  label(ctx, NW.off ? 'Gaya dihentikan: ΣF = 0, troli bergerak dengan kecepatan tetap (Hukum I)' : 'Lintasan licin: gaya gesek diabaikan; W dan N saling meniadakan', 16, 24, NW.off ? '#b45309' : '#475569', 13, 'left', NW.off ? 700 : 600);
+  // grafik v–t
+  const G = hidpi($('cv-nw-g')); const c2 = G.ctx; c2.clearRect(0, 0, G.w, G.h);
+  const vmax = Math.max(10, Math.ceil(Math.max(...NW.hist.map((p) => p[1]), 0) / 5) * 5), tmax = 15;
+  axes(c2, 46, 14, G.w - 16, G.h - 24, 't (s)', 'v (m/s)', tmax, vmax, 3, niceStep(vmax));
+  if (NW.hist.length > 1) {
+    c2.strokeStyle = '#0284c7'; c2.lineWidth = 3; c2.beginPath();
+    NW.hist.forEach((p, i) => { const X = 46 + p[0] / tmax * (G.w - 62), Y = G.h - 24 - p[1] / vmax * (G.h - 38); i ? c2.lineTo(X, Y) : c2.moveTo(X, Y); }); c2.stroke();
+  }
+  const a = (NW.run || NW.t > 0 ? nwForce() : NW.F) / NW.m;
+  $('rn-F').textContent = fmt(NW.run || NW.t > 0 ? nwForce() : NW.F, 0) + ' N'; $('rn-a').textContent = fmt(a, 2) + ' m/s²';
+  $('rn-v').textContent = fmt(NW.v) + ' m/s'; $('rn-tx').textContent = fmt(NW.t) + ' s · ' + fmt(NW.x) + ' m';
+}
+
+/* ================= 2. GAYA GESEK ================= */
+const SURF = [{ s: 0.5, k: 0.3 }, { s: 0.9, k: 0.7 }, { s: 0.1, k: 0.05 }];
+const GS = { F: 0, m: 10, sf: 0, moving: false, v: 0, x: 0, ramp: false, f: 0, a: 0 };
+function gsRead() {
+  GS.F = +$('s-F').value; GS.m = +$('s-m').value; GS.sf = +$('s-sf').value;
+  $('o-sF').textContent = GS.F + ' N'; $('o-sm').textContent = GS.m + ' kg';
+}
+$('s-F').addEventListener('input', () => { GS.ramp = false; gsRead(); });
+['s-m', 's-sf'].forEach((id) => $(id).addEventListener('input', () => { gsRead(); gsReset(true); }));
+function gsSetF(F) { GS.ramp = false; $('s-F').value = F; gsRead(); }
+function gsRamp() { gsReset(); GS.ramp = true; }
+function gsReset(keepF) { GS.moving = false; GS.v = 0; GS.x = 0; GS.ramp = false; if (!keepF) { $('s-F').value = 0; } gsRead(); }
+function stepGs(dt) {
+  if (GS.ramp) { const nf = Math.min(200, GS.F + 12 * dt); $('s-F').value = Math.round(nf / 2) * 2; GS.F = nf; $('o-sF').textContent = Math.round(nf) + ' N'; if (GS.moving && GS.v > 3) GS.ramp = false; }
+  const s = SURF[GS.sf], N = GS.m * g, fs = s.s * N, fk = s.k * N;
+  if (!GS.moving) {
+    if (GS.F > fs + 1e-9) { GS.moving = true; } else { GS.f = GS.F; GS.a = 0; return; }
+  }
+  GS.f = fk; GS.a = (GS.F - fk) / GS.m;
+  GS.v += GS.a * dt;
+  if (GS.v <= 0) { GS.v = 0; GS.a = 0; if (GS.F <= fs) { GS.moving = false; GS.f = GS.F; } }
+  GS.v = Math.min(GS.v, 12); GS.x += GS.v * dt;
+}
+function drawGs() {
+  const { ctx, w, h } = hidpi($('cv-gs')); ctx.clearRect(0, 0, w, h);
+  const s = SURF[GS.sf], N = GS.m * g, fs = s.s * N, fk = s.k * N, B = h - 60;
+  const floorCol = ['#d6b98c', '#475569', '#bae6fd'][GS.sf];
+  ctx.fillStyle = floorCol; ctx.fillRect(0, B, w, h - B);
+  ctx.strokeStyle = 'rgba(15,41,66,.25)'; ctx.lineWidth = 2;
+  const off = (GS.x * 40) % 40;
+  for (let x = -off; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, B + 6); ctx.lineTo(x + 16, B + 22); ctx.stroke(); }
+  const bw = 60 + GS.m * 3, bh = 44 + GS.m, cx = w / 2, top = B - bh;
+  drawBox(ctx, cx - bw / 2, top, bw, bh, '#7c3aed', GS.m + ' kg');
+  const k = 0.9;
+  if (GS.F > 0) { arrow(ctx, cx + bw / 2, top + bh / 2, cx + bw / 2 + 8 + GS.F * k, top + bh / 2, '#ea580c', 4); label(ctx, 'F = ' + Math.round(GS.F) + ' N', cx + bw / 2 + 12 + GS.F * k, top + bh / 2 + 5, '#ea580c', 13); }
+  if (GS.f > 0.5) { arrow(ctx, cx - bw / 2, B - 4, cx - bw / 2 - 8 - GS.f * k, B - 4, '#dc2626', 4); label(ctx, (GS.moving ? 'fk = ' : 'fs = ') + fmt(GS.f, 0) + ' N', cx - bw / 2 - 12 - GS.f * k, B - 12, '#dc2626', 13, 'right'); }
+  arrow(ctx, cx, top, cx, top - 30 - N * 0.12, '#059669', 2.5); label(ctx, 'N = ' + N + ' N', cx + 8, top - 24 - N * 0.12, '#059669', 12);
+  label(ctx, GS.moving ? 'Balok bergerak — gesek kinetis' : 'Balok diam — gesek statis menyesuaikan F', 16, 24, GS.moving ? '#b45309' : '#475569', 13);
+  // grafik f–F
+  const G = hidpi($('cv-gs-g')); const c2 = G.ctx; c2.clearRect(0, 0, G.w, G.h);
+  const xmax = 200, ymax = Math.max(50, Math.ceil(fs * 1.2 / 25) * 25), L = 46, R = G.w - 16, T = 14, Bt = G.h - 24;
+  axes(c2, L, T, R, Bt, 'F (N)', 'f (N)', xmax, ymax, 25, niceStep(ymax));
+  const X = (v) => L + v / xmax * (R - L), Y = (v) => Bt - v / ymax * (Bt - T);
+  c2.strokeStyle = '#94a3b8'; c2.lineWidth = 2.5; c2.setLineDash([6, 4]); c2.beginPath(); c2.moveTo(X(0), Y(0)); c2.lineTo(X(Math.min(fs, xmax)), Y(Math.min(fs, xmax))); c2.lineTo(X(Math.min(fs, xmax)), Y(fk)); c2.lineTo(X(xmax), Y(fk)); c2.stroke(); c2.setLineDash([]);
+  label(c2, 'fs maks', X(Math.min(fs, xmax)) + 6, Y(Math.min(fs, xmax)) + 4, '#64748b', 11);
+  c2.fillStyle = GS.moving ? '#dc2626' : '#7c3aed'; c2.beginPath(); c2.arc(X(Math.min(GS.F, xmax)), Y(GS.f), 7, 0, 7); c2.fill();
+  $('rs-N').textContent = N + ' N'; $('rs-fs').textContent = fmt(fs, 0) + ' N'; $('rs-fk').textContent = fmt(fk, 0) + ' N';
+  $('rs-f').textContent = fmt(GS.f, 0) + ' N (' + (GS.moving ? 'kinetis' : 'statis') + ')'; $('rs-a').textContent = fmt(GS.a, 2) + ' m/s²';
+  $('rs-st').textContent = GS.moving ? 'Bergerak' : 'Diam';
+}
+
+/* ================= 3. BIDANG MIRING ================= */
+const SURF3 = [{ s: 0, k: 0 }, { s: 0.5, k: 0.3 }, { s: 0.9, k: 0.7 }];
+const MR = { th: 30, m: 5, sf: 0, d: 0, v: 0, run: false, len: 10 };
+function mrRead() {
+  MR.th = +$('m-th').value; MR.m = +$('m-m').value; MR.sf = +$('m-sf').value;
+  $('o-mth').textContent = MR.th + '°'; $('o-mm').textContent = MR.m + ' kg';
+}
+['m-th', 'm-m', 'm-sf'].forEach((id) => $(id).addEventListener('input', () => { mrRead(); mrReset(); }));
+function mrPhys() {
+  const r = MR.th * Math.PI / 180, s = SURF3[MR.sf], W = MR.m * g, Ws = W * Math.sin(r), N = W * Math.cos(r);
+  const slides = MR.th > 0 && Math.tan(r) > s.s + 1e-9;
+  const f = slides ? s.k * N : Ws, a = slides ? g * (Math.sin(r) - s.k * Math.cos(r)) : 0;
+  return { r, s, W, Ws, N, f, a, slides };
+}
+function mrPlay() { MR.d = 0; MR.v = 0; MR.run = true; }
+function mrReset() { MR.d = 0; MR.v = 0; MR.run = false; }
+function mrPreset(th, sf) { $('m-th').value = th; $('m-sf').value = sf; mrRead(); mrReset(); mrPlay(); }
+function stepMr(dt) {
+  if (!MR.run) return; const P = mrPhys();
+  if (!P.slides) { MR.run = false; return; }
+  MR.v += P.a * dt; MR.d += MR.v * dt; if (MR.d >= MR.len) { MR.d = MR.len; MR.run = false; }
+}
+function drawMr() {
+  const { ctx, w, h } = hidpi($('cv-mr')); ctx.clearRect(0, 0, w, h);
+  const P = mrPhys(), r = P.r, B = h - 30, x0 = 60;
+  const Lpx = Math.min((w - 130) / Math.max(Math.cos(r), 0.01), (h - 130) / Math.max(Math.sin(r), 0.01), 900);
+  const tx = x0, ty = B - Lpx * Math.sin(r), bx = x0 + Lpx * Math.cos(r), sc = Lpx / MR.len;
+  ctx.fillStyle = ['#e0f2fe', '#e7d3b0', '#cbd5e1'][MR.sf]; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(bx, B); ctx.lineTo(tx, B); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(bx, B); ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, B, w, 30);
+  if (MR.th > 0) { ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bx, B, 46, Math.PI, Math.PI + r); ctx.stroke(); label(ctx, 'θ = ' + MR.th + '°', bx - 56, B - 10, '#ea580c', 13, 'right'); }
+  const u = [Math.cos(r), Math.sin(r)], n = [Math.sin(r), -Math.cos(r)];
+  const px = tx + u[0] * (0.8 + MR.d * 0.84) * sc, py = ty + u[1] * (0.8 + MR.d * 0.84) * sc;
+  const bw = 54 + MR.m, bh = 38 + MR.m * 0.6;
+  ctx.save(); ctx.translate(px, py); ctx.rotate(r); drawBox(ctx, -bw / 2, -bh, bw, bh, '#0284c7', MR.m + ' kg'); ctx.restore();
+  const cx = px + n[0] * bh / 2, cy = py + n[1] * bh / 2, k = 90 / P.W;
+  arrow(ctx, cx, cy, cx, cy + P.W * k, '#475569', 3); label(ctx, 'W', cx + 8, cy + P.W * k, '#475569', 13);
+  arrow(ctx, cx, cy, cx + u[0] * P.Ws * k, cy + u[1] * P.Ws * k, '#ea580c', 2.5, true); label(ctx, 'W sin θ', cx + u[0] * P.Ws * k + 8, cy + u[1] * P.Ws * k + 14, '#ea580c', 12);
+  arrow(ctx, cx, cy, cx - n[0] * P.N * k, cy - n[1] * P.N * k, '#7c3aed', 2.5, true); label(ctx, 'W cos θ', cx - n[0] * P.N * k - 6, cy - n[1] * P.N * k + 16, '#7c3aed', 12, 'right');
+  arrow(ctx, cx, cy, cx + n[0] * P.N * k, cy + n[1] * P.N * k, '#059669', 3); label(ctx, 'N', cx + n[0] * P.N * k + 8, cy + n[1] * P.N * k, '#059669', 13);
+  if (P.f > 0.05) { const fx = px - u[0] * bw / 2, fy = py - u[1] * bw / 2; arrow(ctx, fx, fy, fx - u[0] * P.f * k, fy - u[1] * P.f * k, '#dc2626', 3); label(ctx, 'f', fx - u[0] * P.f * k - 6, fy - u[1] * P.f * k - 6, '#dc2626', 13, 'right'); }
+  label(ctx, P.slides ? 'Balok meluncur: W sin θ lebih besar dari gaya gesek statis maksimum' : (MR.th === 0 ? 'Bidang datar: tidak ada komponen berat sejajar bidang' : 'Balok tetap diam: gaya gesek statis mengimbangi W sin θ'), 16, 24, P.slides ? '#b45309' : '#475569', 13);
+  $('rm-W').textContent = fmt(P.W, 0) + ' N'; $('rm-Ws').textContent = fmt(P.Ws) + ' N'; $('rm-N').textContent = fmt(P.N) + ' N';
+  $('rm-f').textContent = MR.sf === 0 ? '0 N (licin)' : fmt(P.f) + ' N (' + (P.slides ? 'kinetis' : 'statis') + ')';
+  $('rm-a').textContent = fmt(P.a, 2) + ' m/s²';
+  $('rm-st').textContent = 'tan θ = ' + fmt(Math.tan(r), 2) + ' · μs = ' + fmt(P.s.s, 1) + (P.slides ? ' → meluncur' : ' → diam');
+}
+
+/* ================= 4. KATROL ================= */
+const KT = { m1: 6, m2: 4, mu: 0, d: 0, v: 0, run: false, len: 2.2 };
+function ktRead() {
+  KT.m1 = +$('k-m1').value; KT.m2 = +$('k-m2').value; KT.mu = +$('k-mu').value;
+  $('o-km1').textContent = KT.m1 + ' kg'; $('o-km2').textContent = KT.m2 + ' kg'; $('o-kmu').textContent = fmt(KT.mu, 2);
+}
+['k-m1', 'k-m2', 'k-mu'].forEach((id) => $(id).addEventListener('input', () => { ktRead(); ktReset(); }));
+function ktPhys() {
+  const W2 = KT.m2 * g, fmax = KT.mu * KT.m1 * g, moves = W2 > fmax + 1e-9;
+  const a = moves ? (W2 - fmax) / (KT.m1 + KT.m2) : 0, f = moves ? fmax : W2, T = KT.m2 * (g - a);
+  return { W2, f, a, T, moves };
+}
+function ktPlay() { KT.d = 0; KT.v = 0; KT.run = true; }
+function ktReset() { KT.d = 0; KT.v = 0; KT.run = false; }
+function ktPreset(m1, m2, mu) { $('k-m1').value = m1; $('k-m2').value = m2; $('k-mu').value = mu; ktRead(); ktReset(); ktPlay(); }
+function stepKt(dt) {
+  if (!KT.run) return; const P = ktPhys();
+  if (!P.moves) { KT.run = false; return; }
+  KT.v += P.a * dt; KT.d += KT.v * dt; if (KT.d >= KT.len) { KT.d = KT.len; KT.run = false; }
+}
+function drawKt() {
+  const { ctx, w, h } = hidpi($('cv-kt')); ctx.clearRect(0, 0, w, h);
+  const P = ktPhys(), Ty = 150, xp = Math.min(w - 110, 560), sc = Math.max(30, Math.min(110, (xp - 200) / KT.len, (h - 30 - (Ty + 34) - 70) / KT.len));
+  ctx.fillStyle = '#d6b98c'; ctx.fillRect(30, Ty, xp - 30, 18); ctx.fillStyle = '#a16207'; ctx.fillRect(50, Ty + 18, 14, h - Ty - 48); ctx.fillRect(xp - 40, Ty + 18, 14, h - Ty - 48);
+  ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, h - 30, w, 30);
+  const pr = 18, pcx = xp + 4, pcy = Ty - pr + 2;
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(xp - 10, Ty); ctx.lineTo(pcx, pcy); ctx.stroke();
+  ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(pcx, pcy, pr, 0, 7); ctx.fill(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+  const b1w = 60 + KT.m1 * 3, b1h = 40 + KT.m1 * 1.5, b1x = 80 + KT.d * sc, b1y = Ty - b1h;
+  const b2w = 44 + KT.m2 * 2, b2h = 36 + KT.m2 * 3, b2x = pcx + pr - b2w / 2, b2y = pcy + 50 + KT.d * sc;
+  ctx.strokeStyle = '#0f2942'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(b1x + b1w, pcy - pr); ctx.lineTo(pcx, pcy - pr); ctx.arc(pcx, pcy, pr, -Math.PI / 2, 0); ctx.lineTo(pcx + pr, b2y); ctx.stroke();
+  drawBox(ctx, b1x, b1y, b1w, b1h, '#0284c7', 'm₁ ' + KT.m1 + ' kg');
+  drawBox(ctx, b2x, b2y, b2w, b2h, '#7c3aed', KT.m2 + ' kg');
+  label(ctx, 'm₂', b2x + b2w + 8, b2y + 16, '#7c3aed', 13);
+  const k = 2.2;
+  arrow(ctx, b1x + b1w + 6, pcy - pr - 14, b1x + b1w + 6 + P.T * k, pcy - pr - 14, '#059669', 3); label(ctx, 'T = ' + fmt(P.T) + ' N', b1x + b1w + 8, pcy - pr - 24, '#059669', 12);
+  arrow(ctx, b2x - 10, b2y + b2h / 2, b2x - 10, b2y + b2h / 2 - P.T * k, '#059669', 3); label(ctx, 'T', b2x - 16, b2y + b2h / 2 - P.T * k + 10, '#059669', 13, 'right');
+  arrow(ctx, b2x + b2w / 2, b2y + b2h, b2x + b2w / 2, b2y + b2h + P.W2 * k, '#ea580c', 3); label(ctx, 'W₂ = ' + fmt(P.W2, 0) + ' N', b2x + b2w / 2 + 8, b2y + b2h + P.W2 * k, '#ea580c', 12);
+  if (P.f > 0.05) { arrow(ctx, b1x, Ty - 6, b1x - P.f * k, Ty - 6, '#dc2626', 3); label(ctx, 'f', b1x - P.f * k - 6, Ty - 10, '#dc2626', 13, 'right'); }
+  label(ctx, P.moves ? (KT.run ? 'Sistem dipercepat: T < W₂' : 'Tekan Lepaskan untuk menjalankan sistem') : 'Sistem diam: W₂ belum melebihi gaya gesek maksimum (T = W₂)', 16, 24, P.moves ? '#475569' : '#b45309', 13);
+  $('rk-W').textContent = fmt(P.W2, 0) + ' N'; $('rk-f').textContent = fmt(P.f) + ' N'; $('rk-a').textContent = fmt(P.a, 2) + ' m/s²';
+  $('rk-T').textContent = fmt(P.T) + ' N'; $('rk-v').textContent = fmt(KT.v, 2) + ' m/s';
+  $('rk-st').textContent = !P.moves ? 'Diam' : KT.run ? 'Bergerak' : KT.d >= KT.len ? 'Beban sampai bawah' : 'Siap';
+}
+
+/* ================= Loop animasi ================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tab === 'newton') { stepNw(dt); drawNw(); }
+  if (tab === 'gesek') { stepGs(dt); drawGs(); }
+  if (tab === 'miring') { stepMr(dt); drawMr(); }
+  if (tab === 'katrol') { stepKt(dt); drawKt(); }
+  requestAnimationFrame(loop);
+}
+nwRead(); gsRead(); mrRead(); ktRead(); requestAnimationFrame(loop);
+</script>
+<script>
+/* ================= 5. Uji Pemahaman (soal berstimulus) ================= */
+const STIM = {
+  s1: { badge: 'Stimulus 1 · Hukum II Newton', title: 'Percobaan Mendorong Gerobak Bakso',
+    text: 'Sekelompok siswa meneliti gerobak bakso kosong di lantai keramik yang sangat licin sehingga gaya gesek dapat diabaikan. Gerobak didorong mendatar dengan gaya berbeda-beda, lalu percepatannya diukur dengan aplikasi sensor di ponsel. Hasilnya tercatat pada tabel.',
+    html: '<table><tr><th>F (N)</th><td>10</td><td>20</td><td>30</td><td>40</td></tr><tr><th>a (m/s²)</th><td>0,5</td><td>1,0</td><td>1,5</td><td>2,0</td></tr></table>' },
+  s2: { badge: 'Stimulus 2 · Gaya Gesek', title: 'Memindahkan Lemari Kelas',
+    text: 'Andi dan Budi akan memindahkan lemari buku bermassa 50 kg di lantai kelas. Koefisien gesek statis antara kaki lemari dan lantai 0,4, sedangkan koefisien gesek kinetisnya 0,3. Gunakan g = 10 m/s². Gaya dorong selalu mendatar.',
+    html: '<svg viewBox="0 0 380 170"><rect x="0" y="146" width="380" height="24" fill="#d6b98c"/><rect x="150" y="40" width="90" height="106" rx="4" fill="#7c3aed"/><line x1="195" y1="46" x2="195" y2="140" stroke="#ede9fe" stroke-width="2"/><text x="195" y="100" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">50 kg</text><circle cx="96" cy="66" r="11" fill="#0f2942"/><path d="M96 78 L 100 112 L 88 146 M100 112 L 112 146 M98 88 L 148 92" stroke="#0f2942" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M120 76 L 146 76" stroke="#ea580c" stroke-width="3"/><polygon points="148,76 138,70 138,82" fill="#ea580c"/><text x="118" y="64" font-size="13" font-weight="700" fill="#ea580c">F</text><text x="300" y="70" font-size="13" font-weight="700" fill="#0f2942">μs = 0,4</text><text x="300" y="92" font-size="13" font-weight="700" fill="#0f2942">μk = 0,3</text></svg>' },
+  s3: { badge: 'Stimulus 3 · Bidang Miring', title: 'Perosotan di Taman Bermain',
+    text: 'Seorang anak bermassa 30 kg meluncur pada perosotan lurus yang membentuk sudut 37° terhadap tanah. Gunakan g = 10 m/s², sin 37° = 0,6, cos 37° = 0,8, dan tan 37° = 0,75.',
+    html: '<svg viewBox="0 0 380 170"><rect x="0" y="150" width="380" height="20" fill="#86efac"/><polygon points="40,40 300,150 40,150" fill="#fde68a"/><line x1="40" y1="40" x2="300" y2="150" stroke="#b45309" stroke-width="5"/><line x1="40" y1="40" x2="40" y2="150" stroke="#92400e" stroke-width="5"/><path d="M252 150 A 48 48 0 0 0 256 131" fill="none" stroke="#ea580c" stroke-width="2"/><text x="236" y="142" font-size="13" font-weight="700" fill="#ea580c" text-anchor="end">37°</text><g transform="translate(130 78) rotate(23)"><rect x="-18" y="-30" width="36" height="30" rx="6" fill="#0284c7"/><circle cx="0" cy="-40" r="10" fill="#0284c7"/></g><text x="150" y="40" font-size="13" font-weight="700" fill="#0f2942">m = 30 kg</text></svg>' },
+  s4: { badge: 'Stimulus 4 · Sistem Katrol', title: 'Alat Peraga Katrol di Laboratorium',
+    text: 'Sebuah kotak 6 kg diletakkan di atas meja licin dan dihubungkan dengan tali ringan melalui katrol licin di tepi meja ke sebuah beban 4 kg yang tergantung. Sistem dilepas dari keadaan diam. Gunakan g = 10 m/s².',
+    html: '<svg viewBox="0 0 380 170"><rect x="20" y="70" width="260" height="14" fill="#d6b98c"/><rect x="40" y="84" width="12" height="86" fill="#a16207"/><rect x="250" y="84" width="12" height="86" fill="#a16207"/><rect x="90" y="30" width="70" height="40" rx="4" fill="#0284c7"/><text x="125" y="56" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">6 kg</text><line x1="160" y1="42" x2="286" y2="42" stroke="#0f2942" stroke-width="2"/><circle cx="286" cy="56" r="14" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><line x1="300" y1="56" x2="300" y2="104" stroke="#0f2942" stroke-width="2"/><rect x="280" y="104" width="40" height="44" rx="4" fill="#7c3aed"/><text x="300" y="131" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">4 kg</text><text x="60" y="20" font-size="12" font-weight="700" fill="#475569">meja licin</text></svg>' }
+};
+const QUIZ = [
+  { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Berdasarkan data pada tabel, massa gerobak bakso tersebut adalah …',
+    opts: ['5 kg', '10 kg', '20 kg', '40 kg'], ans: 2,
+    exp: 'Menurut Hukum II Newton, m = F / a. Untuk setiap pasangan data, misalnya 10 N / 0,5 m/s² = 20 kg dan 40 N / 2,0 m/s² = 20 kg.' },
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap kesimpulan berikut berdasarkan data percobaan.',
+    items: [['Percepatan gerobak sebanding dengan gaya dorong yang diberikan.', true], ['Jika gerobak diisi bahan 20 kg lalu didorong dengan gaya 40 N, percepatannya menjadi 1 m/s².', true], ['Kemiringan grafik a terhadap F sama dengan massa gerobak.', false], ['Jika gaya dorong dihilangkan saat gerobak melaju di lantai licin itu, gerobak langsung berhenti.', false]],
+    exp: 'Gaya 2 kali → percepatan 2 kali, jadi a sebanding F. Massa total 40 kg dengan F = 40 N menghasilkan a = 1 m/s². Kemiringan grafik a–F adalah a/F = 1/m (= 0,05 per kg), bukan m. Tanpa gesekan, ΣF = 0 sehingga gerobak tetap bergerak dengan kecepatan tetap (Hukum I Newton).' },
+  { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Andi mendorong lemari sendirian dengan gaya 150 N, tetapi lemari belum bergeser. Besar gaya gesek yang bekerja pada lemari saat itu adalah …',
+    opts: ['0 N', '150 N', '200 N', '500 N'], ans: 1,
+    exp: 'N = m·g = 500 N, sehingga fₛ maks = 0,4 × 500 = 200 N. Karena 150 N < 200 N, lemari diam dan gaya gesek statis tepat mengimbangi gaya dorong: fₛ = 150 N. Gaya gesek statis tidak selalu bernilai maksimum.' },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Andi dan Budi kemudian mendorong bersama dengan total gaya 250 N sehingga lemari bergerak. Percepatan lemari adalah …',
+    opts: ['1 m/s²', '2 m/s²', '3 m/s²', '5 m/s²'], ans: 1,
+    exp: 'Saat bergerak bekerja gaya gesek kinetis fₖ = 0,3 × 500 = 150 N. a = (F − fₖ) / m = (250 − 150) / 50 = 2 m/s².' },
+  { s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Beberapa siswa memberi pendapat tentang cara memindahkan lemari. Tentukan Benar atau Salah setiap pendapat.',
+    items: [['Lemari baru mulai bergeser jika gaya dorong lebih dari 200 N.', true], ['Setelah lemari bergerak, gaya dorong 150 N cukup untuk menjaga lemari tetap bergerak dengan kecepatan tetap.', true], ['Jika separuh isi lemari dikeluarkan sehingga massanya 25 kg, gaya gesek statis maksimumnya tetap 200 N.', false], ['Memiringkan lemari agar bidang sentuhnya lebih kecil akan memperkecil koefisien gesek.', false]],
+    exp: 'fₛ maks = 200 N, jadi lemari bergeser jika F > 200 N. Saat bergerak, F = fₖ = 150 N menghasilkan ΣF = 0 sehingga kecepatan tetap. Dengan massa 25 kg, N = 250 N dan fₛ maks = 100 N. Koefisien gesek bergantung pada jenis permukaan, bukan luas bidang sentuh.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Besar gaya normal yang dikerjakan permukaan perosotan pada anak adalah …',
+    opts: ['180 N', '240 N', '300 N', '400 N'], ans: 1,
+    exp: 'Pada bidang miring, gaya normal mengimbangi komponen berat yang tegak lurus bidang: N = m·g·cos 37° = 30 × 10 × 0,8 = 240 N.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Jika koefisien gesek kinetis antara celana anak dan perosotan 0,25, percepatan anak saat meluncur adalah …',
+    opts: ['2 m/s²', '4 m/s²', '6 m/s²', '8 m/s²'], ans: 1,
+    exp: 'a = g (sin θ − μk cos θ) = 10 × (0,6 − 0,25 × 0,8) = 10 × 0,4 = 4 m/s².' },
+  { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang gerak anak di perosotan.',
+    items: [['Jika perosotan licin sempurna, percepatan anak tidak bergantung pada massanya.', true], ['Gaya normal pada anak sama besar dengan beratnya, yaitu 300 N.', false], ['Jika perosotan dibuat lebih curam, gaya normal pada anak makin kecil.', true], ['Anak yang duduk diam di puncak perosotan tetap diam jika koefisien gesek statisnya 0,5.', false]],
+    exp: 'Tanpa gesekan, a = g sin θ, tidak mengandung m. N = mg cos θ = 240 N, lebih kecil dari berat 300 N, dan makin kecil saat θ membesar karena cos θ mengecil. Anak tetap diam hanya jika μs ≥ tan 37° = 0,75; dengan μs = 0,5 anak akan meluncur.' },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Percepatan sistem kotak dan beban setelah dilepas adalah …',
+    opts: ['2,5 m/s²', '4 m/s²', '6 m/s²', '10 m/s²'], ans: 1,
+    exp: 'Gaya penggerak sistem adalah berat beban gantung, W₂ = 4 × 10 = 40 N; meja licin sehingga tidak ada gesekan. a = W₂ / (m₁ + m₂) = 40 / 10 = 4 m/s².' },
+  { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Siswa menyimpulkan beberapa hal dari percobaan katrol ini. Tentukan Benar atau Salah setiap kesimpulan.',
+    items: [['Tegangan tali selama sistem bergerak adalah 24 N.', true], ['Tegangan tali sama dengan berat beban gantung, yaitu 40 N.', false], ['Gaya tali pada kotak dan gaya kotak pada tali merupakan pasangan aksi–reaksi.', true], ['Jika posisi ditukar (4 kg di meja, 6 kg tergantung), percepatan sistem tetap 4 m/s².', false]],
+    exp: 'Untuk kotak: T = m₁·a = 6 × 4 = 24 N (atau T = m₂(g − a) = 4 × 6 = 24 N). T < W₂ karena beban dipercepat ke bawah. Aksi–reaksi bekerja pada dua benda berbeda (tali dan kotak), sama besar dan berlawanan arah. Jika ditukar, a = 60 / 10 = 6 m/s².' }
+];
+let qi = 0; const ANS = QUIZ.map(() => null); const DONE = QUIZ.map(() => false); let showRecap = false;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function isRight(i) { const q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every((it, k) => a[k] === it[1]); }
+function renderQuiz() {
+  const root = $('quiz-root');
+  if (showRecap) return renderRecap(root);
+  const q = QUIZ[qi], s = STIM[q.s], done = DONE[qi];
+  let body = '';
+  if (q.type === 'pg') {
+    body = '<div class="opts">' + q.opts.map((o, k) => {
+      let cls = 'opt'; if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; } else if (ANS[qi] === k) cls += ' ok';
+      return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    const a = ANS[qi] || [];
+    body = '<table class="bs">' + q.items.map((it, k) => {
+      const btn = (val, txt) => { let c = 'tf'; if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; } else if (a[k] === val) c += ' sel'; return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>'; };
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + btn(true, 'Benar') + btn(false, 'Salah') + '</td></tr>';
+    }).join('') + '</table>';
+    if (!done) { const full = q.items.every((_, k) => typeof a[k] === 'boolean'); body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>'; }
+  }
+  const r = isRight(qi);
+  const fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+  const dots = QUIZ.map((_, k) => { const rr = isRight(k); return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+  root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' + s.html + '</div>' +
+    '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+    '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+    '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+    (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showRecap=true;renderQuiz()">Lihat Hasil</button>') + '</div></div></div></div>';
+}
+function pickPG(k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); }
+function pickBS(k, v) { const a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); }
+function checkBS() { DONE[qi] = true; renderQuiz(); }
+function goQ(k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); }
+function renderRecap(root) {
+  const score = QUIZ.reduce((n, _, k) => n + (isRight(k) ? 1 : 0), 0), nil = Math.round(score / QUIZ.length * 100);
+  const levels = {}; QUIZ.forEach((q, k) => { const L = q.lv.split(' · ')[0]; levels[L] = levels[L] || [0, 0]; levels[L][1]++; if (isRight(k)) levels[L][0]++; });
+  const pesan = nil >= 80 ? 'Sangat baik! Pemahaman dinamikamu sudah kuat.' : nil >= 60 ? 'Cukup baik. Ulangi lab pada soal yang belum tepat.' : 'Ayo pelajari lagi simulasi tiap subbab, lalu coba kembali.';
+  root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Dinamika</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+    '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map((L) => '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>').join('') + '</table>' +
+    '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+}
+function resetQuiz() { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); }
+renderQuiz();
+</script>
+</body>
+</html>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css">
+<script src="../../assets/lab3d-studio.js"></script>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css?v=3d4">
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/dinamika.js?v=3d4"></script>

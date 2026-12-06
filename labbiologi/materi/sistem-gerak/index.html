@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XI — Sistem Gerak Manusia (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🦴</div>
+      <div class="brand-text"><h1>Lab Biologi XI</h1><p>Sistem Gerak · 3D Lab</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Rangka &amp; Tulang 3D</div>
+      <button class="nav-item active" data-tab="rangka" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Rangka Manusia 3D</b><span>242 tulang lepas-pasang</span></span></button>
+      <button class="nav-item" data-tab="tulang" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Struktur Tulang Pipa</b><span>Periosteum hingga sumsum</span></span></button>
+      <div class="nav-title">Sendi &amp; Otot</div>
+      <button class="nav-item" data-tab="sendi" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>6 Jenis Sendi 3D</b><span>Engsel, peluru, putar, pelana</span></span></button>
+      <button class="nav-item" data-tab="otot" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Kontraksi Sarkomer</b><span>Filamen geser aktin–miosin</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title">Rangka Manusia 3D (Lepas-Pasang)</h2><span class="pill">Biologi SMA/MA Kelas XI · Fase F</span></div>
+        <div class="tp" id="top-tp">Mengidentifikasi rangka aksial dan apendikular manusia melalui bedah anatomi 3D lepas-pasang.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <section class="panel active" id="panel-rangka">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Atlas Rangka Manusia 3D (BodyParts3D)</h3><span class="hint">Klik bagian tulang untuk lepas-pasang &amp; inspeksi</span></div>
+            <div class="bio3d-stage" id="stage-rangka"></div>
+            <div class="bio-challenge" id="chal-rangka"></div>
+            <div class="toolbar" id="tb-rangka"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Rangka &amp; Daftar Bagian</h3></div>
+            <div class="body">
+              <div id="insp-rangka"></div>
+              <div class="part-list" id="parts-rangka"></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Rangka</h3></div><div class="body"><p>Rangka manusia terdiri atas 206 tulang yang dibagi menjadi <b>Rangka Aksial</b> (tengkorak, tulang belakang, rusuk &amp; sternum — 80 tulang) sebagai sumbu pelindung organ vital, dan <b>Rangka Apendikular</b> (gelang bahu, panggul, lengan, tungkai — 126 tulang) untuk pergerakan.</p></div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol><li><span class="tag">Mengamati</span>Gunakan slider <b>Eksplosi</b> untuk memisahkan rangka aksial dan apendikular.</li><li><span class="tag">Menguji Diri</span>Aktifkan <b>Mode Rakit</b> lalu pasang kembali kedelapan kelompok tulang!</li></ol></div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-tulang">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Penampang Tulang Pipa 3D</h3><span class="hint">Lepas lapisan luar untuk melihat sumsum &amp; trabekula</span></div>
+            <div class="bio3d-stage" id="stage-tulang"></div>
+            <div class="bio-challenge" id="chal-tulang"></div>
+            <div class="toolbar" id="tb-tulang"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Lapisan Tulang</h3></div>
+            <div class="body"><div id="insp-tulang"></div><div class="part-list" id="parts-tulang"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-sendi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Simulasi 6 Jenis Sendi Diartrosis 3D</h3><span class="hint">Pilih tipe sendi dan gerakkan sudut artikulasinya</span></div>
+            <div class="bio3d-stage" id="stage-sendi"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Sendi</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="j-type">Jenis Sendi Gerak (Diartrosis)</label>
+                <select id="j-type" class="field">
+                  <option value="engsel">1. Sendi Engsel (Ginglymus)</option>
+                  <option value="peluru">2. Sendi Peluru (Ball &amp; Socket)</option>
+                  <option value="putar">3. Sendi Putar (Trochoidea)</option>
+                  <option value="pelana">4. Sendi Pelana (Sellaris)</option>
+                  <option value="geser">5. Sendi Geser (Arthrodia)</option>
+                  <option value="kondiloid">6. Sendi Kondiloid / Gulung</option>
+                </select>
+              </div>
+              <div class="ctrl"><label for="j-ang">Sudut Gerak Sendi <output id="o-jang">35°</output></label><input type="range" id="j-ang" min="0" max="110" step="1" value="35"></div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Derajat Kebebasan / Poros</span><b id="rj-poros" style="font-size:.88rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Contoh Lokasi di Tubuh</span><b id="rj-contoh" style="font-size:.88rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Pola Gerak</span><b id="rj-arah" style="font-size:.84rem">-</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-otot">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Mekanisme Filamen Geser Sarkomer 3D</h3><span class="hint">Naikkan Ca²⁺ &amp; ATP untuk memicu kontraksi aktin–miosin</span></div>
+            <div class="bio3d-stage" id="stage-otot"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Aktivasi Kontraksi</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="o-ca-in">Aktivasi Ion Ca²⁺ &amp; ATP <output id="o-ca">20%</output></label><input type="range" id="o-ca-in" min="0" max="100" step="1" value="20"></div>
+              <div class="read">
+                <div class="r hl"><span>Panjang Sarkomer (Z–Z)</span><b id="ro-sark">2.27 µm</b></div>
+                <div class="r"><span>Lebar Zona H</span><b id="ro-zonah">0.53 µm</b></div>
+                <div class="r"><span>Panjang Pita A (Miosin)</span><b id="ro-pitaa">1,55 µm</b></div>
+                <div class="r"><span>Status Otot</span><b id="ro-stat">Relaksasi</b></div>
+              </div>
+              <div class="formula"><small>Teori Filamen Geser (Huxley)</small>Kontraksi: Garis Z saling mendekat · Pita I &amp; Zona H <b>memendek</b> · Pita A (panjang miosin) tetap <b>konstan</b>!</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Sistem Gerak</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Membedakan rangka aksial dan apendikular manusia melalui pembedahan model rangka 3D lepas-pasang.</li>
+      <li>Menganalisis lapisan tulang pipa (periosteum, tulang kompak, tulang spons, sumsum) beserta gangguan tulangnya.</li>
+      <li>Membandingkan mekanisme gerak enam jenis sendi diartrosis dan kerja otot antagonis.</li>
+      <li>Menjelaskan teori filamen geser (aktin–miosin, peran Ca²⁺ dan ATP) pada kontraksi sarkomer.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/sistem-gerak.js"></script>
+<script>
+initBioTabs({
+  rangka: { title: 'Rangka Manusia 3D (Lepas-Pasang)', tp: 'Mengidentifikasi tulang penyusun rangka aksial dan apendikular manusia.' },
+  tulang: { title: 'Struktur Penampang Tulang Pipa 3D', tp: 'Menganalisis struktur periosteum, sistem Havers, trabekula spons, dan sumsum tulang.' },
+  sendi:  { title: '6 Jenis Sendi Diartrosis 3D', tp: 'Membandingkan poros gerak dan contoh lokasi sendi engsel, peluru, putar, pelana, geser, dan kondiloid.' },
+  otot:   { title: 'Kontraksi Sarkomer Otot 3D', tp: 'Menganalisis perubahan panjang pita I, zona H, dan pita A saat filamen aktin bergeser di atas miosin.' },
+  kuis:   { title: 'Uji Pemahaman Sistem Gerak', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai rangka, tulang, sendi, dan kontraksi otot.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Sistem Gerak Manusia',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Rangka & Tulang', title: 'Hasil Pemeriksaan Densitas Tulang (BMD)', text: 'Dua pasien menjalani uji kepadatan mineral tulang pada tulang paha (femur) dan ruas tulang belakang.',
+      html: '<table><tr><th>Pasien</th><th>Usia</th><th>Kepadatan Tulang Spons</th><th>Keluhan</th></tr><tr><td>Pasien X</td><td>22 th</td><td>Normal (100%)</td><td>Fraktur klavikula pasca jatuh olahraga</td></tr><tr><td>Pasien Y</td><td>67 th</td><td>Menurun (−38%)</td><td>Punggung membungkuk &amp; nyeri pinggang</td></tr></table>' },
+    s2: { badge: 'Stimulus 2 · Sendi Diartrosis', title: 'Analisis Gerak Atlet Bulu Tangkis', text: 'Saat melakukan pukulan smash, beberapa sendi bergerak serentak: bahu berputar penuh, siku menekuk-lurus, dan ibu jari menggenggam raket.', html: '' },
+    s3: { badge: 'Stimulus 3 · Kontraksi Sarkomer', title: 'Pengamatan Mikroskop Elektron Serat Otot', text: 'Serat otot rangka diukur panjang pita-pitanya pada dua kondisi berbeda: relaksasi dan kontraksi penuh.',
+      html: '<table><tr><th>Bagian Sarkomer</th><th>Relaksasi</th><th>Kontraksi Penuh</th></tr><tr><td>Panjang Sarkomer (Z–Z)</td><td>2,40 µm</td><td>1,75 µm</td></tr><tr><td>Panjang Pita A</td><td>1,55 µm</td><td>1,55 µm</td></tr><tr><td>Lebar Zona H</td><td>0,65 µm</td><td>0,08 µm</td></tr></table>' },
+    s4: { badge: 'Stimulus 4 · Gangguan Otot & Tulang', title: 'Kasus Kekakuan Otot & Skoliosis', text: 'Seorang siswa mengeluhkan nyeri punggung akibat sering membawa tas berat satu bahu (tulang belakang melengkung bentuk S), sementara sampel otot lain kehilangan pasokan ATP setelah kematian (rigor mortis).', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 1, tulang yang patah pada Pasien X termasuk kelompok rangka … dan bagian yang paling cepat keropos pada Pasien Y adalah …',
+      opts: ['Aksial · Periosteum', 'Apendikular (Gelang Bahu) · Tulang Spons (Trabekula)', 'Aksial · Sumsum Kuning', 'Apendikular (Tungkai) · Rawan Hialin'], ans: 1,
+      exp: 'Klavikula termasuk Gelang Bahu (rangka apendikular), dan osteoporosis pada usia lanjut paling cepat mengikis trabekula tulang spons di ruas vertebra serta femur.' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Evaluasilah pernyataan tentang struktur tulang pipa.',
+      items: [['Sistem Havers (osteon) ditemukan pada tulang kompak di batang diafisis.', true], ['Sumsum tulang merah di epifisis tulang spons berfungsi menghasilkan sel darah baru.', true], ['Periosteum hanya terdiri dari tulang mati tanpa pembuluh darah.', false]],
+      exp: 'Periosteum kaya akan pembuluh darah dan saraf untuk menutrisi sel tulang dan membantu penyembuhan fraktur.' },
+    { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Jenis sendi yang bekerja pada bahu, siku, dan pangkal ibu jari saat melakukan smash berturut-turut adalah …',
+      opts: ['Peluru, Engsel, dan Pelana', 'Putar, Geser, dan Peluru', 'Pelana, Putar, dan Kondiloid', 'Engsel, Peluru, dan Putar'], ans: 0,
+      exp: 'Bahu = Sendi Peluru (3 poros), Siku = Sendi Engsel (1 poros), Pangkal ibu jari = Sendi Pelana (2 poros untuk oposisi).' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai otot dan sendi.',
+      items: [['Saat lengan bawah ditekuk ke atas (fleksi), otot bisep berkontraksi dan otot trisep berelaksasi.', true], ['Sendi putar terdapat antara tulang atlas dan axis sehingga kepala dapat menggeleng.', true], ['Sendi geser memiliki 3 poros gerak bebas ke segala arah.', false]],
+      exp: 'Sendi geser hanya bergerak menggeser terbatas antar-permukaan datar (non-aksial).' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan data Stimulus 3, mengapa panjang Pita A tetap 1,55 µm saat kontraksi sementara Zona H menyempit drastis?',
+      opts: ['Filamen miosin memendek saat ditarik aktin', 'Pita A adalah panjang filamen tebal miosin yang konstan, sedangkan filamen tipis aktin bergeser saling mendekat menutupi Zona H', 'Garis Z ikut memendek menjadi separuhnya', 'Ion Ca²⁺ melarutkan setengah bagian filamen miosin'], ans: 1,
+      exp: 'Menurut teori filamen geser, filamen aktin dan miosin tidak memendek; aktin ditarik oleh kepala miosin meluncur ke tengah sehingga Zona H dan Pita I menyempit sementara Pita A tetap.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Ion dan sumber energi yang langsung memicu kepala miosin berikatan dengan aktin lalu melakukan kayuhan (power stroke) adalah …',
+      opts: ['Ion Na⁺ dan Glikogen', 'Ion Ca²⁺ (membuka sisi aktif aktin) dan ATP', 'Ion K⁺ dan Asam laktat', 'Ion Fe²⁺ dan Hemoglobin'], ans: 1,
+      exp: 'Ca²⁺ berikatan dengan troponin sehingga tropomiosin bergeser membuka sisi aktif aktin; ATP memberi energi bagi kepala miosin untuk menarik aktin.' },
+    { s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah perubahan pita sarkomer saat otot berkontraksi.',
+      items: [['Jarak antar kedua Garis Z memendek dari 2,40 µm menjadi 1,75 µm.', true], ['Lebar Pita I ikut menyempit karena aktin tertarik masuk ke daerah Pita A.', true], ['Jika pasokan Ca²⁺ dihentikan dan dipompa kembali ke retikulum sarkoplasma, otot kembali relaksasi.', true]],
+      exp: 'Semua pernyataan benar sesuai mekanisme kontraksi dan relaksasi otot rangka.' },
+    { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Kelainan tulang belakang melengkung ke samping membentuk huruf S pada siswa di Stimulus 4 disebut …',
+      opts: ['Kifosis', 'Lordosis', 'Skoliosis', 'Osteomalasia'], ans: 2,
+      exp: 'Skoliosis adalah kelainan lengkung tulang belakang ke arah lateral (kiri/kanan) berbentuk huruf S atau C.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Mengapa pada fenomena rigor mortis (kaku mayat) otot menjadi kaku tidak bisa relaksasi ketika tubuh kehabisan ATP?',
+      opts: ['Karena tanpa ATP, kepala miosin tidak dapat melepaskan ikatannya dari filamen aktin', 'Karena tanpa ATP, tulang rawan berubah menjadi tulang keras', 'Karena kelebihan oksigen membuat aktin terputus', 'Karena sendi peluru terkunci oleh cairan sinovial'], ans: 0,
+      exp: 'ATP tidak hanya dibutuhkan untuk mengayuh, tetapi mutlak diperlukan agar kepala miosin terlepas dari aktin. Tanpa ATP, jembatan silang terkunci kaku.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Tentukan Benar atau Salah tentang pencegahan gangguan sistem gerak.',
+      items: [['Membawa tas ransel di kedua bahu secara seimbang membantu mencegah skoliosis fungsional.', true], ['Kelelahan otot setelah lari cepat dapat dipicu penumpukan asam laktat akibat respirasi anaerob.', true], ['Kekurangan kalsium dan vitamin D di masa remaja meningkatkan risiko rakitis dan kepadatan tulang rendah.', true]],
+      exp: 'Semua pernyataan tepat untuk menjaga kesehatan sistem gerak.' }
+  ]
+});
+</script>
+</body>
+</html>

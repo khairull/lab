@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XII — Enzim &amp; Metabolisme Sel (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">⚡</div>
+      <div class="brand-text">
+        <h1>Lab Biologi XII</h1>
+        <p>Metabolisme · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Biokatalisator &amp; Katabolisme</div>
+      <button class="nav-item active" data-tab="enzim" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Enzim &amp; Inhibitor 3D</b><span>Sisi aktif, suhu, pH &amp; denaturasi</span></span>
+      </button>
+      <button class="nav-item" data-tab="respirasi" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Mitokondria &amp; Siklus Krebs</b><span>Glikolisis, STE &amp; ATP Sintase</span></span>
+      </button>
+      <div class="nav-title">Anabolisme &amp; Fermentasi</div>
+      <button class="nav-item" data-tab="fotosintesis" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Kloroplas &amp; Fotosintesis</b><span>Reaksi Terang Grana &amp; Calvin</span></span>
+      </button>
+      <button class="nav-item" data-tab="fermentasi" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Fermentasi Anaerob 3D</b><span>Alkohol (CO₂) vs Asam Laktat</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Biologi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Mekanisme Kerja Enzim &amp; Inhibitor 3D</h2>
+          <span class="pill">Biologi SMA/MA Kelas XII · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Menganalisis struktur holoenzim, kecocokan sisi aktif, mekanisme inhibitor kompetitif vs nonkompetitif, serta pengaruh suhu &amp; pH.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. ENZIM & INHIBITOR 3D ================= -->
+      <section class="panel active" id="panel-enzim">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Kompleks Enzim–Substrat &amp; Inhibitor 3D (Lepas-Pasang)</h3>
+              <span class="hint">Uji inhibitor kompetitif/nonkompetitif dan amati denaturasi di atas 55°C</span>
+            </div>
+            <div class="bio3d-stage" id="stage-enzim"></div>
+            <div class="bio-challenge" id="chal-enzim"></div>
+            <div class="toolbar" id="tb-enzim"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Kinetika &amp; Inspektor Enzim</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ez-inh">Tipe Penghambat (Inhibitor)</label>
+                <select id="ez-inh" class="field">
+                  <option value="none">Tanpa Inhibitor (Katalisis Normal)</option>
+                  <option value="kompetitif">Inhibitor Kompetitif (Rebut Sisi Aktif)</option>
+                  <option value="nonkompetitif">Inhibitor Nonkompetitif (Sisi Alosterik)</option>
+                </select>
+              </div>
+              <div class="ctrl"><label for="ez-temp">Suhu Reaksi <output id="o-eztemp">37 °C</output></label><input type="range" id="ez-temp" min="10" max="70" step="1" value="37"></div>
+              <div class="ctrl"><label for="ez-ph">Derajat Keasaman (pH) <output id="o-ezph">7,0</output></label><input type="range" id="ez-ph" min="2" max="12" step="0.5" value="7"></div>
+              <div class="read">
+                <div class="r hl"><span>Laju Reaksi Enzimatis</span><b id="rez-laju">100% (Optimum)</b></div>
+                <div class="r"><span>Konformasi Sisi Aktif</span><b id="rez-stat" style="font-size:.82rem">Utuh &amp; Presisi</b></div>
+              </div>
+              <div id="insp-enzim"></div>
+              <div class="part-list" id="parts-enzim"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. MITOKONDRIA & RESPIRASI SELULER ================= -->
+      <section class="panel" id="panel-respirasi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Bedah Mitokondria, Siklus Krebs &amp; ATP Sintase 3D</h3>
+              <span class="hint">Klik krista, matriks Krebs, kompleks STE, atau turbin ATP Sintase</span>
+            </div>
+            <div class="bio3d-stage" id="stage-resp"></div>
+            <div class="bio-challenge" id="chal-resp"></div>
+            <div class="toolbar" id="tb-resp"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Tahap Respirasi Aerob</h3></div>
+            <div class="body">
+              <div id="insp-resp"></div>
+              <div class="part-list" id="parts-resp"></div>
+              <div class="formula">
+                <small>Neraca Energi Respirasi Aerob (1 Glukosa)</small>
+                Glikolisis (2 ATP + 2 NADH) → DO (2 NADH) → Siklus Krebs (2 ATP + 6 NADH + 2 FADH₂) → STE &amp; Kemiosmosis → <b>Total ±36–38 ATP + 6 CO₂ + 6 H₂O</b>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. KLOROPLAS & FOTOSINTESIS 3D ================= -->
+      <section class="panel" id="panel-fotosintesis">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Bedah Kloroplas, Grana Tilakoid &amp; Siklus Calvin 3D</h3>
+              <span class="hint">Atur intensitas cahaya dan kadar CO₂ untuk mengamati faktor pembatas</span>
+            </div>
+            <div class="bio3d-stage" id="stage-foto"></div>
+            <div class="bio-challenge" id="chal-foto"></div>
+            <div class="toolbar" id="tb-foto"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Laju Fotosintesis &amp; Inspektor</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="f-lux">Intensitas Cahaya (Foton) <output id="o-flux">75%</output></label><input type="range" id="f-lux" min="0" max="100" step="5" value="75"></div>
+              <div class="ctrl"><label for="f-co2">Kadar CO₂ Stroma <output id="o-fco2">70%</output></label><input type="range" id="f-co2" min="0" max="100" step="5" value="70"></div>
+              <div class="read">
+                <div class="r hl"><span>Laju Sintesis Glukosa &amp; O₂</span><b id="rf-laju">70%</b></div>
+                <div class="r"><span>Faktor Pembatas (Liebig)</span><b id="rf-batas" style="font-size:.82rem">Kadar CO₂</b></div>
+              </div>
+              <div id="insp-foto"></div>
+              <div class="part-list" id="parts-foto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. FERMENTASI ANAEROB 3D ================= -->
+      <section class="panel" id="panel-fermentasi">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-ferm="alkohol">🍞 Fermentasi Alkohol (Ragi · Balon CO₂)</button>
+          <button type="button" class="btn" data-ferm="laktat">🏃 Fermentasi Asam Laktat (Sel Otot Lelah)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Lab 3D Fermentasi Anaerob (Tanpa O₂)</h3>
+              <span class="hint">Amati gelembung CO₂ menggelembungkan balon vs penumpukan asam laktat otot</span>
+            </div>
+            <div class="bio3d-stage" id="stage-ferm"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Analisis Produk &amp; Energi Anaerob</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="fm-gula">Konsentrasi Substrat Glukosa <output id="o-fmgula">60%</output></label><input type="range" id="fm-gula" min="10" max="100" step="5" value="60"></div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Produk Utama Akhir</span><b id="rfm-prod" style="font-size:.88rem">2 Etanol + 2 CO₂</b></div>
+                <div class="r"><span>Hasil Bersih ATP / Glukosa</span><b id="rfm-atp">Hanya 2 ATP (Glikolisis)</b></div>
+                <div class="r"><span>Persamaan Ringkas</span><b id="rfm-pers" style="font-size:.78rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Mengapa Hanya 2 ATP?</small>
+                Tanpa oksigen (O₂) sebagai akseptor elektron terakhir di mitokondria, Siklus Krebs dan Transpor Elektron terhenti — sel hanya mengandalkan ATP dari Glikolisis sambil mendaur ulang NAD⁺.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Enzim &amp; Metabolisme Sel</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XII).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menjelaskan mekanisme kerja enzim (teori gembok-kunci vs kecocokan terinduksi), faktor penghambat, serta gejala denaturasi.</li>
+      <li>Menguraikan lokasi, substrat, dan hasil empat tahap respirasi aerob (glikolisis, dekarboksilasi oksidatif, siklus Krebs, dan transpor elektron kemiosmotik).</li>
+      <li>Membandingkan reaksi terang di tilakoid grana dengan siklus Calvin di stroma kloroplas serta menganalisis fermentasi alkohol dan asam laktat.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/metabolisme.js"></script>
+<script>
+initBioTabs({
+  enzim:        { title: 'Mekanisme Kerja Enzim & Inhibitor 3D', tp: 'Menganalisis peran sisi aktif apoenzim–kofaktor, inhibisi kompetitif vs nonkompetitif, serta kurva suhu dan pH.' },
+  respirasi:    { title: 'Mitokondria & Respirasi Seluler Aerob 3D', tp: 'Mengurutkan lokasi serta hasil ATP, NADH, FADH₂, dan CO₂ dari glikolisis hingga kemiosmosis ATP sintase.' },
+  fotosintesis: { title: 'Kloroplas & Reaksi Fotosintesis 3D', tp: 'Membedakan fotolisis air (reaksi terang grana) dengan fiksasi karbon siklus Calvin di stroma.' },
+  fermentasi:   { title: 'Fermentasi Alkohol vs Asam Laktat 3D', tp: 'Membandingkan mekanisme regenerasi NAD⁺ anaerob pada sel ragi Saccharomyces dan serabut otot manusia.' },
+  kuis:         { title: 'Uji Pemahaman Enzim & Metabolisme', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai kinetika enzim, respirasi aerob, fotosintesis, dan fermentasi.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Enzim & Metabolisme Sel',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Percobaan Enzim Katalase', title: 'Uji Hati Ayam + H₂O₂ pada Variasi Suhu & pH', text: 'Ekstrak hati ayam (mengandung katalase) direaksikan dengan H₂O₂ dalam 4 tabung: Tabung A (pH 7, 37°C) menghasilkan banyak gelembung O₂ & bara api menyala; Tabung B (pH 2, 37°C) sedikit gelembung; Tabung C (pH 7, 75°C) tidak ada gelembung sama sekali.', html: '' },
+    s2: { badge: 'Stimulus 2 · Neraca Energi Mitokondria', title: 'Pengaruh Racun Sianida pada Kompleks IV STE', text: 'Sianida berikatan kuat dengan enzim sitokrom oksidase (Kompleks IV) di membran dalam mitokondria sehingga elektron gagal diserahkan ke molekul oksigen (O₂).', html: '' },
+    s3: { badge: 'Stimulus 3 · Percobaan Ingenhousz & Sachs', title: 'Gelembung Hydrilla & Uji Amilum Daun', text: 'Hydrilla di bawah sinar matahari langsung mengeluarkan gelembung gas yang menyalakan bara api; daun yang sebagian ditutup kertas aluminium tidak berwarna biru tua saat ditetesi Lugol.', html: '' },
+    s4: { badge: 'Stimulus 4 · Sprint 400 Meter vs Pembuatan Tapai', title: 'Respirasi Anaerob pada Otot dan Ragi', text: 'Pelari sprint merasakan pegal di otot betis karena pasokan O₂ darah kalah cepat dari laju glikolisis, sementara ragi tapai menghasilkan gas dalam stoples tertutup.', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Mengacu pada Stimulus 1, mengapa Tabung C (75°C) tidak menghasilkan gelembung gas O₂ sama sekali bahkan setelah didinginkan kembali?',
+      opts: ['Karena H₂O₂ menguap seluruhnya pada suhu 37°C', 'Karena enzim katalase yang berbahan protein mengalami denaturasi permanen sehingga bentuk sisi aktifnya rusak tak dapat mengikat substrat', 'Karena pH hati berubah menjadi 14', 'Karena inhibitor kompetitif memakan H₂O₂'], ans: 1,
+      exp: 'Panas tinggi (>55–60°C) memutus ikatan hidrogen & disulfida protein enzim sehingga struktur tersier sisi aktifnya rusak permanen (denaturasi).' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Bagaimana cara mengatasi hambatan enzim oleh Inhibitor Kompetitif (tanpa merusak enzimnya)?',
+      opts: ['Memanaskan larutan hingga 80°C', 'Menambahkan konsentrasi substrat jauh lebih banyak agar peluang substrat menduduki sisi aktif lebih besar', 'Menurunkan pH menjadi 1', 'Menambahkan lebih banyak inhibitor nonkompetitif'], ans: 1,
+      exp: 'Inhibitor kompetitif bersaing langsung di sisi aktif; penambahan konsentrasi substrat tinggi mengalahkan inhibitor dan memulihkan laju maksimum (Vmax).' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 2, fungsi molekul O₂ pada tahap Transpor Elektron di krista mitokondria yang terblokir oleh sianida adalah …',
+      opts: ['Sebagai bahan utama glikolisis di sitoplasma', 'Sebagai akseptor elektron terakhir untuk membentuk H₂O sekaligus menjaga aliran gradien H⁺ bagi ATP Sintase', 'Sebagai katalisator pemecah glukosa menjadi piruvat', 'Sebagai pembawa CO₂ keluar dari nukleus'], ans: 1,
+      exp: 'Tanpa O₂ sebagai akseptor elektron terakhir di Kompleks IV, rantai transpor elektron macet, gradien H⁺ lenyap, dan sintesis ±32–34 ATP oleh ATP Sintase terhenti fatal.' },
+    { s: 's2', lv: 'C3 · Menerapkan', type: 'bs', q: 'Tentukan Benar atau Salah lokasi berlangsungnya tahapan respirasi aerob.',
+      items: [['Glikolisis (pemecahan 1 glukosa menjadi 2 asam piruvat) berlangsung di sitoplasma tanpa memerlukan oksigen.', true], ['Dekarboksilasi Oksidatif dan Siklus Krebs berlangsung di dalam matriks mitokondria dengan melepaskan gas CO₂.', true], ['Turbin ATP Sintase menghasilkan sebagian besar ATP di dalam ruang nukleolus inti sel.', false]],
+      exp: 'ATP Sintase tertanam di membran dalam (krista) mitokondria untuk menjalankan fosforilasi oksidatif kemiosmotik.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Pada Stimulus 3, gelembung gas O₂ dari Hydrilla berasal dari pemecahan molekul air (fotolisis) di membran tilakoid selama tahap …',
+      opts: ['Siklus Calvin di stroma', 'Reaksi Terang Fotosintesis di grana/tilakoid', 'Glikolisis di sitoplasma', 'Fermentasi asam laktat'], ans: 1,
+      exp: 'Gas O₂ dilepaskan pada Reaksi Terang melalui fotolisis H₂O oleh kompleks Fotosistem II di membran tilakoid grana.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Dua molekul berenergi tinggi yang dihasilkan oleh Reaksi Terang di tilakoid untuk menggerakkan fiksasi CO₂ pada Siklus Calvin di stroma adalah …',
+      opts: ['Asam Piruvat dan CO₂', 'ATP dan NADPH', 'Etanol dan NADH', 'Glukosa dan O₂'], ans: 1,
+      exp: 'Reaksi Terang memasok ATP dan NADPH ke stroma agar enzim RuBisCO menjalankan Siklus Calvin membentuk PGAL/glukosa.' },
+    { s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah mekanisme dan faktor pembatas fotosintesis.',
+      items: [['Hasil uji Lugol pada percobaan Sachs membuktikan bagian daun yang terkena cahaya menyintesis amilum (karbohidrat).', true], ['Jika intensitas cahaya terus dinaikkan di ruangan yang kehabisan CO₂, laju fotosintesis tetap mandek karena CO₂ menjadi faktor pembatas.', true], ['Siklus Calvin memerlukan cahaya matahari secara langsung untuk memecah air.', false]],
+      exp: 'Siklus Calvin (reaksi gelap) tidak membutuhkannya secara langsung untuk memecah air; ia berlangsung di stroma mengandalkan pasokan ATP & NADPH.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 4, perbedaan utama hasil akhir fermentasi oleh sel otot pelari vs sel ragi Saccharomyces cerevisiae berturut-turut adalah …',
+      opts: ['Etanol + CO₂ vs Asam Laktat tanpa CO₂', 'Asam Laktat tanpa melepaskan gas CO₂ vs Etanol + gas CO₂', 'Sama-sama menghasilkan 38 ATP per glukosa', 'Asetil-KoA vs Oksigen murni'], ans: 1,
+      exp: 'Fermentasi asam laktat di otot menghasilkan 2 Asam Laktat + 2 ATP (tanpa melepas CO₂). Fermentasi alkohol di ragi melepas 2 CO₂ + 2 Etanol + 2 ATP.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Apa tujuan biokimiawi penting dari pengubahan Asam Piruvat menjadi Etanol atau Asam Laktat saat tidak ada oksigen?',
+      opts: ['Menghancurkan membran mitokondria', 'Mengoksidasi ulang NADH menjadi NAD⁺ agar jalur glikolisis tetap terus menghasilkan 2 ATP', 'Memproduksi klorofil cadangan', 'Mengubah glukosa langsung menjadi protein'], ans: 1,
+      exp: 'Tanpa regenerasi NAD⁺ dari NADH, enzim gliseraldehida-3-fosfat dehidrogenase di glikolisis akan kehabisan NAD⁺ sehingga produksi 2 ATP berhenti.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah mengenai kemosintesis dan katabolisme.',
+      items: [['Bakteri kemoautotrof seperti Nitrosomonas memanfaatkan energi oksidasi amonia untuk menyusun karbohidrat tanpa klorofil.', true], ['Katabolisme bersifat eksergonik (membebaskan energi/ATP dari pemecahan molekul kompleks), sedangkan anabolisme bersifat endergonik (memerlukan energi/ATP).', true], ['Dalam keadaan anaerob penuh, satu molekul glukosa melalui fermentasi menghasilkan ATP lebih banyak dibanding respirasi aerob.', false]],
+      exp: 'Fermentasi hanya menghasilkan 2 ATP per glukosa, jauh lebih kecil dibanding respirasi aerob (±36–38 ATP).' }
+  ]
+});
+</script>
+</body>
+</html>

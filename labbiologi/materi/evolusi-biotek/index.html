@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XII — Mutasi, Evolusi &amp; Bioteknologi 3D (Kromosom, Homologi, Plasmid &amp; PCR)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🧪</div>
+      <div class="brand-text">
+        <h1>Lab Biologi XII</h1>
+        <p>Evolusi &amp; Biotek · 3D</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Mutasi &amp; Evolusi</div>
+      <button class="nav-item active" data-tab="mutasi" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Mutasi Gen &amp; Kromosom</b><span>Delesi, duplikasi, inversi &amp; substitusi</span></span>
+      </button>
+      <button class="nav-item" data-tab="evolusi" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Homologi &amp; Seleksi Alam</b><span>Vertebrata 4 spesies &amp; Biston betularia</span></span>
+      </button>
+      <div class="nav-title">Bioteknologi Modern</div>
+      <button class="nav-item" data-tab="plasmid" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Rekayasa Plasmid 3D</b><span>EcoRI, insulin manusia, DNA ligase</span></span>
+      </button>
+      <button class="nav-item" data-tab="pcr" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>PCR &amp; Elektroforesis</b><span>Thermal cycler 2ⁿ &amp; DNA fingerprinting</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Biologi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Mutasi Gen (Titik) &amp; Mutasi Kromosom Struktural 3D</h2>
+          <span class="pill">Biologi SMA/MA Kelas XII · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Membandingkan delesi, duplikasi, inversi, dan translokasi kromosom serta substitusi missense, nonsense, dan frameshift pada DNA.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. MUTASI GEN & KROMOSOM 3D ================= -->
+      <section class="panel active" id="panel-mutasi">
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-mutcat="kromosom">🧬 Mutasi Kromosom Struktural</button>
+          <button type="button" class="btn" data-mutcat="gen">🔬 Mutasi Titik DNA (Gen)</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap" id="mut-sub-btns">
+          <button type="button" class="btn primary" data-mut="delesi">Delesi (Hilang Segmen C)</button>
+          <button type="button" class="btn" data-mut="duplikasi">Duplikasi (Ganda Segmen B)</button>
+          <button type="button" class="btn" data-mut="inversi">Inversi (Balik B–C–D)</button>
+          <button type="button" class="btn" data-mut="translokasi">Translokasi Non-Homolog</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Sitogenetika Mutasi Kromosom G-Band &amp; Heliks Titik DNA 3D</h3>
+              <span class="hint">Kiri = Normal (A-B-C-D-E-F) · Kanan = Kromosom bermutasi / mutasi kodon ke-2</span>
+            </div>
+            <div class="bio3d-stage" id="stage-mutasi"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Molekuler &amp; Klinis Mutasi</h3></div>
+            <div class="body">
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Jenis Mutasi Aktif</span><b id="rmu-jenis" style="font-size:.86rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Susunan Segmen / Kodon</span><b id="rmu-seq" style="font-size:.84rem;font-family:'JetBrains Mono',monospace">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Dampak Biologis &amp; Contoh Kelainan</span><b id="rmu-efek" style="font-size:.82rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Mutasi Titik vs Mutasi Kromosom</small>
+                <b>Frameshift</b> (insersi/delesi 1–2 basa bukan kelipatan 3) menggeser seluruh kerangka baca kodon ke hilir, sedangkan <b>translokasi</b> mempertukarkan segmen antar-kromosom non-homolog.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. HOMOLOGI VERTEBRATA & SELEKSI ALAM ================= -->
+      <section class="panel" id="panel-evolusi">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-evmode="homologi">🦴 Homologi Tungkai 4 Vertebrata (Lepas-Pasang)</button>
+          <button type="button" class="btn" data-evmode="seleksi">🦋 Seleksi Alam Biston betularia &amp; Hardy–Weinberg</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Lab Anatomi Komparatif Homologi 3D &amp; Seleksi Alam Biston betularia</h3>
+              <span class="hint">Warna tulang seragam antarspesies (Oranye=Humerus · Biru=Radius-Ulna · Hijau=Karpal · Ungu=Falanges)</span>
+            </div>
+            <div class="bio3d-stage" id="stage-evolusi"></div>
+            <div class="bio-challenge" id="chal-evolusi"></div>
+            <div class="toolbar" id="tb-evolusi"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Analisis Evolusi &amp; Kesetimbangan Hardy–Weinberg</h3></div>
+            <div class="body">
+              <div id="ctrl-seleksi-box" style="display:none">
+                <div class="ctrl">
+                  <label for="sl-polusi">Tingkat Polusi Jelaga Industri <output id="o-polusi">15%</output></label>
+                  <input type="range" id="sl-polusi" min="0" max="100" step="5" value="15">
+                </div>
+              </div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Fokus Bukti Evolusi</span><b id="rev-judul" style="font-size:.86rem">-</b></div>
+                <div class="r"><span>Adaptasi / Frekuensi Alel</span><b id="rev-p" style="font-size:.82rem">-</b></div>
+                <div class="r"><span>Proporsi Populasi (p²:2pq:q²)</span><b id="rev-hw" style="font-size:.82rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Interpretasi Evolusioner</span><b id="rev-desc" style="font-size:.8rem">-</b></div>
+              </div>
+              <div id="insp-evolusi"></div>
+              <div class="part-list" id="parts-evolusi"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. REKAYASA PLASMID REKOMBINAN 3D ================= -->
+      <section class="panel" id="panel-plasmid">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-pl="1">1. Pemotongan EcoRI</button>
+          <button type="button" class="btn" data-pl="2">2. Insersi Gen Insulin</button>
+          <button type="button" class="btn" data-pl="3">3. Penyambungan DNA Ligase</button>
+          <button type="button" class="btn" data-pl="4">4. Transformasi &amp; Ekspresi E. coli</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Rekayasa Genetika Plasmid Bakteri &amp; Produksi Insulin Manusia 3D (5 Bagian Lepas-Pasang)</h3>
+              <span class="hint">Klik komponen plasmid (Ori, ampR, EcoRI, Gen Insulin, Ligase/E. coli) atau jalankan ke-4 tahap</span>
+            </div>
+            <div class="bio3d-stage" id="stage-plasmid"></div>
+            <div class="bio-challenge" id="chal-plasmid"></div>
+            <div class="toolbar" id="tb-plasmid"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Tahapan DNA Rekombinan</h3></div>
+            <div class="body">
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Tahap Rekayasa Aktif</span><b id="rpl-tahap" style="font-size:.86rem">-</b></div>
+                <div class="r"><span>Enzim Kunci</span><b id="rpl-enzim" style="font-size:.82rem">-</b></div>
+                <div class="r"><span>Status Plasmid</span><b id="rpl-stat" style="font-size:.82rem">-</b></div>
+              </div>
+              <div id="insp-plasmid"></div>
+              <div class="part-list" id="parts-plasmid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. PCR & ELEKTROFORESIS GEL AGAROSA 3D ================= -->
+      <section class="panel" id="panel-pcr">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-pcrstep="denaturasi">🔥 Denaturasi (95°C)</button>
+          <button type="button" class="btn" data-pcrstep="annealing">🧲 Annealing Primer (55°C)</button>
+          <button type="button" class="btn" data-pcrstep="ekstensi">🧬 Ekstensi Taq Polimerase (72°C)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Meja Lab Elektroforesis Gel Agarosa UV &amp; Thermal Cycler PCR 3D</h3>
+              <span class="hint">Kiri: Tangki elektroforesis forensik DNA (Katoda – → Anoda +) · Kanan: Amplifikasi PCR 2ⁿ</span>
+            </div>
+            <div class="bio3d-stage" id="stage-pcr"></div>
+            <div class="toolbar">
+              <button type="button" class="btn primary" id="btn-run-gel">⚡ Jalankan Elektroforesis (100 V)</button>
+              <button type="button" class="btn" id="btn-uv-gel">💡 Lampu UV Transilluminator</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Elektroforesis &amp; Amplifikasi PCR</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="sl-gel">Progres Migrasi Pita DNA (bp kecil lebih cepat) <output id="o-gel">85%</output></label>
+                <input type="range" id="sl-gel" min="0" max="100" step="5" value="85">
+              </div>
+              <div class="ctrl">
+                <label for="sl-cyc">Jumlah Siklus PCR (<i>n</i>) <output id="o-cyc">10 siklus</output></label>
+                <input type="range" id="sl-cyc" min="1" max="30" step="1" value="10">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Tahap PCR &amp; Suhu</span><b id="rpc-step" style="font-size:.84rem">-</b></div>
+                <div class="r"><span>Salinan DNA Target (2ⁿ)</span><b id="rpc-copy" style="font-size:.86rem;font-family:'JetBrains Mono',monospace">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Pembacaan Sidik Jari DNA (TKP vs Tersangka)</span><b id="rpc-gel" style="font-size:.82rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Prinsip Migrasi Elektroforesis</small>
+                DNA bermuatan <b>negatif</b> (gugus fosfat) bermigrasi dari <b>Katoda (–)</b> menuju <b>Anoda (+)</b>; fragmen pendek (misal 250 bp) menembus pori gel lebih cepat daripada fragmen panjang (1000 bp).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Mutasi, Evolusi &amp; Bioteknologi</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XII).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis mekanisme mutasi gen (missense, nonsense, frameshift) dan mutasi kromosom struktural (delesi, duplikasi, inversi, translokasi) beserta contoh klinisnya.</li>
+      <li>Mengevaluasi bukti evolusi melalui homologi struktur tulang vertebrata serta menerapkan hukum Hardy–Weinberg dan seleksi alam pada populasi.</li>
+      <li>Menjelaskan tahapan rekayasa genetika DNA rekombinan (enzim restriksi, plasmid vektor, DNA ligase), teknik PCR, serta interpretasi hasil elektroforesis gel agarosa.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/evolusi-biotek.js"></script>
+<script>
+initBioTabs({
+  mutasi:  { title: 'Mutasi Gen (Titik) & Mutasi Kromosom Struktural 3D', tp: 'Membandingkan delesi, duplikasi, inversi, dan translokasi kromosom serta substitusi missense, nonsense, dan frameshift pada DNA.' },
+  evolusi: { title: 'Homologi Organ Vertebrata & Seleksi Alam 3D', tp: 'Menganalisis kesamaan pola tulang anggota gerak empat kelas vertebrata serta pergeseran frekuensi alel Biston betularia dengan Hardy–Weinberg.' },
+  plasmid: { title: 'Rekayasa Genetika Plasmid Rekombinan 3D', tp: 'Menguraikan fungsi enzim restriksi EcoRI, gen penanda ampR, penyisipan gen insulin manusia, penyambungan DNA ligase, dan transformasi E. coli.' },
+  pcr:     { title: 'Simulasi Thermal Cycler PCR & Elektroforesis Gel Agarosa 3D', tp: 'Menganalisis siklus suhu PCR (95°C–55°C–72°C) untuk amplifikasi 2ⁿ serta membaca pita DNA berdasarkan ukuran pasangan basa (bp).' },
+  kuis:    { title: 'Uji Pemahaman Mutasi, Evolusi & Bioteknologi', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai mutasi, mekanisme evolusi, DNA rekombinan, PCR, dan elektroforesis.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Mutasi, Evolusi & Bioteknologi',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Mutasi Kodon Gen Beta-Globin Manusia', title: 'Perbandingan Sekuens Normal vs Sel Sabit (HbS)', text: 'Pada individu normal, kodon ke-6 mRNA beta-globin adalah 5′-GAG-3′ yang menyandi asam amino Glutamat (polar). Pada penderita anemia sel sabit (HbS), terjadi substitusi satu basa pada DNA cetakan sehingga kodon mRNA berubah menjadi 5′-GUG-3′ (Valin, hidrofobik).', html: '' },
+    s2: { badge: 'Stimulus 2 · Populasi Ngengat & Kesetimbangan Hardy–Weinberg', title: 'Survei Lapangan Sebelum dan Sesudah Revolusi Industri', text: 'Di sebuah hutan berlumut cerah sebelum polusi industri, tercatat sebanyak 16% populasi ngengat Biston betularia berwarna gelap (genotipe dd, resesif) dan sisanya bersayap cerah (D_). Populasi diasumsikan berada dalam kesetimbangan Hardy–Weinberg.', html: '' },
+    s3: { badge: 'Stimulus 3 · Pembuatan Insulin Manusia pada Plasmid pBR322', title: 'Seleksi Bakteri Transforman pada Media Ampisilin', text: 'Fragmen gen insulin manusia dan plasmid vektor bakteri (memiliki gen resistensi antibiotik ampR dan Ori) dipotong dengan enzim restriksi EcoRI yang sama, lalu dicampur dengan DNA ligase dan ditransformasikan ke sel E. coli.', html: '' },
+    s4: { badge: 'Stimulus 4 · Analisis Forensik PCR & Elektroforesis Gel Agarosa', title: 'Pencocokan Profil DNA Sampel TKP', text: 'Sampel darah dari lokasi kejadian perkara diperbanyak fragmen STR-nya melalui 10 siklus PCR menggunakan Taq polimerase, lalu dijalankan pada gel agarosa 100 V bersama DNA Ladder dan tiga sampel pembanding (Tersangka A, B, C).', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Berdasarkan perubahan kodon 5′-GAG-3′ (Glutamat) menjadi 5′-GUG-3′ (Valin) pada Stimulus 1, jenis mutasi titik yang terjadi adalah …',
+      opts: ['Mutasi diam (silent mutation)', 'Mutasi salah arti (missense mutation)', 'Mutasi tanpa arti (nonsense mutation)', 'Mutasi pergeseran kerangka (frameshift)'], ans: 1,
+      exp: 'Substitusi satu basa (transversi A ↔ T pada DNA) mengubah arti kodon menjadi asam amino lain (Valin menggantikan Glutamat) = missense mutation.' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Apabila pada suatu kromosom bernomor segmen normal A–B–C–D–E–F terjadi patahan ganda di antara B–C dan D–E lalu segmen tengah terputar 180° menjadi A–B–D–C–E–F, jenis mutasi kromosom tersebut adalah …',
+      opts: ['Delesi interkalar', 'Duplikasi tandem', 'Inversi (parasentrik/perisentrik)', 'Translokasi resiprok'], ans: 2,
+      exp: 'Pembalikan posisi segmen kromosom sebesar 180° tanpa kehilangan materi genetik disebut inversi.' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah mengenai mekanisme Mutasi dan dampaknya.',
+      items: [['Insersi 1 basa nukleotida di dekat ujung 5′ ekson gen jauh lebih merusak struktur protein dibanding substitusi 1 basa di ujung 3′ karena menggeser seluruh kerangka baca kodon (frameshift).', true], ['Sindrom Cri-du-chat (tangisan kucing) disebabkan oleh delesi sebagian lengan pendek kromosom nomor 5 (5p).', true], ['Mutasi somatik pada sel epitel kulit akibat paparan UV pasti diwariskan kepada seluruh keturunan biologisnya.', false]],
+      exp: 'Hanya mutasi pada sel gamet (germline) yang dapat diwariskan ke keturunan; mutasi sel somatik terbatas pada jaringan individu tersebut.' },
+    { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Dari 16% populasi Biston betularia berwarna gelap homozigot resesif (q² = 0,16) pada Stimulus 2, berapakah persentase individu bersayap cerah heterozigot (Dd)?',
+      opts: ['16%', '36%', '48%', '84%'], ans: 2,
+      exp: 'q = √0,16 = 0,4, maka p = 1 − 0,4 = 0,6. Frekuensi heterozigot 2pq = 2 × 0,6 × 0,4 = 0,48 = 48%.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Dalam studi anatomi perbandingan, sayap kelelawar, sirip paus, kaki depan kucing, dan lengan manusia digolongkan sebagai organ homolog karena …',
+      opts: ['Memiliki fungsi mekanis yang identik yaitu untuk terbang', 'Memiliki struktur tulang dasar yang sama (humerus, radius–ulna, karpal, falanges) dari leluhur bersama meski fungsinya berbeda', 'Tumbuh secara konvergen dari jaringan kitin serangga', 'Seluruh panjang falangesnya identik persis tanpa modifikasi'], ans: 1,
+      exp: 'Homologi menunjukkan kesamaan asal embriologis dan susunan anatomi dasar (divergensi evolusi) meski mengalami modifikasi fungsi.' },
+    { s: 's2', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Ketika kulit pohon menghitam akibat jelaga polusi industri, mengapa proporsi ngengat gelap meningkat drastis?',
+      opts: ['Asap pabrik langsung memutasikan gen pigmen sayap seluruh ngengat menjadi gelap saat dewasa', 'Ngengat cerah menjadi sangat mencolok di batang gelap sehingga lebih banyak dimangsa predator (seleksi terarah terhadap alel menguntungkan)', 'Ngengat cerah sengaja mengubah warnanya setiap malam untuk berkamuflase', 'Hanya mutasi non-genetik sementara yang terjadi'], ans: 1,
+      exp: 'Seleksi alam bekerja melalui diferensial kesintasan (survival/predasi): individu dengan varian gelap tersamarkan lebih baik sehingga alelnya meningkat frekuensinya.' },
+    { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Pada pembuatan plasmid insulin rekombinan di Stimulus 3, mengapa DNA donor manusia dan plasmid bakteri harus dipotong oleh enzim restriksi EcoRI yang sama?',
+      opts: ['Agar menghasilkan ujung lengket (sticky ends) komplementer sehingga basa A–T dapat berpasangan sebelum disambung oleh DNA ligase', 'Agar plasmid tidak memiliki Origin of Replication', 'Untuk menghancurkan seluruh bakteri E. coli di media kultur', 'Supaya DNA insulin berubah menjadi RNA tunggal'], ans: 0,
+      exp: 'Enzim restriksi yang sama mengenal sekuens palindrom sama (5′-GAATTC-3′) dan menghasilkan sticky ends serasi untuk ligasi.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Bagaimana cara peneliti memisahkan koloni E. coli yang berhasil menerima plasmid (transforman) dari E. coli yang gagal menerima plasmid pada Stimulus 3?',
+      opts: ['Menyaring ukuran bakteri dengan kertas saring biasa', 'Menumbuhkan kultur di media agar mengandung antibiotik ampisilin; hanya pembawa gen ampR pada plasmid yang mampu bertahan hidup', 'Membakar cawan petri pada suhu 95°C seperti denaturasi PCR', 'Menambahkan hormon insulin ke media agar'], ans: 1,
+      exp: 'Gen ampR (selectable marker) membuat sel pembawa plasmid resisten terhadap ampisilin sehingga bertahan hidup pada media seleksi antibiotik.' },
+    { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Jika awal reaksi PCR di Stimulus 4 terdapat 1 untai ganda DNA target lalu dijalankan 10 siklus penuh secara ideal, berapa salinan molekul DNA target yang terbentuk dan mengapa suhu harus mencapai 95°C pada awal siklus?',
+      opts: ['10 salinan; untuk menempelkan primer DNA', '1.024 salinan (2¹⁰); 95°C memutus ikatan hidrogen memisahkan kedua untai DNA (denaturasi)', '512 salinan; 95°C mengaktifkan enzim DNA ligase', '20 salinan; 95°C mendinginkan gel agarosa'], ans: 1,
+      exp: 'Setiap siklus PCR menggandakan jumlah target (2ⁿ → 2¹⁰ = 1.024). Tahap denaturasi pada ~95°C memutus ikatan hidrogen antar-basa komplementer.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah prinsip interpretasi pita DNA hasil elektroforesis gel agarosa.',
+      items: [['Fragmen DNA berukuran 250 bp bergerak lebih jauh mendekati elektrode positif (anoda +) dibandingkan fragmen 1.000 bp pada durasi waktu yang sama.', true], ['Bila profil pita Tersangka B berada pada posisi jarak migrasi yang persis sejajar dengan pita bukti TKP (sama-sama 750 bp dan 250 bp), maka sampel B cocok secara genetis untuk lokus tersebut.', true], ['DNA bergerak menuju katoda negatif (–) karena molekul deoksiribosa bermuatan sangat positif pada pH netral.', false]],
+      exp: 'Rangka gula-fosfat DNA bermuatan negatif karena gugus PO₄³⁻ sehingga bermigrasi ke arah kutub positif (anoda).' }
+  ]
+});
+</script>
+</body>
+</html>

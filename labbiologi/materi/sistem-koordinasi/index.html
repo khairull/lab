@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XI — Sistem Koordinasi &amp; Indra (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🧠</div>
+      <div class="brand-text"><h1>Lab Biologi XI</h1><p>Koordinasi · 3D Lab</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Sistem Saraf 3D</div>
+      <button class="nav-item active" data-tab="otak" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Otak Manusia 3D</b><span>7 bagian lobus lepas-pasang</span></span></button>
+      <button class="nav-item" data-tab="neuron" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Neuron &amp; Sinapsis 3D</b><span>Impuls saltatori &amp; neurotransmiter</span></span></button>
+      <div class="nav-title">Alat Indra &amp; Hormon</div>
+      <button class="nav-item" data-tab="indra" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Mata &amp; Telinga 3D</b><span>2 model BodyParts3D lepas-pasang</span></span></button>
+      <button class="nav-item" data-tab="endokrin" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Endokrin &amp; Homeostasis</b><span>Umpan balik Insulin–Glukagon</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title">Otak Manusia 3D (Lepas-Pasang)</h2><span class="pill">Biologi SMA/MA Kelas XI · Fase F</span></div>
+        <div class="tp" id="top-tp">Mengidentifikasi lobus serebrum, serebelum, batang otak, sistem limbik, serta kaitannya dengan fungsi saraf.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <section class="panel active" id="panel-otak">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Atlas Otak Manusia 3D (BodyParts3D)</h3><span class="hint">Klik lobus atau otak kecil untuk lepas-pasang</span></div>
+            <div class="bio3d-stage" id="stage-otak"></div>
+            <div class="bio-challenge" id="chal-otak"></div>
+            <div class="toolbar" id="tb-otak"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Bagian Otak</h3></div>
+            <div class="body"><div id="insp-otak"></div><div class="part-list" id="parts-otak"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-neuron">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Struktur Neuron &amp; Sinapsis 3D</h3><span class="hint">Tekan "Picu Impuls" untuk mengamati loncatan di Nodus Ranvier</span></div>
+            <div class="bio3d-stage" id="stage-neuron"></div>
+            <div class="bio-challenge" id="chal-neuron"></div>
+            <div class="toolbar" id="tb-neuron"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Simulasi Impuls &amp; Inspektor Neuron</h3></div>
+            <div class="body">
+              <button type="button" class="btn primary" id="btn-impuls">⚡ Picu Impuls Saraf (Konduksi Saltatori → Sinapsis)</button>
+              <div id="insp-neuron"></div>
+              <div class="part-list" id="parts-neuron"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-indra">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-indra="mata">👁️ Bedah Bola Mata 3D (BodyParts3D)</button>
+          <button type="button" class="btn" data-indra="telinga">👂 Bedah Telinga 3D (BodyParts3D)</button>
+        </div>
+
+        <div class="grid" id="wrap-mata">
+          <div class="card">
+            <div class="card-h"><h3>Atlas Bola Mata 3D (Lepas-Pasang)</h3><span class="hint">Klik kornea, iris, lensa, atau retina</span></div>
+            <div class="bio3d-stage" id="stage-mata"></div>
+            <div class="bio-challenge" id="chal-mata"></div>
+            <div class="toolbar" id="tb-mata"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Anatomi Mata</h3></div>
+            <div class="body"><div id="insp-mata"></div><div class="part-list" id="parts-mata"></div></div>
+          </div>
+        </div>
+
+        <div class="grid" id="wrap-telinga" style="display:none">
+          <div class="card">
+            <div class="card-h"><h3>Atlas Telinga 3D (Lepas-Pasang)</h3><span class="hint">Klik membran timpani, osikula, atau koklea</span></div>
+            <div class="bio3d-stage" id="stage-telinga"></div>
+            <div class="bio-challenge" id="chal-telinga"></div>
+            <div class="toolbar" id="tb-telinga"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Anatomi Telinga</h3></div>
+            <div class="body"><div id="insp-telinga"></div><div class="part-list" id="parts-telinga"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-endokrin">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Homeostasis Glukosa Darah (Pankreas ↔ Hati)</h3><span class="hint">Geser kadar glukosa darah untuk melihat respon hormon</span></div>
+            <div class="bio3d-stage" id="stage-endo"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Umpan Balik Endokrin</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="e-glu">Kadar Glukosa Darah <output id="o-eglu">95 mg/dL</output></label><input type="range" id="e-glu" min="50" max="260" step="5" value="95"></div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Hormon Dominan</span><b id="re-horm" style="font-size:.86rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Mekanisme Target di Hati</span><b id="re-aksi" style="font-size:.84rem">-</b></div>
+              </div>
+              <div class="formula"><small>Kelenjar Endokrin Utama</small>Hipofisis ("Master Gland") · Tiroid (Tiroksin) · Adrenal (Adrenalin) · Pankreas (Insulin &amp; Glukagon)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Sistem Koordinasi &amp; Indra</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Mengidentifikasi bagian otak manusia, struktur neuron, dan mekanisme penghantaran impuls melewati sinapsis.</li>
+      <li>Membedah anatomi bola mata dan telinga 3D beserta fungsi fotoreseptor, mekanoreseptor, dan kelainan indra.</li>
+      <li>Menganalisis mekanisme umpan balik negatif hormon (insulin–glukagon) dalam menjaga homeostasis tubuh.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/sistem-koordinasi.js"></script>
+<script>
+initBioTabs({
+  otak: { title: 'Otak Manusia 3D (Lepas-Pasang)', tp: 'Mengidentifikasi fungsi lobus serebrum, serebelum, batang otak, dan sistem limbik.' },
+  neuron: { title: 'Neuron & Transmisi Sinapsis 3D', tp: 'Menganalisis peran dendrit, akson bermielin, Nodus Ranvier, dan neurotransmiter.' },
+  indra: { title: 'Anatomi Mata & Telinga 3D', tp: 'Membedah organ penglihatan dan pendengaran beserta mekanisme pembiasan serta getaran bunyi.' },
+  endokrin: { title: 'Sistem Endokrin & Homeostasis Glukosa', tp: 'Menganalisis kerja antagonis hormon insulin dan glukagon dari pankreas.' },
+  kuis: { title: 'Uji Pemahaman Sistem Koordinasi', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai otak, neuron, indra, dan hormon.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Sistem Koordinasi & Indra',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Lokalisasi Otak', title: 'Laporan Neurologis Tiga Pasien Cedera Kepala', text: 'Tiga pasien mengalami cedera terlokalisasi di bagian otak berbeda dan menunjukkan gejala spesifik.',
+      html: '<table><tr><th>Pasien</th><th>Gejala Klinis Utama</th></tr><tr><td>Pasien A</td><td>Kehilangan keseimbangan saat berjalan (sempoyongan)</td></tr><tr><td>Pasien B</td><td>Penglihatan kabur/gelap mendadak meski bola mata normal</td></tr><tr><td>Pasien C</td><td>Gagal bernapas spontan pasca benturan dasar tengkorak</td></tr></table>' },
+    s2: { badge: 'Stimulus 2 · Impuls & Refleks', title: 'Perbandingan Kecepatan Hantar Akson Bermielin vs Tak Bermielin', text: 'Pengukuran kecepatan rambatan potensial aksi menunjukkan serabut saraf bermielin jauh lebih cepat (100 m/dtk) dibanding tak bermielin (2 m/dtk).', html: '' },
+    s3: { badge: 'Stimulus 3 · Mata & Telinga', title: 'Pemeriksaan Miopi dan Tuli Konduktif', text: 'Seorang pelajar tidak dapat melihat jelas papan tulis jauh (bayangan jatuh di depan retina), sementara rekannya mengalami penurunan pendengaran akibat penumpukan cairan di telinga tengah.', html: '' },
+    s4: { badge: 'Stimulus 4 · Homeostasis Hormon', title: 'Kurva Kadar Glukosa Darah Pasca Makan', text: 'Setelah mengonsumsi makanan manis, kadar glukosa darah naik menjadi 165 mg/dL, lalu dalam 90 menit turun kembali ke 90 mg/dL.', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Bagian otak yang mengalami gangguan pada Pasien A, B, dan C berturut-turut adalah …',
+      opts: ['Serebelum, Lobus Oksipital, dan Medula Oblongata', 'Lobus Frontal, Lobus Parietal, dan Hipokampus', 'Lobus Temporal, Serebelum, dan Pons', 'Hipokampus, Lobus Frontal, dan Koklea'], ans: 0,
+      exp: 'Pasien A (keseimbangan) = Serebelum; Pasien B (visual) = Lobus Oksipital; Pasien C (pusat napas vital) = Medula Oblongata (batang otak).' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Evaluasilah pernyataan tentang bagian otak dan sumsum tulang belakang.',
+      items: [['Lobus frontal berperan dalam perencanaan logis dan kontrol gerak sadar.', true], ['Gerak refleks menarik tangan dari benda panas berpusat di sumsum tulang belakang (medula spinalis) sebelum disadari otak.', true], ['Hipokampus di sistem limbik berfungsi mengatur frekuensi denyut jantung.', false]],
+      exp: 'Hipokampus berperan dalam pembentukan memori; detak jantung diatur oleh medula oblongata.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Mengapa selubung mielin mempercepat rambatan impuls hingga 50 kali lipat?',
+      opts: ['Karena mielin menghasilkan energi ATP sendiri di ujung dendrit', 'Karena mielin bersifat insulator sehingga potensial aksi melompat dari satu Nodus Ranvier ke Nodus Ranvier berikutnya (konduksi saltatori)', 'Karena mielin meniadakan kebutuhan neurotransmiter di sinapsis', 'Karena akson bermielin tidak memiliki ion Na⁺'], ans: 1,
+      exp: 'Depolarisasi hanya terjadi di celah terbuka Nodus Ranvier sehingga impuls "melompat" sangat cepat.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah tentang transmisi di celah sinapsis.',
+      items: [['Dendrit membawa impuls menuju badan sel, sedangkan akson membawa impuls menjauhi badan sel.', true], ['Di celah sinapsis, impuls diteruskan oleh zat kimia bernama neurotransmiter (mis. asetilkolin).', true], ['Impuls listrik dapat mengalir mundur dari dendrit neuron pascasinaps ke akson neuron prasinaps.', false]],
+      exp: 'Sinapsis bersifat satu arah karena hanya terminal akson prasinaps yang memiliki vesikula neurotransmiter.' },
+    { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Pada pelajar dengan kelainan miopi di Stimulus 3, jenis lensa kacamata yang tepat dan fungsi utama bagian mata tempat jatuhnya bayangan normal adalah …',
+      opts: ['Lensa cembung (+) · Kornea', 'Lensa cekung (−) · Retina (Fovea)', 'Lensa silinder · Iris', 'Lensa bifokal · Sklera'], ans: 1,
+      exp: 'Miopi (bayangan di depan retina) ditolong lensa cekung/divergen (−) agar bayangan mundur tepat ke Retina.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Mengapa cairan di telinga tengah pada Stimulus 3 mengganggu pendengaran?',
+      opts: ['Menghambat getaran membran timpani dan rangkaian tulang pendengaran (martil, landasan, sanggurdi)', 'Merusak langsung lobus oksipital otak', 'Menghancurkan lensa kristalin', 'Menutup saluran setengah lingkaran di telinga luar'], ans: 0,
+      exp: 'Telinga tengah berisi membran timpani dan tiga osikula yang menghantarkan getaran mekanis ke koklea.' },
+    { s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah fungsi struktur mata dan telinga.',
+      items: [['Sel kerucut di retina peka terhadap warna dan cahaya terang, sedangkan sel batang peka dalam cahaya redup.', true], ['Koklea mengubah getaran suara menjadi impuls saraf, sedangkan saluran setengah lingkaran mendeteksi keseimbangan gerak.', true], ['Saluran Eustachius menghubungkan rongga hidung dengan koklea secara langsung.', false]],
+      exp: 'Saluran Eustachius menghubungkan nasofaring (tenggorokan) dengan rongga TELINGA TENGAH untuk menyamakan tekanan udara.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 4, hormon yang disekresikan pankreas untuk menurunkan glukosa dari 165 mg/dL kembali ke 90 mg/dL adalah …',
+      opts: ['Glukagon oleh sel α pankreas', 'Insulin oleh sel β pankreas (memicu penyerapan glukosa & pembentukan glikogen di hati)', 'Adrenalin oleh korteks adrenal', 'Tiroksin oleh kelenjar tiroid'], ans: 1,
+      exp: 'Kadar gula tinggi merangsang sel beta pulau Langerhans pankreas melepas Insulin guna mengubah glukosa darah menjadi glikogen di hati dan otot.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Jika seseorang berpuasa lama sehingga kadar glukosa darah turun di bawah 70 mg/dL, hormon apa yang akan dilepaskan untuk memecah glikogen hati menjadi glukosa?',
+      opts: ['Insulin', 'Glukagon', 'Melatonin', 'Oksitosin'], ans: 1,
+      exp: 'Glukagon bekerja antagonis dengan insulin dengan merangsang glikogenolisis di hati saat gula darah rendah.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai sistem endokrin.',
+      items: [['Hipofisis disebut "master of glands" karena banyak hormonnya mengatur kelenjar endokrin lain.', true], ['Hormon diangkut oleh aliran darah menuju organ target, sehingga reaksinya lebih lambat tetapi bertahan lebih lama dibanding saraf.', true], ['Kekurangan yodium menyebabkan gondok karena kelenjar tiroid membesar akibat rangsangan TSH terus-menerus.', true]],
+      exp: 'Semua pernyataan akurat sesuai fisiologi endokrin manusia.' }
+  ]
+});
+</script>
+</body>
+</html>

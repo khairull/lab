@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Virtual Fisika XII — Optika Geometri (Mode TV Interaktif)</title>
+<meta name="theme-color" content="#0a1628">
+<style>
+  :root {
+    --sb: #0a1628; --sb2: #11223d; --sb-hover: #182f52; --sb-line: rgba(148,163,184,.16);
+    --bg: #edf3f9; --card: #fff; --alt: #f8fafc; --line: #dbe4ee;
+    --ink: #0f2942; --muted: #475569; --accent: #0284c7; --accent-soft: #e0f2fe;
+    --orange: #ea580c; --green: #059669; --red: #dc2626; --violet: #7c3aed;
+    --sb-w: 290px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-style: italic; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+
+  .app { display: flex; min-height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: var(--sb-w); flex-shrink: 0; background: var(--sb); color: #e2e8f0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .25s; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid var(--sb-line); }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#38bdf8); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { font-size: 1.05rem; margin: 0; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: #94a3b8; }
+  .close-mobile { display: none; margin-left: auto; background: none; border: 1px solid var(--sb-line); color: #e2e8f0; width: 40px; height: 40px; border-radius: 10px; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-title { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; padding: 12px 10px 6px; font-weight: 700; }
+  .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; padding: 10px; border-radius: 12px; min-height: 56px; margin-bottom: 4px; }
+  .nav-item:hover { background: var(--sb-hover); }
+  .nav-item.active { background: var(--sb2); border-color: rgba(56,189,248,.45); color: #fff; box-shadow: inset 3px 0 0 #38bdf8; }
+  .nav-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .nav-item.active .nav-num { background: #0284c7; }
+  .nav-text b { display: block; font-size: .92rem; }
+  .nav-text span { font-size: .74rem; color: #94a3b8; }
+  .sb-foot { padding: 12px; border-top: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.18); }
+  .tool { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.06); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+  .tool:hover { background: rgba(255,255,255,.12); }
+  .sb-note { font-size: .7rem; color: #64748b; text-align: center; }
+  .app.collapsed .sidebar { width: 84px; }
+  .app.collapsed .brand-text, .app.collapsed .nav-text, .app.collapsed .nav-title, .app.collapsed .tool span.t, .app.collapsed .sb-note { display: none; }
+  .app.collapsed .nav-item { justify-content: center; }
+
+  /* ---------- Workspace ---------- */
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 14px; align-items: flex-start; position: sticky; top: 0; z-index: 20; }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; flex-shrink: 0; }
+  .top-main { flex: 1; min-width: 0; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .title-row h2 { margin: 0; font-size: 1.35rem; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #075985; }
+  .tp { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .cp-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--alt); color: var(--ink); font-weight: 600; font-size: .85rem; }
+  .stage { padding: 20px 24px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,41,66,.05); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 1.02rem; }
+  .hint { font-size: .78rem; color: #0369a1; background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #f8fbff; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  .c-main { height: 340px; }
+  .c-graph { height: 190px; border-top: 1px solid var(--line); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--alt); }
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .ctrl label output { color: var(--accent); font-family: Consolas, monospace; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; background: #fff; }
+  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .r { background: var(--alt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .r span { display: block; font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .r b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .r.hl { background: #ecfeff; border-color: #a5f3fc; }
+  .formula { background: #0f2942; color: #fff; border-radius: 12px; padding: 12px 14px; font-family: 'Cambria Math', Georgia, serif; font-size: 1.1rem; line-height: 1.9; }
+  .formula small { display: block; font-family: 'Segoe UI', sans-serif; font-size: .75rem; color: #94a3b8; }
+  .concept p, .inq li { font-size: .95rem; line-height: 1.65; margin: 0 0 10px; color: #1e293b; }
+  .inq ol { margin: 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-right: 6px; text-transform: uppercase; }
+
+  /* ---------- CP modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,22,40,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-box h3 { margin: 0 0 6px; }
+  .modal-box h4 { margin: 16px 0 6px; font-size: .95rem; color: #075985; }
+  .modal-box li, .modal-box p { font-size: .93rem; line-height: 1.6; }
+
+  /* ---------- Kuis ---------- */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .stim { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; position: sticky; top: 92px; }
+  .stim-badge { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; }
+  .stim h3 { margin: 10px 0 8px; font-size: 1.1rem; }
+  .stim p { font-size: .93rem; line-height: 1.65; margin: 0 0 12px; }
+  .stim svg { width: 100%; height: auto; background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; }
+  .stim table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+  .stim th, .stim td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .stim th { background: #f1f5f9; }
+  .qcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin-bottom: 14px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: .98rem; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .k { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; font-weight: 800; flex-shrink: 0; }
+  .opt.ok { border-color: var(--green); background: #ecfdf5; }
+  .opt.ok .k { background: var(--green); color: #fff; }
+  .opt.no { border-color: var(--red); background: #fef2f2; }
+  .opt.no .k { background: var(--red); color: #fff; }
+  .bs { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .bs td { padding: 8px 10px; background: var(--alt); font-size: .95rem; line-height: 1.5; }
+  .bs td:first-child { border-radius: 12px 0 0 12px; }
+  .bs td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; width: 1%; }
+  .bs .tf { min-height: 44px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; margin-left: 4px; }
+  .bs .tf.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bs .tf.ok { background: var(--green); border-color: var(--green); color: #fff; }
+  .bs .tf.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: .93rem; line-height: 1.6; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .feedback.bad { background: #fff7ed; border: 1px solid #fed7aa; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; }
+  .dot.cur { border-color: var(--ink); }
+  .dot.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .dot.no { background: var(--red); color: #fff; border-color: var(--red); }
+  .recap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; }
+  .recap .big { font-size: 3.2rem; font-weight: 800; color: var(--accent); }
+  .recap table { margin: 16px auto 0; border-collapse: collapse; font-size: .92rem; }
+  .recap td, .recap th { border: 1px solid var(--line); padding: 8px 12px; }
+
+  /* ---------- Responsif ---------- */
+  @media (min-width: 1700px) { html { font-size: 18px; } .c-main { height: 430px; } .c-graph { height: 230px; } }
+  @media (max-width: 1120px) { .grid, .grid2, .quiz { grid-template-columns: 1fr; } .stim { position: static; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s; width: 290px !important; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+    .app.menu-open .sidebar { transform: none; }
+    .close-mobile, .menu-btn { display: inline-grid; place-items: center; }
+    #btn-collapse { display: none; }
+    .topbar { padding: 12px 14px; }
+    .stage { padding: 14px 12px 32px; }
+    .cp-btn span.t { display: none; }
+  }
+  @media (max-width: 480px) {
+    .title-row h2 { font-size: 1.1rem; }
+    .c-main { height: 260px; } .c-graph { height: 160px; }
+    .read { grid-template-columns: 1fr 1fr; }
+    .r b { font-size: 1rem; }
+    .toolbar .btn { flex: 1 1 auto; }
+  }
+  .scrim { display: none; }
+  @media (max-width: 900px) { .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 25; } }
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div class="brand-text"><h1>Lab Fisika XII</h1><p>Optika Geometri · Fase F</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Pemantulan &amp; Pembiasan</div>
+      <button class="nav-item active" data-tab="cermin" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Cermin Lengkung</b><span>Sinar istimewa, cekung &amp; cembung</span></span></button>
+      <button class="nav-item" data-tab="bias" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Hukum Snellius</b><span>Pembiasan &amp; pemantulan sempurna</span></span></button>
+      <div class="nav-title">Lensa &amp; Alat Optik</div>
+      <button class="nav-item" data-tab="lensa" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Lensa Tipis</b><span>Pembentukan bayangan</span></span></button>
+      <button class="nav-item" data-tab="mata" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Mata &amp; Kacamata</b><span>Miopi dan hipermetropi</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Fisika"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · Fisika SMA/MA</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title"></h2><span class="pill">Fisika SMA/MA Kelas XII · Fase F</span></div>
+        <div class="tp" id="top-tp"></div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. CERMIN LENGKUNG ================= -->
+      <section class="panel active" id="panel-cermin">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Pembentukan Bayangan pada Cermin</h3><span class="hint">Merah: sejajar sumbu · hijau: lewat/menuju F · biru: menuju titik tengah cermin · putus-putus = perpanjangan</span></div>
+            <div class="canvas-wrap"><canvas id="cv-cm" class="c-main"></canvas><canvas id="cv-cm-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="opPreset('cm','cekung',10,30)">Benda di ruang III</button>
+              <button class="btn" onclick="opPreset('cm','cekung',10,15)">Benda di ruang II</button>
+              <button class="btn" onclick="opPreset('cm','cekung',10,6)">Cermin rias (s &lt; f)</button>
+              <button class="btn" onclick="opPreset('cm','cembung',10,30)">Spion (cembung)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="cm-t">Jenis cermin</label><select id="cm-t"><option value="cekung">Cermin cekung (konkaf)</option><option value="cembung">Cermin cembung (konveks)</option></select></div>
+              <div class="ctrl"><label for="cm-f">Jarak fokus <span class="math">f</span> <output id="ocm-f">10 cm</output></label><input type="range" id="cm-f" min="5" max="20" step="1" value="10"></div>
+              <div class="ctrl"><label for="cm-s">Jarak benda <span class="math">s</span> <output id="ocm-s">30 cm</output></label><input type="range" id="cm-s" min="2" max="50" step="1" value="30"></div>
+              <div class="read">
+                <div class="r hl"><span>Jarak bayangan s'</span><b id="rcm-s">–</b></div>
+                <div class="r"><span>Perbesaran M = −s'/s</span><b id="rcm-M">–</b></div>
+                <div class="r"><span>Sifat bayangan</span><b id="rcm-f">–</b></div>
+                <div class="r"><span>Jari-jari kelengkungan R = 2f</span><b id="rcm-R">–</b></div>
+              </div>
+              <div class="formula"><small>f positif untuk cermin cekung, negatif untuk cembung</small>1/f = 1/s + 1/s' · M = −s'/s</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Bayangan dilukis dengan <b>sinar-sinar istimewa</b>: sinar sejajar sumbu dipantulkan melalui fokus, sinar melalui fokus dipantulkan sejajar sumbu, dan sinar menuju titik tengah cermin dipantulkan simetris.</p>
+            <p>Cermin <b>cekung</b> dapat membentuk bayangan nyata atau maya bergantung letak benda; jika benda lebih dekat dari F, bayangannya maya, tegak, dan diperbesar (cermin rias). Cermin <b>cembung</b> selalu membentuk bayangan maya, tegak, diperkecil dengan medan pandang luas (spion, cermin tikungan).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Geser benda dari 50 cm ke 2 cm di depan cermin cekung. Kapan bayangan berubah dari nyata menjadi maya?</li>
+            <li><span class="tag">Memprediksi</span>Di mana benda harus diletakkan agar bayangan sama besar? Uji prediksimu.</li>
+            <li><span class="tag">Menganalisis</span>Gunakan grafik s'–s. Apa yang terjadi pada s' ketika s mendekati f?</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa spion kendaraan memakai cermin cembung, bukan cermin datar atau cekung?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. HUKUM SNELLIUS ================= -->
+      <section class="panel" id="panel-bias">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Sinar Melewati Bidang Batas Dua Medium</h3><span class="hint">Garis putus-putus = garis normal · sinar pantul ditampilkan samar</span></div>
+            <div class="canvas-wrap"><canvas id="cv-sn" class="c-main"></canvas><canvas id="cv-sn-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="snPreset(0,1,40)">Udara → air</button>
+              <button class="btn" onclick="snPreset(1,0,30)">Air → udara</button>
+              <button class="btn" onclick="snPreset(2,0,50)">Kaca → udara 50°</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="sn-a">Medium 1 (atas)</label><select id="sn-a"><option value="0" selected>Udara (n = 1,00)</option><option value="1">Air (n = 1,33)</option><option value="2">Kaca (n = 1,50)</option><option value="3">Intan (n = 2,42)</option></select></div>
+              <div class="ctrl"><label for="sn-b">Medium 2 (bawah)</label><select id="sn-b"><option value="0">Udara (n = 1,00)</option><option value="1">Air (n = 1,33)</option><option value="2" selected>Kaca (n = 1,50)</option><option value="3">Intan (n = 2,42)</option></select></div>
+              <div class="ctrl"><label for="sn-t">Sudut datang <span class="math">θ₁</span> <output id="osn-t">40°</output></label><input type="range" id="sn-t" min="0" max="89" step="1" value="40"></div>
+              <div class="read">
+                <div class="r hl"><span>Sudut bias θ₂</span><b id="rsn-2">–</b></div>
+                <div class="r"><span>Sudut kritis</span><b id="rsn-c">–</b></div>
+                <div class="r"><span>Cepat rambat di medium 2</span><b id="rsn-v">–</b></div>
+                <div class="r"><span>Keterangan</span><b id="rsn-s">–</b></div>
+              </div>
+              <div class="formula"><small>sin θk = n₂/n₁ (hanya jika n₁ &gt; n₂)</small>n₁ · sin θ₁ = n₂ · sin θ₂</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Cahaya dibiaskan karena <b>cepat rambatnya berubah</b> (v = c/n). Dari medium kurang rapat ke lebih rapat, sinar dibiaskan <b>mendekati</b> garis normal; sebaliknya sinar dibiaskan <b>menjauhi</b> normal.</p>
+            <p>Jika cahaya dari medium lebih rapat datang dengan sudut lebih besar dari <b>sudut kritis</b>, seluruh cahaya dipantulkan (<b>pemantulan sempurna</b>). Prinsip ini dipakai pada serat optik jaringan internet, prisma teropong, dan menjelaskan kilau intan.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Dari udara ke kaca, apakah sinar bias mendekati atau menjauhi normal?</li>
+            <li><span class="tag">Mengukur</span>Catat θ₂ untuk θ₁ = 20°, 40°, 60°. Apakah θ₂ sebanding dengan θ₁? Periksa grafik.</li>
+            <li><span class="tag">Menganalisis</span>Pilih air → udara. Naikkan θ₁ sampai sinar bias hilang. Bandingkan dengan sudut kritis hitunganmu.</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa intan tampak lebih berkilau daripada kaca dengan bentuk yang sama?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. LENSA TIPIS ================= -->
+      <section class="panel" id="panel-lensa">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Pembentukan Bayangan pada Lensa</h3><span class="hint">Merah: sejajar sumbu · biru: melalui pusat optik · hijau: lewat/menuju F · putus-putus = perpanjangan</span></div>
+            <div class="canvas-wrap"><canvas id="cv-ln" class="c-main"></canvas><canvas id="cv-ln-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="opPreset('ln','cembung',10,30)">Kamera (s &gt; 2f)</button>
+              <button class="btn" onclick="opPreset('ln','cembung',10,14)">Proyektor (f &lt; s &lt; 2f)</button>
+              <button class="btn" onclick="opPreset('ln','cembung',10,6)">Lup (s &lt; f)</button>
+              <button class="btn" onclick="opPreset('ln','cekung',10,20)">Lensa cekung</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="ln-t">Jenis lensa</label><select id="ln-t"><option value="cembung">Lensa cembung (konvergen)</option><option value="cekung">Lensa cekung (divergen)</option></select></div>
+              <div class="ctrl"><label for="ln-f">Jarak fokus <span class="math">f</span> <output id="oln-f">10 cm</output></label><input type="range" id="ln-f" min="5" max="20" step="1" value="10"></div>
+              <div class="ctrl"><label for="ln-s">Jarak benda <span class="math">s</span> <output id="oln-s">30 cm</output></label><input type="range" id="ln-s" min="2" max="50" step="1" value="30"></div>
+              <div class="read">
+                <div class="r hl"><span>Jarak bayangan s'</span><b id="rln-s">–</b></div>
+                <div class="r"><span>Perbesaran M = −s'/s</span><b id="rln-M">–</b></div>
+                <div class="r"><span>Sifat bayangan</span><b id="rln-f">–</b></div>
+                <div class="r"><span>Kekuatan lensa P = 100/f</span><b id="rln-R">–</b></div>
+              </div>
+              <div class="formula"><small>f dalam cm · P dalam dioptri</small>1/f = 1/s + 1/s' · P = 100 / f</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Lensa <b>cembung</b> mengumpulkan cahaya (f positif). Bayangannya nyata dan terbalik jika benda di luar F, serta maya, tegak, diperbesar jika benda di dalam F (lup). Lensa <b>cekung</b> menyebarkan cahaya (f negatif) dan selalu membentuk bayangan maya, tegak, diperkecil.</p>
+            <p>Kamera membentuk bayangan nyata diperkecil (s &gt; 2f), proyektor membentuk bayangan nyata diperbesar (f &lt; s &lt; 2f). <b>Kekuatan lensa</b> P = 100/f (dioptri) dipakai pada resep kacamata.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Bandingkan sifat bayangan pada preset kamera, proyektor, dan lup.</li>
+            <li><span class="tag">Memprediksi</span>Untuk f = 10 cm, pada jarak berapa bayangan sama besar dengan benda? Uji.</li>
+            <li><span class="tag">Menganalisis</span>Pada lensa cekung, ubah s dari 50 cm ke 2 cm. Apakah sifat bayangan pernah berubah?</li>
+            <li><span class="tag">Merencanakan</span>Rancang proyektor sederhana dengan layar 60 cm dari lensa f = 10 cm. Di mana slide harus diletakkan?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. MATA & KACAMATA ================= -->
+      <section class="panel" id="panel-mata">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Pembentukan Bayangan pada Retina</h3><span class="hint">Pergeseran titik fokus diperbesar agar terlihat jelas</span></div>
+            <div class="canvas-wrap"><canvas id="cv-mt" class="c-main"></canvas><canvas id="cv-mt-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="mtPreset('miopi','jauh','tanpa')">Miopi melihat jauh</button>
+              <button class="btn" onclick="mtPreset('hiper','dekat','tanpa')">Hipermetropi membaca</button>
+              <button class="btn" onclick="mtGlass()">Pakai / lepas kacamata</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="mt-k">Kondisi mata</label><select id="mt-k"><option value="normal">Mata normal</option><option value="miopi" selected>Miopi (rabun jauh)</option><option value="hiper">Hipermetropi (rabun dekat)</option></select></div>
+              <div class="ctrl"><label for="mt-PR">Titik jauh penderita miopi <output id="omt-PR">200 cm</output></label><input type="range" id="mt-PR" min="50" max="500" step="10" value="200"></div>
+              <div class="ctrl"><label for="mt-PP">Titik dekat penderita hipermetropi <output id="omt-PP">100 cm</output></label><input type="range" id="mt-PP" min="30" max="200" step="5" value="100"></div>
+              <div class="ctrl"><label for="mt-d">Benda yang dilihat</label><select id="mt-d"><option value="jauh">Benda jauh (papan tulis, rambu)</option><option value="dekat">Buku pada jarak baca 25 cm</option></select></div>
+              <div class="ctrl"><label for="mt-g">Kacamata</label><select id="mt-g"><option value="tanpa">Tanpa kacamata</option><option value="pakai">Kacamata sesuai resep</option></select></div>
+              <div class="read">
+                <div class="r"><span>Titik dekat / titik jauh</span><b id="rmt-t">–</b></div>
+                <div class="r hl"><span>Resep kacamata P</span><b id="rmt-P">–</b></div>
+                <div class="r"><span>Jenis lensa &amp; fokus</span><b id="rmt-j">–</b></div>
+                <div class="r"><span>Bayangan jatuh</span><b id="rmt-s">–</b></div>
+              </div>
+              <div class="formula"><small>Miopi: P = −100/PR · Hipermetropi: P = 4 − 100/PP</small>P = 100/s + 100/s' (s' = −titik mata)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Mata normal dapat melihat jelas dari <b>titik dekat 25 cm</b> sampai <b>titik jauh tak hingga</b> dengan berakomodasi. Pada <b>miopi</b>, bayangan benda jauh jatuh di depan retina; ditolong lensa <b>cekung</b> yang membentuk bayangan benda jauh tepat di titik jauh mata.</p>
+            <p>Pada <b>hipermetropi</b>, bayangan benda dekat jatuh di belakang retina; ditolong lensa <b>cembung</b> agar benda pada 25 cm membentuk bayangan di titik dekat mata. Kebiasaan membaca terlalu dekat dan menatap layar terlalu lama berisiko bagi kesehatan mata.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Pada mata miopi, di mana bayangan benda jauh terbentuk? Bagaimana saat melihat buku?</li>
+            <li><span class="tag">Menganalisis</span>Ubah titik jauh dari 500 cm ke 50 cm. Bagaimana kekuatan lensa yang diperlukan berubah?</li>
+            <li><span class="tag">Memproses</span>Hitung resep kacamata untuk titik dekat 100 cm, lalu cocokkan dengan simulasi.</li>
+            <li><span class="tag">Mengevaluasi</span>Bolehkah penderita miopi meminjam kacamata baca kakeknya? Jelaskan akibatnya.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title" onclick="if(event.target===this)openCP(false)">
+  <div class="modal-box">
+    <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran</h3>
+    <p style="color:#475569;margin:0">Fisika SMA/MA · Fase F (Kelas XII) · Topik Optika Geometri</p>
+    <h4>Capaian Pembelajaran (elemen Pemahaman Fisika)</h4>
+    <p>Peserta didik mampu menerapkan prinsip dan konsep gelombang, termasuk cahaya dan optika geometri, dalam menjelaskan fenomena alam serta pemanfaatannya pada teknologi dan alat optik dalam kehidupan sehari-hari.</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis pembentukan dan sifat bayangan pada cermin cekung dan cermin cembung.</li>
+      <li>Menerapkan hukum Snellius untuk menganalisis pembiasan dan pemantulan sempurna cahaya.</li>
+      <li>Menganalisis pembentukan bayangan, perbesaran, dan kekuatan lensa tipis.</li>
+      <li>Mengevaluasi cacat mata miopi dan hipermetropi serta menentukan lensa kacamata yang sesuai.</li>
+    </ol>
+    <h4>Keterampilan Proses yang Dilatih</h4>
+    <p>Mengamati · Mempertanyakan dan memprediksi · Merencanakan dan melakukan penyelidikan · Memproses dan menganalisis data · Mengevaluasi dan refleksi · Mengomunikasikan hasil.</p>
+    <h4>Profil Pelajar Pancasila</h4>
+    <p>Bernalar kritis (menghubungkan letak benda dengan sifat bayangan), kreatif (merancang alat optik sederhana), mandiri (menyelidiki melalui simulasi), dan peduli sesama (memahami kebutuhan teman berkacamata serta menjaga kesehatan mata).</p>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="openCP(false)">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= Utilitas ================= */
+const fmt = (n, d = 1) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
+const $ = (id) => document.getElementById(id);
+const g = 10;
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function hidpi(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 3, dash) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.setLineDash(dash ? [6, 4] : []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, color = '#0f2942', size = 13, align = 'left', weight = 700) {
+  ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, x, y);
+}
+function axes(ctx, L, T, R, B, xlab, ylab, xmax, ymax, xstep, ystep) {
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += xstep) { const x = L + v / xmax * (R - L); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), x, B + 14, '#64748b', 11, 'center', 600); }
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) { const y = B - v / ymax * (B - T); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), L - 6, y + 4, '#64748b', 11, 'right', 600); }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+  label(ctx, xlab, R, B - 6, '#334155', 12, 'right'); label(ctx, ylab, L + 6, T + 10, '#334155', 12, 'left');
+}
+const niceStep = (max) => max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
+
+
+
+/* ================= Navigasi ================= */
+const META = {
+  cermin: ['1. Cermin Lengkung', 'Tujuan Pembelajaran: Menganalisis pembentukan dan sifat bayangan pada cermin cekung dan cermin cembung.'],
+  bias: ['2. Hukum Snellius', 'Tujuan Pembelajaran: Menerapkan hukum Snellius untuk menganalisis pembiasan dan pemantulan sempurna cahaya.'],
+  lensa: ['3. Lensa Tipis', 'Tujuan Pembelajaran: Menganalisis pembentukan bayangan, perbesaran, dan kekuatan lensa tipis.'],
+  mata: ['4. Mata & Kacamata', 'Tujuan Pembelajaran: Mengevaluasi cacat mata miopi dan hipermetropi serta menentukan lensa kacamata yang sesuai.'],
+  kuis: ['5. Uji Pemahaman Optika', 'Asesmen formatif berbasis stimulus: baca stimulus dengan cermat, lalu jawab soal pada panel kanan.']
+};
+
+let tab = 'cermin';
+document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t));
+  $('top-title').textContent = META[t][0]; $('top-tp').textContent = META[t][1];
+  toggleMenu(false); window.scrollTo(0, 0);
+}
+function toggleMenu(open) { $('app').classList.toggle('menu-open', open); }
+function toggleCollapse() { const c = $('app').classList.toggle('collapsed'); $('collapse-ico').textContent = c ? '▶' : '◀'; }
+function toggleFullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.addEventListener('fullscreenchange', () => { $('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+function openCP(o) { $('cp-modal').classList.toggle('open', o); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openCP(false); toggleMenu(false); } });
+$('top-tp').textContent = META.cermin[1];
+
+function drawBox(ctx, x, y, w, h, fill, txt) {
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(15,41,66,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (txt) label(ctx, txt, x + w / 2, y + h / 2 + 5, '#fff', 14, 'center');
+}
+
+function bars(ctx, x, B, items, max, H, bw = 34) {
+  items.forEach((it, i) => {
+    const X = x + i * (bw + 16), h = Math.max(0, Math.min(1, it.v / max)) * H;
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(X, B - H, bw, H);
+    ctx.fillStyle = it.c; ctx.fillRect(X, B - h, bw, h);
+    label(ctx, it.n, X + bw / 2, B + 16, '#334155', 12, 'center');
+    label(ctx, fmt(it.v, 0), X + bw / 2, B - h - 6, it.c, 11, 'center');
+  });
+}
+
+
+$('top-title').textContent = META.cermin[0];
+
+
+const mn = (s) => String(s).replace('-', '−');
+const RC = ['#dc2626', '#16a34a', '#2563eb'];
+
+/* ================= 1 & 3. CERMIN DAN LENSA ================= */
+const OP = { cm: { t: 'cekung', f: 10, s: 30 }, ln: { t: 'cembung', f: 10, s: 30 } };
+function opRead(id) {
+  const o = OP[id]; o.t = $(id + '-t').value; o.f = +$(id + '-f').value; o.s = +$(id + '-s').value;
+  $('o' + id + '-f').textContent = o.f + ' cm'; $('o' + id + '-s').textContent = o.s + ' cm';
+}
+['cm', 'ln'].forEach((id) => ['-t', '-f', '-s'].forEach((x) => $(id + x).addEventListener('input', () => opRead(id))));
+function opPreset(id, t, f, s) { $(id + '-t').value = t; $(id + '-f').value = f; $(id + '-s').value = s; opRead(id); }
+function opSolve(o, lens) {
+  const f = (lens ? o.t === 'cembung' : o.t === 'cekung') ? o.f : -o.f, inf = Math.abs(o.s - f) < 1e-9, si = inf ? Infinity : o.s * f / (o.s - f);
+  return { f, si, inf, M: inf ? Infinity : -si / o.s };
+}
+function sifat(S) {
+  if (S.inf) return 'tidak terbentuk (di tak hingga)';
+  const m = Math.abs(S.M);
+  return (S.si > 0 ? 'nyata, terbalik' : 'maya, tegak') + ', ' + (Math.abs(m - 1) < 0.01 ? 'sama besar' : m > 1 ? 'diperbesar' : 'diperkecil');
+}
+function drawOp(lens) {
+  const id = lens ? 'ln' : 'cm', o = OP[id], S = opSolve(o, lens), cv = hidpi($('cv-' + id)), ctx = cv.ctx, w = cv.w, h = cv.h;
+  ctx.clearRect(0, 0, w, h);
+  const xp = lens ? (w > 520 ? w * 0.5 : w * 0.56) : w - (w > 520 ? 110 : 60), cy = h / 2 + 30, k = (xp - 24) / 55, ho = 44, xo = xp - o.s * k, yo = cy - ho, H = Math.min(100, cy - 74);
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+  const fk = Math.abs(S.f) * k, pts = lens ? [[xp - fk, 'F'], [xp + fk, "F'"], [xp - 2 * fk, '2F'], [xp + 2 * fk, "2F'"]] : [[xp - S.f * k, 'F'], [xp - 2 * S.f * k, 'M']];
+  pts.forEach(([x, t]) => { ctx.fillStyle = '#0f2942'; ctx.beginPath(); ctx.arc(x, cy, 3.5, 0, 7); ctx.fill(); label(ctx, t, x, cy + 18, '#334155', 12, 'center'); });
+  if (lens) {
+    ctx.fillStyle = 'rgba(56,189,248,.22)'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2; ctx.beginPath();
+    if (o.t === 'cembung') ctx.ellipse(xp, cy, 9, H, 0, 0, 7);
+    else { ctx.moveTo(xp - 11, cy - H); ctx.lineTo(xp + 11, cy - H); ctx.quadraticCurveTo(xp + 1, cy, xp + 11, cy + H); ctx.lineTo(xp - 11, cy + H); ctx.quadraticCurveTo(xp - 1, cy, xp - 11, cy - H); ctx.closePath(); }
+    ctx.fill(); ctx.stroke();
+  } else {
+    const sg = o.t === 'cekung' ? 1 : -1, X = (t) => xp - sg * 10 + sg * 40 * t * (1 - t);
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2;
+    for (let t = 0.04; t < 1; t += 0.08) { const x = X(t), y = cy - H + 2 * H * t; ctx.beginPath(); ctx.moveTo(x + 2, y); ctx.lineTo(x + 10, y - 7); ctx.stroke(); }
+    ctx.strokeStyle = '#0f2942'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(xp - sg * 10, cy - H); ctx.quadraticCurveTo(xp + sg * 10, cy, xp - sg * 10, cy + H); ctx.stroke();
+  }
+  const P3 = xp - S.f * k, yh2 = Math.abs(P3 - xo) > 1 ? yo + (cy - yo) * (xp - xo) / (P3 - xo) : null;
+  const hits = lens ? [[yo, 0], [cy, 2], [yh2, 1]] : [[yo, 0], [yh2, 1], [cy, 2]];
+  const xi = lens ? xp + S.si * k : xp - S.si * k, yi = cy - S.M * ho;
+  hits.forEach(([yh, ci]) => {
+    if (yh === null || Math.abs(yh - cy) > h) return;
+    const col = RC[ci]; let dx, dy;
+    if (S.inf) { dx = lens ? xp - xo : xo - xp; dy = cy - yo; }
+    else if (S.si > 0) { dx = xi - xp; dy = yi - yh; }
+    else { dx = xp - xi; dy = yh - yi; }
+    const n = Math.hypot(dx, dy) || 1;
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xo, yo); ctx.lineTo(xp, yh); ctx.lineTo(xp + dx / n * 3000, yh + dy / n * 3000); ctx.stroke();
+    const mx = xo + (xp - xo) * 0.5, my = yo + (yh - yo) * 0.5; arrow(ctx, mx - (xp - xo) * 0.03, my - (yh - yo) * 0.03, mx, my, col, 2);
+    if (!S.inf && S.si < 0) { ctx.globalAlpha = 0.6; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(xp, yh); ctx.lineTo(xi, yi); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+  });
+  arrow(ctx, xo, cy, xo, yo, '#0f2942', 3.5); label(ctx, 'benda', xo, cy + 34, '#0f2942', 12, 'center');
+  if (!S.inf) { arrow(ctx, xi, cy, xi, yi, '#7c3aed', 3.5, S.si < 0); label(ctx, 'bayangan', xi, S.M < 0 ? yi + 18 : yi - 8, '#7c3aed', 12, 'center'); }
+  label(ctx, "s' = " + (S.inf ? '∞' : mn(fmt(S.si, 1)) + ' cm'), 16, 28, '#0f2942', 18);
+  label(ctx, sifat(S), 16, 50, '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-' + id + '-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 46, Tg = 12, Rg = G.w - 16, Bg = G.h - 22, my = (Tg + Bg) / 2, X = (s) => Lg + s / 50 * (Rg - Lg), Y = (v) => my - v / 80 * (Bg - Tg) / 2;
+  c.strokeStyle = '#e2e8f0'; c.lineWidth = 1;
+  for (let s = 10; s <= 50; s += 10) { c.beginPath(); c.moveTo(X(s), Tg); c.lineTo(X(s), Bg); c.stroke(); label(c, String(s), X(s), Bg + 14, '#64748b', 11, 'center', 600); }
+  [-80, -40, 40, 80].forEach((v) => { c.beginPath(); c.moveTo(Lg, Y(v)); c.lineTo(Rg, Y(v)); c.stroke(); label(c, mn(v), Lg - 6, Y(v) + 4, '#64748b', 11, 'right', 600); });
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Tg); c.lineTo(Lg, Bg); c.moveTo(Lg, my); c.lineTo(Rg, my); c.stroke();
+  label(c, '0', Lg - 6, my + 4, '#64748b', 11, 'right', 600); label(c, "s' (cm)", Lg + 6, Tg + 10, '#334155', 12); label(c, 's (cm)', Rg, my - 6, '#334155', 12, 'right');
+  label(c, 'nyata', Rg - 4, Tg + 12, '#16a34a', 11, 'right', 600); label(c, 'maya', Rg - 4, Bg - 4, '#ea580c', 11, 'right', 600);
+  if (S.f > 0) { c.setLineDash([4, 4]); c.strokeStyle = '#94a3b8'; c.beginPath(); c.moveTo(X(S.f), Tg); c.lineTo(X(S.f), Bg); c.stroke(); c.setLineDash([]); label(c, 's = f', X(S.f) + 4, Tg + 10, '#64748b', 11, 'left', 600); }
+  c.strokeStyle = '#7c3aed'; c.lineWidth = 2.5; c.beginPath(); let pen = false;
+  for (let s = 0.5; s <= 50; s += 0.1) { const d = s - S.f, v = Math.abs(d) < 1e-6 ? Infinity : s * S.f / d; if (Math.abs(v) > 80) { pen = false; continue; } pen ? c.lineTo(X(s), Y(v)) : c.moveTo(X(s), Y(v)); pen = true; }
+  c.stroke();
+  if (!S.inf && Math.abs(S.si) <= 80) { c.fillStyle = '#ea580c'; c.beginPath(); c.arc(X(o.s), Y(S.si), 6, 0, 7); c.fill(); }
+  $('r' + id + '-s').textContent = S.inf ? '∞ (tak hingga)' : mn(fmt(S.si, 1)) + ' cm';
+  $('r' + id + '-M').textContent = S.inf ? '–' : mn(fmt(S.M, 2)) + '×';
+  $('r' + id + '-f').textContent = sifat(S);
+  $('r' + id + '-R').textContent = lens ? mn(fmt(100 / S.f, 1)) + ' dioptri' : mn(fmt(2 * S.f, 0)) + ' cm';
+}
+
+/* ================= 2. HUKUM SNELLIUS ================= */
+const MED = [['Udara', 1.00, 'rgba(255,255,255,0)'], ['Air', 1.33, 'rgba(56,189,248,.16)'], ['Kaca', 1.50, 'rgba(148,163,184,.22)'], ['Intan', 2.42, 'rgba(167,139,250,.22)']];
+const SN = { a: 0, b: 2, th: 40 };
+function snRead() { SN.a = +$('sn-a').value; SN.b = +$('sn-b').value; SN.th = +$('sn-t').value; $('osn-t').textContent = SN.th + '°'; }
+['sn-a', 'sn-b', 'sn-t'].forEach((id) => $(id).addEventListener('input', snRead));
+function snPreset(a, b, t) { $('sn-a').value = a; $('sn-b').value = b; $('sn-t').value = t; snRead(); }
+function snSolve(th = SN.th) {
+  const n1 = MED[SN.a][1], n2 = MED[SN.b][1], s2 = n1 / n2 * Math.sin(th * Math.PI / 180);
+  return { n1, n2, tir: s2 > 1, t2: s2 > 1 ? null : Math.asin(s2) * 180 / Math.PI, tc: n1 > n2 ? Math.asin(n2 / n1) * 180 / Math.PI : null };
+}
+function drawSn() {
+  const { ctx, w, h } = hidpi($('cv-sn')); ctx.clearRect(0, 0, w, h);
+  const S = snSolve(), cx = w / 2, cy = h / 2 + 30, R = Math.min(w / 2 - 20, 150, cy - 70), t1 = SN.th * Math.PI / 180;
+  ctx.fillStyle = MED[SN.a][2]; ctx.fillRect(0, 62, w, cy - 62); ctx.fillStyle = MED[SN.b][2]; ctx.fillRect(0, cy, w, h - cy);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, Math.min(h - 4, cy + R)); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx, MED[SN.a][0] + ' · n₁ = ' + fmt(S.n1, 2), w - 14, cy - 10, '#334155', 13, 'right');
+  label(ctx, MED[SN.b][0] + ' · n₂ = ' + fmt(S.n2, 2), w - 14, cy + 22, '#334155', 13, 'right');
+  const ix = cx - R * Math.sin(t1), iy = cy - R * Math.cos(t1);
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(cx, cy); ctx.stroke();
+  arrow(ctx, ix + (cx - ix) * 0.45, iy + (cy - iy) * 0.45, ix + (cx - ix) * 0.55, iy + (cy - iy) * 0.55, '#f59e0b', 4);
+  ctx.globalAlpha = S.tir ? 1 : 0.3; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.sin(t1), cy - R * Math.cos(t1)); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#0f2942'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, 36, -Math.PI / 2 - t1, -Math.PI / 2); ctx.stroke();
+  label(ctx, 'θ₁', cx - 14 - 30 * Math.sin(t1 / 2), cy - 42 * Math.cos(t1 / 2), '#0f2942', 13, 'center');
+  if (!S.tir) {
+    const t2 = S.t2 * Math.PI / 180, L2 = Math.min(R, h - cy - 6) / Math.max(0.2, Math.cos(t2)), ex = cx + Math.min(R * 1.3, L2) * Math.sin(t2), ey = cy + Math.min(R * 1.3, L2) * Math.cos(t2);
+    ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.strokeStyle = '#0f2942'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, 36, Math.PI / 2 - t2, Math.PI / 2); ctx.stroke();
+    label(ctx, 'θ₂', cx + 14 + 30 * Math.sin(t2 / 2), cy + 50 * Math.cos(t2 / 2), '#0f2942', 13, 'center');
+  }
+  label(ctx, S.tir ? 'Pemantulan sempurna!' : 'θ₂ = ' + fmt(S.t2, 1) + '°', 16, 28, S.tir ? '#dc2626' : '#0f2942', 18);
+  label(ctx, 'n₁ sin θ₁ = n₂ sin θ₂', 16, 50, '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-sn-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 46, Tg = 14, Rg = G.w - 16, Bg = G.h - 22, X = (t) => Lg + t / 90 * (Rg - Lg), Y = (t) => Bg - t / 90 * (Bg - Tg);
+  axes(c, Lg, Tg, Rg, Bg, 'θ₁ (°)', 'θ₂ (°)', 90, 90, 15, 30);
+  c.setLineDash([4, 4]); c.strokeStyle = '#94a3b8'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(90), Y(90)); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = '#ea580c'; c.lineWidth = 2.5; c.beginPath(); let pen = false;
+  for (let t = 0; t <= 89.9; t += 0.5) { const s = snSolve(t); if (s.tir) break; pen ? c.lineTo(X(t), Y(s.t2)) : c.moveTo(X(t), Y(s.t2)); pen = true; } c.stroke();
+  if (S.tc !== null) { c.setLineDash([5, 4]); c.strokeStyle = '#dc2626'; c.beginPath(); c.moveTo(X(S.tc), Tg); c.lineTo(X(S.tc), Bg); c.stroke(); c.setLineDash([]); label(c, 'θk = ' + fmt(S.tc, 1) + '°', X(S.tc) - 4, Tg + 22, '#dc2626', 11, 'right'); }
+  if (!S.tir) { c.fillStyle = '#0f2942'; c.beginPath(); c.arc(X(SN.th), Y(S.t2), 6, 0, 7); c.fill(); }
+  $('rsn-2').textContent = S.tir ? 'tidak ada (dipantulkan)' : fmt(S.t2, 1) + '°';
+  $('rsn-c').textContent = S.tc === null ? 'tidak ada (n₁ ≤ n₂)' : fmt(S.tc, 1) + '°';
+  $('rsn-v').textContent = fmt(3 / S.n2, 2) + ' × 10⁸ m/s';
+  $('rsn-s').textContent = S.tir ? 'pemantulan sempurna (θ₁ > θk)' : SN.th === 0 ? 'diteruskan lurus' : S.n2 > S.n1 ? 'mendekati normal' : S.n2 < S.n1 ? 'menjauhi normal' : 'lurus (n sama)';
+}
+
+/* ================= 4. MATA & KACAMATA ================= */
+const MT = { k: 'miopi', PR: 200, PP: 100, d: 'jauh', g: 'tanpa' };
+function mtRead() {
+  MT.k = $('mt-k').value; MT.PR = +$('mt-PR').value; MT.PP = +$('mt-PP').value; MT.d = $('mt-d').value; MT.g = $('mt-g').value;
+  $('omt-PR').textContent = MT.PR + ' cm'; $('omt-PP').textContent = MT.PP + ' cm';
+}
+['mt-k', 'mt-PR', 'mt-PP', 'mt-d', 'mt-g'].forEach((id) => $(id).addEventListener('input', mtRead));
+function mtPreset(k, d, g) { $('mt-k').value = k; $('mt-d').value = d; $('mt-g').value = g; mtRead(); }
+function mtGlass() { $('mt-g').value = MT.g === 'pakai' ? 'tanpa' : 'pakai'; mtRead(); }
+function mtSolve() {
+  const rec = MT.k === 'miopi' ? -100 / MT.PR : MT.k === 'hiper' ? 4 - 100 / MT.PP : 0;
+  const Pmin = MT.k === 'miopi' ? 50 + 100 / MT.PR : 50, Pmax = MT.k === 'hiper' ? 50 + 100 / MT.PP : 60, Pk = MT.g === 'pakai' ? rec : 0, inv = MT.d === 'jauh' ? 0 : 4;
+  const Pe = Math.max(Pmin, Math.min(Pmax, 50 + inv - Pk)), v = 1 / (Pe + Pk - inv);
+  return { rec, Pk, shift: v - 0.02 };
+}
+function drawMt() {
+  const { ctx, w, h } = hidpi($('cv-mt')); ctx.clearRect(0, 0, w, h);
+  const S = mtSolve(), cy = h / 2 + 30, D = 100, xL = w - (w > 520 ? w * 0.22 : 20) - D - 10, xR = xL + D, xg = xL - 50;
+  const sp = S.shift === 0 ? 0 : Math.sign(S.shift) * Math.min(70, Math.sqrt(Math.abs(S.shift) / 0.02) * D * 1.2), sharp = Math.abs(sp) < 2, xF = xR + sp;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(xL + D / 2 - 4, cy, 58, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(xL + D / 2 - 4, cy, 56, -0.75, 0.75); ctx.stroke();
+  label(ctx, 'retina', xR - 8, cy - 64, '#db2777', 11, 'center', 600);
+  ctx.fillStyle = 'rgba(56,189,248,.35)'; ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(xL, cy, 7, 24, 0, 0, 7); ctx.fill(); ctx.stroke();
+  const glass = MT.g === 'pakai' && Math.abs(S.Pk) > 1e-6;
+  if (glass) {
+    ctx.fillStyle = 'rgba(148,163,184,.25)'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2; ctx.beginPath();
+    if (S.Pk > 0) ctx.ellipse(xg, cy, 7, 34, 0, 0, 7);
+    else { ctx.moveTo(xg - 9, cy - 34); ctx.lineTo(xg + 9, cy - 34); ctx.quadraticCurveTo(xg + 1, cy, xg + 9, cy + 34); ctx.lineTo(xg - 9, cy + 34); ctx.quadraticCurveTo(xg - 1, cy, xg - 9, cy - 34); ctx.closePath(); }
+    ctx.fill(); ctx.stroke(); label(ctx, 'kacamata ' + mn(fmt(S.Pk, 2)) + ' D', xg, cy + 52, '#475569', 11, 'center', 600);
+  }
+  const near = MT.d === 'dekat', xs = Math.max(16, xg - 150), gk = !glass ? 1 : S.Pk < 0 ? 0.75 : 1.3;
+  if (near) { ctx.fillStyle = '#ea580c'; ctx.fillRect(xs - 4, cy - 14, 8, 28); label(ctx, 'buku 25 cm', xs - 4, cy - 22, '#ea580c', 12, 'left'); }
+  else label(ctx, 'dari benda jauh →', xs - 10, cy - 34, '#ea580c', 12, 'left');
+  [-18, 0, 18].forEach((hs) => {
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.beginPath();
+    const yl = cy + hs, yg = cy + hs * (near ? (xg - xs) / (xL - xs) : 1) * (glass ? gk : 1);
+    if (near) ctx.moveTo(xs, cy); else ctx.moveTo(xs - 10, glass ? yg : yl);
+    if (glass) ctx.lineTo(xg, yg);
+    ctx.lineTo(xL, yl);
+    if (sharp || sp < 0) { const yr = cy + hs * (xR - xF) / (xL - xF); ctx.lineTo(xF, cy); ctx.lineTo(xR, yr); ctx.stroke(); }
+    else { const yr = cy + hs * (xF - xR) / (xF - xL); ctx.lineTo(xR, yr); ctx.stroke(); ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(xR, yr); ctx.lineTo(xF, cy); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+  });
+  const spread = Math.abs(18 * (xR - xF) / (xL - xF));
+  if (sharp) { ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(xR, cy, 5, 0, 7); ctx.fill(); }
+  else { ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(xR, cy - spread); ctx.lineTo(xR, cy + spread); ctx.stroke(); ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.arc(xF, cy, 4, 0, 7); ctx.fill(); }
+  const st = sharp ? 'tepat di retina (jelas)' : sp < 0 ? 'di depan retina (kabur)' : 'di belakang retina (kabur)';
+  label(ctx, sharp ? 'Bayangan tajam' : 'Bayangan kabur', 16, 28, sharp ? '#16a34a' : '#dc2626', 18);
+  label(ctx, 'Fokus ' + st.split(' (')[0], 16, 50, '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-mt-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 46, Tg = 16, Rg = G.w - 16, Bg = G.h - 24;
+  if (MT.k === 'normal') { label(c, 'Mata normal: titik dekat 25 cm, titik jauh tak hingga.', 16, 40, '#0f2942', 13); label(c, 'Tidak memerlukan kacamata.', 16, 62, '#475569', 13, 'left', 600); }
+  else {
+    const mi = MT.k === 'miopi', x0 = mi ? 50 : 30, x1 = mi ? 500 : 200, ym = mi ? 2 : 3.5, X = (x) => Lg + (x - x0) / (x1 - x0) * (Rg - Lg), fP = (x) => (mi ? 100 / x : 4 - 100 / x), Y = (p) => Bg - p / ym * (Bg - Tg);
+    c.strokeStyle = '#e2e8f0'; c.lineWidth = 1;
+    for (let x = mi ? 100 : 50; x <= x1; x += mi ? 100 : 50) { c.beginPath(); c.moveTo(X(x), Tg); c.lineTo(X(x), Bg); c.stroke(); label(c, String(x), X(x), Bg + 14, '#64748b', 11, 'center', 600); }
+    for (let p = 0; p <= ym + 1e-9; p += mi ? 0.5 : 1) { c.beginPath(); c.moveTo(Lg, Y(p)); c.lineTo(Rg, Y(p)); c.stroke(); label(c, fmt(p, mi ? 1 : 0), Lg - 6, Y(p) + 4, '#64748b', 11, 'right', 600); }
+    c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Tg); c.lineTo(Lg, Bg); c.lineTo(Rg, Bg); c.stroke();
+    label(c, mi ? 'titik jauh PR (cm)' : 'titik dekat PP (cm)', Rg, Bg - 6, '#334155', 12, 'right'); label(c, mi ? '−P (dioptri)' : 'P (dioptri)', Lg + 6, Tg + 10, '#334155', 12);
+    c.strokeStyle = mi ? '#2563eb' : '#ea580c'; c.lineWidth = 2.5; c.beginPath(); for (let x = x0; x <= x1; x += 1) { const y = Y(Math.max(0, fP(x))); x > x0 ? c.lineTo(X(x), y) : c.moveTo(X(x), y); } c.stroke();
+    const xv = mi ? MT.PR : MT.PP; c.fillStyle = '#0f2942'; c.beginPath(); c.arc(X(xv), Y(Math.max(0, fP(xv))), 6, 0, 7); c.fill();
+  }
+  $('rmt-t').textContent = MT.k === 'miopi' ? '25 cm / ' + MT.PR + ' cm' : MT.k === 'hiper' ? MT.PP + ' cm / ∞' : '25 cm / ∞';
+  $('rmt-P').textContent = MT.k === 'normal' ? 'tidak perlu' : mn(fmt(S.rec, 2)) + ' dioptri';
+  $('rmt-j').textContent = MT.k === 'normal' ? '–' : (S.rec < 0 ? 'cekung' : 'cembung') + ', f = ' + mn(fmt(100 / S.rec, 1)) + ' cm';
+  $('rmt-s').textContent = st;
+}
+
+/* ================= Loop animasi ================= */
+function loop() {
+  if (tab === 'cermin') drawOp(false);
+  if (tab === 'bias') drawSn();
+  if (tab === 'lensa') drawOp(true);
+  if (tab === 'mata') drawMt();
+  requestAnimationFrame(loop);
+}
+opRead('cm'); opRead('ln'); snRead(); mtRead(); requestAnimationFrame(loop);
+</script>
+<script>
+/* ================= Uji Pemahaman (soal berstimulus) ================= */
+const STIM = {
+  s1: { badge: 'Stimulus 1 · Cermin Lengkung', title: 'Cermin Rias di Kamar Mandi',
+    text: 'Sinta bercermin pada cermin rias cekung yang memiliki jarak fokus 20 cm. Wajahnya berada 10 cm di depan cermin. Ia melihat wajahnya tampak lebih besar daripada aslinya.',
+    html: '<svg viewBox="0 0 380 110"><line x1="10" y1="70" x2="370" y2="70" stroke="#94a3b8"/><path d="M300 20 Q320 70 300 120" stroke="#0f2942" stroke-width="3" fill="none" transform="translate(0,-10)"/><line x1="230" y1="70" x2="230" y2="40" stroke="#0f2942" stroke-width="3"/><polygon points="230,34 225,44 235,44" fill="#0f2942"/><circle cx="160" cy="70" r="3.5" fill="#0f2942"/><text x="160" y="88" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">F (20 cm)</text><text x="230" y="88" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">wajah (10 cm)</text><text x="300" y="104" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">cermin cekung</text></svg>' },
+  s2: { badge: 'Stimulus 2 · Pembiasan', title: 'Lampu di Dasar Kolam Renang',
+    text: 'Sebuah lampu dipasang di dasar kolam renang. Cahayanya merambat dari air (n = 1,33) menuju udara (n = 1,00). Seorang penjaga kolam mengamati bahwa dari beberapa arah, cahaya lampu tidak keluar ke udara sama sekali.',
+    html: '<svg viewBox="0 0 380 110"><rect x="0" y="40" width="380" height="70" fill="#e0f2fe"/><line x1="0" y1="40" x2="380" y2="40" stroke="#334155" stroke-width="2"/><circle cx="190" cy="100" r="7" fill="#f59e0b"/><line x1="190" y1="100" x2="155" y2="40" stroke="#f59e0b" stroke-width="2.5"/><line x1="155" y1="40" x2="120" y2="5" stroke="#f59e0b" stroke-width="2.5"/><line x1="190" y1="100" x2="290" y2="40" stroke="#f59e0b" stroke-width="2.5"/><line x1="290" y1="40" x2="370" y2="88" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5 4"/><text x="10" y="30" font-size="12" font-weight="700" fill="#334155">udara n = 1,00</text><text x="10" y="60" font-size="12" font-weight="700" fill="#0369a1">air n = 1,33</text></svg>' },
+  s3: { badge: 'Stimulus 3 · Lensa', title: 'Proyektor Slide Sederhana',
+    text: 'Kelompok siswa merakit proyektor sederhana menggunakan lensa cembung berjarak fokus 5 cm. Slide gambar diletakkan 6 cm di depan lensa, lalu posisi layar diatur sampai gambar tampak tajam.',
+    html: '<table><tr><th>Komponen</th><th>Keterangan</th></tr><tr><td>Lensa</td><td>cembung, f = 5 cm</td></tr><tr><td>Jarak slide ke lensa</td><td>6 cm</td></tr><tr><td>Tinggi gambar pada slide</td><td>2 cm</td></tr></table>' },
+  s4: { badge: 'Stimulus 4 · Alat Optik', title: 'Hasil Pemeriksaan Mata',
+    text: 'Di sebuah optik, Doni (17 tahun) tidak dapat melihat jelas benda yang lebih jauh dari 200 cm. Neneknya tidak dapat membaca dengan jelas pada jarak kurang dari 100 cm. Jarak baca normal adalah 25 cm.',
+    html: '<table><tr><th>Nama</th><th>Keluhan</th><th>Hasil pemeriksaan</th></tr><tr><td>Doni</td><td>tulisan di papan tulis kabur</td><td>titik jauh 200 cm</td></tr><tr><td>Nenek</td><td>sulit membaca buku</td><td>titik dekat 100 cm</td></tr></table>' }
+};
+const QUIZ = [
+  { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Letak bayangan wajah Sinta adalah …',
+    opts: ['6,7 cm di depan cermin', '20 cm di depan cermin', '20 cm di belakang cermin', '30 cm di belakang cermin'], ans: 2,
+    exp: "1/s' = 1/f − 1/s = 1/20 − 1/10 = −1/20 → s' = −20 cm. Tanda negatif berarti bayangan maya, terletak 20 cm di belakang cermin." },
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan berikut.',
+    items: [['Bayangan wajah Sinta diperbesar 2 kali.', true], ['Bayangan tersebut tidak dapat ditangkap layar.', true], ['Jika wajah dijauhkan menjadi 30 cm dari cermin, bayangannya menjadi nyata dan terbalik.', true], ['Cermin rias yang baik seharusnya cermin cembung karena bayangannya diperbesar.', false]],
+    exp: "M = −s'/s = 20/10 = 2 (tegak, diperbesar). Bayangan maya tidak dapat ditangkap layar. Untuk s = 30 cm > f: s' = 30 × 20/(30 − 20) = 60 cm (nyata, terbalik, M = −2). Cermin cembung selalu memperkecil bayangan." },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Seberkas sinar lampu mengenai permukaan air dengan sudut datang 30°. Sudut biasnya di udara sekitar …',
+    opts: ['22,1°', '30°', '41,7°', '48,8°'], ans: 2,
+    exp: 'n₁ sin θ₁ = n₂ sin θ₂ → 1,33 × 0,5 = 1,00 × sin θ₂ → sin θ₂ = 0,665 → θ₂ ≈ 41,7°. Sinar menjauhi normal karena masuk ke medium kurang rapat.' },
+  { s: 's2', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Penjaga kolam berpendapat bahwa sinar yang datang ke permukaan dengan sudut 60° tidak keluar ke udara. Penilaian yang tepat adalah …',
+    opts: ['Salah, karena semua cahaya dari air selalu dapat keluar ke udara', 'Benar, karena 60° lebih besar dari sudut kritis air–udara (≈ 48,8°) sehingga terjadi pemantulan sempurna', 'Benar, karena cahaya diserap seluruhnya oleh air', 'Salah, karena sinar dibiaskan mendekati normal dengan sudut 40,6°'], ans: 1,
+    exp: 'Sudut kritis: sin θk = n₂/n₁ = 1/1,33 → θk ≈ 48,8°. Karena 60° > θk, seluruh cahaya dipantulkan kembali ke dalam air (pemantulan sempurna).' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Agar gambar tampak tajam, layar harus diletakkan pada jarak … dari lensa.',
+    opts: ['2,7 cm', '11 cm', '30 cm', '35 cm'], ans: 2,
+    exp: "1/s' = 1/f − 1/s = 1/5 − 1/6 = 1/30 → s' = 30 cm di belakang lensa." },
+  { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Analisislah proyektor tersebut, lalu tentukan Benar atau Salah.',
+    items: [['Bayangan pada layar nyata, terbalik, dan tingginya 10 cm.', true], ['Kekuatan lensa proyektor adalah 20 dioptri.', true], ['Jika slide digeser menjadi 10 cm dari lensa, bayangan menjadi sama besar dengan gambar aslinya.', true], ['Jika lensa diganti lensa cekung, bayangan tetap dapat ditangkap layar.', false]],
+    exp: "M = −s'/s = −30/6 = −5, sehingga tinggi bayangan 5 × 2 cm = 10 cm dan terbalik. P = 100/f = 100/5 = 20 D. Pada s = 2f = 10 cm, s' = 10 cm dan M = −1. Lensa cekung selalu membentuk bayangan maya yang tidak dapat ditangkap layar." },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Kekuatan lensa kacamata yang sesuai untuk Doni adalah …',
+    opts: ['−2 dioptri', '−0,5 dioptri', '+0,5 dioptri', '+3 dioptri'], ans: 1,
+    exp: 'Miopi: P = −100/PR = −100/200 = −0,5 dioptri (lensa cekung, f = −200 cm).' },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Kekuatan lensa kacamata baca yang sesuai untuk nenek Doni adalah …',
+    opts: ['+1 dioptri', '+2 dioptri', '+3 dioptri', '+4 dioptri'], ans: 2,
+    exp: 'Hipermetropi: P = 100/s + 100/s\' = 100/25 − 100/100 = 4 − 1 = +3 dioptri (lensa cembung, f ≈ 33,3 cm).' },
+  { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan berikut.',
+    items: [['Doni memerlukan lensa cekung (divergen).', true], ['Tanpa kacamata, bayangan papan tulis pada mata Doni jatuh di depan retina.', true], ['Tanpa kacamata, nenek dapat membaca jelas pada jarak 25 cm asalkan berakomodasi maksimum.', false], ['Jarak fokus kacamata nenek sekitar 33,3 cm.', true]],
+    exp: 'Miopi dikoreksi lensa cekung karena bayangan benda jauh jatuh di depan retina. Titik dekat nenek 100 cm, sehingga benda pada 25 cm tetap kabur walaupun berakomodasi maksimum. f = 100/P = 100/3 ≈ 33,3 cm.' },
+  { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Doni mencoba memakai kacamata baca neneknya untuk melihat papan tulis. Penilaian yang paling tepat adalah …',
+    opts: ['Tepat, karena semua kacamata membantu memperjelas penglihatan', 'Tidak tepat, karena lensa cembung +3 D makin memajukan bayangan benda jauh di depan retina sehingga makin kabur', 'Tepat, karena lensa cembung memindahkan bayangan ke retina', 'Tidak tepat, karena lensa cembung hanya cocok untuk melihat benda jauh'], ans: 1,
+    exp: 'Mata miopi sudah terlalu kuat membiaskan cahaya. Lensa cembung menambah daya kumpul, sehingga bayangan benda jauh makin jauh di depan retina. Doni memerlukan lensa cekung −0,5 D.' }
+];
+let qi = 0; const ANS = QUIZ.map(() => null); const DONE = QUIZ.map(() => false); let showRecap = false;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function isRight(i) { const q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every((it, k) => a[k] === it[1]); }
+function renderQuiz() {
+  const root = $('quiz-root');
+  if (showRecap) return renderRecap(root);
+  const q = QUIZ[qi], s = STIM[q.s], done = DONE[qi];
+  let body = '';
+  if (q.type === 'pg') {
+    body = '<div class="opts">' + q.opts.map((o, k) => {
+      let cls = 'opt'; if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; } else if (ANS[qi] === k) cls += ' ok';
+      return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    const a = ANS[qi] || [];
+    body = '<table class="bs">' + q.items.map((it, k) => {
+      const btn = (val, txt) => { let c = 'tf'; if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; } else if (a[k] === val) c += ' sel'; return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>'; };
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + btn(true, 'Benar') + btn(false, 'Salah') + '</td></tr>';
+    }).join('') + '</table>';
+    if (!done) { const full = q.items.every((_, k) => typeof a[k] === 'boolean'); body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>'; }
+  }
+  const r = isRight(qi);
+  const fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+  const dots = QUIZ.map((_, k) => { const rr = isRight(k); return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+  root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' + s.html + '</div>' +
+    '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+    '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+    '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+    (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showRecap=true;renderQuiz()">Lihat Hasil</button>') + '</div></div></div></div>';
+}
+function pickPG(k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); }
+function pickBS(k, v) { const a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); }
+function checkBS() { DONE[qi] = true; renderQuiz(); }
+function goQ(k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); }
+function renderRecap(root) {
+  const score = QUIZ.reduce((n, _, k) => n + (isRight(k) ? 1 : 0), 0), nil = Math.round(score / QUIZ.length * 100);
+  const levels = {}; QUIZ.forEach((q, k) => { const L = q.lv.split(' · ')[0]; levels[L] = levels[L] || [0, 0]; levels[L][1]++; if (isRight(k)) levels[L][0]++; });
+  const pesan = nil >= 80 ? 'Mantap! Kamu sudah mampu menganalisis pemantulan, pembiasan, lensa, dan cara kerja mata beserta kacamata.' : nil >= 60 ? 'Cukup baik. Ulangi lab pada soal yang belum tepat.' : 'Ayo pelajari lagi simulasi tiap subbab, lalu coba kembali.';
+  root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Optika Geometri</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+    '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map((L) => '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>').join('') + '</table>' +
+    '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+}
+function resetQuiz() { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); }
+renderQuiz();
+
+</script>
+</body>
+</html>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css">
+<script src="../../assets/lab3d-studio.js"></script>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css?v=3d4">
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/optik.js?v=3d4"></script>

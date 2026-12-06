@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XI — Reproduksi &amp; Sistem Imun (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🛡️</div>
+      <div class="brand-text"><h1>Lab Biologi XI</h1><p>Reproduksi &amp; Imun · 3D Lab</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Sistem Reproduksi</div>
+      <button class="nav-item active" data-tab="reproduksi" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Organ Reproduksi 3D</b><span>Wanita (BodyParts3D) &amp; Pria</span></span></button>
+      <button class="nav-item" data-tab="menstruasi" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Siklus Menstruasi 28 Hari</b><span>Grafik FSH, LH, Estrogen, Prog.</span></span></button>
+      <div class="nav-title">Sistem Pertahanan Tubuh</div>
+      <button class="nav-item" data-tab="imun" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Mekanisme Imunitas 3D</b><span>Makrofag, Sel T, Sel B &amp; IgG</span></span></button>
+      <button class="nav-item" data-tab="vaksin" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Vaksin &amp; Respons Memori</b><span>Imun primer vs sekunder</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title">Organ Reproduksi 3D Edukatif</h2><span class="pill">Biologi SMA/MA Kelas XI · Fase F</span></div>
+        <div class="tp" id="top-tp">Mengidentifikasi organ reproduksi wanita dan pria serta proses gametogenesis dan fertilisasi.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <section class="panel active" id="panel-reproduksi">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-rep="wanita">🧬 Sistem Reproduksi Wanita (BodyParts3D)</button>
+          <button type="button" class="btn" data-rep="pria">🧬 Sistem Reproduksi Pria (Edukatif)</button>
+        </div>
+
+        <div class="grid" id="wrap-wanita">
+          <div class="card">
+            <div class="card-h"><h3>Atlas Reproduksi Wanita 3D (Lepas-Pasang)</h3><span class="hint">Klik ovarium, tuba fallopi, atau uterus</span></div>
+            <div class="bio3d-stage" id="stage-wanita"></div>
+            <div class="bio-challenge" id="chal-wanita"></div>
+            <div class="toolbar" id="tb-wanita"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Reproduksi Wanita</h3></div>
+            <div class="body"><div id="insp-wanita"></div><div class="part-list" id="parts-wanita"></div></div>
+          </div>
+        </div>
+
+        <div class="grid" id="wrap-pria" style="display:none">
+          <div class="card">
+            <div class="card-h"><h3>Atlas Reproduksi Pria 3D (Lepas-Pasang)</h3><span class="hint">Klik testis, epididimis, vas deferens, atau prostat</span></div>
+            <div class="bio3d-stage" id="stage-pria"></div>
+            <div class="bio-challenge" id="chal-pria"></div>
+            <div class="toolbar" id="tb-pria"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Reproduksi Pria</h3></div>
+            <div class="body"><div id="insp-pria"></div><div class="part-list" id="parts-pria"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-menstruasi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Siklus Ovarium &amp; Endometrium 3D + Grafik 4 Hormon</h3><span class="hint">Geser hari ke-1 sampai ke-28 untuk mengamati ovulasi (Hari 14)</span></div>
+            <div class="bio3d-stage" id="stage-mens"></div>
+            <canvas id="cv-hormon" class="c-graph"></canvas>
+            <div class="toolbar"><button type="button" class="btn primary" id="btn-mens-play">▶ Putar Hari 1–28</button></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Hari Siklus &amp; Hormon</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="m-day">Hari Siklus Menstruasi <output id="o-mday">Hari ke-14</output></label><input type="range" id="m-day" min="1" max="28" step="1" value="14"></div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Fase Siklus</span><b id="rm-fase" style="font-size:.86rem">-</b></div>
+                <div class="r"><span>Fase Ovarium</span><b id="rm-ov" style="font-size:.82rem">-</b></div>
+                <div class="r"><span>Kadar LH</span><b id="rm-lh">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Kondisi Endometrium Rahim</span><b id="rm-endo" style="font-size:.82rem">-</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-imun">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Mekanisme Pertahanan Tubuh 3D (Lepas-Pasang)</h3><span class="hint">Klik komponen imun untuk memahami kerjasama humoral &amp; seluler</span></div>
+            <div class="bio3d-stage" id="stage-imun"></div>
+            <div class="bio-challenge" id="chal-imun"></div>
+            <div class="toolbar" id="tb-imun"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Sel Imun &amp; Antibodi</h3></div>
+            <div class="body"><div id="insp-imun"></div><div class="part-list" id="parts-imun"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-vaksin">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Kurva Titer Antibodi: Imun Primer vs Sekunder</h3><span class="hint">Klik suntik vaksin lalu uji paparan kedua</span></div>
+            <canvas id="cv-vaksin" class="c-graph" style="height:360px"></canvas>
+            <div class="toolbar">
+              <button type="button" class="btn primary" data-vak="1">💉 1. Suntik Vaksin / Paparan Pertama</button>
+              <button type="button" class="btn" data-vak="2">🦠 2. Paparan Kedua / Booster</button>
+              <button type="button" class="btn" data-vak="0">🔄 Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Analisis Imunisasi</h3></div>
+            <div class="body">
+              <div class="read"><div class="r hl" style="grid-column:span 2"><span>Status Kurva Saat Ini</span><b id="rv-stat" style="font-size:.85rem">Belum Ada Paparan Antigen</b></div></div>
+              <div class="formula"><small>Mengapa Vaksinasi Melindungi Tubuh?</small>Vaksin mengenalkan antigen lemah/mati → membentuk <b>Sel Memori B &amp; T</b> tanpa membuat sakit → jika patogen asli masuk, respons sekunder langsung melesat cepat!</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Reproduksi &amp; Sistem Imun</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Mengidentifikasi anatomi organ reproduksi wanita dan pria melalui model 3D edukatif lepas-pasang.</li>
+      <li>Menganalisis dinamika hormon FSH, LH, estrogen, dan progesteron selama siklus menstruasi 28 hari.</li>
+      <li>Membedakan imunitas bawaan dan adaptif (humoral Sel B–antibodi vs seluler Sel T) serta prinsip kerja vaksinasi.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/reproduksi-imun.js"></script>
+<script>
+initBioTabs({
+  reproduksi: { title: 'Organ Reproduksi 3D Edukatif', tp: 'Mengidentifikasi organ reproduksi wanita dan pria beserta fungsi fertilisasi dan gametogenesis.' },
+  menstruasi: { title: 'Siklus Menstruasi 28 Hari & Hormon', tp: 'Menganalisis perubahan folikel, endometrium, serta lonjakan FSH, LH, estrogen, dan progesteron.' },
+  imun: { title: 'Mekanisme Sistem Imun 3D', tp: 'Membedakan peran makrofag, sel T helper, sel B plasma, dan antibodi dalam menghadapi patogen.' },
+  vaksin: { title: 'Vaksinasi & Respons Imun Memori', tp: 'Membandingkan kecepatan dan kadar antibodi pada respons imun primer dan sekunder.' },
+  kuis: { title: 'Uji Pemahaman Reproduksi & Imun', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai reproduksi, hormon siklus, dan sistem imun.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Reproduksi & Sistem Imun',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Anatomi Reproduksi', title: 'Perjalanan Gamet & Vasektomi/Tubektomi', text: 'Pada metode kontrasepsi mantap, dokter memutus atau mengikat saluran pengangkut gamet tanpa mengangkat kelenjar penghasil hormon seksnya.', html: '' },
+    s2: { badge: 'Stimulus 2 · Siklus Menstruasi', title: 'Data Pengukuran Hormon Wanita Selama 28 Hari', text: 'Kadar empat hormon reproduksi diukur berkala untuk menentukan masa subur (ovulasi).',
+      html: '<table><tr><th>Hari ke-</th><th>FSH</th><th>LH</th><th>Estrogen</th><th>Progesteron</th></tr>' +
+            '<tr><td>Hari 3</td><td>Tinggi sedang</td><td>Rendah</td><td>Rendah</td><td>Sangat rendah</td></tr>' +
+            '<tr><td>Hari 13–14</td><td>Puncak kedua</td><td>Lonjakan tajam</td><td>Puncak tinggi</td><td>Mulai naik</td></tr>' +
+            '<tr><td>Hari 21</td><td>Rendah</td><td>Rendah</td><td>Sedang</td><td>Puncak tertinggi</td></tr></table>' },
+    s3: { badge: 'Stimulus 3 · Imunitas Humoral & Seluler', title: 'Kasus Infeksi Virus HIV pada Sel T CD4⁺', text: 'Virus HIV menginfeksi dan menghancurkan Sel T Helper (CD4⁺) secara bertahap sehingga jumlahnya turun dari 1.000 sel/mm³ menjadi di bawah 200 sel/mm³.', html: '' },
+    s4: { badge: 'Stimulus 4 · Vaksinasi & Imun Pasif', title: 'Perbandingan Pemberian Vaksin vs Serum Antitoksin', text: 'Dua pasien digigit atau terpapar bakteri tetanus: Pasien A diberi suntikan serum antitoksin siap pakai, sedangkan Pasien B diberi vaksin toksoid rutin untuk perlindungan jangka panjang.', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Saluran yang diikat pada vasektomi (pria) dan tubektomi (wanita) serta lokasi normal terjadinya fertilisasi berturut-turut adalah …',
+      opts: ['Uretra, Vagina, dan Ovarium', 'Vas Deferens, Tuba Fallopi, dan Ampula Tuba Fallopi', 'Epididimis, Serviks, dan Fundus Uterus', 'Tubulus Seminiferus, Uterus, dan Serviks'], ans: 1,
+      exp: 'Vasektomi mengikat Vas Deferens; Tubektomi mengikat Tuba Fallopi (tempat normal pertemuan sperma & ovum).' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Evaluasilah dampak vasektomi atau tubektomi serta anatomi reproduksi.',
+      items: [['Pria yang menjalani vasektomi tetap menghasilkan hormon testosteron karena sel Leydig testis tidak diangkat.', true], ['Kelenjar vesikula seminalis menghasilkan fruktosa sebagai sumber energi gerak sperma.', true], ['Sperma dimatangkan agar mampu bergerak aktif di dalam kantung kelenjar prostat.', false]],
+      exp: 'Pematangan motilitas sperma berlangsung di EPIDIDIMIS; prostat menghasilkan cairan basa pelindung.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 2, peristiwa apa yang langsung dipicu oleh lonjakan tajam hormon LH pada hari ke-14?',
+      opts: ['Peluruhan dinding endometrium', 'Ovulasi (pelepasan ovum matang dari folikel de Graaf di ovarium)', 'Penghancuran seluruh hormon progesteron', 'Pembentukan plasenta janin'], ans: 1,
+      exp: 'Lonjakan LH (LH surge) di hari ke-14 memicu pecahnya folikel matang dan terlepasnya oosit sekunder (ovulasi).' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Hormon yang memuncak pada Hari 21 (dihasilkan oleh Korpus Luteum) untuk mempertahankan ketebalan endometrium agar siap menerima embrio adalah …',
+      opts: ['FSH', 'LH', 'Progesteron', 'Oksitosin'], ans: 2,
+      exp: 'Pasca ovulasi, sisa folikel berubah menjadi korpus luteum yang mensekresikan Progesteron tinggi untuk menjaga endometrium.' },
+    { s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah dinamika siklus menstruasi.',
+      items: [['Jika tidak terjadi pembuahan, korpus luteum berdegenerasi menjadi korpus albikans, kadar progesteron turun, dan endometrium meluruh (menstruasi).', true], ['Hormon FSH pada awal siklus merangsang pematangan folikel di ovarium.', true], ['Pada hari ke-3 menstruasi, dinding endometrium berada pada ketebalan maksimalnya.', false]],
+      exp: 'Pada hari ke-3 dinding endometrium sedang meluruh dan menipis.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Mengapa hancurnya Sel T Helper (CD4⁺) membuat pasien mudah terserang infeksi jamur dan bakteri oportunistik?',
+      opts: ['Sel T Helper menghasilkan seluruh eritrosit tubuh', 'Sel T Helper berperan mengaktifkan Sel B penghasil antibodi maupun Sel T Sitotoksik, sehingga rusaknya sel ini melumpuhkan kedua cabang imunitas adaptif', 'Sel T Helper bertugas menggumpalkan darah saat luka', 'Sel T Helper menghancurkan vaksin'], ans: 1,
+      exp: 'Sel T Helper (CD4⁺) adalah komandan sistem imun adaptif yang menyekresikan sitokin pengaktif Sel B (humoral) dan Sel T CD8⁺ (seluler).' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah mengenai sistem pertahanan tubuh.',
+      items: [['Kulit, membran mukosa, dan asam lambung (HCl) merupakan garis pertahanan pertama nonspesifik (bawaan).', true], ['Antibodi bersifat spesifik terhadap epitop antigen tertentu layaknya kunci dan gembok.', true], ['Makrofag hanya menyerang satu jenis virus tertentu dan tidak bisa menelan bakteri lain.', false]],
+      exp: 'Makrofag termasuk pertahanan bawaan nonspesifik yang dapat memfagositosis berbagai jenis mikroba asing.' },
+    { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Berdasarkan Stimulus 4, jenis kekebalan yang diterima Pasien A (serum antitoksin) dan Pasien B (vaksin toksoid) berturut-turut adalah …',
+      opts: ['Imunitas Aktif Alami · Imunitas Pasif Alami', 'Imunitas Pasif Buatan · Imunitas Aktif Buatan', 'Imunitas Aktif Buatan · Imunitas Pasif Buatan', 'Keduanya Imunitas Nonspesifik'], ans: 1,
+      exp: 'Serum berisi antibodi siap pakai dari luar = Pasif Buatan (bekerja cepat, sementara). Vaksin merangsang tubuh membuat antibodi + sel memori sendiri = Aktif Buatan.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Mengapa suntikan booster (dosis kedua) menghasilkan puncak antibodi jauh lebih cepat dan lebih tinggi dibanding dosis pertama?',
+      opts: ['Karena dosis kedua mengandung sel darah merah donor', 'Karena tubuh sudah memiliki Sel Memori B dan T hasil dosis pertama sehingga respons imun sekunder langsung teraktivasi cepat', 'Karena antibodi dosis pertama membelah diri menjadi virus', 'Karena makrofag berhenti bekerja'], ans: 1,
+      exp: 'Respons imun sekunder mengandalkan klon Sel Memori yang sudah siap siaga sehingga waktu lag sangat singkat dan titer IgG jauh lebih tinggi.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai kekebalan tubuh.',
+      items: [['ASI kolostrum dari ibu kepada bayi mengandung antibodi IgA yang tergolong imunitas pasif alami.', true], ['Orang yang pernah sembuh dari cacar air umumnya kebal lama karena memiliki imunitas aktif alami (sel memori).', true], ['Reaksi alergi terjadi ketika sistem imun tidak merespons sama sekali terhadap serbuk sari atau makanan.', false]],
+      exp: 'Alergi justru merupakan reaksi hipersensitivitas (respons imun berlebihan) terhadap alergen yang sebenarnya tidak berbahaya.' }
+  ]
+});
+</script>
+</body>
+</html>

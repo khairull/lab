@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Virtual Fisika X — Besaran &amp; Pengukuran (Mode TV Interaktif)</title>
+<meta name="theme-color" content="#0a1628">
+<style>
+  :root {
+    --sb: #0a1628; --sb2: #11223d; --sb-hover: #182f52; --sb-line: rgba(148,163,184,.16);
+    --bg: #edf3f9; --card: #fff; --alt: #f8fafc; --line: #dbe4ee;
+    --ink: #0f2942; --muted: #475569; --accent: #0284c7; --accent-soft: #e0f2fe;
+    --orange: #ea580c; --green: #059669; --red: #dc2626; --violet: #7c3aed;
+    --sb-w: 290px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-style: italic; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+
+  .app { display: flex; min-height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: var(--sb-w); flex-shrink: 0; background: var(--sb); color: #e2e8f0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .25s; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid var(--sb-line); }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#38bdf8); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { font-size: 1.05rem; margin: 0; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: #94a3b8; }
+  .close-mobile { display: none; margin-left: auto; background: none; border: 1px solid var(--sb-line); color: #e2e8f0; width: 40px; height: 40px; border-radius: 10px; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-title { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; padding: 12px 10px 6px; font-weight: 700; }
+  .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; padding: 10px; border-radius: 12px; min-height: 56px; margin-bottom: 4px; }
+  .nav-item:hover { background: var(--sb-hover); }
+  .nav-item.active { background: var(--sb2); border-color: rgba(56,189,248,.45); color: #fff; box-shadow: inset 3px 0 0 #38bdf8; }
+  .nav-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .nav-item.active .nav-num { background: #0284c7; }
+  .nav-text b { display: block; font-size: .92rem; }
+  .nav-text span { font-size: .74rem; color: #94a3b8; }
+  .sb-foot { padding: 12px; border-top: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.18); }
+  .tool { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.06); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+  .tool:hover { background: rgba(255,255,255,.12); }
+  .sb-note { font-size: .7rem; color: #64748b; text-align: center; }
+  .app.collapsed .sidebar { width: 84px; }
+  .app.collapsed .brand-text, .app.collapsed .nav-text, .app.collapsed .nav-title, .app.collapsed .tool span.t, .app.collapsed .sb-note { display: none; }
+  .app.collapsed .nav-item { justify-content: center; }
+
+  /* ---------- Workspace ---------- */
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 14px; align-items: flex-start; position: sticky; top: 0; z-index: 20; }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; flex-shrink: 0; }
+  .top-main { flex: 1; min-width: 0; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .title-row h2 { margin: 0; font-size: 1.35rem; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #075985; }
+  .tp { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .cp-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--alt); color: var(--ink); font-weight: 600; font-size: .85rem; }
+  .stage { padding: 20px 24px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,41,66,.05); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 1.02rem; }
+  .hint { font-size: .78rem; color: #0369a1; background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #f8fbff; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  .c-main { height: 340px; }
+  .c-graph { height: 190px; border-top: 1px solid var(--line); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--alt); }
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .ctrl label output { color: var(--accent); font-family: Consolas, monospace; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; background: #fff; }
+  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .r { background: var(--alt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .r span { display: block; font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .r b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .r.hl { background: #ecfeff; border-color: #a5f3fc; }
+  .formula { background: #0f2942; color: #fff; border-radius: 12px; padding: 12px 14px; font-family: 'Cambria Math', Georgia, serif; font-size: 1.1rem; line-height: 1.9; }
+  .formula small { display: block; font-family: 'Segoe UI', sans-serif; font-size: .75rem; color: #94a3b8; }
+  .concept p, .inq li { font-size: .95rem; line-height: 1.65; margin: 0 0 10px; color: #1e293b; }
+  .inq ol { margin: 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-right: 6px; text-transform: uppercase; }
+
+  /* ---------- CP modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,22,40,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-box h3 { margin: 0 0 6px; }
+  .modal-box h4 { margin: 16px 0 6px; font-size: .95rem; color: #075985; }
+  .modal-box li, .modal-box p { font-size: .93rem; line-height: 1.6; }
+
+  /* ---------- Kuis ---------- */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .stim { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; position: sticky; top: 92px; }
+  .stim-badge { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; }
+  .stim h3 { margin: 10px 0 8px; font-size: 1.1rem; }
+  .stim p { font-size: .93rem; line-height: 1.65; margin: 0 0 12px; }
+  .stim svg { width: 100%; height: auto; background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; }
+  .stim table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+  .stim th, .stim td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .stim th { background: #f1f5f9; }
+  .qcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin-bottom: 14px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: .98rem; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .k { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; font-weight: 800; flex-shrink: 0; }
+  .opt.ok { border-color: var(--green); background: #ecfdf5; }
+  .opt.ok .k { background: var(--green); color: #fff; }
+  .opt.no { border-color: var(--red); background: #fef2f2; }
+  .opt.no .k { background: var(--red); color: #fff; }
+  .bs { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .bs td { padding: 8px 10px; background: var(--alt); font-size: .95rem; line-height: 1.5; }
+  .bs td:first-child { border-radius: 12px 0 0 12px; }
+  .bs td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; width: 1%; }
+  .bs .tf { min-height: 44px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; margin-left: 4px; }
+  .bs .tf.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bs .tf.ok { background: var(--green); border-color: var(--green); color: #fff; }
+  .bs .tf.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: .93rem; line-height: 1.6; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .feedback.bad { background: #fff7ed; border: 1px solid #fed7aa; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; }
+  .dot.cur { border-color: var(--ink); }
+  .dot.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .dot.no { background: var(--red); color: #fff; border-color: var(--red); }
+  .recap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; }
+  .recap .big { font-size: 3.2rem; font-weight: 800; color: var(--accent); }
+  .recap table { margin: 16px auto 0; border-collapse: collapse; font-size: .92rem; }
+  .recap td, .recap th { border: 1px solid var(--line); padding: 8px 12px; }
+
+  /* ---------- Responsif ---------- */
+  @media (min-width: 1700px) { html { font-size: 18px; } .c-main { height: 430px; } .c-graph { height: 230px; } }
+  @media (max-width: 1120px) { .grid, .grid2, .quiz { grid-template-columns: 1fr; } .stim { position: static; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s; width: 290px !important; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+    .app.menu-open .sidebar { transform: none; }
+    .close-mobile, .menu-btn { display: inline-grid; place-items: center; }
+    #btn-collapse { display: none; }
+    .topbar { padding: 12px 14px; }
+    .stage { padding: 14px 12px 32px; }
+    .cp-btn span.t { display: none; }
+  }
+  @media (max-width: 480px) {
+    .title-row h2 { font-size: 1.1rem; }
+    .c-main { height: 260px; } .c-graph { height: 160px; }
+    .read { grid-template-columns: 1fr 1fr; }
+    .r b { font-size: 1rem; }
+    .toolbar .btn { flex: 1 1 auto; }
+  }
+  .scrim { display: none; }
+  @media (max-width: 900px) { .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 25; } }
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div class="brand-text"><h1>Lab Fisika X</h1><p>Besaran &amp; Pengukuran · Fase E</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Alat Ukur Panjang</div>
+      <button class="nav-item active" data-tab="jangka" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Jangka Sorong</b><span>Skala utama &amp; nonius</span></span></button>
+      <button class="nav-item" data-tab="mikro" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Mikrometer Sekrup</b><span>Ketelitian 0,01 mm</span></span></button>
+      <div class="nav-title">Analisis Data</div>
+      <button class="nav-item" data-tab="berulang" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Pengukuran Berulang</b><span>Ketidakpastian &amp; angka penting</span></span></button>
+      <button class="nav-item" data-tab="akurasi" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Akurasi &amp; Presisi</b><span>Kesalahan sistematis &amp; acak</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Fisika"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · Fisika SMA/MA</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title"></h2><span class="pill">Fisika SMA/MA Kelas X · Fase E</span></div>
+        <div class="tp" id="top-tp"></div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. JANGKA SORONG ================= -->
+      <section class="panel active" id="panel-jangka">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Membaca Jangka Sorong</h3><span class="hint">Nilai skala terkecil 0,01 cm (10 skala nonius = 9 mm)</span></div>
+            <div class="canvas-wrap"><canvas id="cv-js" class="c-main"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="jsRand()">🎲 Benda acak</button>
+              <button class="btn" id="j-show" onclick="jsShow()">👁 Tunjukkan jawaban</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Latihan &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="j-L">Lebar benda (geser rahang) <output id="o-jL">? cm</output></label><input type="range" id="j-L" min="20" max="900" step="1" value="236"></div>
+              <div class="ctrl"><label for="j-in">Bacaanmu (cm)</label>
+                <div style="display:flex;gap:8px"><input id="j-in" inputmode="decimal" placeholder="contoh: 2,36" style="flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:inherit"><button class="btn primary" onclick="jsCheck()">Periksa</button></div>
+                <div id="j-fb" style="min-height:1.4em;margin-top:6px;font-weight:600"></div>
+              </div>
+              <div class="read">
+                <div class="r"><span>Nilai skala terkecil</span><b>0,01 cm</b></div>
+                <div class="r"><span>Skala utama</span><b id="rj-su">?</b></div>
+                <div class="r"><span>Skala nonius berimpit</span><b id="rj-sn">?</b></div>
+                <div class="r hl"><span>Hasil pengukuran</span><b id="rj-h">?</b></div>
+              </div>
+              <div class="formula"><small>Pengukuran tunggal: Δx = ½ × nilai skala terkecil</small>x = skala utama + (n × 0,01 cm)<br>Laporan: <span id="rj-lap">(x ± 0,005) cm</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Jangka sorong</b> dipakai untuk mengukur panjang, diameter luar, diameter dalam, dan kedalaman benda hingga ketelitian <b>0,1 mm = 0,01 cm</b>.</p>
+            <p>Cara membaca: (1) baca <b>skala utama</b> tepat sebelum angka nol nonius; (2) cari garis <b>nonius</b> yang tepat <b>berimpit</b> dengan garis skala utama; (3) jumlahkan: hasil = skala utama + n × 0,01 cm.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Klik "Benda acak", lalu temukan garis nonius yang paling lurus dengan garis skala utama.</li>
+            <li><span class="tag">Memproses</span>Tuliskan bacaanmu lalu periksa. Ulangi hingga lima kali benar berturut-turut.</li>
+            <li><span class="tag">Mempertanyakan</span>Mengapa 10 skala nonius dibuat sepanjang 9 mm, bukan 10 mm?</li>
+            <li><span class="tag">Mengomunikasikan</span>Laporkan hasil pengukuran beserta ketidakpastiannya dengan jumlah angka penting yang tepat.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. MIKROMETER ================= -->
+      <section class="panel" id="panel-mikro">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Membaca Mikrometer Sekrup</h3><span class="hint">Satu putaran selubung = 0,5 mm = 50 skala</span></div>
+            <div class="canvas-wrap"><canvas id="cv-ms" class="c-main"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="msRand()">🎲 Benda acak</button>
+              <button class="btn" id="m-show" onclick="msShow()">👁 Tunjukkan jawaban</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Latihan &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="m-x">Tebal benda (putar selubung) <output id="o-mx">? mm</output></label><input type="range" id="m-x" min="0" max="2500" step="1" value="578"></div>
+              <div class="ctrl"><label for="m-in">Bacaanmu (mm)</label>
+                <div style="display:flex;gap:8px"><input id="m-in" inputmode="decimal" placeholder="contoh: 5,78" style="flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:inherit"><button class="btn primary" onclick="msCheck()">Periksa</button></div>
+                <div id="m-fb" style="min-height:1.4em;margin-top:6px;font-weight:600"></div>
+              </div>
+              <div class="read">
+                <div class="r"><span>Nilai skala terkecil</span><b>0,01 mm</b></div>
+                <div class="r"><span>Skala utama</span><b id="rm-su">?</b></div>
+                <div class="r"><span>Skala putar berimpit</span><b id="rm-sp">?</b></div>
+                <div class="r hl"><span>Hasil pengukuran</span><b id="rm-h">?</b></div>
+              </div>
+              <div class="formula"><small>Pengukuran tunggal: Δx = ½ × 0,01 mm</small>x = skala utama + (n × 0,01 mm)<br>Laporan: <span id="rm-lap">(x ± 0,005) mm</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Mikrometer sekrup</b> mengukur benda tipis seperti diameter kawat atau tebal kertas dengan ketelitian <b>0,01 mm</b>, sepuluh kali lebih teliti daripada jangka sorong.</p>
+            <p>Skala utama di atas garis menunjukkan milimeter bulat, di bawah garis menunjukkan setengah milimeter. Skala putar (50 bagian) menambahkan n × 0,01 mm. Gunakan <b>roda gigi (ratchet)</b> agar tekanan pada benda selalu sama.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Perhatikan apakah garis setengah milimeter di bawah garis horizontal sudah terlihat.</li>
+            <li><span class="tag">Memprediksi</span>Jika selubung diputar tepat satu putaran, berapa milimeter poros bergeser?</li>
+            <li><span class="tag">Memproses</span>Baca lima benda acak, periksa, lalu catat kesalahan yang paling sering kamu lakukan.</li>
+            <li><span class="tag">Mengevaluasi</span>Alat mana yang tepat untuk mengukur diameter kawat 0,8 mm? Jelaskan alasannya.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. PENGUKURAN BERULANG ================= -->
+      <section class="panel" id="panel-berulang">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Mengukur Periode Bandul dengan Stopwatch</h3><span class="hint">Setiap pengukuran dipengaruhi waktu reaksi pengamat</span></div>
+            <div class="canvas-wrap"><canvas id="cv-br" class="c-main"></canvas><canvas id="cv-br-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="brMeasure(1)">⏱ Ukur 10 ayunan</button>
+              <button class="btn" onclick="brMeasure(5)">Ukur 5 kali</button>
+              <button class="btn warn" onclick="brClear()">↺ Hapus data</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="b-L">Panjang tali <span class="math">ℓ</span> <output id="o-bL">1,00 m</output></label><input type="range" id="b-L" min="0.5" max="2" step="0.1" value="1"></div>
+              <div class="ctrl"><label for="b-s">Waktu reaksi pengamat <output id="o-bs">0,15 s</output></label><input type="range" id="b-s" min="0.05" max="0.4" step="0.05" value="0.15"></div>
+              <div class="read">
+                <div class="r"><span>Banyak data n</span><b id="rb-n">0</b></div>
+                <div class="r"><span>Rata-rata t̄ (10 ayunan)</span><b id="rb-m">–</b></div>
+                <div class="r"><span>Ketidakpastian Δt</span><b id="rb-d">–</b></div>
+                <div class="r"><span>Ketidakpastian relatif</span><b id="rb-k">–</b></div>
+                <div class="r"><span>Angka penting yang boleh</span><b id="rb-ap">–</b></div>
+                <div class="r hl"><span>Periode T = t̄ / 10</span><b id="rb-T">–</b></div>
+              </div>
+              <div class="formula"><small>Ketidakpastian pengukuran berulang</small>Δt = (1/n)·√[(nΣt² − (Σt)²)/(n − 1)]<br>Laporan: <span id="rb-lap">–</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Hasil pengukuran berulang dilaporkan sebagai <b>t = (t̄ ± Δt)</b>. Makin banyak data, Δt cenderung makin kecil sehingga hasil makin dapat dipercaya.</p>
+            <p><b>Ketidakpastian relatif</b> (Δt/t̄ × 100%) menentukan banyak angka penting: sekitar 10% → 2 angka penting, 1% → 3 angka penting, 0,1% → 4 angka penting.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Merencanakan</span>Mengapa yang diukur waktu 10 ayunan, bukan satu ayunan?</li>
+            <li><span class="tag">Melakukan</span>Ambil 3 data, catat Δt. Tambah hingga 15 data dan bandingkan Δt-nya.</li>
+            <li><span class="tag">Menganalisis</span>Naikkan waktu reaksi menjadi 0,4 s. Bagaimana pengaruhnya pada sebaran data dan angka penting?</li>
+            <li><span class="tag">Mengevaluasi</span>Bandingkan T hasil ukur dengan T = 2π√(ℓ/g). Apakah nilai teori berada dalam rentang t̄ ± Δt?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. AKURASI & PRESISI ================= -->
+      <section class="panel" id="panel-akurasi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Akurasi dan Presisi Hasil Pengukuran</h3><span class="hint">Pusat sasaran = nilai sebenarnya</span></div>
+            <div class="canvas-wrap"><canvas id="cv-ak" class="c-main"></canvas><canvas id="cv-ak-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="akShoot()">🎯 Lakukan 10 pengukuran</button>
+              <button class="btn" onclick="akPreset(0.5,0.6)">Akurat &amp; presisi</button>
+              <button class="btn" onclick="akPreset(6,0.6)">Presisi saja</button>
+              <button class="btn" onclick="akPreset(0.5,4)">Akurat saja</button>
+              <button class="btn" onclick="akPreset(6,4)">Tidak keduanya</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="a-b">Kesalahan sistematis (bias) <output id="o-ab">0,5</output></label><input type="range" id="a-b" min="0" max="8" step="0.5" value="0.5"></div>
+              <div class="ctrl"><label for="a-s">Kesalahan acak (sebaran) <output id="o-as">0,6</output></label><input type="range" id="a-s" min="0.2" max="5" step="0.2" value="0.6"></div>
+              <div class="read">
+                <div class="r"><span>Jarak rata-rata ke pusat</span><b id="ra-m">–</b></div>
+                <div class="r"><span>Sebaran data</span><b id="ra-s">–</b></div>
+                <div class="r"><span>Akurasi</span><b id="ra-a">–</b></div>
+                <div class="r"><span>Presisi</span><b id="ra-p">–</b></div>
+              </div>
+              <div class="formula"><small>Ingat</small>Akurat = rata-rata dekat nilai sebenarnya<br>Presisi = hasil-hasil saling berdekatan</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Kesalahan sistematis</b> menggeser semua hasil ke arah yang sama, misalnya alat belum dikalibrasi, kesalahan titik nol, atau paralaks. Kesalahan ini <b>tidak hilang</b> dengan mengulang pengukuran; harus dikoreksi.</p>
+            <p><b>Kesalahan acak</b> membuat hasil tersebar di sekitar rata-ratanya, misalnya waktu reaksi atau getaran. Pengaruhnya dapat dikurangi dengan <b>pengukuran berulang</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Coba keempat tombol contoh. Deskripsikan pola titik pada setiap kasus.</li>
+            <li><span class="tag">Memprediksi</span>Jika bias besar tetapi sebaran kecil, apakah menambah jumlah pengukuran membuat hasil akurat?</li>
+            <li><span class="tag">Menganalisis</span>Hubungkan setiap contoh dengan sumber kesalahan nyata di laboratorium sekolah.</li>
+            <li><span class="tag">Mengevaluasi</span>Rancang langkah untuk mengurangi kedua jenis kesalahan pada percobaan bandul.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title" onclick="if(event.target===this)openCP(false)">
+  <div class="modal-box">
+    <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran</h3>
+    <p style="color:#475569;margin:0">Fisika SMA/MA · Fase E (Kelas X) · Topik Besaran &amp; Pengukuran</p>
+    <h4>Capaian Pembelajaran (elemen Pemahaman Fisika)</h4>
+    <p>Peserta didik mampu menerapkan prinsip dan konsep pengukuran besaran fisis, angka penting, dan notasi ilmiah, serta menganalisis ketidakpastian dan kesalahan pengukuran dalam kegiatan penyelidikan ilmiah.</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Membaca hasil pengukuran panjang menggunakan jangka sorong dan melaporkannya beserta ketidakpastiannya.</li>
+      <li>Membaca hasil pengukuran menggunakan mikrometer sekrup dan memilih alat ukur yang sesuai dengan benda yang diukur.</li>
+      <li>Mengolah data pengukuran berulang untuk menentukan nilai rata-rata, ketidakpastian, dan jumlah angka penting.</li>
+      <li>Membedakan akurasi dan presisi serta mengidentifikasi kesalahan sistematis dan kesalahan acak.</li>
+    </ol>
+    <h4>Keterampilan Proses yang Dilatih</h4>
+    <p>Mengamati · Mempertanyakan dan memprediksi · Merencanakan dan melakukan penyelidikan · Memproses dan menganalisis data · Mengevaluasi dan refleksi · Mengomunikasikan hasil.</p>
+    <h4>Profil Pelajar Pancasila</h4>
+    <p>Bernalar kritis (menilai keandalan data), mandiri (berlatih membaca alat ukur hingga tepat), dan jujur (melaporkan data apa adanya beserta ketidakpastiannya).</p>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="openCP(false)">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= Utilitas ================= */
+const fmt = (n, d = 1) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
+const $ = (id) => document.getElementById(id);
+const g = 10;
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function hidpi(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 3, dash) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.setLineDash(dash ? [6, 4] : []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, color = '#0f2942', size = 13, align = 'left', weight = 700) {
+  ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, x, y);
+}
+function axes(ctx, L, T, R, B, xlab, ylab, xmax, ymax, xstep, ystep) {
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += xstep) { const x = L + v / xmax * (R - L); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), x, B + 14, '#64748b', 11, 'center', 600); }
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) { const y = B - v / ymax * (B - T); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), L - 6, y + 4, '#64748b', 11, 'right', 600); }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+  label(ctx, xlab, R, B - 6, '#334155', 12, 'right'); label(ctx, ylab, L + 6, T + 10, '#334155', 12, 'left');
+}
+const niceStep = (max) => max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
+
+
+
+/* ================= Navigasi ================= */
+const META = {
+  jangka: ['1. Jangka Sorong', 'Tujuan Pembelajaran: Membaca hasil pengukuran panjang menggunakan jangka sorong dan melaporkannya beserta ketidakpastiannya.'],
+  mikro: ['2. Mikrometer Sekrup', 'Tujuan Pembelajaran: Membaca hasil pengukuran menggunakan mikrometer sekrup dan memilih alat ukur yang sesuai dengan benda yang diukur.'],
+  berulang: ['3. Pengukuran Berulang & Angka Penting', 'Tujuan Pembelajaran: Mengolah data pengukuran berulang untuk menentukan nilai rata-rata, ketidakpastian, dan jumlah angka penting.'],
+  akurasi: ['4. Akurasi & Presisi', 'Tujuan Pembelajaran: Membedakan akurasi dan presisi serta mengidentifikasi kesalahan sistematis dan kesalahan acak.'],
+  kuis: ['5. Uji Pemahaman Besaran & Pengukuran', 'Asesmen formatif berbasis stimulus: baca stimulus dengan cermat, lalu jawab soal pada panel kanan.']
+};
+
+let tab = 'jangka';
+document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t));
+  $('top-title').textContent = META[t][0]; $('top-tp').textContent = META[t][1];
+  toggleMenu(false); window.scrollTo(0, 0);
+}
+function toggleMenu(open) { $('app').classList.toggle('menu-open', open); }
+function toggleCollapse() { const c = $('app').classList.toggle('collapsed'); $('collapse-ico').textContent = c ? '▶' : '◀'; }
+function toggleFullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.addEventListener('fullscreenchange', () => { $('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+function openCP(o) { $('cp-modal').classList.toggle('open', o); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openCP(false); toggleMenu(false); } });
+$('top-tp').textContent = META.jangka[1];
+
+function drawBox(ctx, x, y, w, h, fill, txt) {
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(15,41,66,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (txt) label(ctx, txt, x + w / 2, y + h / 2 + 5, '#fff', 14, 'center');
+}
+
+function bars(ctx, x, B, items, max, H, bw = 34) {
+  items.forEach((it, i) => {
+    const X = x + i * (bw + 16), h = Math.max(0, Math.min(1, it.v / max)) * H;
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(X, B - H, bw, H);
+    ctx.fillStyle = it.c; ctx.fillRect(X, B - h, bw, h);
+    label(ctx, it.n, X + bw / 2, B + 16, '#334155', 12, 'center');
+    label(ctx, fmt(it.v, 0), X + bw / 2, B - h - 6, it.c, 11, 'center');
+  });
+}
+
+
+$('top-title').textContent = META.jangka[0];
+
+
+const gauss = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
+const numIn = (id) => parseFloat(String($(id).value).trim().replace(',', '.'));
+function fb(id, ok, txt) { const e = $(id); e.textContent = txt; e.style.color = ok ? '#047857' : '#b45309'; }
+
+/* ================= 1. JANGKA SORONG ================= */
+const JS = { t: 236, show: false };
+function jsRead() { JS.t = +$('j-L').value; $('o-jL').textContent = JS.show ? fmt(JS.t / 100, 2) + ' cm' : '? cm'; }
+$('j-L').addEventListener('input', () => { jsRead(); $('j-fb').textContent = ''; });
+function jsRand() { $('j-L').value = 40 + Math.floor(Math.random() * 840); JS.show = true; jsShow(); $('j-in').value = ''; $('j-fb').textContent = ''; }
+function jsShow() { JS.show = !JS.show; $('j-show').textContent = JS.show ? '🙈 Sembunyikan jawaban' : '👁 Tunjukkan jawaban'; jsRead(); }
+function jsCheck() {
+  const v = numIn('j-in');
+  if (isNaN(v)) return fb('j-fb', false, 'Tuliskan bacaanmu dalam cm, misalnya 2,36.');
+  if (Math.abs(v * 100 - JS.t) < 0.5) return fb('j-fb', true, '✔ Tepat! Hasilnya ' + fmt(JS.t / 100, 2) + ' cm.');
+  if (Math.abs(v * 10 - JS.t) < 0.5) return fb('j-fb', false, 'Angkanya benar, tetapi satuannya mm. Tuliskan dalam cm.');
+  if (Math.abs(Math.floor(v * 10) - Math.floor(JS.t / 10)) < 0.5) return fb('j-fb', false, '✘ Skala utama sudah benar. Periksa lagi garis nonius yang berimpit.');
+  fb('j-fb', false, '✘ Belum tepat. Baca dulu skala utama tepat di kiri angka 0 nonius.');
+}
+function drawJs() {
+  const { ctx, w, h } = hidpi($('cv-js')); ctx.clearRect(0, 0, w, h);
+  const L = JS.t / 10, x0 = 44, so = (w - x0 - 50) / 100;
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(x0 - 22, 26, 100 * so + 40, 18); ctx.strokeStyle = '#94a3b8'; ctx.strokeRect(x0 - 22, 26, 100 * so + 40, 18);
+  for (let m = 0; m <= 100; m += 5) { ctx.strokeStyle = '#334155'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0 + m * so, 44); ctx.lineTo(x0 + m * so, m % 10 ? 38 : 33); ctx.stroke(); if (m % 10 === 0 && so * 10 > 22) label(ctx, String(m / 10), x0 + m * so, 37 - 3 + 0, '#334155', 9, 'center', 700); }
+  ctx.fillStyle = '#94a3b8'; ctx.fillRect(x0 - 22, 26, 22, 84);
+  ctx.fillStyle = '#f59e0b'; ctx.fillRect(x0, 62, L * so, 40); if (L * so > 40) label(ctx, 'benda', x0 + L * so / 2, 87, '#fff', 12, 'center');
+  const xm = x0 + L * so; ctx.fillStyle = '#64748b'; ctx.fillRect(xm, 26, 18, 84); ctx.fillStyle = 'rgba(14,165,233,.35)'; ctx.fillRect(xm, 44, 9 * so + 18, 12);
+  const ZT = Math.max(128, h * 0.4), bx = 14, bw = w - 28, bh = h - ZT - 10;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(bx, ZT, bw, bh, 10); ctx.fill(); ctx.stroke();
+  label(ctx, '🔍 Perbesaran skala', bx + 10, ZT + 18, '#475569', 12, 'left', 700);
+  const span = 22, s0 = Math.max(0, Math.min(100 - span + 2, Math.floor(L) - 6)), ppm = (bw - 30) / span, X = (mm) => bx + 15 + (mm - s0) * ppm;
+  const yb = ZT + bh * 0.52;
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(bx + 8, yb - 54, bw - 16, 54);
+  for (let m = s0; m <= Math.min(100, s0 + span); m++) {
+    const len = m % 10 === 0 ? 36 : m % 5 === 0 ? 26 : 16, x = X(m);
+    ctx.strokeStyle = '#0f2942'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, yb); ctx.lineTo(x, yb - len); ctx.stroke();
+    if (m % 10 === 0) label(ctx, String(m / 10), x, yb - 40, '#0f2942', 14, 'center');
+  }
+  label(ctx, 'skala utama (cm)', bx + bw - 12, ZT + 18, '#64748b', 11, 'right', 600);
+  ctx.fillStyle = '#e0f2fe'; ctx.fillRect(X(L) - 10, yb, 9 * ppm + 20, 50); ctx.strokeStyle = '#7dd3fc'; ctx.strokeRect(X(L) - 10, yb, 9 * ppm + 20, 50);
+  const kc = JS.t % 10;
+  for (let k = 0; k <= 10; k++) {
+    const x = X(L + 0.9 * k), on = JS.show && k === kc;
+    ctx.strokeStyle = on ? '#dc2626' : '#0369a1'; ctx.lineWidth = on ? 2.6 : 1.4; ctx.beginPath(); ctx.moveTo(x, yb); ctx.lineTo(x, yb + (k % 5 ? 18 : 30)); ctx.stroke();
+    if (k % 5 === 0) label(ctx, String(k), x, yb + 44, '#0369a1', 12, 'center');
+  }
+  if (JS.show) {
+    const xs = X(L + 0.9 * kc); ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(xs, yb); ctx.lineTo(xs, yb - 22); ctx.stroke();
+    label(ctx, '← berimpit', xs + 5, yb - 22, '#dc2626', 12, 'left');
+    ctx.strokeStyle = '#7c3aed'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(X(L), yb + 2); ctx.lineTo(X(L), ZT + 22); ctx.stroke(); ctx.setLineDash([]);
+  }
+  label(ctx, 'nonius', X(L) - 14, yb + 30, '#0369a1', 11, 'right', 600);
+  const su = Math.floor(JS.t / 10) / 10;
+  $('rj-su').textContent = JS.show ? fmt(su, 1) + ' cm' : '?';
+  $('rj-sn').textContent = JS.show ? kc + ' × 0,01 cm' : '?';
+  $('rj-h').textContent = JS.show ? fmt(JS.t / 100, 2) + ' cm' : '?';
+  $('rj-lap').textContent = JS.show ? '(' + fmt(JS.t / 100, 3) + ' ± 0,005) cm' : '(x ± 0,005) cm';
+}
+
+/* ================= 2. MIKROMETER SEKRUP ================= */
+const MS = { h: 578, show: false };
+function msRead() { MS.h = +$('m-x').value; $('o-mx').textContent = MS.show ? fmt(MS.h / 100, 2) + ' mm' : '? mm'; }
+$('m-x').addEventListener('input', () => { msRead(); $('m-fb').textContent = ''; });
+function msRand() { $('m-x').value = 30 + Math.floor(Math.random() * 2440); MS.show = true; msShow(); $('m-in').value = ''; $('m-fb').textContent = ''; }
+function msShow() { MS.show = !MS.show; $('m-show').textContent = MS.show ? '🙈 Sembunyikan jawaban' : '👁 Tunjukkan jawaban'; msRead(); }
+function msCheck() {
+  const v = numIn('m-in');
+  if (isNaN(v)) return fb('m-fb', false, 'Tuliskan bacaanmu dalam mm, misalnya 5,78.');
+  if (Math.abs(v * 100 - MS.h) < 0.5) return fb('m-fb', true, '✔ Tepat! Hasilnya ' + fmt(MS.h / 100, 2) + ' mm.');
+  if (Math.abs(Math.abs(v * 100 - MS.h) - 50) < 0.5) return fb('m-fb', false, '✘ Selisihnya 0,5 mm. Periksa garis setengah milimeter di bawah garis horizontal.');
+  if (Math.abs(Math.floor(v * 2) - Math.floor(MS.h / 50)) < 0.5) return fb('m-fb', false, '✘ Skala utama sudah benar. Periksa skala putar yang segaris dengan garis horizontal.');
+  fb('m-fb', false, '✘ Belum tepat. Baca skala utama tepat di kiri tepi selubung.');
+}
+function drawMs() {
+  const { ctx, w, h } = hidpi($('cv-ms')); ctx.clearRect(0, 0, w, h);
+  const x = MS.h / 100, d = MS.h % 50, ow = 8 + x * 2.4;
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 12; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(46, 72); ctx.lineTo(46, 104); ctx.lineTo(196, 104); ctx.lineTo(196, 80); ctx.stroke();
+  ctx.fillStyle = '#94a3b8'; ctx.fillRect(40, 44, 22, 28);
+  ctx.fillStyle = '#0ea5e9'; ctx.fillRect(62, 46, ow, 24); label(ctx, 'benda', 62 + ow / 2, 40, '#0369a1', 11, 'center');
+  ctx.fillStyle = '#cbd5e1'; ctx.fillRect(62 + ow, 50, 150 - ow, 16); ctx.fillStyle = '#e2e8f0'; ctx.fillRect(176, 42, 70, 32); ctx.fillStyle = '#94a3b8'; ctx.fillRect(246, 36, 50, 44); ctx.fillStyle = '#64748b'; ctx.fillRect(296, 44, 22, 28);
+  label(ctx, 'selubung', 271, 30, '#475569', 11, 'center', 600); label(ctx, 'ratchet', 307, 92, '#475569', 11, 'center', 600);
+  const ZT = Math.max(122, h * 0.38), bx = 14, bw = w - 28, bh = h - ZT - 10;
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(bx, ZT, bw, bh, 10); ctx.fill(); ctx.stroke();
+  label(ctx, '🔍 Perbesaran skala', bx + 10, ZT + 18, '#475569', 12, 'left', 700);
+  const yr = ZT + bh / 2 + 6, xe = bx + bw * 0.6, ppm = Math.min(44, (xe - bx - 20) / 6), sh = Math.min(30, bh * 0.2);
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(bx + 8, yr - sh, xe - bx - 8, 2 * sh);
+  ctx.strokeStyle = '#0f2942'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(bx + 8, yr); ctx.lineTo(xe, yr); ctx.stroke();
+  for (let m = Math.max(0, Math.ceil(x - (xe - bx - 12) / ppm)); m <= x + 1e-9; m++) {
+    const px = xe - (x - m) * ppm; ctx.beginPath(); ctx.moveTo(px, yr); ctx.lineTo(px, yr - 16); ctx.stroke();
+    if (m % 5 === 0 || ppm > 30) label(ctx, String(m), px, yr - 20, '#0f2942', 12, 'center');
+  }
+  for (let m = Math.max(0, Math.ceil(x - (xe - bx - 12) / ppm)) - 0.5; m <= x + 1e-9; m += 1) {
+    if (m < 0) continue; const px = xe - (x - m) * ppm; ctx.beginPath(); ctx.moveTo(px, yr); ctx.lineTo(px, yr + 12); ctx.stroke();
+  }
+  label(ctx, 'mm', bx + 14, yr - sh - 6 < ZT + 24 ? ZT + 36 : yr - sh - 6, '#64748b', 11, 'left', 600);
+  const tw = Math.min(150, bx + bw - xe - 6), R = Math.min(70, bh / 2 - 8);
+  const gr = ctx.createLinearGradient(0, yr - R, 0, yr + R); gr.addColorStop(0, '#94a3b8'); gr.addColorStop(0.5, '#f1f5f9'); gr.addColorStop(1, '#94a3b8');
+  ctx.fillStyle = gr; ctx.fillRect(xe, yr - R, tw, 2 * R); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.strokeRect(xe, yr - R, tw, 2 * R);
+  for (let j = d - 14; j <= d + 14; j++) {
+    const ph = (j - d) * 2 * Math.PI / 50; if (Math.abs(ph) > 1.45) continue;
+    const y = yr + R * 0.92 * Math.sin(ph), jj = ((j % 50) + 50) % 50, on = MS.show && j === d;
+    ctx.strokeStyle = on ? '#dc2626' : '#0f2942'; ctx.lineWidth = on ? 2.6 : 1.3; ctx.beginPath(); ctx.moveTo(xe, y); ctx.lineTo(xe + (jj % 5 ? 14 : 24), y); ctx.stroke();
+    if (jj % 5 === 0 && Math.abs(ph) < 1.2) label(ctx, String(jj), xe + 28, y + 4, on ? '#dc2626' : '#0f2942', 12, 'left');
+  }
+  ctx.strokeStyle = '#0f2942'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(xe + 50, yr); ctx.lineTo(xe + tw, yr); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx, 'skala putar', xe + tw / 2, yr - R - 6 < ZT + 24 ? yr + R + 14 : yr - R - 6, '#64748b', 11, 'center', 600);
+  const su = Math.floor(MS.h / 50) / 2;
+  $('rm-su').textContent = MS.show ? fmt(su, su % 1 ? 1 : 0) + ' mm' : '?';
+  $('rm-sp').textContent = MS.show ? d + ' × 0,01 mm' : '?';
+  $('rm-h').textContent = MS.show ? fmt(x, 2) + ' mm' : '?';
+  $('rm-lap').textContent = MS.show ? '(' + fmt(x, 3) + ' ± 0,005) mm' : '(x ± 0,005) mm';
+}
+
+/* ================= 3. PENGUKURAN BERULANG ================= */
+const BR = { L: 1, sg: 0.15, data: [], t: 0, flash: 0 };
+const brT = () => 2 * Math.PI * Math.sqrt(BR.L / 9.8);
+function brRead() { BR.L = +$('b-L').value; BR.sg = +$('b-s').value; $('o-bL').textContent = fmt(BR.L, 2) + ' m'; $('o-bs').textContent = fmt(BR.sg, 2) + ' s'; }
+$('b-L').addEventListener('input', () => { brRead(); brClear(); });
+$('b-s').addEventListener('input', brRead);
+function brMeasure(k) { for (let i = 0; i < k; i++) if (BR.data.length < 20) BR.data.push(Math.round((10 * brT() + BR.sg * gauss() * 1.2) * 100) / 100); BR.flash = 0.6; }
+function brClear() { BR.data = []; }
+function brStats() {
+  const d = BR.data, n = d.length; if (!n) return null;
+  const S = d.reduce((a, b) => a + b, 0), S2 = d.reduce((a, b) => a + b * b, 0), m = S / n;
+  const dx = n > 1 ? Math.sqrt(Math.max(0, n * S2 - S * S) / (n - 1)) / n : null;
+  const kr = dx === null ? null : dx / m * 100;
+  const ap = kr === null ? null : kr <= 0.1 ? 4 : kr <= 1 ? 3 : kr <= 10 ? 2 : 1;
+  return { n, m, dx, kr, ap };
+}
+function stepBr(dt) { BR.t += dt; BR.flash = Math.max(0, BR.flash - dt); }
+function drawBr() {
+  const { ctx, w, h } = hidpi($('cv-br')); ctx.clearRect(0, 0, w, h);
+  const T = brT(), px = w * 0.3, py = 34, len = (h - 80) * BR.L / 2, th = 0.32 * Math.cos(2 * Math.PI * BR.t / T);
+  ctx.fillStyle = '#475569'; ctx.fillRect(px - 60, py - 10, 120, 10);
+  ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py + len + 20); ctx.stroke(); ctx.setLineDash([]);
+  const bx = px + len * Math.sin(th), by = py + len * Math.cos(th);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
+  ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.arc(bx, by, 14, 0, 7); ctx.fill();
+  label(ctx, 'ℓ = ' + fmt(BR.L, 2) + ' m', px + 10, py + len / 2, '#475569', 12, 'left', 600);
+  const sx = Math.max(w * 0.56, px + 90), sw = Math.min(220, w - sx - 16), sy = h / 2 - 50;
+  ctx.fillStyle = BR.flash > 0 ? '#fde68a' : '#0f2942'; ctx.beginPath(); ctx.roundRect(sx, sy, sw, 76, 14); ctx.fill();
+  const st = brStats(), last = BR.data.length ? BR.data[BR.data.length - 1] : 0;
+  label(ctx, fmt(last, 2) + ' s', sx + sw / 2, sy + 50, BR.flash > 0 ? '#0f2942' : '#5eead4', Math.min(34, sw / 5), 'center');
+  label(ctx, 'stopwatch (10 ayunan)', sx + sw / 2, sy + 96, '#475569', 12, 'center', 600);
+  label(ctx, 'Data ke-' + BR.data.length + (BR.data.length >= 20 ? ' (maks.)' : ''), sx + sw / 2, sy - 10, '#475569', 12, 'center', 600);
+  const G = hidpi($('cv-br-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 50, Tg = 18, Rg = G.w - 16, Bg = G.h - 26, N = Math.max(10, BR.data.length), c0 = 10 * T, lo = c0 - 1, hi = c0 + 1;
+  const Y = (v) => Bg - (v - lo) / (hi - lo) * (Bg - Tg), Xg = (i) => Lg + (i + 0.5) / N * (Rg - Lg);
+  c.strokeStyle = '#e2e8f0'; c.lineWidth = 1; for (let v = Math.ceil(lo * 2) / 2; v <= hi; v += 0.5) { c.beginPath(); c.moveTo(Lg, Y(v)); c.lineTo(Rg, Y(v)); c.stroke(); label(c, fmt(v, 1), Lg - 6, Y(v) + 4, '#64748b', 11, 'right', 600); }
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Tg); c.lineTo(Lg, Bg); c.lineTo(Rg, Bg); c.stroke();
+  label(c, 'data ke-i', Rg, Bg + 18, '#334155', 12, 'right'); label(c, 't (s)', Lg + 6, Tg + 8, '#334155', 12);
+  c.strokeStyle = '#16a34a'; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(Lg, Y(c0)); c.lineTo(Rg, Y(c0)); c.stroke(); c.setLineDash([]); label(c, 'teori ' + fmt(c0, 2), Rg - 4, Y(c0) - 5, '#16a34a', 11, 'right');
+  if (st && st.dx !== null) { c.fillStyle = 'rgba(234,88,12,.15)'; c.fillRect(Lg, Y(st.m + st.dx), Rg - Lg, Y(st.m - st.dx) - Y(st.m + st.dx)); }
+  if (st) { c.strokeStyle = '#ea580c'; c.lineWidth = 2; c.beginPath(); c.moveTo(Lg, Y(st.m)); c.lineTo(Rg, Y(st.m)); c.stroke(); }
+  BR.data.forEach((v, i) => { c.fillStyle = '#0284c7'; c.beginPath(); c.arc(Xg(i), Y(Math.max(lo, Math.min(hi, v))), 5, 0, 7); c.fill(); });
+  $('rb-n').textContent = BR.data.length;
+  $('rb-m').textContent = st ? fmt(st.m, 3) + ' s' : '–';
+  $('rb-d').textContent = st && st.dx !== null ? fmt(st.dx, 3) + ' s' : '–';
+  $('rb-k').textContent = st && st.kr !== null ? fmt(st.kr, 2) + ' %' : '–';
+  $('rb-ap').textContent = st && st.ap ? st.ap + ' angka' : '–';
+  if (st && st.ap) {
+    const dec = Math.max(0, st.ap - 1 - Math.floor(Math.log10(st.m))), p = Math.pow(10, dec);
+    const dxr = Math.max(1, Math.ceil(st.dx * p - 1e-9)) / p;
+    $('rb-lap').textContent = 't = (' + fmt(st.m, dec) + ' ± ' + fmt(dxr, dec) + ') s';
+    $('rb-T').textContent = fmt(st.m / 10, dec + 1) + ' s';
+  } else { $('rb-lap').textContent = st ? 'butuh minimal 2 data' : '–'; $('rb-T').textContent = st ? fmt(st.m / 10, 2) + ' s' : '–'; }
+}
+
+/* ================= 4. AKURASI & PRESISI ================= */
+const AK = { b: 0.5, s: 0.6, pts: [] };
+function akRead() { AK.b = +$('a-b').value; AK.s = +$('a-s').value; $('o-ab').textContent = fmt(AK.b, 1); $('o-as').textContent = fmt(AK.s, 1); }
+['a-b', 'a-s'].forEach((id) => $(id).addEventListener('input', akRead));
+function akShoot() { const a = 0.7; AK.pts = []; for (let i = 0; i < 10; i++) AK.pts.push([AK.b * Math.cos(a) + AK.s * gauss() * 0.8, -AK.b * Math.sin(a) + AK.s * gauss() * 0.8]); }
+function akPreset(b, s) { $('a-b').value = b; $('a-s').value = s; akRead(); akShoot(); }
+function drawAk() {
+  const { ctx, w, h } = hidpi($('cv-ak')); ctx.clearRect(0, 0, w, h);
+  const cx = w > 520 ? w * 0.36 : w / 2, cy = h / 2, R = Math.min(h / 2 - 16, cx - 16), u = R / 10;
+  for (let k = 5; k >= 1; k--) { ctx.fillStyle = k % 2 ? '#fee2e2' : '#fff'; ctx.strokeStyle = '#fca5a5'; ctx.beginPath(); ctx.arc(cx, cy, k * 2 * u, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(cx, cy, 0.8 * u, 0, 7); ctx.fill();
+  let mx = 0, my = 0; AK.pts.forEach(([x, y]) => { mx += x; my += y; });
+  const n = AK.pts.length;
+  AK.pts.forEach(([x, y]) => { ctx.fillStyle = '#0f2942'; ctx.beginPath(); ctx.arc(cx + Math.max(-10.5, Math.min(10.5, x)) * u, cy + Math.max(-10.5, Math.min(10.5, y)) * u, 5, 0, 7); ctx.fill(); });
+  const tx = w * 0.7;
+  if (n) {
+    mx /= n; my /= n; const sd = Math.sqrt(AK.pts.reduce((a, [x, y]) => a + (x - mx) ** 2 + (y - my) ** 2, 0) / n), dm = Math.hypot(mx, my);
+    ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 2.5; const X = cx + mx * u, Y = cy + my * u; ctx.beginPath(); ctx.moveTo(X - 8, Y - 8); ctx.lineTo(X + 8, Y + 8); ctx.moveTo(X + 8, Y - 8); ctx.lineTo(X - 8, Y + 8); ctx.stroke();
+    ctx.strokeStyle = 'rgba(124,58,237,.5)'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(X, Y, Math.max(6, sd * u), 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    const ak = dm < 1.5, pr = sd < 1.5;
+    if (w > 520) {
+      label(ctx, ak && pr ? 'Akurat & presisi' : pr ? 'Presisi, tidak akurat' : ak ? 'Akurat, tidak presisi' : 'Tidak akurat & tidak presisi', tx, h / 2 - 20, '#0f2942', 16, 'center');
+      label(ctx, '✕ ungu = rata-rata hasil', tx, h / 2 + 6, '#7c3aed', 12, 'center', 600);
+      label(ctx, 'lingkaran putus = sebaran', tx, h / 2 + 26, '#7c3aed', 12, 'center', 600);
+    }
+    $('ra-m').textContent = fmt(dm, 2); $('ra-s').textContent = fmt(sd, 2);
+    $('ra-a').textContent = ak ? 'Akurat' : 'Tidak akurat'; $('ra-p').textContent = pr ? 'Presisi' : 'Tidak presisi';
+  } else { label(ctx, 'Klik "Lakukan 10 pengukuran"', w / 2, h - 14, '#475569', 13, 'center'); ['ra-m', 'ra-s', 'ra-a', 'ra-p'].forEach((id) => $(id).textContent = '–'); }
+  const G = hidpi($('cv-ak-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 30, Rg = G.w - 30, yb = G.h / 2 + 10, Xg = (v) => Lg + (v - 48) / 4 * (Rg - Lg);
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, yb); c.lineTo(Rg, yb); c.stroke();
+  for (let v = 48; v <= 52.001; v += 0.5) { c.beginPath(); c.moveTo(Xg(v), yb); c.lineTo(Xg(v), yb + 6); c.stroke(); label(c, fmt(v, 1), Xg(v), yb + 20, '#64748b', 11, 'center', 600); }
+  c.strokeStyle = '#16a34a'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(Xg(50), yb - 50); c.lineTo(Xg(50), yb); c.stroke(); label(c, 'nilai sebenarnya 50,0 cm', Xg(50), yb - 56, '#16a34a', 12, 'center');
+  AK.pts.forEach(([x], i) => { const v = 50 + x * 0.2; c.fillStyle = '#0f2942'; c.beginPath(); c.arc(Xg(Math.max(48, Math.min(52, v))), yb - 10 - (i % 3) * 9, 4.5, 0, 7); c.fill(); });
+  if (n) { const v = 50 + mx * 0.2; c.fillStyle = '#7c3aed'; c.beginPath(); c.moveTo(Xg(v), yb - 2); c.lineTo(Xg(v) - 7, yb - 40); c.lineTo(Xg(v) + 7, yb - 40); c.fill(); }
+  label(c, 'Hasil ukur panjang (cm) · ▼ = rata-rata', Lg, 16, '#475569', 12, 'left', 600);
+}
+
+/* ================= Loop animasi ================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tab === 'jangka') drawJs();
+  if (tab === 'mikro') drawMs();
+  if (tab === 'berulang') { stepBr(dt); drawBr(); }
+  if (tab === 'akurasi') drawAk();
+  requestAnimationFrame(loop);
+}
+jsRead(); msRead(); brRead(); akRead(); akShoot(); requestAnimationFrame(loop);
+</script>
+<script>
+/* ================= Uji Pemahaman (soal berstimulus) ================= */
+function svgJangka() {
+  const X = (mm) => 14 + (mm - 15) * 14; let s = '<svg viewBox="0 0 380 120"><rect x="6" y="14" width="368" height="46" fill="#f1f5f9"/>';
+  for (let m = 15; m <= 40; m++) { const L = m % 10 ? (m % 5 ? 10 : 16) : 24; s += '<line x1="' + X(m) + '" y1="60" x2="' + X(m) + '" y2="' + (60 - L) + '" stroke="#0f2942" stroke-width="1.3"/>'; if (m % 10 === 0) s += '<text x="' + X(m) + '" y="30" font-size="13" font-weight="700" fill="#0f2942" text-anchor="middle">' + m / 10 + '</text>'; }
+  s += '<text x="374" y="11" font-size="10" fill="#475569" text-anchor="end">cm</text><rect x="' + (X(23.6) - 6) + '" y="60" width="' + (9 * 14 + 12) + '" height="44" fill="#e0f2fe" stroke="#7dd3fc"/>';
+  for (let k = 0; k <= 10; k++) { const x = X(23.6 + 0.9 * k); s += '<line x1="' + x + '" y1="60" x2="' + x + '" y2="' + (60 + (k % 5 ? 11 : 20)) + '" stroke="#0369a1" stroke-width="1.3"/>'; if (k % 5 === 0) s += '<text x="' + x + '" y="98" font-size="12" font-weight="700" fill="#0369a1" text-anchor="middle">' + k + '</text>'; }
+  return s + '<text x="' + (X(23.6) - 10) + '" y="84" font-size="11" fill="#0369a1" text-anchor="end">nonius</text></svg>';
+}
+function svgMikro() {
+  const xe = 230, P = (m) => xe - (5.78 - m) * 30; let s = '<svg viewBox="0 0 400 130"><rect x="20" y="47" width="210" height="36" fill="#e2e8f0"/><line x1="20" y1="65" x2="230" y2="65" stroke="#0f2942" stroke-width="1.5"/>';
+  for (let m = 0; m <= 5; m++) { s += '<line x1="' + P(m) + '" y1="65" x2="' + P(m) + '" y2="51" stroke="#0f2942" stroke-width="1.4"/>'; if (m % 5 === 0) s += '<text x="' + P(m) + '" y="43" font-size="12" font-weight="700" fill="#0f2942" text-anchor="middle">' + m + '</text>'; }
+  for (let m = 0.5; m <= 5.5; m += 1) s += '<line x1="' + P(m) + '" y1="65" x2="' + P(m) + '" y2="77" stroke="#0f2942" stroke-width="1.4"/>';
+  s += '<rect x="230" y="12" width="90" height="106" fill="#cbd5e1" stroke="#64748b"/>';
+  for (let j = 20; j <= 36; j++) { const ph = (j - 28) * 2 * Math.PI / 50, y = 65 + 48 * Math.sin(ph); s += '<line x1="230" y1="' + y.toFixed(1) + '" x2="' + (j % 5 ? 242 : 252) + '" y2="' + y.toFixed(1) + '" stroke="#0f2942" stroke-width="1.3"/>'; if (j % 5 === 0) s += '<text x="256" y="' + (y + 4).toFixed(1) + '" font-size="12" font-weight="700" fill="#0f2942">' + j + '</text>'; }
+  return s + '<text x="22" y="100" font-size="11" fill="#475569">skala utama (mm)</text><text x="330" y="70" font-size="11" fill="#475569">skala putar</text></svg>';
+}
+const STIM = {
+  s1: { badge: 'Stimulus 1 · Jangka Sorong', title: 'Diameter Tutup Botol',
+    text: 'Seorang siswa mengukur diameter tutup botol minuman menggunakan jangka sorong. Posisi skala utama dan skala nonius saat rahang menjepit tutup botol ditunjukkan pada gambar. Nilai skala terkecil jangka sorong 0,01 cm.',
+    html: svgJangka() },
+  s2: { badge: 'Stimulus 2 · Mikrometer Sekrup', title: 'Tebal Pelat Logam',
+    text: 'Dalam praktikum, tebal sebuah pelat logam diukur menggunakan mikrometer sekrup. Gambar menunjukkan skala utama dan skala putar ketika pelat dijepit dengan memutar ratchet sampai berbunyi.',
+    html: svgMikro() },
+  s3: { badge: 'Stimulus 3 · Pengukuran Berulang', title: 'Waktu 10 Ayunan Bandul',
+    text: 'Sebuah kelompok mengukur waktu 10 ayunan bandul menggunakan stopwatch digital sebanyak lima kali. Hasilnya dicatat pada tabel berikut.',
+    html: '<table><tr><th>Percobaan</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><td>t (s)</td><td>20,1</td><td>20,3</td><td>19,9</td><td>20,2</td><td>20,0</td></tr></table>' },
+  s4: { badge: 'Stimulus 4 · Akurasi & Presisi', title: 'Mengukur Percepatan Gravitasi',
+    text: 'Empat kelompok mengukur percepatan gravitasi di sekolah dengan metode bandul. Nilai acuan percepatan gravitasi di tempat itu 9,8 m/s². Masing-masing kelompok melakukan tiga kali pengukuran.',
+    html: '<table><tr><th>Kelompok</th><th>Data g (m/s²)</th></tr><tr><td>A</td><td>9,79 · 9,81 · 9,80</td></tr><tr><td>B</td><td>9,52 · 9,50 · 9,51</td></tr><tr><td>C</td><td>9,4 · 10,2 · 9,8</td></tr><tr><td>D</td><td>10,3 · 9,1 · 10,8</td></tr></table>' }
+};
+const QUIZ = [
+  { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Diameter tutup botol berdasarkan gambar adalah …',
+    opts: ['2,30 cm', '2,36 cm', '2,46 cm', '2,90 cm'], ans: 1,
+    exp: 'Skala utama tepat di kiri angka 0 nonius adalah 2,3 cm. Garis nonius ke-6 berimpit dengan garis skala utama, sehingga diameter = 2,3 + 6 × 0,01 = 2,36 cm.' },
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang pengukuran tersebut.',
+    items: [['Hasil pengukuran dapat dilaporkan sebagai (2,360 ± 0,005) cm.', true], ['Hasil 2,36 cm terdiri atas tiga angka penting.', true], ['Jangka sorong lebih teliti daripada mikrometer sekrup.', false], ['Panjang 10 skala nonius sama dengan 9 mm.', true]],
+    exp: 'Ketidakpastian pengukuran tunggal = ½ × 0,01 cm = 0,005 cm, sehingga ditulis (2,360 ± 0,005) cm. Angka 2, 3, dan 6 semuanya angka penting. Mikrometer (0,01 mm) lebih teliti daripada jangka sorong (0,1 mm). Nonius 10 skala dibuat sepanjang 9 mm sehingga tiap skala 0,9 mm.' },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Tebal pelat logam berdasarkan gambar adalah …',
+    opts: ['5,28 mm', '5,78 mm', '6,28 mm', '5,528 mm'], ans: 1,
+    exp: 'Skala utama menunjukkan 5 mm dan garis setengah milimeter sudah terlihat, jadi 5,5 mm. Skala putar yang segaris dengan garis horizontal adalah 28, sehingga tebal = 5,5 + 28 × 0,01 = 5,78 mm.' },
+  { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Cara melaporkan hasil pengukuran tebal pelat beserta ketidakpastiannya yang benar adalah …',
+    opts: ['(5,78 ± 0,01) mm', '(5,780 ± 0,005) mm', '(5,78 ± 0,5) mm', '(5,7800 ± 0,0005) mm'], ans: 1,
+    exp: 'Nilai skala terkecil mikrometer 0,01 mm sehingga ketidakpastian pengukuran tunggal ½ × 0,01 = 0,005 mm. Hasil ditulis dengan jumlah desimal yang sama dengan ketidakpastian: (5,780 ± 0,005) mm.' },
+  { s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Seorang siswa akan mengukur beberapa benda. Evaluasilah pilihan alat ukurnya.',
+    items: [['Diameter kawat tembaga sekitar 0,8 mm sebaiknya diukur dengan mikrometer sekrup.', true], ['Diameter dalam sebuah gelas sebaiknya diukur dengan mikrometer sekrup.', false], ['Kedalaman lubang kunci dapat diukur dengan batang ukur kedalaman pada jangka sorong.', true], ['Ratchet pada mikrometer diputar agar tekanan rahang pada benda tidak berlebihan.', true]],
+    exp: 'Benda kecil dan tipis seperti kawat diukur dengan mikrometer (ketelitian 0,01 mm). Diameter dalam diukur dengan rahang atas jangka sorong karena mikrometer tidak dapat masuk ke dalam lubang. Jangka sorong memiliki batang pengukur kedalaman. Ratchet berbunyi ketika tekanan sudah cukup sehingga pembacaan konsisten.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Ketidakpastian relatif hasil pengukuran waktu 10 ayunan dan jumlah angka penting yang boleh dilaporkan adalah …',
+    opts: ['sekitar 0,35% dan 3 angka penting', 'sekitar 3,5% dan 2 angka penting', 'sekitar 0,35% dan 4 angka penting', 'sekitar 0,07% dan 4 angka penting'], ans: 0,
+    exp: 'Rata-rata t = 100,5/5 = 20,1 s. Simpangan tiap data: 0; 0,2; −0,2; 0,1; −0,1 sehingga Σ(t − t̄)² = 0,10. Δt = √[0,10/(5 × 4)] ≈ 0,07 s. Ketidakpastian relatif = 0,07/20,1 × 100% ≈ 0,35%, berada di kisaran 1% sehingga boleh 3 angka penting.' },
+  { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap kesimpulan kelompok tersebut.',
+    items: [['Rata-rata waktu 10 ayunan adalah 20,1 s.', true], ['Periode satu ayunan bandul sekitar 2,01 s.', true], ['Mengukur waktu 10 ayunan sekaligus memperkecil pengaruh waktu reaksi terhadap nilai periode.', true], ['Makin banyak pengulangan, ketidakpastian hasil pengukuran cenderung makin besar.', false]],
+    exp: 'Σt = 100,5 s sehingga t̄ = 20,1 s dan T = 20,1/10 = 2,01 s. Kesalahan waktu reaksi (sekitar 0,1–0,2 s) dibagi 10 bila mengukur 10 ayunan. Δt berbanding dengan 1/√n sehingga makin banyak data, ketidakpastian cenderung makin kecil.' },
+  { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Kelompok yang hasil pengukurannya presisi tetapi tidak akurat adalah …',
+    opts: ['Kelompok A', 'Kelompok B', 'Kelompok C', 'Kelompok D'], ans: 1,
+    exp: 'Data kelompok B sangat berdekatan (9,50–9,52 m/s²) sehingga presisi, tetapi rata-ratanya 9,51 m/s² jauh dari 9,8 m/s² sehingga tidak akurat.' },
+  { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang data keempat kelompok.',
+    items: [['Kelompok A memperoleh hasil yang akurat sekaligus presisi.', true], ['Rata-rata kelompok C mendekati 9,8 m/s², tetapi sebaran datanya besar.', true], ['Pergeseran data kelompok B kemungkinan disebabkan kesalahan sistematis, misalnya panjang tali terukur salah.', true], ['Kelompok D cukup mengulang pengukuran lebih banyak agar hasilnya otomatis akurat dan presisi.', false]],
+    exp: 'Data A berdekatan dan rata-ratanya 9,80 m/s². Rata-rata C = 9,8 m/s² tetapi data tersebar 9,4–10,2. Semua data B bergeser ke bawah dengan arah sama, ciri kesalahan sistematis. Pengulangan hanya mengurangi kesalahan acak; bila ada kesalahan sistematis, hasil tetap tidak akurat.' },
+  { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Kelompok B ingin memperbaiki hasilnya. Langkah yang paling tepat adalah …',
+    opts: ['Mengulang pengukuran menjadi 20 kali dengan cara yang sama', 'Memeriksa kalibrasi alat dan cara mengukur panjang tali, lalu mengoreksi hasilnya', 'Mengganti datanya dengan rata-rata kelompok lain', 'Membulatkan hasil menjadi 10 m/s²'], ans: 1,
+    exp: 'Data B presisi tetapi bergeser, sehingga sumbernya kesalahan sistematis (misalnya mistar yang titik nolnya rusak atau panjang tali diukur hanya sampai ujung beban). Kesalahan sistematis diatasi dengan kalibrasi dan koreksi, bukan dengan menambah pengulangan. Mengganti data atau membulatkan tidak jujur secara ilmiah.' }
+];
+let qi = 0; const ANS = QUIZ.map(() => null); const DONE = QUIZ.map(() => false); let showRecap = false;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function isRight(i) { const q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every((it, k) => a[k] === it[1]); }
+function renderQuiz() {
+  const root = $('quiz-root');
+  if (showRecap) return renderRecap(root);
+  const q = QUIZ[qi], s = STIM[q.s], done = DONE[qi];
+  let body = '';
+  if (q.type === 'pg') {
+    body = '<div class="opts">' + q.opts.map((o, k) => {
+      let cls = 'opt'; if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; } else if (ANS[qi] === k) cls += ' ok';
+      return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    const a = ANS[qi] || [];
+    body = '<table class="bs">' + q.items.map((it, k) => {
+      const btn = (val, txt) => { let c = 'tf'; if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; } else if (a[k] === val) c += ' sel'; return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>'; };
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + btn(true, 'Benar') + btn(false, 'Salah') + '</td></tr>';
+    }).join('') + '</table>';
+    if (!done) { const full = q.items.every((_, k) => typeof a[k] === 'boolean'); body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>'; }
+  }
+  const r = isRight(qi);
+  const fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+  const dots = QUIZ.map((_, k) => { const rr = isRight(k); return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+  root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' + s.html + '</div>' +
+    '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+    '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+    '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+    (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showRecap=true;renderQuiz()">Lihat Hasil</button>') + '</div></div></div></div>';
+}
+function pickPG(k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); }
+function pickBS(k, v) { const a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); }
+function checkBS() { DONE[qi] = true; renderQuiz(); }
+function goQ(k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); }
+function renderRecap(root) {
+  const score = QUIZ.reduce((n, _, k) => n + (isRight(k) ? 1 : 0), 0), nil = Math.round(score / QUIZ.length * 100);
+  const levels = {}; QUIZ.forEach((q, k) => { const L = q.lv.split(' · ')[0]; levels[L] = levels[L] || [0, 0]; levels[L][1]++; if (isRight(k)) levels[L][0]++; });
+  const pesan = nil >= 80 ? 'Sangat baik! Kemampuan membaca alat ukur dan menganalisis ketidakpastianmu sudah kuat.' : nil >= 60 ? 'Cukup baik. Ulangi lab pada soal yang belum tepat.' : 'Ayo pelajari lagi simulasi tiap subbab, lalu coba kembali.';
+  root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Besaran &amp; Pengukuran</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+    '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map((L) => '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>').join('') + '</table>' +
+    '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+}
+function resetQuiz() { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); }
+renderQuiz();
+
+</script>
+</body>
+</html>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css">
+<script src="../../assets/lab3d-studio.js"></script>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css?v=3d4">
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/pengukuran.js?v=3d4"></script>

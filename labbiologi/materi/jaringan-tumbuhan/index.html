@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XI — Anatomi &amp; Jaringan Tumbuhan (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🌿</div>
+      <div class="brand-text">
+        <h1>Lab Biologi XI</h1>
+        <p>Jaringan Tumbuhan · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Organ Vegetatif 3D</div>
+      <button class="nav-item active" data-tab="akar" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Akar Dikotil &amp; Monokotil</b><span>Stele, pita Kaspari &amp; rambut akar</span></span>
+      </button>
+      <button class="nav-item" data-tab="batang" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Batang &amp; Berkas Angkut</b><span>Kambium melingkar vs tersebar</span></span>
+      </button>
+      <button class="nav-item" data-tab="daun" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Daun &amp; Stomata 3D</b><span>Palisade, spons &amp; turgor stomata</span></span>
+      </button>
+      <div class="nav-title">Organ Generatif</div>
+      <button class="nav-item" data-tab="bunga" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Anatomi Bunga 3D</b><span>Kelopak, mahkota, benang sari &amp; putik</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Biologi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Penampang Akar Dikotil &amp; Monokotil 3D</h2>
+          <span class="pill">Biologi SMA/MA Kelas XI · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Mengidentifikasi susunan epidermis, korteks, endodermis berpita Kaspari, perisikel, serta xilem–floem pada akar tumbuhan.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. PENAMPANG AKAR 3D ================= -->
+      <section class="panel active" id="panel-akar">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-akar="dikotil">🌱 Akar Dikotil (Xilem Bintang 4-Lengan)</button>
+          <button type="button" class="btn" data-akar="monokotil">🌾 Akar Monokotil (Berkas Melingkar + Empulur)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Potongan Melintang Akar 3D (Lepas-Pasang)</h3>
+              <span class="hint">Klik lapisan akar atau ganti mode Dikotil vs Monokotil</span>
+            </div>
+            <div class="bio3d-stage" id="stage-akar"></div>
+            <div class="bio-challenge" id="chal-akar"></div>
+            <div class="toolbar" id="tb-akar"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Jaringan Akar</h3></div>
+            <div class="body">
+              <div id="insp-akar"></div>
+              <div class="part-list" id="parts-akar"></div>
+              <div class="formula">
+                <small>Alur Masuk Air Tanah (Simplas vs Apoplas)</small>
+                Rambut Akar → Korteks → Pita Kaspari (seleksi ketat menuju endodermis) → Perisikel → Pembuluh Xilem
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. PENAMPANG BATANG 3D ================= -->
+      <section class="panel" id="panel-batang">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-batang="dikotil">🌳 Batang Dikotil (Berkas Melingkar + Kambium)</button>
+          <button type="button" class="btn" data-batang="monokotil">🎋 Batang Monokotil (Berkas Tersebar)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Potongan Melintang Batang 3D (Lepas-Pasang)</h3>
+              <span class="hint">Bandingkan tata letak berkas angkut dan keberadaan kambium</span>
+            </div>
+            <div class="bio3d-stage" id="stage-batang"></div>
+            <div class="bio-challenge" id="chal-batang"></div>
+            <div class="toolbar" id="tb-batang"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Anatomi Batang</h3></div>
+            <div class="body">
+              <div id="insp-batang"></div>
+              <div class="part-list" id="parts-batang"></div>
+              <div class="formula">
+                <small>Pertumbuhan Sekunder (Khas Dikotil)</small>
+                Kambium vaskuler membelah ke dalam → <b>Xilem Sekunder (Kayu)</b> &amp; ke luar → <b>Floem Sekunder</b> membentuk lingkaran tahun.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. DAUN & STOMATA 3D ================= -->
+      <section class="panel" id="panel-daun">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Penampang Mesofil Daun &amp; Stomata 3D (Lepas-Pasang)</h3>
+              <span class="hint">Ubah tekanan turgor sel penjaga untuk membuka/menutup stomata</span>
+            </div>
+            <div class="bio3d-stage" id="stage-daun"></div>
+            <div class="bio-challenge" id="chal-daun"></div>
+            <div class="toolbar" id="tb-daun"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Turgor Stomata &amp; Inspektor</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="d-turgor">Tekanan Turgor Sel Penjaga (Cahaya &amp; K⁺) <output id="o-turgor">80%</output></label>
+                <input type="range" id="d-turgor" min="0" max="100" step="1" value="80">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Status Stomata</span><b id="rd-stom" style="font-size:.86rem">Terbuka Lebar</b></div>
+                <div class="r"><span>Laju Transpirasi &amp; CO₂</span><b id="rd-trans" style="font-size:.86rem">Tinggi</b></div>
+              </div>
+              <div id="insp-daun"></div>
+              <div class="part-list" id="parts-daun"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. ANATOMI BUNGA SEMPURNA 3D ================= -->
+      <section class="panel" id="panel-bunga">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Anatomi Bunga Sempurna 3D (Lepas-Pasang)</h3>
+              <span class="hint">Klik kelopak, mahkota, benang sari, atau putik berovarium</span>
+            </div>
+            <div class="bio3d-stage" id="stage-bunga"></div>
+            <div class="bio-challenge" id="chal-bunga"></div>
+            <div class="toolbar" id="tb-bunga"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Organ Reproduksi Tumbuhan</h3></div>
+            <div class="body">
+              <div id="insp-bunga"></div>
+              <div class="part-list" id="parts-bunga"></div>
+              <div class="formula">
+                <small>Pembuahan Ganda Angiospermae</small>
+                Inti Generatif 1 + Ovum → <b>Zigot (2n)</b><br>
+                Inti Generatif 2 + Inti Kandung Lembaga Sekunder → <b>Endosperma (3n)</b>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Anatomi &amp; Jaringan Tumbuhan</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Membedakan struktur anatomi melintang akar dan batang tumbuhan dikotil serta monokotil.</li>
+      <li>Menjelaskan mekanisme transpor air melewati pita Kaspari endodermis serta pembesaran batang akibat aktivitas kambium.</li>
+      <li>Menganalisis keterkaitan struktur mesofil daun, berkas pengangkut, dan pengaturan membuka-menutupnya stomata terhadap fotosintesis &amp; transpirasi.</li>
+      <li>Mengidentifikasi bagian bunga sempurna beserta peran benang sari dan putik dalam penyerbukan dan pembuahan ganda.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/jaringan-tumbuhan.js"></script>
+<script>
+initBioTabs({
+  akar:   { title: 'Penampang Akar Dikotil & Monokotil 3D', tp: 'Mengidentifikasi epidermis berambut akar, korteks, pita Kaspari endodermis, perisikel, serta xilem–floem akar.' },
+  batang: { title: 'Penampang Batang & Berkas Angkut 3D', tp: 'Membandingkan susunan melingkar berkas angkut berkambium pada dikotil vs berkas tersebar pada monokotil.' },
+  daun:   { title: 'Anatomi Daun & Mekanisme Stomata 3D', tp: 'Menganalisis struktur palisade, spons, berkas pembuluh, serta mekanisme buka-tutup stomata berbasis turgor.' },
+  bunga:  { title: 'Anatomi Bunga Sempurna 3D', tp: 'Mengidentifikasi perhiasan bunga dan alat kelamin tumbuhan (benang sari & putik) pada proses reproduksi generatif.' },
+  kuis:   { title: 'Uji Pemahaman Jaringan Tumbuhan', tp: 'Menjawab 10 soal berstimulus (C3–C5) tentang anatomi akar, batang, daun, stomata, dan bunga.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Anatomi & Jaringan Tumbuhan',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Transpor Air di Akar', title: 'Pengaruh Larutan Racun Respirasi terhadap Serapan Mineral', text: 'Akar tanaman kacang direndam dalam larutan garam nitrat, lalu air merembes menuju korteks lewat celah dinding sel (apoplas) dan sitoplasma (simplas). Namun saat mencapai lapisan endodermis, jalur celah dinding sel terblokir.', html: '' },
+    s2: { badge: 'Stimulus 2 · Anatomi Batang', title: 'Perbandingan Sayatan Melintang Batang Pohon Jati vs Pohon Kelapa', text: 'Seorang siswa mengamati dua preparat sayatan melintang batang di laboratorium botani.',
+      html: '<table><tr><th>Ciri Preparat</th><th>Sampel A (Jati)</th><th>Sampel B (Kelapa)</th></tr><tr><td>Susunan Berkas Angkut</td><td>Melingkar teratur</td><td>Tersebar acak di empulur</td></tr><tr><td>Kambium Vaskuler</td><td>Ada (aktif membesar)</td><td>Tidak ada</td></tr><tr><td>Lingkaran Tahun</td><td>Tampak jelas</td><td>Tidak terbentuk</td></tr></table>' },
+    s3: { badge: 'Stimulus 3 · Fisiologi Stomata', title: 'Grafik Bukaan Stomata Tanaman Siang vs Malam Hari', text: 'Pada siang hari yang terik namun cukup air, ion kalium (K⁺) dipompa masuk ke sel penjaga, diikuti masuknya air secara osmosis ke vakuola sel penjaga.', html: '' },
+    s4: { badge: 'Stimulus 4 · Bunga & Pembuahan', title: 'Struktur Bunga Sempurna', text: 'Tanaman padi dan mangga memiliki struktur bunga yang beradaptasi terhadap agen penyerbukannya masing-masing.', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 1, struktur penebalan suberin pada dinding sel endodermis yang memaksa air berbelok masuk melalui membran sel (jalur simplas) adalah …',
+      opts: ['Lignin trakeid', 'Pita Kaspari', 'Plasmodesmata', 'Kambium gabus'], ans: 1,
+      exp: 'Pita Kaspari adalah penebalan zat gabus (suberin) kedap air di dinding radial endodermis yang menyeleksi mineral menuju silinder pusat (stele).' },
+    { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Lapisan paling luar silinder pusat (stele) tepat di sebelah dalam endodermis yang aktif membelah membentuk cabang akar samping adalah …',
+      opts: ['Empulur', 'Perisikel (Perikambium)', 'Kutikula', 'Sklerenkim'], ans: 1,
+      exp: 'Perisikel bersifat meristematik sehingga mampu membelah membentuk akar lateral (cabang akar).' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai anatomi akar.',
+      items: [['Pada akar dikotil, berkas xilem terletak di tengah membentuk bintang empat atau lima lengan.', true], ['Rambut akar merupakan modifikasi sel epidermis untuk memperluas bidang penyerapan air dan mineral.', true], ['Akar dikotil selalu memiliki empulur luas di pusatnya sementara akar monokotil tidak memiliki empulur.', false]],
+      exp: 'Justru akar monokotil yang memiliki empulur luas di tengah, sedangkan pusat akar dikotil ditempati oleh xilem berbentuk bintang.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Mengacu pada Stimulus 2, mengapa batang Sampel B (kelapa) tidak membentuk lingkaran tahun dan diameter batangnya nyaris tidak bertambah besar seumur hidupnya?',
+      opts: ['Karena tidak memiliki epidermis dan kutikula', 'Karena berkas angkutnya bertipe kolateral tertutup yang tidak memiliki kambium vaskuler', 'Karena tidak memiliki jaringan xilem', 'Karena seluruh floemnya berada di pusat batang'], ans: 1,
+      exp: 'Monokotil bertipe kolateral tertutup (tanpa kambium), sehingga tidak mengalami pertumbuhan sekunder melebar maupun membentuk lingkaran tahun.' },
+    { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Pada sayatan batang dikotil, letak jaringan pengangkut dari sisi luar menuju sisi dalam berturut-turut adalah …',
+      opts: ['Xilem → Kambium → Floem', 'Floem → Kambium → Xilem', 'Kambium → Xilem → Epidermis', 'Empulur → Floem → Korteks'], ans: 1,
+      exp: 'Berkas kolateral terbuka pada batang dikotil tersusun dari luar ke dalam: Floem — Kambium Vaskuler — Xilem.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 3, apa yang menyebabkan sel penjaga membengkok menjauhi celah sehingga pori stomata terbuka?',
+      opts: ['Sel penjaga mengalami plasmolisis karena kehilangan air', 'Air masuk secara osmosis sehingga tekanan turgor sel penjaga naik dan dinding luarnya melengkung', 'Kutikula meleleh akibat panas matahari', 'Parenkim palisade mendorong epidermis ke atas'], ans: 1,
+      exp: 'Akumulasi ion K⁺ menurunkan potensial air sel penjaga; air masuk → turgor meningkat → dinding luar lebih tipis meregang melengkung sehingga stomata terbuka.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Evaluasilah fungsi jaringan pada penampang daun.',
+      items: [['Jaringan palisade (tiang) memiliki sel silindris rapat kaya kloroplas sebagai tempat utama fotosintesis.', true], ['Rongga antarsel yang luas pada jaringan spons memudahkan difusi gas CO₂ dan O₂ ke seluruh mesofil.', true], ['Lapisan kutikula berfungsi menyerap air hujan dalam jumlah besar ke dalam daun.', false]],
+      exp: 'Kutikula adalah lapisan lilin hidrofobik yang justru mengurangi penguapan (transpirasi) berlebih melalui permukaan epidermis.' },
+    { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Bagian bunga yang berfungsi sebagai tempat pembentukan serbuk sari (mikrospora) dan bagian penerima serbuk sari berturut-turut adalah …',
+      opts: ['Kelopak (sepal) dan dasar bunga', 'Kepala sari (antera) dan kepala putik (stigma)', 'Tangkai putik (stilus) dan mahkota (petal)', 'Bakal buah (ovarium) dan filamen'], ans: 1,
+      exp: 'Antera menghasilkan butir serbuk sari berisi sel generatif jantan, sedangkan stigma menerima polen saat penyerbukan.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Pada pembuahan ganda Angiospermae, jika sebuah inti sperma membuahi inti kandung lembaga sekunder (2n), maka jaringan yang terbentuk dan fungsinya adalah …',
+      opts: ['Zigot (2n) yang tumbuh menjadi embrio', 'Endosperma (3n) sebagai cadangan makanan embrio dalam biji', 'Kulit biji pelindung', 'Dinding buah (perikarp)'], ans: 1,
+      exp: 'Pembuahan ganda menghasilkan Zigot (n+n=2n) dan Endosperma (n+2n=3n) sebagai cadangan nutrisi perkecambahan.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Tentukan Benar atau Salah mengenai struktur dan fungsi bunga.',
+      items: [['Bunga lengkap memiliki seluruh kelengkapan (kelopak, mahkota, benang sari, dan putik), sedangkan bunga sempurna wajib memiliki benang sari dan putik.', true], ['Bakal buah (ovarium) setelah pembuahan akan berkembang menjadi daging/dinding buah, sedangkan ovulum menjadi biji.', true], ['Mahkota bunga berwarna cerah terutama berfungsi melakukan fotosintesis untuk akar.', false]],
+      exp: 'Mahkota berwarna cerah dan bernektar berfungsi menarik serangga/hewan penyerbuk (polinator).' }
+  ]
+});
+</script>
+</body>
+</html>

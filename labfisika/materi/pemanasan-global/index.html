@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Virtual Fisika X — Pemanasan Global (Mode TV Interaktif)</title>
+<meta name="theme-color" content="#0a1628">
+<style>
+  :root {
+    --sb: #0a1628; --sb2: #11223d; --sb-hover: #182f52; --sb-line: rgba(148,163,184,.16);
+    --bg: #edf3f9; --card: #fff; --alt: #f8fafc; --line: #dbe4ee;
+    --ink: #0f2942; --muted: #475569; --accent: #0284c7; --accent-soft: #e0f2fe;
+    --orange: #ea580c; --green: #059669; --red: #dc2626; --violet: #7c3aed;
+    --sb-w: 290px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-style: italic; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+
+  .app { display: flex; min-height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: var(--sb-w); flex-shrink: 0; background: var(--sb); color: #e2e8f0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .25s; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid var(--sb-line); }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#38bdf8); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { font-size: 1.05rem; margin: 0; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: #94a3b8; }
+  .close-mobile { display: none; margin-left: auto; background: none; border: 1px solid var(--sb-line); color: #e2e8f0; width: 40px; height: 40px; border-radius: 10px; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-title { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; padding: 12px 10px 6px; font-weight: 700; }
+  .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; padding: 10px; border-radius: 12px; min-height: 56px; margin-bottom: 4px; }
+  .nav-item:hover { background: var(--sb-hover); }
+  .nav-item.active { background: var(--sb2); border-color: rgba(56,189,248,.45); color: #fff; box-shadow: inset 3px 0 0 #38bdf8; }
+  .nav-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .nav-item.active .nav-num { background: #0284c7; }
+  .nav-text b { display: block; font-size: .92rem; }
+  .nav-text span { font-size: .74rem; color: #94a3b8; }
+  .sb-foot { padding: 12px; border-top: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.18); }
+  .tool { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.06); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+  .tool:hover { background: rgba(255,255,255,.12); }
+  .sb-note { font-size: .7rem; color: #64748b; text-align: center; }
+  .app.collapsed .sidebar { width: 84px; }
+  .app.collapsed .brand-text, .app.collapsed .nav-text, .app.collapsed .nav-title, .app.collapsed .tool span.t, .app.collapsed .sb-note { display: none; }
+  .app.collapsed .nav-item { justify-content: center; }
+
+  /* ---------- Workspace ---------- */
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 14px; align-items: flex-start; position: sticky; top: 0; z-index: 20; }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; flex-shrink: 0; }
+  .top-main { flex: 1; min-width: 0; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .title-row h2 { margin: 0; font-size: 1.35rem; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #075985; }
+  .tp { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .cp-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--alt); color: var(--ink); font-weight: 600; font-size: .85rem; }
+  .stage { padding: 20px 24px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,41,66,.05); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 1.02rem; }
+  .hint { font-size: .78rem; color: #0369a1; background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #f8fbff; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  .c-main { height: 340px; }
+  .c-graph { height: 190px; border-top: 1px solid var(--line); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--alt); }
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .ctrl label output { color: var(--accent); font-family: Consolas, monospace; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; background: #fff; }
+  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .r { background: var(--alt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .r span { display: block; font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .r b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .r.hl { background: #ecfeff; border-color: #a5f3fc; }
+  .formula { background: #0f2942; color: #fff; border-radius: 12px; padding: 12px 14px; font-family: 'Cambria Math', Georgia, serif; font-size: 1.1rem; line-height: 1.9; }
+  .formula small { display: block; font-family: 'Segoe UI', sans-serif; font-size: .75rem; color: #94a3b8; }
+  .concept p, .inq li { font-size: .95rem; line-height: 1.65; margin: 0 0 10px; color: #1e293b; }
+  .inq ol { margin: 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-right: 6px; text-transform: uppercase; }
+
+  /* ---------- CP modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,22,40,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-box h3 { margin: 0 0 6px; }
+  .modal-box h4 { margin: 16px 0 6px; font-size: .95rem; color: #075985; }
+  .modal-box li, .modal-box p { font-size: .93rem; line-height: 1.6; }
+
+  /* ---------- Kuis ---------- */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .stim { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; position: sticky; top: 92px; }
+  .stim-badge { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; }
+  .stim h3 { margin: 10px 0 8px; font-size: 1.1rem; }
+  .stim p { font-size: .93rem; line-height: 1.65; margin: 0 0 12px; }
+  .stim svg { width: 100%; height: auto; background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; }
+  .stim table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+  .stim th, .stim td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .stim th { background: #f1f5f9; }
+  .qcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin-bottom: 14px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: .98rem; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .k { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; font-weight: 800; flex-shrink: 0; }
+  .opt.ok { border-color: var(--green); background: #ecfdf5; }
+  .opt.ok .k { background: var(--green); color: #fff; }
+  .opt.no { border-color: var(--red); background: #fef2f2; }
+  .opt.no .k { background: var(--red); color: #fff; }
+  .bs { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .bs td { padding: 8px 10px; background: var(--alt); font-size: .95rem; line-height: 1.5; }
+  .bs td:first-child { border-radius: 12px 0 0 12px; }
+  .bs td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; width: 1%; }
+  .bs .tf { min-height: 44px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; margin-left: 4px; }
+  .bs .tf.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bs .tf.ok { background: var(--green); border-color: var(--green); color: #fff; }
+  .bs .tf.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: .93rem; line-height: 1.6; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .feedback.bad { background: #fff7ed; border: 1px solid #fed7aa; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; }
+  .dot.cur { border-color: var(--ink); }
+  .dot.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .dot.no { background: var(--red); color: #fff; border-color: var(--red); }
+  .recap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; }
+  .recap .big { font-size: 3.2rem; font-weight: 800; color: var(--accent); }
+  .recap table { margin: 16px auto 0; border-collapse: collapse; font-size: .92rem; }
+  .recap td, .recap th { border: 1px solid var(--line); padding: 8px 12px; }
+
+  /* ---------- Responsif ---------- */
+  @media (min-width: 1700px) { html { font-size: 18px; } .c-main { height: 430px; } .c-graph { height: 230px; } }
+  @media (max-width: 1120px) { .grid, .grid2, .quiz { grid-template-columns: 1fr; } .stim { position: static; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s; width: 290px !important; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+    .app.menu-open .sidebar { transform: none; }
+    .close-mobile, .menu-btn { display: inline-grid; place-items: center; }
+    #btn-collapse { display: none; }
+    .topbar { padding: 12px 14px; }
+    .stage { padding: 14px 12px 32px; }
+    .cp-btn span.t { display: none; }
+  }
+  @media (max-width: 480px) {
+    .title-row h2 { font-size: 1.1rem; }
+    .c-main { height: 260px; } .c-graph { height: 160px; }
+    .read { grid-template-columns: 1fr 1fr; }
+    .r b { font-size: 1rem; }
+    .toolbar .btn { flex: 1 1 auto; }
+  }
+  .scrim { display: none; }
+  @media (max-width: 900px) { .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 25; } }
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div class="brand-text"><h1>Lab Fisika X</h1><p>Pemanasan Global · Fase E</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Penyebab</div>
+      <button class="nav-item active" data-tab="rumahkaca" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Efek Rumah Kaca</b><span>Model keseimbangan energi</span></span></button>
+      <button class="nav-item" data-tab="data" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Membaca Data Iklim</b><span>CO₂, suhu &amp; skenario</span></span></button>
+      <div class="nav-title">Dampak &amp; Aksi</div>
+      <button class="nav-item" data-tab="es" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Kenaikan Muka Laut</b><span>Es mencair &amp; pemuaian</span></span></button>
+      <button class="nav-item" data-tab="jejak" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Jejak Karbon</b><span>Transportasi ke sekolah</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Fisika"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · Fisika SMA/MA</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title"></h2><span class="pill">Fisika SMA/MA Kelas X · Fase E</span></div>
+        <div class="tp" id="top-tp"></div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. EFEK RUMAH KACA ================= -->
+      <section class="panel active" id="panel-rumahkaca">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Bagaimana Gas Rumah Kaca Menghangatkan Bumi?</h3><span class="hint">Kuning = cahaya matahari · Merah = radiasi inframerah dari bumi</span></div>
+            <div class="canvas-wrap"><canvas id="cv-gh" class="c-main"></canvas><canvas id="cv-gh-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="ghPreset(0,0.3)">Tanpa gas rumah kaca</button>
+              <button class="btn" onclick="ghPreset(280,0.3)">Pra-industri (280 ppm)</button>
+              <button class="btn" onclick="ghPreset(420,0.3)">Saat ini (±420 ppm)</button>
+              <button class="btn warn" onclick="ghPreset(800,0.28)">Emisi tinggi (800 ppm)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="g-c">Konsentrasi CO₂ <output id="o-gc">420 ppm</output></label><input type="range" id="g-c" min="180" max="1000" step="10" value="420"></div>
+              <div class="ctrl"><label for="g-a">Albedo (pantulan oleh awan, es, salju) <output id="o-ga">0,30</output></label><input type="range" id="g-a" min="0.2" max="0.4" step="0.01" value="0.3"></div>
+              <div class="read">
+                <div class="r"><span>Energi matahari diserap</span><b id="rg-in">–</b></div>
+                <div class="r"><span>Inframerah ditahan atmosfer</span><b id="rg-e">–</b></div>
+                <div class="r hl"><span>Suhu rata-rata permukaan</span><b id="rg-T">–</b></div>
+                <div class="r"><span>Dibanding pra-industri</span><b id="rg-dT">–</b></div>
+              </div>
+              <div class="formula"><small>Model satu lapis atmosfer (keseimbangan jangka panjang)</small>(1 − albedo)·S = σT⁴·(1 − ε/2)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Cahaya matahari menembus atmosfer dan menghangatkan permukaan. Permukaan bumi lalu memancarkan <b>radiasi inframerah</b>. Gas rumah kaca (CO₂, CH₄, N₂O, uap air) <b>menyerap</b> sebagian inframerah dan memancarkannya kembali, termasuk ke arah bumi.</p>
+            <p>Efek rumah kaca alami menjaga suhu rata-rata bumi sekitar 15 °C; tanpanya sekitar −18 °C. Masalahnya, pembakaran bahan bakar fosil dan deforestasi <b>menambah</b> gas rumah kaca sehingga efeknya menguat: inilah <b>pemanasan global</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Klik "Tanpa gas rumah kaca". Ke mana perginya semua panah merah?</li>
+            <li><span class="tag">Memprediksi</span>Apa yang terjadi pada suhu jika CO₂ naik dari 420 ppm menjadi 840 ppm? Uji.</li>
+            <li><span class="tag">Menganalisis</span>Turunkan albedo (es mencair). Jelaskan mengapa mencairnya es memperkuat pemanasan (umpan balik positif).</li>
+            <li><span class="tag">Mengevaluasi</span>Model ini sederhana. Sebutkan dua hal di bumi nyata yang tidak diperhitungkan model.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. DATA IKLIM ================= -->
+      <section class="panel" id="panel-data">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Data Pengamatan CO₂ dan Suhu Global</h3><span class="hint">CO₂: Mauna Loa (NOAA) · Suhu: anomali terhadap 1951–1980 (NASA), dibulatkan</span></div>
+            <div class="canvas-wrap"><canvas id="cv-dt" class="c-main"></canvas><canvas id="cv-dt-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" id="dt-btn" onclick="dtPlay()">▶ Putar 1960 → 2024</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="d-y">Tahun <output id="o-dy">2024</output></label><input type="range" id="d-y" min="1960" max="2024" step="1" value="2024"></div>
+              <div class="ctrl"><label for="d-s">Skenario emisi hingga 2100 (grafik bawah)</label><select id="d-s"><option value="0">Emisi rendah (aksi iklim kuat)</option><option value="1" selected>Emisi menengah</option><option value="2">Emisi tinggi (tanpa aksi)</option></select></div>
+              <div class="read">
+                <div class="r"><span>CO₂ tahun terpilih</span><b id="rd-c">–</b></div>
+                <div class="r"><span>Anomali suhu</span><b id="rd-t">–</b></div>
+                <div class="r"><span>Laju kenaikan CO₂ (10 th terakhir)</span><b id="rd-r">–</b></div>
+                <div class="r hl"><span>Proyeksi pemanasan 2100</span><b id="rd-p">–</b></div>
+              </div>
+              <div class="formula"><small>Laju rata-rata</small>laju = Δ(nilai) / Δ(tahun)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Konsentrasi CO₂ naik dari sekitar 317 ppm (1960) menjadi lebih dari 420 ppm (2024), sementara suhu rata-rata global naik lebih dari 1 °C. Kedua data menunjukkan <b>korelasi positif</b>, dan bukti fisika (efek rumah kaca) menjelaskan hubungan sebab-akibatnya.</p>
+            <p>Kesepakatan Paris menargetkan pemanasan di bawah 2 °C dan berupaya 1,5 °C. Skenario yang terjadi bergantung pada <b>pilihan manusia</b> mengurangi emisi.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Memproses</span>Hitung laju kenaikan CO₂ dekade 1960-an dan 2010-an. Apakah lajunya tetap?</li>
+            <li><span class="tag">Menganalisis</span>Mengapa grafik suhu naik-turun dari tahun ke tahun, sedangkan CO₂ naik halus?</li>
+            <li><span class="tag">Memprediksi</span>Pilih tiap skenario. Skenario mana yang masih sesuai target Paris?</li>
+            <li><span class="tag">Mengomunikasikan</span>Tulis satu paragraf argumen berbasis data tentang pemanasan global.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. MUKA LAUT ================= -->
+      <section class="panel" id="panel-es">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Percobaan: Es Mana yang Menaikkan Permukaan Air?</h3><span class="hint">Setiap wadah luas alas 100 cm², berisi 1 L air, es 100 g</span></div>
+            <div class="canvas-wrap"><canvas id="cv-es" class="c-main"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" id="es-btn" onclick="esPlay()">▶ Lelehkan es</button>
+              <button class="btn warn" onclick="esReset()">↺ Ulangi</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="e-f">Bagian es yang mencair <output id="o-ef">0%</output></label><input type="range" id="e-f" min="0" max="1" step="0.001" value="0"></div>
+              <div class="ctrl"><label for="e-dT">Kenaikan suhu air wadah C <span class="math">ΔT</span> <output id="o-edT">0 °C</output></label><input type="range" id="e-dT" min="0" max="20" step="1" value="0"></div>
+              <div class="read">
+                <div class="r"><span>A · es terapung (laut)</span><b id="re-a">–</b></div>
+                <div class="r hl"><span>B · es di daratan</span><b id="re-b">–</b></div>
+                <div class="r"><span>C · pemuaian air</span><b id="re-c">–</b></div>
+                <div class="r"><span>Koefisien muai volume air</span><b>2,1 × 10⁻⁴ /°C</b></div>
+              </div>
+              <div class="formula"><small>Hukum Archimedes &amp; pemuaian</small>es terapung: m_es = ρ_air · V_tercelup<br>ΔV = γ · V₀ · ΔT</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Es yang <b>terapung</b> sudah memindahkan air seberat dirinya, sehingga saat mencair permukaan air hampir tidak berubah. Es di <b>daratan</b> (gletser Greenland, Antarktika, pegunungan) menambah air baru ke laut sehingga muka laut naik.</p>
+            <p>Air laut yang menghangat juga <b>memuai</b>. Pemuaian termal dan mencairnya es daratan adalah dua penyebab utama kenaikan muka laut yang mengancam pesisir dan pulau-pulau kecil di Indonesia.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Memprediksi</span>Sebelum menekan tombol, tebak wadah mana yang permukaan airnya naik.</li>
+            <li><span class="tag">Mengamati</span>Lelehkan es dan bandingkan ketiga wadah.</li>
+            <li><span class="tag">Menganalisis</span>Gunakan hukum Archimedes untuk menjelaskan hasil wadah A.</li>
+            <li><span class="tag">Merencanakan</span>Rancang percobaan nyata dengan gelas, es batu, dan penggaris untuk membuktikan hasil ini.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. JEJAK KARBON ================= -->
+      <section class="panel" id="panel-jejak">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Jejak Karbon Perjalanan ke Sekolah dalam Setahun</h3><span class="hint">Emisi per penumpang per kilometer</span></div>
+            <div class="canvas-wrap"><canvas id="cv-jk" class="c-main"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="j-d">Jarak rumah–sekolah (sekali jalan) <output id="o-jd">10 km</output></label><input type="range" id="j-d" min="1" max="30" step="1" value="10"></div>
+              <div class="ctrl"><label for="j-n">Hari sekolah per tahun <output id="o-jn">200 hari</output></label><input type="range" id="j-n" min="100" max="250" step="10" value="200"></div>
+              <div class="ctrl"><label for="j-m">Moda transportasiku</label><select id="j-m"></select></div>
+              <div class="read">
+                <div class="r"><span>Jarak tempuh setahun</span><b id="rj-km">–</b></div>
+                <div class="r hl"><span>Emisi CO₂ setahun</span><b id="rj-co">–</b></div>
+                <div class="r"><span>Pohon penyerap setara</span><b id="rj-tr">–</b></div>
+                <div class="r"><span>Hemat jika naik bus</span><b id="rj-sv">–</b></div>
+              </div>
+              <div class="formula"><small>1 pohon dewasa menyerap ± 22 kg CO₂ per tahun</small>Emisi = 2 × jarak × hari × faktor emisi</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Mitigasi</b> adalah upaya mengurangi penyebab pemanasan global, misalnya beralih ke transportasi umum, energi terbarukan, dan menanam pohon. <b>Adaptasi</b> adalah upaya menyesuaikan diri dengan dampaknya, misalnya membangun tanggul laut atau menanam varietas padi tahan kekeringan.</p>
+            <p>Pilihan sehari-hari yang tampak kecil, bila dilakukan banyak orang setiap hari, memberi dampak besar.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Memproses</span>Hitung jejak karbon perjalananmu sendiri ke sekolah.</li>
+            <li><span class="tag">Menganalisis</span>Mengapa emisi per penumpang bus jauh lebih kecil daripada mobil pribadi?</li>
+            <li><span class="tag">Merencanakan</span>Buat rencana aksi kelas: berapa kg CO₂ yang dapat dihemat jika 10 siswa beralih moda?</li>
+            <li><span class="tag">Mengevaluasi</span>Kelompokkan aksi-aksi berikut sebagai mitigasi atau adaptasi: menanam mangrove, tanggul laut, panel surya.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title" onclick="if(event.target===this)openCP(false)">
+  <div class="modal-box">
+    <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran</h3>
+    <p style="color:#475569;margin:0">Fisika SMA/MA · Fase E (Kelas X) · Topik Pemanasan Global</p>
+    <h4>Capaian Pembelajaran (Fase E)</h4>
+    <p>Peserta didik mampu mendeskripsikan gejala alam dalam cakupan keterampilan proses dalam pengukuran, perubahan iklim dan pemanasan global, pencemaran lingkungan, energi alternatif, dan pemanfaatannya.</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menjelaskan mekanisme efek rumah kaca menggunakan model keseimbangan energi bumi.</li>
+      <li>Menganalisis data konsentrasi CO₂ dan suhu global serta membandingkan skenario emisi masa depan.</li>
+      <li>Menjelaskan penyebab kenaikan muka laut berdasarkan konsep Archimedes dan pemuaian.</li>
+      <li>Menghitung jejak karbon dan merancang aksi mitigasi serta adaptasi perubahan iklim.</li>
+    </ol>
+    <h4>Keterampilan Proses yang Dilatih</h4>
+    <p>Mengamati · Mempertanyakan dan memprediksi · Merencanakan dan melakukan penyelidikan · Memproses dan menganalisis data · Mengevaluasi dan refleksi · Mengomunikasikan hasil.</p>
+    <h4>Profil Pelajar Pancasila</h4>
+    <p>Berkebinekaan global (menyadari bumi sebagai rumah bersama), bernalar kritis (menilai klaim berdasarkan data ilmiah), dan gotong royong (merancang aksi iklim bersama warga sekolah).</p>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="openCP(false)">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= Utilitas ================= */
+const fmt = (n, d = 1) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
+const $ = (id) => document.getElementById(id);
+const g = 10;
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function hidpi(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 3, dash) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.setLineDash(dash ? [6, 4] : []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, color = '#0f2942', size = 13, align = 'left', weight = 700) {
+  ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, x, y);
+}
+function axes(ctx, L, T, R, B, xlab, ylab, xmax, ymax, xstep, ystep) {
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += xstep) { const x = L + v / xmax * (R - L); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), x, B + 14, '#64748b', 11, 'center', 600); }
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) { const y = B - v / ymax * (B - T); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), L - 6, y + 4, '#64748b', 11, 'right', 600); }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+  label(ctx, xlab, R, B - 6, '#334155', 12, 'right'); label(ctx, ylab, L + 6, T + 10, '#334155', 12, 'left');
+}
+const niceStep = (max) => max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
+
+
+
+/* ================= Navigasi ================= */
+const META = {
+  rumahkaca: ['1. Efek Rumah Kaca', 'Tujuan Pembelajaran: Menjelaskan mekanisme efek rumah kaca menggunakan model keseimbangan energi bumi.'],
+  data: ['2. Membaca Data Iklim', 'Tujuan Pembelajaran: Menganalisis data konsentrasi CO₂ dan suhu global serta membandingkan skenario emisi masa depan.'],
+  es: ['3. Kenaikan Muka Laut', 'Tujuan Pembelajaran: Menjelaskan penyebab kenaikan muka laut berdasarkan konsep Archimedes dan pemuaian.'],
+  jejak: ['4. Jejak Karbon & Aksi Iklim', 'Tujuan Pembelajaran: Menghitung jejak karbon dan merancang aksi mitigasi serta adaptasi perubahan iklim.'],
+  kuis: ['5. Uji Pemahaman Pemanasan Global', 'Asesmen formatif berbasis stimulus: baca stimulus dengan cermat, lalu jawab soal pada panel kanan.']
+};
+
+let tab = 'rumahkaca';
+document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t));
+  $('top-title').textContent = META[t][0]; $('top-tp').textContent = META[t][1];
+  toggleMenu(false); window.scrollTo(0, 0);
+}
+function toggleMenu(open) { $('app').classList.toggle('menu-open', open); }
+function toggleCollapse() { const c = $('app').classList.toggle('collapsed'); $('collapse-ico').textContent = c ? '▶' : '◀'; }
+function toggleFullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.addEventListener('fullscreenchange', () => { $('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+function openCP(o) { $('cp-modal').classList.toggle('open', o); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openCP(false); toggleMenu(false); } });
+$('top-tp').textContent = META.rumahkaca[1];
+
+function drawBox(ctx, x, y, w, h, fill, txt) {
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(15,41,66,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (txt) label(ctx, txt, x + w / 2, y + h / 2 + 5, '#fff', 14, 'center');
+}
+
+function bars(ctx, x, B, items, max, H, bw = 34) {
+  items.forEach((it, i) => {
+    const X = x + i * (bw + 16), h = Math.max(0, Math.min(1, it.v / max)) * H;
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(X, B - H, bw, H);
+    ctx.fillStyle = it.c; ctx.fillRect(X, B - h, bw, h);
+    label(ctx, it.n, X + bw / 2, B + 16, '#334155', 12, 'center');
+    label(ctx, fmt(it.v, 0), X + bw / 2, B - h - 6, it.c, 11, 'center');
+  });
+}
+
+
+$('top-title').textContent = META.rumahkaca[0];
+
+
+/* ================= 1. EFEK RUMAH KACA ================= */
+const SIG = 5.67e-8;
+const ghEps = (C) => (C <= 0 ? 0 : Math.max(0, 0.78 + 0.073 * Math.log(C / 280)));
+const ghT = (C, a) => Math.pow((1 - a) * 340 / (SIG * (1 - ghEps(C) / 2)), 0.25) - 273.15;
+const GH = { C: 420, a: 0.3, none: false, ph: [], acc: 0 };
+function ghRead() { GH.C = +$('g-c').value; GH.a = +$('g-a').value; GH.none = false; $('o-gc').textContent = GH.C + ' ppm'; $('o-ga').textContent = fmt(GH.a, 2); }
+['g-c', 'g-a'].forEach((id) => $(id).addEventListener('input', ghRead));
+function ghPreset(C, a) { $('g-a').value = a; if (C) { $('g-c').value = C; ghRead(); } else { ghRead(); GH.none = true; $('o-gc').textContent = '0 ppm (tanpa GRK)'; } }
+const ghE = () => (GH.none ? 0 : ghEps(GH.C));
+function stepGh(dt, w, h) {
+  const yA1 = h * 0.28, yA2 = h * 0.5, yG = h - 46, e = ghE();
+  GH.acc += dt; while (GH.acc > 0.12) { GH.acc -= 0.12; if (GH.ph.length < 260) GH.ph.push({ x: 40 + Math.random() * (w - 200), y: 0, vy: 1, ir: false }); }
+  GH.ph.forEach((p) => {
+    p.y += p.vy * dt * (p.ir ? 120 : 170);
+    if (!p.ir && p.vy > 0 && p.y >= yG) { if (Math.random() < GH.a) p.vy = -1; else { p.ir = true; p.vy = -1; p.y = yG - 2; p.x += (Math.random() - 0.5) * 30; } }
+    else if (p.ir && p.vy < 0 && !p.hit && p.y <= yA1 + Math.random() * (yA2 - yA1)) { p.hit = true; if (Math.random() < e) { p.vy = Math.random() < 0.5 ? 1 : -1; p.y += p.vy * 2; } }
+    else if (p.ir && p.vy > 0 && p.y >= yG) { p.vy = -1; p.hit = false; p.y = yG - 2; }
+  });
+  GH.ph = GH.ph.filter((p) => p.y > -10 && p.x > 0 && p.x < w);
+}
+function drawGh(dt) {
+  const { ctx, w, h } = hidpi($('cv-gh')); ctx.clearRect(0, 0, w, h);
+  stepGh(dt, w, h);
+  const yA1 = h * 0.28, yA2 = h * 0.5, yG = h - 46, e = ghE(), T = GH.none ? ghT(1e-9, GH.a) : ghT(GH.C, GH.a);
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, yA1);
+  ctx.fillStyle = 'rgba(125,211,252,' + (0.12 + e * 0.35) + ')'; ctx.fillRect(0, yA1, w, yA2 - yA1);
+  label(ctx, 'lapisan gas rumah kaca' + (GH.none ? ' (tidak ada)' : ''), 12, yA1 + 18, '#0369a1', 12, 'left');
+  const gr = ctx.createLinearGradient(0, yA2, 0, yG); gr.addColorStop(0, '#e0f2fe'); gr.addColorStop(1, '#f0f9ff'); ctx.fillStyle = gr; ctx.fillRect(0, yA2, w, yG - yA2);
+  const hot = Math.max(0, Math.min(1, (T + 20) / 45)); ctx.fillStyle = 'rgb(' + Math.round(34 + hot * 180) + ',' + Math.round(160 - hot * 70) + ',' + Math.round(80 - hot * 40) + ')'; ctx.fillRect(0, yG, w, h - yG);
+  ctx.fillStyle = '#facc15'; ctx.beginPath(); const sx = w > 520 ? w - 150 : w * 0.42; ctx.arc(sx, 28, 18, 0, 7); ctx.fill(); label(ctx, 'Matahari', sx + 26, 33, '#facc15', 12, 'left');
+  GH.ph.forEach((p) => { ctx.fillStyle = p.ir ? '#ef4444' : '#fde047'; ctx.beginPath(); ctx.arc(p.x, p.y, p.ir ? 3 : 2.6, 0, 7); ctx.fill(); });
+  const tx = w - 60, tb = h - 60, tt = 40, f = Math.max(0, Math.min(1, (T + 25) / 50));
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(tx - 9, tt, 18, tb - tt, 9); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#dc2626'; ctx.fillRect(tx - 5, tb - f * (tb - tt - 8), 10, f * (tb - tt - 8)); ctx.beginPath(); ctx.arc(tx, tb + 6, 13, 0, 7); ctx.fill();
+  label(ctx, fmt(T, 1) + ' °C', tx, tt - 8, '#fff', 14, 'center');
+  const G = hidpi($('cv-gh-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 50, Tg = 18, Rg = G.w - 16, Bg = G.h - 26, tmin = 10, tmax = 24, Y = (t) => Bg - (t - tmin) / (tmax - tmin) * (Bg - Tg), X = (C) => Lg + (C - 180) / 820 * (Rg - Lg);
+  c.strokeStyle = '#e2e8f0'; c.lineWidth = 1; for (let t = tmin; t <= tmax; t += 2) { c.beginPath(); c.moveTo(Lg, Y(t)); c.lineTo(Rg, Y(t)); c.stroke(); label(c, String(t), Lg - 6, Y(t) + 4, '#64748b', 11, 'right', 600); }
+  for (let C = 200; C <= 1000; C += 200) label(c, String(C), X(C), Bg + 14, '#64748b', 11, 'center', 600);
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Tg); c.lineTo(Lg, Bg); c.lineTo(Rg, Bg); c.stroke(); label(c, 'CO₂ (ppm)', Rg, Bg - 6, '#334155', 12, 'right'); label(c, 'T (°C)', Lg + 6, Tg + 10, '#334155', 12);
+  c.strokeStyle = '#dc2626'; c.lineWidth = 2.5; c.beginPath(); for (let C = 180; C <= 1000; C += 10) { const x = X(C), y = Y(ghT(C, GH.a)); C > 180 ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+  [[280, 'pra-industri'], [420, 'kini']].forEach(([C, n]) => { c.fillStyle = '#475569'; c.beginPath(); c.arc(X(C), Y(ghT(C, GH.a)), 4, 0, 7); c.fill(); label(c, n, X(C), Y(ghT(C, GH.a)) + 16, '#475569', 11, 'center', 600); });
+  if (!GH.none) { c.fillStyle = '#ea580c'; c.beginPath(); c.arc(X(GH.C), Y(T), 6, 0, 7); c.fill(); }
+  $('rg-in').textContent = fmt((1 - GH.a) * 340, 0) + ' W/m²'; $('rg-e').textContent = fmt(e * 100, 0) + '%'; $('rg-T').textContent = fmt(T, 1) + ' °C';
+  const d = T - ghT(280, 0.3); $('rg-dT').textContent = (d >= 0 ? '+' : '') + fmt(d, 1) + ' °C';
+}
+
+/* ================= 2. DATA IKLIM ================= */
+const YRS = [1960, 1965, 1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2024];
+const CO2 = [316.9, 320.0, 325.7, 331.1, 338.8, 346.1, 354.4, 360.8, 369.7, 379.8, 389.9, 401.0, 414.2, 424.6];
+const TAN = [-0.03, -0.10, 0.03, -0.01, 0.26, 0.12, 0.45, 0.45, 0.39, 0.67, 0.72, 0.90, 1.01, 1.28];
+const interp = (arr, y) => { for (let i = 0; i < YRS.length - 1; i++) if (y <= YRS[i + 1]) { const f = (y - YRS[i]) / (YRS[i + 1] - YRS[i]); return arr[i] + f * (arr[i + 1] - arr[i]); } return arr[arr.length - 1]; };
+const SKEN = [{ n: 'rendah', T: 1.8, c: '#16a34a' }, { n: 'menengah', T: 2.7, c: '#f59e0b' }, { n: 'tinggi', T: 4.4, c: '#dc2626' }];
+const DT = { y: 2024, s: 1, play: false };
+function dtRead() { DT.y = +$('d-y').value; DT.s = +$('d-s').value; $('o-dy').textContent = DT.y; }
+['d-y', 'd-s'].forEach((id) => $(id).addEventListener('input', dtRead));
+function dtPlay() { DT.play = !DT.play; if (DT.play && DT.y >= 2024) $('d-y').value = 1960; $('dt-btn').textContent = DT.play ? '⏸ Jeda' : '▶ Putar 1960 → 2024'; dtRead(); }
+function stepDt(dt) { if (!DT.play) return; DT.ff = (DT.ff || 0) + dt * 8; if (DT.ff >= 1) { const k = Math.floor(DT.ff); DT.ff -= k; let y = DT.y + k; if (y >= 2024) { y = 2024; DT.play = false; $('dt-btn').textContent = '▶ Putar 1960 → 2024'; } $('d-y').value = y; dtRead(); } }
+function drawDt() {
+  const { ctx, w, h } = hidpi($('cv-dt')); ctx.clearRect(0, 0, w, h);
+  const L = 56, R = w - 56, T = 30, B = h - 34, X = (y) => L + (y - 1960) / 64 * (R - L), Yc = (c) => B - (c - 300) / 140 * (B - T), Yt = (t) => B - (t + 0.4) / 1.8 * (B - T);
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; for (let y = 1960; y <= 2020; y += 10) { ctx.beginPath(); ctx.moveTo(X(y), T); ctx.lineTo(X(y), B); ctx.stroke(); label(ctx, String(y), X(y), B + 16, '#64748b', 11, 'center', 600); }
+  for (let c = 300; c <= 440; c += 20) label(ctx, String(c), L - 6, Yc(c) + 4, '#0369a1', 11, 'right', 600);
+  for (let t = -0.4; t <= 1.41; t += 0.2) label(ctx, fmt(t, 1), R + 6, Yt(t) + 4, '#dc2626', 11, 'left', 600);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.lineTo(R, T); ctx.stroke();
+  label(ctx, 'CO₂ (ppm)', L + 6, T - 10, '#0369a1', 12, 'left'); label(ctx, 'anomali suhu (°C)', R - 6, T - 10, '#dc2626', 12, 'right');
+  ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(L, Yt(0)); ctx.lineTo(R, Yt(0)); ctx.stroke(); ctx.setLineDash([]);
+  for (let y = 1960; y <= DT.y; y++) { const t = interp(TAN, y) + 0.12 * Math.sin(y * 2.3) * (y % 5 ? 1 : 0); ctx.fillStyle = t >= 0 ? 'rgba(220,38,38,.55)' : 'rgba(37,99,235,.55)'; const y0 = Yt(0), y1 = Yt(t); ctx.fillRect(X(y) - 2.5, Math.min(y0, y1), 5, Math.abs(y1 - y0)); }
+  ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 2.5; ctx.beginPath(); for (let y = 1960; y <= DT.y; y += 0.25) { const v = interp(CO2, y) + 3 * Math.sin(2 * Math.PI * y); y > 1960 ? ctx.lineTo(X(y), Yc(v)) : ctx.moveTo(X(y), Yc(v)); } ctx.stroke();
+  ctx.strokeStyle = '#0f2942'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(DT.y), T); ctx.lineTo(X(DT.y), B); ctx.stroke();
+  const cv = interp(CO2, DT.y), tv = interp(TAN, DT.y), y10 = Math.max(1960, DT.y - 10), rate = DT.y > 1960 ? (cv - interp(CO2, y10)) / (DT.y - y10) : 0;
+  label(ctx, DT.y + ': ' + fmt(cv, 1) + ' ppm', X(DT.y) + (DT.y > 2000 ? -8 : 8), T + 16, '#0f2942', 13, DT.y > 2000 ? 'right' : 'left');
+  const G = hidpi($('cv-dt-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 50, Tg = 18, Rg = G.w - 82, Bg = G.h - 26, Xg = (y) => Lg + (y - 1960) / 140 * (Rg - Lg), Yg = (t) => Bg - t / 5 * (Bg - Tg);
+  c.strokeStyle = '#e2e8f0'; c.lineWidth = 1; for (let t = 0; t <= 5; t++) { c.beginPath(); c.moveTo(Lg, Yg(t)); c.lineTo(Rg, Yg(t)); c.stroke(); label(c, t + '', Lg - 6, Yg(t) + 4, '#64748b', 11, 'right', 600); }
+  for (let y = 1980; y <= 2100; y += 40) label(c, String(y), Xg(y), Bg + 14, '#64748b', 11, 'center', 600);
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Tg); c.lineTo(Lg, Bg); c.lineTo(Rg, Bg); c.stroke(); label(c, 'ΔT vs pra-industri (°C)', Lg + 6, Tg + 8, '#334155', 12);
+  [[1.5, 'Paris 1,5 °C'], [2, '2 °C']].forEach(([t, n]) => { c.strokeStyle = '#7c3aed'; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(Lg, Yg(t)); c.lineTo(Rg, Yg(t)); c.stroke(); c.setLineDash([]); label(c, n, Lg + 6, Yg(t) - 4, '#7c3aed', 11, 'left'); });
+  c.strokeStyle = '#334155'; c.lineWidth = 2.5; c.beginPath(); for (let y = 1960; y <= 2024; y++) { const v = interp(TAN, y) + 0.3; y > 1960 ? c.lineTo(Xg(y), Yg(v)) : c.moveTo(Xg(y), Yg(v)); } c.stroke();
+  SKEN.forEach((s, i) => { c.strokeStyle = s.c; c.lineWidth = i === DT.s ? 3.5 : 1.5; c.globalAlpha = i === DT.s ? 1 : 0.45; c.beginPath(); for (let y = 2024; y <= 2100; y += 2) { const f = (y - 2024) / 76, v = 1.58 + (s.T - 1.58) * (i === 0 ? Math.sin(f * Math.PI / 2) : f); y > 2024 ? c.lineTo(Xg(y), Yg(v)) : c.moveTo(Xg(y), Yg(v)); } c.stroke(); c.globalAlpha = 1; label(c, s.n + ' ' + fmt(s.T, 1), Rg + 4, Yg(s.T) + 4, s.c, 11, 'left'); });
+  $('rd-c').textContent = fmt(cv, 1) + ' ppm'; $('rd-t').textContent = (tv >= 0 ? '+' : '') + fmt(tv, 2) + ' °C'; $('rd-r').textContent = DT.y > 1960 ? fmt(rate, 2) + ' ppm/th' : '–';
+  $('rd-p').textContent = '+' + fmt(SKEN[DT.s].T, 1) + ' °C';
+}
+
+/* ================= 3. MUKA LAUT ================= */
+const ES = { f: 0, dT: 0, play: false };
+function esRead() { ES.f = +$('e-f').value; ES.dT = +$('e-dT').value; $('o-ef').textContent = Math.round(ES.f * 100) + '%'; $('o-edT').textContent = ES.dT + ' °C'; }
+['e-f', 'e-dT'].forEach((id) => $(id).addEventListener('input', esRead));
+function esPlay() { ES.play = !ES.play; if (ES.play && ES.f >= 1) $('e-f').value = 0; $('es-btn').textContent = ES.play ? '⏸ Jeda' : '▶ Lelehkan es'; esRead(); }
+function esReset() { ES.play = false; $('es-btn').textContent = '▶ Lelehkan es'; $('e-f').value = 0; $('e-dT').value = 0; esRead(); }
+function stepEs(dt) { if (!ES.play) return; let f = ES.f + dt * 0.18; if (f >= 1) { f = 1; ES.play = false; $('es-btn').textContent = '▶ Lelehkan es'; } ES.f = f; $('e-f').value = f.toFixed(3); $('e-dT').value = Math.round(f * 10); ES.dT = +$('e-dT').value; $('o-ef').textContent = Math.round(ES.f * 100) + '%'; $('o-edT').textContent = ES.dT + ' °C'; }
+function drawEs() {
+  const { ctx, w, h } = hidpi($('cv-es')); ctx.clearRect(0, 0, w, h);
+  const n = 3, gap = 18, bw = Math.min(170, (w - gap * 4) / 3), bh = Math.min(200, h - 110), B = h - 46, k = bh / 16;
+  const lv = [11, 10 + ES.f, 10 + 1000 * 2.1e-4 * ES.dT / 100 * 20];
+  const ttl = ['A · es terapung', 'B · es di daratan', 'C · air dipanaskan'];
+  for (let i = 0; i < n; i++) {
+    const x = gap + i * (bw + gap) + (w - (3 * bw + 4 * gap)) / 2 + gap / 2, top = B - bh;
+    const yl = B - lv[i] * k;
+    ctx.fillStyle = i === 2 ? 'rgba(248,113,113,' + (0.15 + ES.dT / 60) + ')' : 'rgba(125,211,252,.55)'; ctx.fillRect(x, yl, bw, B - yl);
+    if (i === 2) { ctx.fillStyle = 'rgba(56,189,248,.4)'; ctx.fillRect(x, yl, bw, B - yl); }
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, B); ctx.lineTo(x + bw, B); ctx.lineTo(x + bw, top); ctx.stroke();
+    for (let c = 9; c <= 12; c++) { const y = B - c * k; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + bw - 14, y); ctx.lineTo(x + bw, y); ctx.stroke(); label(ctx, c + ' cm', x + bw - 18, y + 4, '#64748b', 10, 'right', 600); }
+    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(x - 6, B - (i === 0 ? 11 : 10) * k); ctx.lineTo(x + bw + 6, B - (i === 0 ? 11 : 10) * k); ctx.stroke(); ctx.setLineDash([]);
+    const s = 46 * Math.cbrt(Math.max(0.0001, 1 - ES.f));
+    if (i === 0 && ES.f < 0.999) { ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(x + bw / 2 - s / 2, yl - s * 0.1, s, s, 4); ctx.fill(); ctx.stroke(); }
+    if (i === 1) { ctx.fillStyle = '#a16207'; ctx.fillRect(x + bw * 0.15, B - 13.5 * k, bw * 0.7, 10); ctx.fillStyle = '#78716c'; ctx.fillRect(x + bw * 0.45, B - 13.5 * k + 10, 8, 13.5 * k - 10); if (ES.f < 0.999) { ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.strokeStyle = '#7dd3fc'; ctx.beginPath(); ctx.roundRect(x + bw / 2 - s / 2, B - 13.5 * k - s, s, s, 4); ctx.fill(); ctx.stroke(); } if (ES.f > 0.01 && ES.f < 0.999) { ctx.fillStyle = '#38bdf8'; for (let d = 0; d < 3; d++) { const yy = B - 13.5 * k + ((performance.now() / 6 + d * 30) % (13.5 * k - lv[1] * k)); ctx.beginPath(); ctx.arc(x + bw * 0.85 + 4, yy, 3, 0, 7); ctx.fill(); } } }
+    if (i === 2 && ES.dT > 0) label(ctx, '🔥', x + bw / 2, B + 22, '#dc2626', 18, 'center');
+    label(ctx, ttl[i], x + bw / 2, top - 10, '#0f2942', 13, 'center');
+  }
+  label(ctx, w > 520 ? 'garis merah putus = permukaan air awal · kenaikan wadah C diperbesar 20×' : 'merah putus = muka air awal · C diperbesar 20×', w / 2, h - 8, '#475569', 11, 'center', 600);
+  $('re-a').textContent = '+0,0 mm'; $('re-b').textContent = '+' + fmt(ES.f * 10, 1) + ' mm'; $('re-c').textContent = '+' + fmt(1000 * 2.1e-4 * ES.dT / 100 * 10, 2) + ' mm';
+}
+
+/* ================= 4. JEJAK KARBON ================= */
+const MODA = [
+  { n: 'Mobil pribadi', f: 0.17, c: '#dc2626' }, { n: 'Mobil berbagi (3 orang)', f: 0.057, c: '#f97316' }, { n: 'Sepeda motor', f: 0.08, c: '#f59e0b' },
+  { n: 'Bus', f: 0.03, c: '#0284c7' }, { n: 'Kereta / KRL', f: 0.02, c: '#7c3aed' }, { n: 'Sepeda / jalan kaki', f: 0, c: '#16a34a' }
+];
+$('j-m').innerHTML = MODA.map((m, i) => '<option value="' + i + '">' + m.n + ' (' + fmt(m.f, 3) + ' kg/km)</option>').join('');
+const JK = { d: 10, n: 200, m: 0 };
+function jkRead() { JK.d = +$('j-d').value; JK.n = +$('j-n').value; JK.m = +$('j-m').value; $('o-jd').textContent = JK.d + ' km'; $('o-jn').textContent = JK.n + ' hari'; }
+['j-d', 'j-n', 'j-m'].forEach((id) => $(id).addEventListener('input', jkRead));
+function drawJk() {
+  const { ctx, w, h } = hidpi($('cv-jk')); ctx.clearRect(0, 0, w, h);
+  const km = 2 * JK.d * JK.n, E = MODA.map((m) => m.f * km), mx = Math.max(50, E[0]);
+  const L = Math.min(190, w * 0.38), R = w - 90, T = 46, rowH = (h - T - 16) / MODA.length;
+  label(ctx, 'Emisi CO₂ setahun (kg) untuk ' + km.toLocaleString('id-ID') + ' km', 16, 26, '#0f2942', 15);
+  MODA.forEach((m, i) => {
+    const y = T + i * rowH, bw = E[i] / mx * (R - L), sel = i === JK.m;
+    label(ctx, m.n, L - 8, y + rowH / 2 + 4, sel ? '#0f2942' : '#475569', sel ? 13 : 12, 'right', sel ? 800 : 600);
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(L, y + 6, R - L, rowH - 12); ctx.fillStyle = m.c; ctx.globalAlpha = sel ? 1 : 0.55; ctx.fillRect(L, y + 6, bw, rowH - 12); ctx.globalAlpha = 1;
+    if (sel) { ctx.strokeStyle = '#0f2942'; ctx.lineWidth = 2; ctx.strokeRect(L, y + 6, Math.max(4, bw), rowH - 12); }
+    label(ctx, fmt(E[i], 0) + ' kg', L + bw + 6, y + rowH / 2 + 4, '#0f2942', 12, 'left');
+  });
+  $('rj-km').textContent = km.toLocaleString('id-ID') + ' km'; $('rj-co').textContent = fmt(E[JK.m], 0) + ' kg'; $('rj-tr').textContent = Math.ceil(E[JK.m] / 22) + ' pohon'; $('rj-sv').textContent = fmt(Math.max(0, E[JK.m] - E[3]), 0) + ' kg';
+}
+
+/* ================= Loop animasi ================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tab === 'rumahkaca') drawGh(dt);
+  if (tab === 'data') { stepDt(dt); drawDt(); }
+  if (tab === 'es') { stepEs(dt); drawEs(); }
+  if (tab === 'jejak') drawJk();
+  requestAnimationFrame(loop);
+}
+ghRead(); dtRead(); esRead(); jkRead(); requestAnimationFrame(loop);
+</script>
+<script>
+/* ================= Uji Pemahaman (soal berstimulus) ================= */
+const STIM = {
+  s1: { badge: 'Stimulus 1 · Efek Rumah Kaca', title: 'Selimut Bumi',
+    text: 'Gambar berikut menunjukkan aliran energi antara matahari, atmosfer, dan permukaan bumi. Para ilmuwan memperkirakan, tanpa gas rumah kaca suhu rata-rata permukaan bumi sekitar −18 °C, sedangkan kenyataannya sekitar 15 °C.',
+    html: '<svg viewBox="0 0 380 150"><rect width="380" height="40" fill="#0f172a"/><rect y="40" width="380" height="36" fill="#bae6fd"/><text x="8" y="62" font-size="11" font-weight="700" fill="#0369a1">gas rumah kaca</text><rect y="120" width="380" height="30" fill="#4ade80"/><circle cx="40" cy="20" r="13" fill="#facc15"/><line x1="70" y1="20" x2="140" y2="118" stroke="#eab308" stroke-width="3"/><text x="96" y="100" font-size="11" font-weight="700" fill="#a16207">cahaya</text><line x1="200" y1="118" x2="240" y2="48" stroke="#ef4444" stroke-width="3"/><line x1="240" y1="54" x2="280" y2="118" stroke="#ef4444" stroke-width="3" stroke-dasharray="5 4"/><line x1="300" y1="118" x2="340" y2="10" stroke="#ef4444" stroke-width="3"/><text x="215" y="100" font-size="11" font-weight="700" fill="#b91c1c">inframerah</text></svg>' },
+  s2: { badge: 'Stimulus 2 · Data Iklim', title: 'Catatan CO₂ dan Suhu Global',
+    text: 'Tabel berikut menyajikan data rata-rata tahunan konsentrasi CO₂ di atmosfer (Observatorium Mauna Loa) dan anomali suhu rata-rata global terhadap rerata 1951–1980. Data telah dibulatkan.',
+    html: '<table><tr><th>Tahun</th><th>CO₂ (ppm)</th><th>Anomali suhu (°C)</th></tr><tr><td>1980</td><td>339</td><td>+0,26</td></tr><tr><td>2000</td><td>369</td><td>+0,39</td></tr><tr><td>2020</td><td>413</td><td>+1,01</td></tr></table>' },
+  s3: { badge: 'Stimulus 3 · Muka Laut', title: 'Percobaan Dua Gelas',
+    text: 'Siswa menyiapkan dua gelas identik berisi air dengan permukaan sama tinggi. Pada gelas A, es batu dibiarkan terapung di air. Pada gelas B, es batu bermassa sama diletakkan di atas kasa di atas permukaan air sehingga lelehannya menetes ke gelas. Siswa menunggu hingga semua es mencair.',
+    html: '<svg viewBox="0 0 380 120"><rect x="50" y="50" width="100" height="60" fill="#7dd3fc"/><path d="M50 20 V110 H150 V20" fill="none" stroke="#334155" stroke-width="3"/><rect x="85" y="42" width="28" height="24" fill="#fff" stroke="#38bdf8"/><text x="100" y="15" font-size="12" font-weight="700" fill="#0f2942" text-anchor="middle">A</text><rect x="230" y="60" width="100" height="50" fill="#7dd3fc"/><path d="M230 20 V110 H330 V20" fill="none" stroke="#334155" stroke-width="3"/><line x1="236" y1="44" x2="324" y2="44" stroke="#78716c" stroke-width="3"/><rect x="266" y="20" width="28" height="24" fill="#fff" stroke="#38bdf8"/><text x="280" y="15" font-size="12" font-weight="700" fill="#0f2942" text-anchor="middle">B</text></svg>' },
+  s4: { badge: 'Stimulus 4 · Jejak Karbon', title: 'Perjalanan Andi ke Sekolah',
+    text: 'Andi diantar mobil pribadi ke sekolah yang berjarak 10 km dari rumahnya (pulang-pergi 20 km per hari) selama 200 hari sekolah per tahun. Faktor emisi per penumpang: mobil pribadi 0,17 kg CO₂/km, bus 0,03 kg CO₂/km. Sebatang pohon dewasa menyerap sekitar 22 kg CO₂ per tahun.',
+    html: '<table><tr><th>Moda</th><th>Faktor emisi</th></tr><tr><td>Mobil pribadi</td><td>0,17 kg CO₂/km</td></tr><tr><td>Bus</td><td>0,03 kg CO₂/km</td></tr><tr><td>Sepeda</td><td>0 kg CO₂/km</td></tr></table>' }
+};
+const QUIZ = [
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Proses yang menyebabkan suhu bumi lebih hangat daripada −18 °C adalah …',
+    opts: ['Gas rumah kaca memantulkan cahaya matahari kembali ke angkasa', 'Gas rumah kaca menyerap radiasi inframerah dari bumi lalu memancarkannya kembali sebagian ke permukaan', 'Lapisan ozon menangkap cahaya tampak dari matahari', 'Gas rumah kaca menghasilkan panas sendiri melalui reaksi kimia'], ans: 1,
+    exp: 'Cahaya tampak menembus atmosfer dan menghangatkan permukaan. Permukaan memancarkan inframerah yang sebagian diserap gas rumah kaca lalu dipancarkan kembali ke bumi, sehingga energi tertahan lebih lama.' },
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang efek rumah kaca.',
+    items: [['CO₂, metana (CH₄), dan uap air termasuk gas rumah kaca.', true], ['Efek rumah kaca alami bermanfaat karena menjaga bumi tetap layak huni.', true], ['Gas rumah kaca menghalangi cahaya tampak matahari mencapai permukaan bumi.', false], ['Mencairnya es kutub mengurangi pantulan cahaya (albedo) sehingga memperkuat pemanasan.', true]],
+    exp: 'Gas rumah kaca menyerap inframerah, bukan menghalangi cahaya tampak. Tanpa efek rumah kaca bumi terlalu dingin. Es memantulkan banyak cahaya; jika mencair, permukaan lebih gelap menyerap lebih banyak energi (umpan balik positif).' },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Laju rata-rata kenaikan konsentrasi CO₂ dari tahun 1980 hingga 2020 adalah …',
+    opts: ['0,74 ppm/tahun', '1,85 ppm/tahun', '3,70 ppm/tahun', '7,4 ppm/tahun'], ans: 1,
+    exp: 'Laju = (413 − 339) ppm / (2020 − 1980) tahun = 74/40 = 1,85 ppm/tahun.' },
+  { s: 's2', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap kesimpulan dari data tersebut.',
+    items: [['Data menunjukkan korelasi positif antara konsentrasi CO₂ dan anomali suhu global.', true], ['Konsentrasi CO₂ tahun 2020 sekitar 22% lebih tinggi daripada tahun 1980.', true], ['Data tabel membuktikan bahwa kenaikan suhu hanya disebabkan oleh aktivitas matahari.', false], ['Jika laju 1980–2020 tetap, konsentrasi CO₂ tahun 2050 sekitar 468 ppm.', true]],
+    exp: 'Keduanya naik bersama (korelasi positif). (413 − 339)/339 ≈ 21,8%. Tabel tidak memuat data matahari, sehingga tidak dapat membuktikan klaim itu. 413 + 30 × 1,85 ≈ 468 ppm.' },
+  { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Setelah semua es mencair, yang terjadi pada permukaan air adalah …',
+    opts: ['Gelas A dan B sama-sama naik', 'Gelas A naik, gelas B tetap', 'Gelas A tetap, gelas B naik', 'Gelas A dan B sama-sama tetap'], ans: 2,
+    exp: 'Es terapung sudah memindahkan air bermassa sama dengan massanya (hukum Archimedes), sehingga lelehannya tepat mengisi volume yang dipindahkan. Es di atas kasa menambah air baru ke gelas B sehingga permukaannya naik.' },
+  { s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Siswa mengaitkan percobaan dengan kenaikan muka laut. Evaluasilah pernyataan berikut.',
+    items: [['Gelas B memodelkan mencairnya gletser di daratan seperti Greenland dan Antarktika.', true], ['Pemuaian air laut yang menghangat juga ikut menaikkan muka laut.', true], ['Mencairnya es laut Arktik yang terapung adalah penyebab utama kenaikan muka laut.', false], ['Kenaikan muka laut mengancam wilayah pesisir dan pulau-pulau kecil di Indonesia.', true]],
+    exp: 'Es daratan menambah volume air laut, seperti gelas B. Air memuai saat suhunya naik. Es Arktik terapung (seperti gelas A) hampir tidak menaikkan muka laut. Indonesia sebagai negara kepulauan sangat rentan terhadap kenaikan muka laut.' },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Emisi CO₂ dari perjalanan Andi ke sekolah dalam setahun adalah …',
+    opts: ['34 kg', '340 kg', '680 kg', '3.400 kg'], ans: 2,
+    exp: 'Jarak setahun = 20 km × 200 hari = 4.000 km. Emisi = 4.000 × 0,17 = 680 kg CO₂.' },
+  { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Jika Andi beralih naik bus, emisi yang dapat dikurangi dalam setahun adalah …',
+    opts: ['120 kg', '560 kg', '680 kg', '800 kg'], ans: 1,
+    exp: 'Emisi bus = 4.000 × 0,03 = 120 kg. Pengurangan = 680 − 120 = 560 kg CO₂ per tahun, setara serapan sekitar 25 pohon.' },
+  { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'OSIS ingin membuat program yang paling berdampak mengurangi emisi transportasi warga sekolah. Program yang paling tepat adalah …',
+    opts: ['Kampanye poster tanpa perubahan fasilitas', 'Menyediakan parkir sepeda yang aman, jadwal antar-jemput bersama, dan mendorong naik angkutan umum', 'Menambah lahan parkir mobil agar lalu lintas lancar', 'Mewajibkan siswa datang lebih pagi'], ans: 1,
+    exp: 'Emisi turun bila jarak tempuh kendaraan pribadi per orang berkurang. Fasilitas sepeda, kendaraan bersama, dan angkutan umum menurunkan faktor emisi per penumpang. Menambah parkir mobil justru mendorong kendaraan pribadi.' },
+  { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Kelompokkan aksi-aksi berikut. Tentukan Benar atau Salah setiap pernyataan.',
+    items: [['Beralih dari mobil pribadi ke bus termasuk upaya mitigasi.', true], ['Membangun tanggul laut di kota pesisir termasuk upaya adaptasi.', true], ['Menanam mangrove dapat menjadi mitigasi (menyerap CO₂) sekaligus adaptasi (menahan abrasi).', true], ['Mitigasi bertujuan menyesuaikan diri terhadap dampak perubahan iklim yang sudah terjadi.', false]],
+    exp: 'Mitigasi mengurangi penyebab (emisi), sedangkan adaptasi menyesuaikan diri terhadap dampak. Mangrove menyerap karbon dan melindungi pantai, sehingga berfungsi ganda. Pernyataan terakhir adalah definisi adaptasi, bukan mitigasi.' }
+];
+let qi = 0; const ANS = QUIZ.map(() => null); const DONE = QUIZ.map(() => false); let showRecap = false;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function isRight(i) { const q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every((it, k) => a[k] === it[1]); }
+function renderQuiz() {
+  const root = $('quiz-root');
+  if (showRecap) return renderRecap(root);
+  const q = QUIZ[qi], s = STIM[q.s], done = DONE[qi];
+  let body = '';
+  if (q.type === 'pg') {
+    body = '<div class="opts">' + q.opts.map((o, k) => {
+      let cls = 'opt'; if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; } else if (ANS[qi] === k) cls += ' ok';
+      return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    const a = ANS[qi] || [];
+    body = '<table class="bs">' + q.items.map((it, k) => {
+      const btn = (val, txt) => { let c = 'tf'; if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; } else if (a[k] === val) c += ' sel'; return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>'; };
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + btn(true, 'Benar') + btn(false, 'Salah') + '</td></tr>';
+    }).join('') + '</table>';
+    if (!done) { const full = q.items.every((_, k) => typeof a[k] === 'boolean'); body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>'; }
+  }
+  const r = isRight(qi);
+  const fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+  const dots = QUIZ.map((_, k) => { const rr = isRight(k); return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+  root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' + s.html + '</div>' +
+    '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+    '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+    '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+    (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showRecap=true;renderQuiz()">Lihat Hasil</button>') + '</div></div></div></div>';
+}
+function pickPG(k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); }
+function pickBS(k, v) { const a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); }
+function checkBS() { DONE[qi] = true; renderQuiz(); }
+function goQ(k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); }
+function renderRecap(root) {
+  const score = QUIZ.reduce((n, _, k) => n + (isRight(k) ? 1 : 0), 0), nil = Math.round(score / QUIZ.length * 100);
+  const levels = {}; QUIZ.forEach((q, k) => { const L = q.lv.split(' · ')[0]; levels[L] = levels[L] || [0, 0]; levels[L][1]++; if (isRight(k)) levels[L][0]++; });
+  const pesan = nil >= 80 ? 'Sangat baik! Pemahamanmu tentang pemanasan global, dampak, dan upaya mengatasinya sudah kuat.' : nil >= 60 ? 'Cukup baik. Ulangi lab pada soal yang belum tepat.' : 'Ayo pelajari lagi simulasi tiap subbab, lalu coba kembali.';
+  root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Pemanasan Global</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+    '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map((L) => '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>').join('') + '</table>' +
+    '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+}
+function resetQuiz() { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); }
+renderQuiz();
+
+</script>
+</body>
+</html>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css">
+<script src="../../assets/lab3d-studio.js"></script>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css?v=3d4">
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/pemanasan-global.js?v=3d4"></script>

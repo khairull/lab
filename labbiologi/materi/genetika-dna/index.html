@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XII — Materi Genetik &amp; Sintesis Protein (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🧬</div>
+      <div class="brand-text">
+        <h1>Lab Biologi XII</h1>
+        <p>Genetika Molekuler · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Arsitektur Genetik</div>
+      <button class="nav-item active" data-tab="kromosom" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Kromosom &amp; Histon 3D</b><span>Kromatid, G-banding &amp; nukleosom</span></span>
+      </button>
+      <button class="nav-item" data-tab="dna" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>DNA Double Helix 3D</b><span>Basa N, aturan Chargaff &amp; RNA</span></span>
+      </button>
+      <div class="nav-title">Ekspresi Gen</div>
+      <button class="nav-item" data-tab="replikasi" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Replikasi DNA 3D</b><span>Helikase, Leading &amp; Okazaki</span></span>
+      </button>
+      <button class="nav-item" data-tab="sintesis" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Transkripsi &amp; Translasi</b><span>RNA Pol II, mRNA, tRNA &amp; ribosom</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Biologi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Kromosom, Nukleosom &amp; Histon 3D</h2>
+          <span class="pill">Biologi SMA/MA Kelas XII · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Mengidentifikasi pengemasan DNA pada oktamer histon hingga menjadi kromosom metafase beserta variasi letak sentromer.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. KROMOSOM & HISTON 3D ================= -->
+      <section class="panel active" id="panel-kromosom">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Bedah Kromosom Metafase &amp; Oktamer Histon 3D (Lepas-Pasang)</h3>
+              <span class="hint">Klik kromatid, sentromer, telomer, atau oktamer histon untuk bedah struktur</span>
+            </div>
+            <div class="bio3d-stage" id="stage-kromo"></div>
+            <div class="bio-challenge" id="chal-kromo"></div>
+            <div class="toolbar" id="tb-kromo"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Klasifikasi Kromosom &amp; Inspektor</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="kr-type">Tipe Kromosom Berdasarkan Letak Sentromer</label>
+                <select id="kr-type" class="field">
+                  <option value="metasentrik">Metasentrik (Sentromer tepat di tengah · p ≈ q)</option>
+                  <option value="submetasentrik">Submetasentrik (Agak ke satu sisi · p &lt; q)</option>
+                  <option value="akrosentrik">Akrosentrik (Dekat ujung · lengan p sangat pendek)</option>
+                  <option value="telosentrik">Telosentrik (Sentromer tepat di ujung · 1 lengan q)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r"><span>Rasio Lengan (p : q)</span><b id="rk-arm" style="font-size:.84rem">50% : 50% (Simetris)</b></div>
+                <div class="r hl"><span>Bentuk Saat Anafase</span><b id="rk-desc" style="font-size:.84rem">Huruf V</b></div>
+              </div>
+              <div id="insp-kromo"></div>
+              <div class="part-list" id="parts-kromo"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. DNA DOUBLE HELIX 3D ================= -->
+      <section class="panel" id="panel-dna">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-na="dna">🧬 DNA (Heliks Ganda Deoksiribosa)</button>
+          <button type="button" class="btn" data-na="rna">🧶 RNA (Rantai Tunggal Ribosa · Urasil)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Struktur Molekul DNA Double Helix &amp; Basa N 3D (Lepas-Pasang)</h3>
+              <span class="hint">Amati lekuk mayor/minor, ikatan hidrogen A=T (2) vs G≡C (3), serta perbedaan RNA</span>
+            </div>
+            <div class="bio3d-stage" id="stage-dna"></div>
+            <div class="bio-challenge" id="chal-dna"></div>
+            <div class="toolbar" id="tb-dna"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kalkulator Aturan Chargaff &amp; Inspektor</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="dna-seq">Preset Komposisi Sekuens 5' → 3'</label>
+                <select id="dna-seq" class="field">
+                  <option value="atrich">Kaya A–T (5'-AATTATAGCGATTA-3' · %A = 36%)</option>
+                  <option value="balanced">Seimbang (5'-ATGCTAGCATCGAT-3' · %G+%C = 50%)</option>
+                  <option value="gcrich">Kaya G–C (5'-GCGGCGTACGCGCG-3' · %G+%C = 79%)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r"><span>Kadar A = T (2 Ikatan H)</span><b id="rd-at" style="font-size:.84rem">36% + 36%</b></div>
+                <div class="r"><span>Kadar G = C (3 Ikatan H)</span><b id="rd-gc" style="font-size:.84rem">14% + 14%</b></div>
+                <div class="r hl" style="grid-column:span 2"><span>Pasangan Komplemen (3' ← 5')</span><b id="rd-comp" style="font-size:.80rem">-</b></div>
+              </div>
+              <div id="insp-dna"></div>
+              <div class="part-list" id="parts-dna"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. REPLIKASI DNA 3D ================= -->
+      <section class="panel" id="panel-replikasi">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-enz="all">🔬 Seluruh Garpu Replikasi</button>
+          <button type="button" class="btn" data-enz="helikase">⚙️ Helikase &amp; Topoisomerase</button>
+          <button type="button" class="btn" data-enz="polimerase">🧪 DNA Polimerase III (Leading)</button>
+          <button type="button" class="btn" data-enz="okazaki">🧩 Fragmen Okazaki &amp; Ligase (Lagging)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Garpu Replikasi Semikonservatif 3D</h3>
+              <span class="hint">Amati pemutusan ikatan hidrogen dan sintesis 5' → 3' kontinu vs diskontinu</span>
+            </div>
+            <div class="bio3d-stage" id="stage-replikasi"></div>
+            <div class="toolbar">
+              <button type="button" class="btn primary" id="rep-play">⏸ Jeda Animasi</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Garpu Replikasi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="rep-spd">Kecepatan Pergerakan Garpu <output id="o-repspd">1,0×</output></label>
+                <input type="range" id="rep-spd" min="0.4" max="2.4" step="0.2" value="1.0">
+              </div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Fokus Enzim Aktif</span><b id="rr-enz" style="font-size:.84rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Arah Polimerisasi &amp; Mekanisme</span><b id="rr-arah" style="font-size:.82rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Bukti Meselson–Stahl (Semikonservatif)</small>
+                Setiap molekul DNA anakan terdiri atas <b>1 untai induk lama</b> yang dipertahankan + <b>1 untai baru</b> hasil polimerisasi 5' → 3'.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. TRANSKRIPSI & TRANSLASI 3D ================= -->
+      <section class="panel" id="panel-sintesis">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-syn="transkripsi">📝 Tahap 1 · Transkripsi (Nukleus: DNA → mRNA)</button>
+          <button type="button" class="btn" data-syn="translasi">🏭 Tahap 2 · Translasi (Ribosom 80S: mRNA → Polipeptida)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Sintesis Protein 3D (RNA Polimerase II &amp; Ribosom)</h3>
+              <span class="hint">Pilih cetakan DNA antisense untuk melihat kodon mRNA, antikodon tRNA &amp; polipeptida</span>
+            </div>
+            <div class="bio3d-stage" id="stage-sintesis"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Dekoder Kodon &amp; Inspektor Ekspresi Gen</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="syn-tpl">Cetakan DNA Antisense (3' → 5')</label>
+                <select id="syn-tpl" class="field">
+                  <option value="ins">3'-TAC GGA TTT CAG ATT-5' (Awal Peptida Insulin)</option>
+                  <option value="hbb">3'-TAC CAC GTG GAC TGA ACT-5' (β-Globin Normal HbA)</option>
+                  <option value="enz">3'-TAC TCT AGG GCT ATC-5' (Sisi Aktif Lisozim)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r" style="grid-column:span 2"><span>DNA Template (3' → 5')</span><b id="rs-dna" style="font-family:'JetBrains Mono',monospace;font-size:.80rem">-</b></div>
+                <div class="r hl" style="grid-column:span 2"><span>Kodon mRNA (5' → 3')</span><b id="rs-mrna" style="font-family:'JetBrains Mono',monospace;font-size:.82rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Antikodon tRNA</span><b id="rs-trna" style="font-family:'JetBrains Mono',monospace;font-size:.80rem">-</b></div>
+                <div class="r hl" style="grid-column:span 2"><span>Rantai Asam Amino (Polipeptida)</span><b id="rs-aa" style="font-size:.84rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Kodon Kunci Wajib Diingat</small>
+                <b>Start</b>: AUG (Metionin) · <b>Stop</b>: UAA, UAG, UGA (mengundang faktor pelepas pada situs A ribosom).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Materi Genetik &amp; Sintesis Protein</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XII).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menjelaskan organisasi materi genetik dari heliks DNA, nukleosom oktamer histon, kromatin hingga tipe kromosom.</li>
+      <li>Menerapkan aturan pasangan basa Chargaff serta membandingkan struktur dan fungsi DNA dengan RNA.</li>
+      <li>Menganalisis mekanisme replikasi semikonservatif serta memetakan alur transkripsi dan translasi dari cetakan DNA hingga polipeptida.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/genetika-dna.js"></script>
+<script>
+initBioTabs({
+  kromosom:  { title: 'Kromosom, Nukleosom & Histon 3D', tp: 'Mengidentifikasi pengemasan DNA pada oktamer histon hingga menjadi kromosom metafase beserta variasi letak sentromer.' },
+  dna:       { title: 'Struktur DNA Double Helix & RNA 3D', tp: 'Menganalisis struktur antiparalel nukleotida, pasangan basa purin–pirimidin, dan aturan Chargaff.' },
+  replikasi: { title: 'Replikasi DNA Semikonservatif 3D', tp: 'Menjelaskan kerja enzim helikase, DNA polimerase III pada untai leading, serta fragmen Okazaki dan ligase pada untai lagging.' },
+  sintesis:  { title: 'Transkripsi & Translasi Sintesis Protein 3D', tp: 'Memetakan cetakan DNA antisense menjadi mRNA, pencocokan antikodon tRNA di ribosom 80S, hingga perakitan rantai polipeptida.' },
+  kuis:      { title: 'Uji Pemahaman Materi Genetik', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai kromosom, DNA/RNA, replikasi, dan kode genetik sintesis protein.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Materi Genetik & Sintesis Protein',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Analisis Kariotipe & Komposisi Basa', title: 'Data Kromosom & Persentase Basa Nitrogen', text: 'Analisis kimia DNA untai ganda dari jaringan mamalia menunjukkan kadar Basa Sitosin (C) sebesar 22%. Sementara itu, pada sel yang aktif membelah di fase metafase ditemukan kromosom dengan sentromer sangat dekat salah satu ujungnya.', html: '' },
+    s2: { badge: 'Stimulus 2 · Replikasi Semikonservatif (Meselson–Stahl)', title: 'Dinamika Garpu Replikasi Eukariota', text: 'Selama fase S siklus sel, enzim memisahkan kedua untai induk DNA dan membentuk garpu replikasi asimetris: satu untai anak disintesis terus-menerus tanpa putus, sedangkan untai pasangannya disintesis pendek-pendek menjauhi garpu.', html: '' },
+    s3: { badge: 'Stimulus 3 · Ekspresi Gen & Tabel Kodon mRNA', title: 'Cuplikan Cetakan DNA Gen Hormon', text: 'Diketahui sekuens DNA antisense (template 3\'→5\'): TAC – GGA – TTT – CAG – ATT. Tabel kodon: AUG = Met (Start), CCU = Pro, AAA = Lys, GUC = Val, UAA = Stop, CAA = Gln.', html: '' },
+    s4: { badge: 'Stimulus 4 · Penghambatan Antibiotik Terhadap Ribosom', title: 'Uji Sensitivitas Sintesis Protein', text: 'Senyawa toksin tertentu terbukti berikatan kuat pada situs A subunit besar ribosom sehingga mencegah masuknya kompleks aminoasil-tRNA baru ke celah ribosom.', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Berdasarkan Stimulus 1, jika kadar Sitosin (C) dalam DNA untai ganda adalah 22%, maka persentase Adenin (A) yang terdapat pada molekul DNA tersebut adalah …',
+      opts: ['22%', '28%', '44%', '56%'], ans: 1,
+      exp: 'Aturan Chargaff: G = C = 22%, sehingga G + C = 44%. Sisa basa A + T = 100% − 44% = 56%, maka A = 56% / 2 = 28%.' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Kromosom metafase yang memiliki sentromer sangat dekat dengan salah satu ujung sehingga lengan p jauh lebih pendek daripada lengan q diklasifikasikan sebagai …',
+      opts: ['Metasentrik', 'Submetasentrik', 'Akrosentrik', 'Telosentrik'], ans: 2,
+      exp: 'Kromosom akrosentrik memiliki sentromer dekat salah satu ujung (lengan pendek p sangat pendek), sedangkan telosentrik sentromernya tepat di ujung.' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai pengemasan DNA menjadi kromosom dan perbandingan DNA–RNA.',
+      items: [['Unit dasar nukleosom tersusun atas DNA yang melilit inti oktamer 8 protein histon bermuatan positif.', true], ['Basa purin (Adenin dan Guanin) berpasangan melalui 2 ikatan hidrogen pada A=T dan 3 ikatan hidrogen pada G≡C.', true], ['Molekul RNA memiliki gula deoksiribosa dan basa nitrogen Timin untuk menyalin informasi genetik.', false]],
+      exp: 'RNA tersusun atas gula ribosa serta basa Urasil (U) sebagai pengganti Timin (T).' },
+    { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Pada Stimulus 2, enzim yang membuka lilitan heliks ganda dengan memutus ikatan hidrogen antarbasa nitrogen dan enzim yang menyambungkan fragmen Okazaki berturut-turut adalah …',
+      opts: ['DNA Polimerase III dan Primase', 'Helikase dan DNA Ligase', 'Topoisomerase dan RNA Polimerase', 'Ligase dan Primase'], ans: 1,
+      exp: 'Helikase membuka ritsleting ikatan hidrogen untai ganda, sedangkan DNA Ligase menyambung celah fosfodiester antarfragmen Okazaki pada untai lagging.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Mengapa sintesis untai lagging pada Stimulus 2 harus berlangsung terputus-putus membentuk fragmen Okazaki?',
+      opts: ['Karena untai lagging tidak memiliki basa Adenin', 'Karena DNA Polimerase III hanya dapat menambahkan nukleotida pada ujung 3\'-OH (arah sintesis selalu 5\' → 3\')', 'Karena enzim ligase menghambat pemanjangan ke arah garpu', 'Karena untai induknya berpilin ke kiri'], ans: 1,
+      exp: 'Kedua untai DNA bersifat antiparalel dan DNA polimerase hanya mampu menyintesis dari 5\' ke 3\', sehingga cetakan 5\'→3\' harus disalin mundur secara bertahap.' },
+    { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Urutan kodon mRNA (5\' → 3\') hasil transkripsi dari cetakan DNA pada Stimulus 3 adalah …',
+      opts: ['AUG – CCU – AAA – GUC – UAA', 'ATG – CCT – AAA – GTC – TAA', 'UAC – GGA – UUU – CAG – AUU', 'AUG – CCT – UUU – CAG – UAA'], ans: 0,
+      exp: 'Transkripsi mRNA berkomplemen dengan cetakan DNA (A→U, T→A, G→C, C→G): TAC→AUG, GGA→CCU, TTT→AAA, CAG→GUC, ATT→UAA.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Menggunakan tabel kodon Stimulus 3, rangkaian asam amino polipeptida yang terbentuk saat translasi hingga berhenti adalah …',
+      opts: ['Met – Pro – Lys – Val (lalu berhenti)', 'Met – Gly – Phe – Gln', 'Pro – Lys – Val – Met', 'Val – Lys – Pro – Met – Stop'], ans: 0,
+      exp: 'AUG (Met), CCU (Pro), AAA (Lys), GUC (Val), lalu UAA berperan sebagai kodon stop (bukan asam amino) yang mengakhiri translasi.' },
+    { s: 's3', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Jika terjadi mutasi titik yang mengubah basa ke-3 pada kodon ke-5 di cetakan DNA Stimulus 3 dari ATT menjadi ATC, dampak pada panjang polipeptida adalah …',
+      opts: ['Rantai polipeptida menjadi jauh lebih panjang karena UAG bukan stop', 'Tidak berubah (mutasi diam), karena komplemen ATC pada mRNA adalah UAG yang juga kodon stop', 'Translasi langsung gagal sejak kodon pertama', 'Terbentuk asam amino tambahan Lisin'], ans: 1,
+      exp: 'ATT → UAA (Stop) dan ATC → UAG (juga Stop), sehingga proses terminasi di ribosom tetap terjadi di posisi yang sama.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 4, molekul manakah yang langsung gagal menambat ke kompleks ribosom–mRNA akibat blokade situs A oleh toksin?',
+      opts: ['RNA Polimerase II dari inti sel', 'tRNA pembawa asam amino beserta antikodonnya', 'Oktamer protein histon H2A', 'Enzim helikase pembuka DNA'], ans: 1,
+      exp: 'Situs A (Aminoasil) ribosom adalah pintu masuk kompleks tRNA yang membawa asam amino sesuai kodon mRNA.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah pernyataan tentang mekanisme transkripsi dan translasi eukariota.',
+      items: [['Pada sel eukariota, transkripsi berlangsung di dalam nukleus sedangkan translasi terjadi di ribosom sitoplasma/RE kasar.', true], ['Antikodon pada tRNA bagi kodon mRNA 5\'-CCU-3\' adalah 3\'-GGA-5\'.', true], ['RNA Polimerase memerlukan primer RNA pendek dari primase untuk memulai transkripsi gen.', false]],
+      exp: 'Tidak seperti DNA polimerase saat replikasi, RNA Polimerase dapat memulai sintesis mRNA secara de novo pada promotor tanpa primer.' }
+  ]
+});
+</script>
+</body>
+</html>

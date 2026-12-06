@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XII — Pembelahan Sel 3D (Mitosis, Meiosis &amp; Gametogenesis)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🔬</div>
+      <div class="brand-text">
+        <h1>Lab Biologi XII</h1>
+        <p>Pembelahan Sel · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Siklus Pembelahan</div>
+      <button class="nav-item active" data-tab="mitosis" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Mitosis PMAT 3D</b><span>Regenerasi sel somatik (2n → 2n)</span></span>
+      </button>
+      <button class="nav-item" data-tab="meiosis" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Meiosis I &amp; II 3D</b><span>Pembelahan reduksi (2n → n)</span></span>
+      </button>
+      <div class="nav-title">Rekombinasi &amp; Gamet</div>
+      <button class="nav-item" data-tab="crossing" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Crossing Over 3D</b><span>Tetrad, kiasma &amp; rekombinasi</span></span>
+      </button>
+      <button class="nav-item" data-tab="gamet" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Gametogenesis</b><span>Spermatogenesis vs Oogenesis</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Biologi">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Mitosis PMAT &amp; Sitokinesis 3D</h2>
+          <span class="pill">Biologi SMA/MA Kelas XII · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Menganalisis tahapan Profase, Metafase, Anafase, dan Telofase dalam menghasilkan dua sel anakan diploid identik.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. MITOSIS PMAT 3D ================= -->
+      <section class="panel active" id="panel-mitosis">
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-mit="interfase">Interfase (G₂)</button>
+          <button type="button" class="btn" data-mit="profase">Profase</button>
+          <button type="button" class="btn" data-mit="metafase">Metafase</button>
+          <button type="button" class="btn" data-mit="anafase">Anafase</button>
+          <button type="button" class="btn" data-mit="telofase">Telofase &amp; Sitokinesis</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Mikroskopi Konfokal Mitosis 3D (2n = 4)</h3>
+              <span class="hint">Amati pergerakan sentrosom, benang spindel, kromatid saudara &amp; lekukan sitokinesis</span>
+            </div>
+            <div class="bio3d-stage" id="stage-mitosis"></div>
+            <div class="toolbar">
+              <button type="button" class="btn primary" id="mit-play">⏸ Putar Otomatis</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Fase Mitosis</h3></div>
+            <div class="body">
+              <div class="read">
+                <div class="r hl"><span>Fase Aktif</span><b id="rm-fase" style="font-size:.86rem">-</b></div>
+                <div class="r"><span>Kromosom &amp; Ploidi</span><b id="rm-kromo" style="font-size:.84rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Peristiwa Seluler Kunci</span><b id="rm-ciri" style="font-size:.82rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Sifat Genetik Mitosis</small>
+                1 sel induk diploid (<b>2n</b>) → 2 sel anakan diploid (<b>2n</b>) identik secara genetik tanpa pindah silang, berfungsi untuk pertumbuhan &amp; perbaikan jaringan.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. MEIOSIS I & II 3D ================= -->
+      <section class="panel" id="panel-meiosis">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Meiosis I (Reduksional) &amp; Meiosis II (Ekwasional) 3D</h3>
+              <span class="hint">Perhatikan pemisahan kromosom homolog (Meiosis I) lalu pemisahan kromatid saudara (Meiosis II)</span>
+            </div>
+            <div class="bio3d-stage" id="stage-meiosis"></div>
+            <div class="toolbar">
+              <button type="button" class="btn primary" id="mei-play">⏸ Putar Otomatis</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Tahap Meiosis (8 Fase)</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="mei-phase">Pilih Tahapan Pembelahan Meiosis</label>
+                <select id="mei-phase" class="field">
+                  <option value="profase1">Profase I (Sinapsis Tetrad &amp; Crossing Over)</option>
+                  <option value="metafase1">Metafase I (Pasangan Homolog Berjajar Ganda)</option>
+                  <option value="anafase1">Anafase I (Homolog Utuh Berpisah ke Kutub)</option>
+                  <option value="telofase1">Telofase I (2 Sel Haploid Berisi Kromatid Ganda)</option>
+                  <option value="profase2">Profase II (Kondensasi Ulang di 2 Sel)</option>
+                  <option value="metafase2">Metafase II (Jajaran Tunggal di Bidang Ekuator)</option>
+                  <option value="anafase2">Anafase II (Pemisahan Kromatid Saudara)</option>
+                  <option value="telofase2">Telofase II (4 Sel Gamet Haploid Unik n = 2)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Fase Aktif</span><b id="rme-fase" style="font-size:.84rem">-</b></div>
+                <div class="r"><span>Status Ploidi</span><b id="rme-ploid" style="font-size:.84rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Mekanisme Kunci</span><b id="rme-ciri" style="font-size:.82rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Perbedaan Fundamental Meiosis I vs II</small>
+                <b>Meiosis I</b>: memisahkan pasangan <i>kromosom homolog</i> (2n → n). <b>Meiosis II</b>: memisahkan <i>kromatid saudara</i> menjadi 4 sel haploid unik.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. CROSSING OVER 3D ================= -->
+      <section class="panel" id="panel-crossing">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Lab 3D Pindah Silang (Crossing Over) &amp; Kiasma (Lepas-Pasang)</h3>
+              <span class="hint">Geser progres sinapsis Profase I untuk mengamati pertukaran segmen alel B ↔ b</span>
+            </div>
+            <div class="bio3d-stage" id="stage-crossing"></div>
+            <div class="bio-challenge" id="chal-crossing"></div>
+            <div class="toolbar" id="tb-crossing"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Simulasi Kiasma &amp; Inspektor Rekombinasi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="co-prog">Progres Sinapsis → Kiasma → Rekombinan <output id="o-coprog">55%</output></label>
+                <input type="range" id="co-prog" min="0" max="100" step="5" value="55">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Subfase Profase I</span><b id="rco-tahap" style="font-size:.84rem">-</b></div>
+                <div class="r"><span>Kombinasi Kromatid</span><b id="rco-gamet" style="font-size:.84rem">-</b></div>
+              </div>
+              <div id="insp-crossing"></div>
+              <div class="part-list" id="parts-crossing"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. GAMETOGENESIS 3D ================= -->
+      <section class="panel" id="panel-gamet">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="btn primary" data-gam="sperma">🧬 Spermatogenesis (4 Spermatozoa Fungsional)</button>
+          <button type="button" class="btn" data-gam="oogen">🥚 Oogenesis (1 Ovum + 3 Badan Polar)</button>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Pohon Perkembangan Gametogenesis 3D (Meiosis I &amp; II)</h3>
+              <span class="hint">Bandingkan pembelahan sitoplasma simetris (sperma) vs asimetris (ovum)</span>
+            </div>
+            <div class="bio3d-stage" id="stage-gamet"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Perbandingan Spermatogenesis vs Oogenesis</h3></div>
+            <div class="body">
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Proses Aktif</span><b id="rg-judul" style="font-size:.9rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Produk Akhir Tiap 1 Sel Induk (2n)</span><b id="rg-hasil" style="font-size:.84rem">-</b></div>
+                <div class="r" style="grid-column:span 2"><span>Ciri Sitokinesis &amp; Waktu Pembentukan</span><b id="rg-beda" style="font-size:.82rem">-</b></div>
+              </div>
+              <div class="formula">
+                <small>Mengapa Oogenesis Menghasilkan Badan Polar?</small>
+                Sitokinesis asimetris memusatkan cadangan nutrisi sitoplasma &amp; organel ke <b>1 sel ovum</b> saja sebagai bekal pembelahan awal zigot.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Pembelahan Sel</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XII).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Membedakan tahapan Mitosis (Profase, Metafase, Anafase, Telofase) dan peran spindel mikrotubulus dalam menjaga jumlah kromosom konstan.</li>
+      <li>Menganalisis mekanisme reduksi ploidi pada Meiosis I serta pemisahan kromatid pada Meiosis II.</li>
+      <li>Menjelaskan mekanisme pindah silang (<i>crossing over</i>) saat Profase I sebagai sumber variasi genetik serta membandingkan spermatogenesis dengan oogenesis.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/pembelahan-sel.js"></script>
+<script>
+initBioTabs({
+  mitosis:  { title: 'Mitosis PMAT & Sitokinesis 3D', tp: 'Menganalisis tahapan Profase, Metafase, Anafase, dan Telofase dalam menghasilkan dua sel anakan diploid identik.' },
+  meiosis:  { title: 'Meiosis I (Reduksi) & Meiosis II 3D', tp: 'Menjelaskan pemisahan kromosom homolog pada Meiosis I hingga terbentuk empat sel gamet haploid pada Meiosis II.' },
+  crossing: { title: 'Pindah Silang (Crossing Over) & Kiasma 3D', tp: 'Menganalisis mekanisme sinapsis tetrad dan pertukaran segmen alel antar-kromatid non-saudara pada Profase I.' },
+  gamet:    { title: 'Gametogenesis 3D (Spermatogenesis vs Oogenesis)', tp: 'Membandingkan hasil, distribusi sitoplasma, dan perbedaan sitokinesis simetris dengan asimetris pada pembentukan gamet.' },
+  kuis:     { title: 'Uji Pemahaman Pembelahan Sel', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai dinamika kromosom mitosis, meiosis, crossing over, dan gametogenesis.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Pembelahan Sel',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Pengamatan Mikroskopis Ujung Akar Bawang', title: 'Penghitungan Indeks Mitosis (2n = 16)', text: 'Siswa mengamati preparat ujung akar Allium cepa: Sel P menunjukkan kromosom menebal tanpa membran inti; Sel Q berjajar rapi di bidang ekuator; Sel R menampakkan dua kelompok kromatid ditarik menuju kutub berlawanan; Sel S membentuk lempeng sel di tengah.', html: '' },
+    s2: { badge: 'Stimulus 2 · Meiosis pada Sel Kelamin Mamalia', title: 'Perubahan Jumlah Kromosom & DNA (2n = 46)', text: 'Suatu spermatosit primer (2n = 46 kromosom berkromatid ganda) memasuki Meiosis I dan dilanjutkan Meiosis II hingga menjadi spermatozoa fungsional.', html: '' },
+    s3: { badge: 'Stimulus 3 · Pindah Silang Gen Terpaut', title: 'Pembentukan Gamet dari Heterozigot AB/ab', text: 'Pada Profase I subfase Pakiten, tetrad kromosom dengan gen terpaut A–B dan a–b membentuk kiasma di antara kromatid non-saudara sehingga dihasilkan gamet parental AB, ab serta gamet rekombinan Ab dan aB sebesar 18%.', html: '' },
+    s4: { badge: 'Stimulus 4 · Kegagalan Pemisahan (Nondisjunction)', title: 'Pembentukan Ovum Abnormal Saat Meiosis I', text: 'Seorang peneliti mendapati kegagalan berpisahnya pasangan kromosom homolog nomor 21 saat Anafase I oogenesis, sementara Anafase II berjalan normal.', html: '' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Berdasarkan Stimulus 1, urutan fase Sel Q, Sel R, dan Sel S secara berurutan adalah …',
+      opts: ['Profase – Anafase – Telofase', 'Metafase – Anafase – Telofase', 'Metafase – Telofase – Profase', 'Profase – Metafase – Anafase'], ans: 1,
+      exp: 'Kromosom di bidang ekuator = Metafase (Q); ditarik ke kutub berlawanan = Anafase (R); pembentukan lempeng sel pembagi sitoplasma = Telofase (S).' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Jika ujung akar bawang (2n = 16) sedang berada pada fase Anafase (Sel R), berapakah total kromatid tunggal yang bergerak di dalam sel tersebut?',
+      opts: ['8 kromatid (4 per kutub)', '16 kromatid (8 per kutub)', '32 kromatid (16 per kutub)', '64 kromatid'], ans: 2,
+      exp: 'Saat Anafase, ke-16 kromosom membelah sentromernya menjadi 32 kromatid tunggal: 16 menuju kutub kiri dan 16 menuju kutub kanan (menghasilkan dua sel 2n = 16).' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai Mitosis.',
+      items: [['Pada tumbuhan berbunga (Sel S), sitokinesis berlangsung dengan pembentukan lempeng sel (cell plate) dari vesikel Golgi, bukan pelekukan ke dalam.', true], ['Senyawa kolkisin merusak perakitan benang spindel sehingga sel tertahan pada fase Metafase dan berpotensi menjadi poliploid.', true], ['Pada Mitosis terjadi berpasangannya kromosom homolog membentuk sinapsis dan kiasma saat Profase.', false]],
+      exp: 'Sinapsis dan pindah silang kromosom homolog hanya terjadi pada Profase I Meiosis, bukan Mitosis.' },
+    { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Setelah spermatosit primer (2n = 46) pada Stimulus 2 menyelesaikan Meiosis I menjadi dua spermatosit sekunder, jumlah kromosom di tiap spermatosit sekunder adalah …',
+      opts: ['46 kromosom berkromatid tunggal', '23 kromosom berkromatid ganda (diploid semu)', '23 kromosom berkromatid ganda (haploid n = 23)', '92 kromosom'], ans: 2,
+      exp: 'Meiosis I memisahkan pasangan kromosom homolog sehingga ploidi tereduksi menjadi n = 23, namun setiap kromosom masih terdiri atas 2 kromatid saudara.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Peristiwa apakah yang membedakan Anafase I Meiosis dengan Anafase Mitosis?',
+      opts: ['Pada Anafase I, sentromer tidak membelah dan yang berpisah adalah pasangan kromosom homolog', 'Pada Anafase Mitosis tidak ada benang spindel', 'Pada Anafase I terjadi replikasi DNA ulang', 'Anafase I menghasilkan 4 sel sekaligus'], ans: 0,
+      exp: 'Pada Anafase I Meiosis, seluruh kromosom homolog (terdiri dari 2 kromatid saudara dengan sentromer utuh) tertarik ke kutub berlawanan.' },
+    { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Tahapan berurutan Profase I tempat terjadinya sinapsis pasangan homolog dan terbentuknya kiasma pindah silang (Stimulus 3) adalah …',
+      opts: ['Leptoten → Zigoten → Pakiten → Diploten → Diakinesis', 'Diakinesis → Pakiten → Zigoten → Leptoten', 'Interfase → Metafase → Diakinesis → Telofase', 'Zigoten → Anafase → Pakiten → Diploten'], ans: 0,
+      exp: 'Urutan 5 subfase Profase I: Leptoten (penebalan), Zigoten (sinapsis homolog), Pakiten (pindah silang pada tetrad), Diploten (kiasma tampak jelas), Diakinesis (terminaliasi).' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Dari 18% total gamet rekombinan (Ab + aB) pada Stimulus 3, berapakah persentase masing-masing gamet parental AB dan jarak peta antara lokus gen A–B?',
+      opts: ['AB = 9% dan jarak 9 cM', 'AB = 41% dan jarak 18 cM (satuan peta)', 'AB = 82% dan jarak 36 cM', 'AB = 50% dan jarak 18 cM'], ans: 1,
+      exp: 'Total gamet parental (AB + ab) = 100% − 18% = 82%, sehingga AB = 82%/2 = 41%. Frekuensi rekombinasi 18% setara dengan jarak peta 18 cM.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Akibat nondisjunction pasangan kromosom 21 saat Anafase I pada Stimulus 4, komposisi 4 sel produk akhir (1 ovum + 3 badan polar atau 4 gamet setara) adalah …',
+      opts: ['Semua sel tetap n = 23 normal', '2 sel kekurangan satu kromosom (n−1 = 22) dan 2 sel kelebihan satu kromosom (n+1 = 24)', '3 sel normal n = 23 dan 1 sel n+1', 'Semua sel bersifat diploid 2n = 46'], ans: 1,
+      exp: 'Kegagalan berpisah saat Meiosis I menyebabkan satu sisi mendapat dua homolog (n+1 saat Meiosis II) dan sisi lainnya kosong (n−1), sehingga separuh produk menjadi n+1 dan separuhnya n−1.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Manakah perbandingan yang PALING TEPAT antara Spermatogenesis dan Oogenesis dari 1 sel induk diploid (2n)?',
+      opts: ['Spermatogenesis menghasilkan 1 sperma fungsional; Oogenesis menghasilkan 4 ovum fungsional', 'Spermatogenesis mengalami sitokinesis simetris menghasilkan 4 spermatozoa fungsional; Oogenesis asimetris menghasilkan 1 ovum fungsional + 3 badan polar', 'Keduanya berhenti di Metafase I seumur hidup', 'Badan polar pada oogenesis membelah menjadi zigot kembar'], ans: 1,
+      exp: 'Oogenesis mengalami pembagian sitoplasma tidak merata sehingga nutrisi terkonsentrasi di 1 sel telur besar (ovum) dan sisanya berupa 3 polosit.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah dampak biologis Meiosis dan Crossing Over terhadap evolusi populasi.',
+      items: [['Kombinasi pindah silang di Profase I dan orientasi bebas pasangan homolog di Metafase I menciptakan keanekaragaman genetik pada keturunan.', true], ['Tanpa reduksi jumlah kromosom oleh Meiosis, setiap generasi fertilisasi akan menggandakan jumlah kromosom sel anak (2n → 4n → 8n).', true], ['Pada pria sehat, proses spermatogenesis berhenti total saat embrio lahir hingga usia pubertas lalu mati pada usia 45 tahun.', false]],
+      exp: 'Spermatogenesis dimulai saat pubertas dan berlangsung terus-menerus hingga lanjut usia, sedangkan oogenesis berhenti sementara di Profase I sejak janin (diktioten).' }
+  ]
+});
+</script>
+</body>
+</html>

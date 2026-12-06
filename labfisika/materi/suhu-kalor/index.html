@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Virtual Fisika XI — Suhu, Kalor &amp; Termodinamika (Mode TV Interaktif)</title>
+<meta name="theme-color" content="#0a1628">
+<style>
+  :root {
+    --sb: #0a1628; --sb2: #11223d; --sb-hover: #182f52; --sb-line: rgba(148,163,184,.16);
+    --bg: #edf3f9; --card: #fff; --alt: #f8fafc; --line: #dbe4ee;
+    --ink: #0f2942; --muted: #475569; --accent: #0284c7; --accent-soft: #e0f2fe;
+    --orange: #ea580c; --green: #059669; --red: #dc2626; --violet: #7c3aed;
+    --sb-w: 290px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-style: italic; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+
+  .app { display: flex; min-height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: var(--sb-w); flex-shrink: 0; background: var(--sb); color: #e2e8f0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .25s; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid var(--sb-line); }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#38bdf8); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { font-size: 1.05rem; margin: 0; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: #94a3b8; }
+  .close-mobile { display: none; margin-left: auto; background: none; border: 1px solid var(--sb-line); color: #e2e8f0; width: 40px; height: 40px; border-radius: 10px; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-title { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; padding: 12px 10px 6px; font-weight: 700; }
+  .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; padding: 10px; border-radius: 12px; min-height: 56px; margin-bottom: 4px; }
+  .nav-item:hover { background: var(--sb-hover); }
+  .nav-item.active { background: var(--sb2); border-color: rgba(56,189,248,.45); color: #fff; box-shadow: inset 3px 0 0 #38bdf8; }
+  .nav-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .nav-item.active .nav-num { background: #0284c7; }
+  .nav-text b { display: block; font-size: .92rem; }
+  .nav-text span { font-size: .74rem; color: #94a3b8; }
+  .sb-foot { padding: 12px; border-top: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.18); }
+  .tool { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.06); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+  .tool:hover { background: rgba(255,255,255,.12); }
+  .sb-note { font-size: .7rem; color: #64748b; text-align: center; }
+  .app.collapsed .sidebar { width: 84px; }
+  .app.collapsed .brand-text, .app.collapsed .nav-text, .app.collapsed .nav-title, .app.collapsed .tool span.t, .app.collapsed .sb-note { display: none; }
+  .app.collapsed .nav-item { justify-content: center; }
+
+  /* ---------- Workspace ---------- */
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 14px; align-items: flex-start; position: sticky; top: 0; z-index: 20; }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; flex-shrink: 0; }
+  .top-main { flex: 1; min-width: 0; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .title-row h2 { margin: 0; font-size: 1.35rem; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #075985; }
+  .tp { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .cp-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--alt); color: var(--ink); font-weight: 600; font-size: .85rem; }
+  .stage { padding: 20px 24px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,41,66,.05); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 1.02rem; }
+  .hint { font-size: .78rem; color: #0369a1; background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #f8fbff; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  .c-main { height: 340px; }
+  .c-graph { height: 190px; border-top: 1px solid var(--line); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--alt); }
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .ctrl label output { color: var(--accent); font-family: Consolas, monospace; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; background: #fff; }
+  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .r { background: var(--alt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .r span { display: block; font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .r b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .r.hl { background: #ecfeff; border-color: #a5f3fc; }
+  .formula { background: #0f2942; color: #fff; border-radius: 12px; padding: 12px 14px; font-family: 'Cambria Math', Georgia, serif; font-size: 1.1rem; line-height: 1.9; }
+  .formula small { display: block; font-family: 'Segoe UI', sans-serif; font-size: .75rem; color: #94a3b8; }
+  .concept p, .inq li { font-size: .95rem; line-height: 1.65; margin: 0 0 10px; color: #1e293b; }
+  .inq ol { margin: 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-right: 6px; text-transform: uppercase; }
+
+  /* ---------- CP modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,22,40,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-box h3 { margin: 0 0 6px; }
+  .modal-box h4 { margin: 16px 0 6px; font-size: .95rem; color: #075985; }
+  .modal-box li, .modal-box p { font-size: .93rem; line-height: 1.6; }
+
+  /* ---------- Kuis ---------- */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .stim { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; position: sticky; top: 92px; }
+  .stim-badge { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; }
+  .stim h3 { margin: 10px 0 8px; font-size: 1.1rem; }
+  .stim p { font-size: .93rem; line-height: 1.65; margin: 0 0 12px; }
+  .stim svg { width: 100%; height: auto; background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; }
+  .stim table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+  .stim th, .stim td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .stim th { background: #f1f5f9; }
+  .qcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin-bottom: 14px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: .98rem; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .k { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; font-weight: 800; flex-shrink: 0; }
+  .opt.ok { border-color: var(--green); background: #ecfdf5; }
+  .opt.ok .k { background: var(--green); color: #fff; }
+  .opt.no { border-color: var(--red); background: #fef2f2; }
+  .opt.no .k { background: var(--red); color: #fff; }
+  .bs { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .bs td { padding: 8px 10px; background: var(--alt); font-size: .95rem; line-height: 1.5; }
+  .bs td:first-child { border-radius: 12px 0 0 12px; }
+  .bs td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; width: 1%; }
+  .bs .tf { min-height: 44px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; margin-left: 4px; }
+  .bs .tf.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bs .tf.ok { background: var(--green); border-color: var(--green); color: #fff; }
+  .bs .tf.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: .93rem; line-height: 1.6; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .feedback.bad { background: #fff7ed; border: 1px solid #fed7aa; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; }
+  .dot.cur { border-color: var(--ink); }
+  .dot.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .dot.no { background: var(--red); color: #fff; border-color: var(--red); }
+  .recap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; }
+  .recap .big { font-size: 3.2rem; font-weight: 800; color: var(--accent); }
+  .recap table { margin: 16px auto 0; border-collapse: collapse; font-size: .92rem; }
+  .recap td, .recap th { border: 1px solid var(--line); padding: 8px 12px; }
+
+  /* ---------- Responsif ---------- */
+  @media (min-width: 1700px) { html { font-size: 18px; } .c-main { height: 430px; } .c-graph { height: 230px; } }
+  @media (max-width: 1120px) { .grid, .grid2, .quiz { grid-template-columns: 1fr; } .stim { position: static; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s; width: 290px !important; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+    .app.menu-open .sidebar { transform: none; }
+    .close-mobile, .menu-btn { display: inline-grid; place-items: center; }
+    #btn-collapse { display: none; }
+    .topbar { padding: 12px 14px; }
+    .stage { padding: 14px 12px 32px; }
+    .cp-btn span.t { display: none; }
+  }
+  @media (max-width: 480px) {
+    .title-row h2 { font-size: 1.1rem; }
+    .c-main { height: 260px; } .c-graph { height: 160px; }
+    .read { grid-template-columns: 1fr 1fr; }
+    .r b { font-size: 1rem; }
+    .toolbar .btn { flex: 1 1 auto; }
+  }
+  .scrim { display: none; }
+  @media (max-width: 900px) { .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 25; } }
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div class="brand-text"><h1>Lab Fisika XI</h1><p>Suhu, Kalor &amp; Termodinamika · Fase F</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Suhu &amp; Kalor</div>
+      <button class="nav-item active" data-tab="muai" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Suhu &amp; Pemuaian</b><span>Batang logam dipanaskan</span></span></button>
+      <button class="nav-item" data-tab="kalor" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Kalor &amp; Perubahan Wujud</b><span>Es → air → uap</span></span></button>
+      <button class="nav-item" data-tab="black" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Asas Black</b><span>Kalorimeter</span></span></button>
+      <div class="nav-title">Termodinamika</div>
+      <button class="nav-item" data-tab="termo" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Hukum I Termodinamika</b><span>Proses gas ideal</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Fisika"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · Fisika SMA/MA</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title"></h2><span class="pill">Fisika SMA/MA Kelas XI · Fase F</span></div>
+        <div class="tp" id="top-tp"></div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. PEMUAIAN ================= -->
+      <section class="panel active" id="panel-muai">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Pemuaian Panjang Batang</h3><span class="hint">Pemuaian digambar diperbesar 50× agar terlihat</span></div>
+            <div class="canvas-wrap"><canvas id="cv-pm" class="c-main"></canvas><canvas id="cv-pm-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="pmGo(+$('p-T').value)">🔥 Panaskan ke suhu target</button>
+              <button class="btn" onclick="pmGo(20)">❄ Dinginkan ke 20 °C</button>
+              <button class="btn warn" onclick="pmReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="p-mat">Bahan batang</label><select id="p-mat"><option value="0">Aluminium (α = 24 × 10⁻⁶ /°C)</option><option value="1">Tembaga (α = 17 × 10⁻⁶ /°C)</option><option value="2" selected>Baja (α = 12 × 10⁻⁶ /°C)</option><option value="3">Kaca (α = 9 × 10⁻⁶ /°C)</option></select></div>
+              <div class="ctrl"><label for="p-L0">Panjang awal <span class="math">L₀</span> <output id="o-pL0">2,0 m</output></label><input type="range" id="p-L0" min="0.5" max="5" step="0.5" value="2"></div>
+              <div class="ctrl"><label for="p-T">Suhu target <output id="o-pT">220 °C</output></label><input type="range" id="p-T" min="-20" max="300" step="10" value="220"></div>
+              <div class="read">
+                <div class="r"><span>Suhu batang T</span><b id="rp-T">–</b></div>
+                <div class="r"><span>Dalam kelvin / fahrenheit</span><b id="rp-K">–</b></div>
+                <div class="r"><span>ΔT = T − 20 °C</span><b id="rp-dT">–</b></div>
+                <div class="r hl"><span>ΔL = L₀ α ΔT</span><b id="rp-dL">–</b></div>
+                <div class="r"><span>Panjang akhir L</span><b id="rp-L">–</b></div>
+              </div>
+              <div class="formula"><small>Suhu awal batang 20 °C</small>ΔL = L₀ · α · ΔT<br>T(K) = T(°C) + 273 · T(°F) = 9/5 T(°C) + 32</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Suhu</b> menyatakan derajat panas benda dan berkaitan dengan energi kinetik rata-rata partikelnya. Skala Celsius, Kelvin, dan Fahrenheit dapat dikonversi satu sama lain.</p>
+            <p>Saat dipanaskan, partikel bergetar lebih kuat sehingga jarak rata-ratanya bertambah: benda <b>memuai</b>. Pertambahan panjang sebanding dengan panjang awal, koefisien muai panjang α bahan, dan kenaikan suhu.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Panaskan batang baja 2 m ke 220 °C. Catat ΔL dan perhatikan jarum pengukur.</li>
+            <li><span class="tag">Memprediksi</span>Bila L₀ dijadikan 4 m, berapa ΔL? Uji prediksimu.</li>
+            <li><span class="tag">Memproses</span>Bandingkan kemiringan garis tiap bahan pada grafik. Apa arti kemiringan tersebut?</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa sambungan rel kereta dan jembatan diberi celah? Bahan apa yang paling perlu celah lebar?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. KALOR ================= -->
+      <section class="panel" id="panel-kalor">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Memanaskan Es Hingga Menjadi Uap</h3><span class="hint">Es mula-mula −20 °C · waktu dipercepat 60×</span></div>
+            <div class="canvas-wrap"><canvas id="cv-kl" class="c-main"></canvas><canvas id="cv-kl-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" id="kl-btn" onclick="klToggle()">▶ Nyalakan pemanas</button>
+              <button class="btn warn" onclick="klReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="k-m">Massa es <span class="math">m</span> <output id="o-km">0,5 kg</output></label><input type="range" id="k-m" min="0.1" max="1" step="0.1" value="0.5"></div>
+              <div class="ctrl"><label for="k-P">Daya pemanas <span class="math">P</span> <output id="o-kP">1000 W</output></label><input type="range" id="k-P" min="500" max="2000" step="250" value="1000"></div>
+              <div class="read">
+                <div class="r hl"><span>Tahap</span><b id="rk-st">–</b></div>
+                <div class="r"><span>Suhu T</span><b id="rk-T">–</b></div>
+                <div class="r"><span>Kalor diberikan Q</span><b id="rk-Q">–</b></div>
+                <div class="r"><span>Waktu nyata t = Q/P</span><b id="rk-t">–</b></div>
+              </div>
+              <div class="formula"><small>c es 2.100 · c air 4.200 · c uap 2.010 J/kg°C · L lebur 336 kJ/kg · L uap 2.260 kJ/kg</small>Q = m c ΔT (suhu naik)<br>Q = m L (wujud berubah)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Kalor</b> adalah energi yang berpindah karena perbedaan suhu. Kalor dapat menaikkan suhu (Q = mcΔT) atau mengubah wujud zat (Q = mL).</p>
+            <p>Selama melebur dan mendidih, suhu <b>tetap</b> walaupun kalor terus diberikan, karena energinya dipakai memutus ikatan antarpartikel. Pada grafik, tahap ini tampak sebagai garis mendatar.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Nyalakan pemanas dan amati termometer saat es mencair. Apa yang terjadi pada suhunya?</li>
+            <li><span class="tag">Memproses</span>Tahap mana yang memerlukan kalor paling banyak? Hitung kalornya untuk m = 0,5 kg.</li>
+            <li><span class="tag">Menganalisis</span>Mengapa kemiringan grafik tahap air lebih landai daripada tahap es?</li>
+            <li><span class="tag">Memprediksi</span>Jika daya pemanas digandakan, apa yang berubah pada grafik T–Q dan pada waktu pemanasan?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. ASAS BLACK ================= -->
+      <section class="panel" id="panel-black">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Pertukaran Kalor dalam Kalorimeter</h3><span class="hint">Kalorimeter ideal: tidak ada kalor yang hilang</span></div>
+            <div class="canvas-wrap"><canvas id="cv-bl" class="c-main"></canvas><canvas id="cv-bl-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="blPlay()">▶ Campurkan</button>
+              <button class="btn" onclick="blPreset(0,0.2,90,0.1,30)">Teh panas + air</button>
+              <button class="btn" onclick="blPreset(2,0.5,100,0.2,20)">Besi panas + air</button>
+              <button class="btn warn" onclick="blReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="l-mat">Benda panas (1)</label><select id="l-mat"><option value="0">Air panas (c = 4.200 J/kg°C)</option><option value="1">Aluminium (c = 900 J/kg°C)</option><option value="2">Besi (c = 450 J/kg°C)</option><option value="3">Tembaga (c = 390 J/kg°C)</option></select></div>
+              <div class="ctrl"><label for="l-m1">Massa benda 1 <output id="o-lm1">0,2 kg</output></label><input type="range" id="l-m1" min="0.1" max="1" step="0.1" value="0.2"></div>
+              <div class="ctrl"><label for="l-T1">Suhu benda 1 <output id="o-lT1">90 °C</output></label><input type="range" id="l-T1" min="40" max="100" step="5" value="90"></div>
+              <div class="ctrl"><label for="l-m2">Massa air dingin (2) <output id="o-lm2">0,1 kg</output></label><input type="range" id="l-m2" min="0.1" max="1" step="0.1" value="0.1"></div>
+              <div class="ctrl"><label for="l-T2">Suhu air dingin <output id="o-lT2">30 °C</output></label><input type="range" id="l-T2" min="0" max="35" step="5" value="30"></div>
+              <div class="read">
+                <div class="r"><span>Q dilepas benda 1</span><b id="rl-Q1">–</b></div>
+                <div class="r"><span>Q diterima air 2</span><b id="rl-Q2">–</b></div>
+                <div class="r hl"><span>Suhu akhir (setimbang) T<sub>c</sub></span><b id="rl-Tc">–</b></div>
+              </div>
+              <div class="formula"><small>Asas Black</small>Q<sub>lepas</sub> = Q<sub>terima</sub><br>m₁c₁(T₁ − T<sub>c</sub>) = m₂c₂(T<sub>c</sub> − T₂)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Dua benda bersuhu berbeda yang bersentuhan akan bertukar kalor hingga mencapai <b>kesetimbangan termal</b> (suhu sama). Kalor mengalir dari benda bersuhu tinggi ke benda bersuhu rendah.</p>
+            <p><b>Asas Black:</b> pada sistem terisolasi, kalor yang dilepas sama dengan kalor yang diterima. Suhu akhir lebih dekat ke suhu benda dengan kapasitas kalor (m·c) lebih besar.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Campurkan 0,2 kg air 90 °C dengan 0,1 kg air 30 °C. Perhatikan Q dilepas dan Q diterima selama proses.</li>
+            <li><span class="tag">Memprediksi</span>Ganti air panas dengan besi 0,2 kg 90 °C. Apakah suhu akhirnya lebih tinggi atau lebih rendah? Mengapa?</li>
+            <li><span class="tag">Memproses</span>Hitung T<sub>c</sub> untuk percobaan pertama dengan Asas Black, lalu cocokkan.</li>
+            <li><span class="tag">Mengevaluasi</span>Pada percobaan nyata suhu akhirnya sering lebih rendah daripada hasil hitungan. Apa penyebabnya?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. TERMODINAMIKA ================= -->
+      <section class="panel" id="panel-termo">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Gas Ideal dalam Silinder Berpiston</h3><span class="hint">1 mol gas monoatomik · keadaan awal 100 kPa, 300 K</span></div>
+            <div class="canvas-wrap"><canvas id="cv-tm" class="c-main" style="height:400px"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" onclick="tmPlay()">▶ Jalankan proses</button>
+              <button class="btn" data-p="isobarik" onclick="tmProc('isobarik')">Isobarik</button>
+              <button class="btn" data-p="isokhorik" onclick="tmProc('isokhorik')">Isokhorik</button>
+              <button class="btn" data-p="isotermal" onclick="tmProc('isotermal')">Isotermal</button>
+              <button class="btn" data-p="adiabatik" onclick="tmProc('adiabatik')">Adiabatik</button>
+              <button class="btn warn" onclick="tmReset()">↺ Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="m-x"><span id="m-xl">Volume akhir V</span> <output id="o-mx">40 L</output></label><input type="range" id="m-x" min="10" max="50" step="2" value="40"></div>
+              <div class="read">
+                <div class="r"><span>Proses</span><b id="rm-pr">–</b></div>
+                <div class="r"><span>P · V · T</span><b id="rm-st">–</b></div>
+                <div class="r hl"><span>Usaha oleh gas W</span><b id="rm-W">–</b></div>
+                <div class="r hl"><span>Perubahan energi dalam ΔU</span><b id="rm-U">–</b></div>
+                <div class="r hl"><span>Kalor Q = ΔU + W</span><b id="rm-Q">–</b></div>
+              </div>
+              <div class="formula"><small>Gas monoatomik, R = 8,314 J/mol·K</small>PV = nRT · ΔU = (3/2) nRΔT<br>Q = ΔU + W</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Hukum I Termodinamika:</b> kalor yang diserap gas digunakan untuk menambah energi dalam dan melakukan usaha, Q = ΔU + W. Usaha gas sama dengan luas di bawah kurva pada diagram P–V.</p>
+            <p>Isobarik: tekanan tetap (W = PΔV). Isokhorik: volume tetap (W = 0, Q = ΔU). Isotermal: suhu tetap (ΔU = 0, Q = W). Adiabatik: tanpa pertukaran kalor (Q = 0, W = −ΔU).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Jalankan proses isobarik hingga 40 L. Bagaimana gerak partikel dan posisi piston berubah?</li>
+            <li><span class="tag">Membandingkan</span>Ekspansi ke 40 L secara isobarik, isotermal, dan adiabatik. Proses mana yang usahanya terbesar? Lihat luas daerah di diagram P–V.</li>
+            <li><span class="tag">Menganalisis</span>Mengapa pada pemampatan adiabatik suhu gas naik walaupun tidak ada kalor yang masuk?</li>
+            <li><span class="tag">Mengomunikasikan</span>Hubungkan proses adiabatik dengan pompa sepeda yang terasa hangat saat dipompa.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title" onclick="if(event.target===this)openCP(false)">
+  <div class="modal-box">
+    <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran</h3>
+    <p style="color:#475569;margin:0">Fisika SMA/MA · Fase F (Kelas XI) · Topik Suhu, Kalor &amp; Termodinamika</p>
+    <h4>Capaian Pembelajaran (elemen Pemahaman Fisika)</h4>
+    <p>Peserta didik mampu menerapkan konsep suhu, pemuaian, kalor, perpindahan kalor, dan hukum termodinamika untuk menjelaskan fenomena dan teknologi dalam kehidupan sehari-hari.</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Mengonversi skala suhu dan menganalisis pemuaian panjang zat padat.</li>
+      <li>Menganalisis grafik pemanasan serta menghitung kalor untuk menaikkan suhu dan mengubah wujud zat.</li>
+      <li>Menerapkan Asas Black untuk menentukan suhu kesetimbangan campuran.</li>
+      <li>Menerapkan hukum I termodinamika pada proses isobarik, isokhorik, isotermal, dan adiabatik gas ideal.</li>
+    </ol>
+    <h4>Keterampilan Proses yang Dilatih</h4>
+    <p>Mengamati · Mempertanyakan dan memprediksi · Merencanakan dan melakukan penyelidikan · Memproses dan menganalisis data · Mengevaluasi dan refleksi · Mengomunikasikan hasil.</p>
+    <h4>Profil Pelajar Pancasila</h4>
+    <p>Bernalar kritis (menafsirkan grafik dan data), mandiri (melakukan penyelidikan virtual), serta peduli lingkungan (memahami efisiensi energi panas).</p>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="openCP(false)">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= Utilitas ================= */
+const fmt = (n, d = 1) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
+const $ = (id) => document.getElementById(id);
+const g = 10;
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function hidpi(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 3, dash) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.setLineDash(dash ? [6, 4] : []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, color = '#0f2942', size = 13, align = 'left', weight = 700) {
+  ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, x, y);
+}
+function axes(ctx, L, T, R, B, xlab, ylab, xmax, ymax, xstep, ystep) {
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += xstep) { const x = L + v / xmax * (R - L); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), x, B + 14, '#64748b', 11, 'center', 600); }
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) { const y = B - v / ymax * (B - T); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), L - 6, y + 4, '#64748b', 11, 'right', 600); }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+  label(ctx, xlab, R, B - 6, '#334155', 12, 'right'); label(ctx, ylab, L + 6, T + 10, '#334155', 12, 'left');
+}
+const niceStep = (max) => max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
+
+
+
+/* ================= Navigasi ================= */
+const META = {
+  muai: ['1. Suhu & Pemuaian', 'Tujuan Pembelajaran: Mengonversi skala suhu dan menganalisis pemuaian panjang zat padat.'],
+  kalor: ['2. Kalor & Perubahan Wujud', 'Tujuan Pembelajaran: Menganalisis grafik pemanasan serta menghitung kalor untuk menaikkan suhu dan mengubah wujud zat.'],
+  black: ['3. Asas Black', 'Tujuan Pembelajaran: Menerapkan Asas Black untuk menentukan suhu kesetimbangan campuran.'],
+  termo: ['4. Hukum I Termodinamika', 'Tujuan Pembelajaran: Menerapkan hukum I termodinamika pada proses isobarik, isokhorik, isotermal, dan adiabatik gas ideal.'],
+  kuis: ['5. Uji Pemahaman Suhu, Kalor & Termodinamika', 'Asesmen formatif berbasis stimulus: baca stimulus dengan cermat, lalu jawab soal pada panel kanan.']
+};
+
+let tab = 'muai';
+document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t));
+  $('top-title').textContent = META[t][0]; $('top-tp').textContent = META[t][1];
+  toggleMenu(false); window.scrollTo(0, 0);
+}
+function toggleMenu(open) { $('app').classList.toggle('menu-open', open); }
+function toggleCollapse() { const c = $('app').classList.toggle('collapsed'); $('collapse-ico').textContent = c ? '▶' : '◀'; }
+function toggleFullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.addEventListener('fullscreenchange', () => { $('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+function openCP(o) { $('cp-modal').classList.toggle('open', o); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openCP(false); toggleMenu(false); } });
+$('top-tp').textContent = META.muai[1];
+
+function drawBox(ctx, x, y, w, h, fill, txt) {
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(15,41,66,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (txt) label(ctx, txt, x + w / 2, y + h / 2 + 5, '#fff', 14, 'center');
+}
+
+function bars(ctx, x, B, items, max, H, bw = 34) {
+  items.forEach((it, i) => {
+    const X = x + i * (bw + 16), h = Math.max(0, Math.min(1, it.v / max)) * H;
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(X, B - H, bw, H);
+    ctx.fillStyle = it.c; ctx.fillRect(X, B - h, bw, h);
+    label(ctx, it.n, X + bw / 2, B + 16, '#334155', 12, 'center');
+    label(ctx, fmt(it.v, 0), X + bw / 2, B - h - 6, it.c, 11, 'center');
+  });
+}
+
+
+$('top-title').textContent = META.muai[0];
+
+
+const tColor = (T, lo = 0, hi = 100) => { const f = Math.max(0, Math.min(1, (T - lo) / (hi - lo))); return 'rgb(' + Math.round(37 + f * 183) + ',' + Math.round(99 + f * (38 - 99) + (1 - Math.abs(f - 0.5) * 2) * 60) + ',' + Math.round(235 - f * 197) + ')'; };
+function thermo(ctx, x, top, bot, T, lo, hi, txt) {
+  ctx.fillStyle = '#f1f5f9'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(x - 7, top, 14, bot - top, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, bot + 8, 12, 0, 7); ctx.fillStyle = '#dc2626'; ctx.fill();
+  const f = Math.max(0, Math.min(1, (T - lo) / (hi - lo))), y = bot - f * (bot - top - 8);
+  ctx.fillStyle = '#dc2626'; ctx.fillRect(x - 3.5, y, 7, bot - y + 4);
+  label(ctx, txt, x, top - 8, '#dc2626', 13, 'center');
+}
+
+/* ================= 1. PEMUAIAN ================= */
+const MAT = [{ n: 'Aluminium', a: 24e-6, c: '#94a3b8' }, { n: 'Tembaga', a: 17e-6, c: '#c2410c' }, { n: 'Baja', a: 12e-6, c: '#475569' }, { n: 'Kaca', a: 9e-6, c: '#38bdf8' }];
+const PM = { i: 2, L0: 2, T: 20, Tt: 20 };
+function pmRead() {
+  PM.i = +$('p-mat').value; PM.L0 = +$('p-L0').value;
+  $('o-pL0').textContent = fmt(PM.L0) + ' m'; $('o-pT').textContent = $('p-T').value + ' °C';
+}
+['p-mat', 'p-L0'].forEach((id) => $(id).addEventListener('input', () => { pmRead(); }));
+$('p-T').addEventListener('input', pmRead);
+function pmGo(T) { PM.Tt = T; }
+function pmReset() { PM.T = 20; PM.Tt = 20; }
+function stepPm(dt) { const d = PM.Tt - PM.T; if (Math.abs(d) < 0.5) { PM.T = PM.Tt; return; } PM.T += Math.sign(d) * Math.min(Math.abs(d), 60 * dt); }
+function drawPm() {
+  const { ctx, w, h } = hidpi($('cv-pm')); ctx.clearRect(0, 0, w, h);
+  const M = MAT[PM.i], dT = PM.T - 20, dL = PM.L0 * M.a * dT;
+  const L = 70, maxPx = w - 300, Lpx = maxPx * PM.L0 / 5, y = h * 0.5, ext = dL / PM.L0 * Lpx * 50;
+  ctx.fillStyle = '#64748b'; ctx.fillRect(L - 30, y - 50, 30, 100); for (let k = 0; k < 6; k++) { ctx.strokeStyle = '#94a3b8'; ctx.beginPath(); ctx.moveTo(L - 30, y - 50 + k * 20); ctx.lineTo(L - 42, y - 38 + k * 20); ctx.stroke(); }
+  const glow = Math.max(0, Math.min(1, (PM.T - 60) / 240));
+  ctx.fillStyle = M.c; ctx.fillRect(L, y - 12, Lpx + ext, 24);
+  if (glow > 0) { ctx.fillStyle = 'rgba(239,68,68,' + (glow * 0.55) + ')'; ctx.fillRect(L, y - 12, Lpx + ext, 24); }
+  ctx.strokeStyle = '#0f2942'; ctx.lineWidth = 1; ctx.strokeRect(L, y - 12, Lpx + ext, 24);
+  ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(L + Lpx, y - 40); ctx.lineTo(L + Lpx, y + 40); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx, 'L₀ = ' + fmt(PM.L0) + ' m (20 °C)', L + Lpx / 2, y + 44, '#475569', 12, 'center');
+  const gx = L + Lpx + ext + 46, gy = y;
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(L + Lpx + ext, y); ctx.lineTo(gx - 34, y); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx, gy, 34, 0, 7); ctx.fill(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+  for (let k = 0; k <= 10; k++) { const a = -Math.PI * 1.25 + k * Math.PI * 1.5 / 10; ctx.beginPath(); ctx.moveTo(gx + 26 * Math.cos(a), gy + 26 * Math.sin(a)); ctx.lineTo(gx + 32 * Math.cos(a), gy + 32 * Math.sin(a)); ctx.stroke(); }
+  const fr = Math.max(-0.1, Math.min(1, dL * 1000 / 40)), na = -Math.PI * 1.25 + fr * Math.PI * 1.5;
+  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + 26 * Math.cos(na), gy + 26 * Math.sin(na)); ctx.stroke();
+  label(ctx, 'ΔL = ' + fmt(dL * 1000, 2) + ' mm', gx, gy + 54, '#dc2626', 13, 'center');
+  label(ctx, '0–40 mm', gx, gy + 70, '#64748b', 11, 'center', 600);
+  if (PM.Tt > PM.T + 0.5 || PM.T > 25) { for (let k = 0; k < 7; k++) { const fx = L + 20 + k * (Lpx - 40) / 6, t = performance.now() / 160 + k; ctx.fillStyle = 'rgba(249,115,22,.85)'; ctx.beginPath(); ctx.moveTo(fx - 7, y + 70); ctx.quadraticCurveTo(fx, y + 34 + 6 * Math.sin(t), fx + 7, y + 70); ctx.fill(); } }
+  thermo(ctx, w - 40, 40, h - 50, PM.T, -20, 300, fmt(PM.T, 0) + ' °C');
+  label(ctx, M.n + ' · α = ' + fmt(M.a * 1e6, 0) + ' × 10⁻⁶ /°C', 16, 26, '#0f2942', 15);
+  label(ctx, PM.T < 20 ? 'Suhu di bawah 20 °C: batang menyusut' : 'Partikel bergetar lebih kuat → batang memanjang', 16, 48, '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-pm-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const ymax = Math.max(2, Math.ceil(PM.L0 * 24e-6 * 280 * 1000 / 5) * 5), ystep = ymax <= 10 ? 2 : ymax <= 20 ? 5 : 10;
+  const Lg = 46, Tg = 20, Rg = G.w - 130, Bg = G.h - 26;
+  axes(c, Lg, Tg, Rg, Bg, 'ΔT (°C)', 'ΔL (mm)', 280, ymax, 40, ystep);
+  MAT.forEach((m, k) => { c.strokeStyle = m.c; c.lineWidth = k === PM.i ? 3.5 : 1.5; c.beginPath(); c.moveTo(Lg, Bg); c.lineTo(Rg, Bg - PM.L0 * m.a * 280 * 1000 / ymax * (Bg - Tg)); c.stroke(); label(c, m.n, Rg + 8, Bg - PM.L0 * m.a * 280 * 1000 / ymax * (Bg - Tg) + 4, m.c, 11); });
+  if (dT > 0) { c.fillStyle = '#dc2626'; c.beginPath(); c.arc(Lg + dT / 280 * (Rg - Lg), Bg - dL * 1000 / ymax * (Bg - Tg), 5, 0, 7); c.fill(); }
+  $('rp-T').textContent = fmt(PM.T, 0) + ' °C'; $('rp-K').textContent = fmt(PM.T + 273, 0) + ' K · ' + fmt(PM.T * 9 / 5 + 32, 0) + ' °F';
+  $('rp-dT').textContent = fmt(dT, 0) + ' °C'; $('rp-dL').textContent = fmt(dL * 1000, 2) + ' mm'; $('rp-L').textContent = fmt(PM.L0 + dL, 4) + ' m';
+}
+
+/* ================= 2. KALOR ================= */
+const CE = 2100, CW = 4200, CU = 2010, LF = 336000, LV = 2260000;
+const KL = { m: 0.5, P: 1000, Q: 0, run: false };
+function klStages() { const m = KL.m; return [m * CE * 20, m * LF, m * CW * 100, m * LV, m * CU * 20]; }
+function klState(Q) {
+  const s = klStages(); let q = Q;
+  if (q <= s[0]) return { T: -20 + q / (KL.m * CE), st: 'Es naik suhu', ice: 1, vap: 0, k: 0 }; q -= s[0];
+  if (q <= s[1]) return { T: 0, st: 'Es melebur (suhu tetap)', ice: 1 - q / s[1], vap: 0, k: 1 }; q -= s[1];
+  if (q <= s[2]) return { T: q / (KL.m * CW), st: 'Air naik suhu', ice: 0, vap: 0, k: 2 }; q -= s[2];
+  if (q <= s[3]) return { T: 100, st: 'Air mendidih (suhu tetap)', ice: 0, vap: q / s[3], k: 3 }; q -= s[3];
+  return { T: 100 + Math.min(q, s[4]) / (KL.m * CU), st: 'Uap naik suhu', ice: 0, vap: 1, k: 4 };
+}
+const klTot = () => klStages().reduce((a, b) => a + b, 0);
+function klRead() { KL.m = +$('k-m').value; KL.P = +$('k-P').value; $('o-km').textContent = fmt(KL.m) + ' kg'; $('o-kP').textContent = KL.P + ' W'; }
+$('k-m').addEventListener('input', () => { klRead(); klReset(); });
+$('k-P').addEventListener('input', klRead);
+function klToggle() { if (KL.Q >= klTot()) KL.Q = 0; KL.run = !KL.run; $('kl-btn').textContent = KL.run ? '⏸ Matikan pemanas' : '▶ Nyalakan pemanas'; }
+function klReset() { KL.Q = 0; KL.run = false; $('kl-btn').textContent = '▶ Nyalakan pemanas'; }
+function stepKl(dt) { if (!KL.run) return; KL.Q += KL.P * dt * 60; if (KL.Q >= klTot()) { KL.Q = klTot(); KL.run = false; $('kl-btn').textContent = '▶ Nyalakan pemanas'; } }
+function drawKl() {
+  const { ctx, w, h } = hidpi($('cv-kl')); ctx.clearRect(0, 0, w, h);
+  const S = klState(KL.Q), bx = w * 0.3, bw = Math.min(200, w * 0.3), by = h - 70, bh = 200, t = performance.now() / 1000;
+  ctx.fillStyle = '#334155'; ctx.fillRect(bx - bw / 2 - 20, by + 22, bw + 40, 14);
+  if (KL.run) for (let k = 0; k < 5; k++) { const fx = bx - bw / 2 + 20 + k * (bw - 40) / 4; ctx.fillStyle = 'rgba(37,99,235,.8)'; ctx.beginPath(); ctx.moveTo(fx - 8, by + 22); ctx.quadraticCurveTo(fx, by + 2 + 4 * Math.sin(t * 9 + k), fx + 8, by + 22); ctx.fill(); }
+  const top = by - bh, water = (1 - S.ice) * (1 - S.vap), lvl = 30 + 120 * KL.m * (S.ice * 0.95 + water);
+  if (water > 0.001) { ctx.fillStyle = 'rgba(56,189,248,.55)'; ctx.fillRect(bx - bw / 2, by - Math.min(lvl, bh - 10) + 0, bw, Math.min(lvl, bh - 10)); }
+  if (S.ice > 0.001) {
+    const n = Math.max(1, Math.round(10 * KL.m * S.ice + 0.5));
+    for (let k = 0; k < n; k++) { const cx = bx - bw / 2 + 14 + (k % 5) * (bw - 28) / 4.5, cy = by - 26 - Math.floor(k / 5) * 34, s = 24 * Math.sqrt(S.ice) + 6; ctx.fillStyle = 'rgba(224,242,254,.95)'; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(cx, cy - s / 2, s, s, 4); ctx.fill(); ctx.stroke(); }
+  }
+  if (S.k === 3) for (let k = 0; k < 14; k++) { const yy = by - ((t * 60 + k * 23) % Math.max(20, lvl)); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx - bw / 2 + 12 + (k * 37) % (bw - 24), yy, 3 + (k % 3), 0, 7); ctx.stroke(); }
+  if (S.k >= 3) for (let k = 0; k < 6; k++) { const yy = top - 10 - ((t * 40 + k * 20) % 90); ctx.fillStyle = 'rgba(148,163,184,' + (0.5 - ((t * 40 + k * 20) % 90) / 200) + ')'; ctx.beginPath(); ctx.arc(bx - 40 + k * 16 + 8 * Math.sin(t * 2 + k), yy, 10, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx - bw / 2, top); ctx.lineTo(bx - bw / 2, by); ctx.lineTo(bx + bw / 2, by); ctx.lineTo(bx + bw / 2, top); ctx.stroke();
+  thermo(ctx, bx + bw / 2 + 60, 50, h - 60, S.T, -20, 120, fmt(S.T, 1) + ' °C');
+  label(ctx, S.st, 16, 26, S.k === 1 || S.k === 3 ? '#b45309' : '#0f2942', 16);
+  label(ctx, 'Es ' + fmt(S.ice * 100, 0) + '% · Air ' + fmt(water * 100, 0) + '% · Uap ' + fmt(S.vap * 100, 0) + '%', 16, 48, '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-kl-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const tot = klTot() / 1000, xs = tot > 2000 ? 500 : tot > 1000 ? 250 : tot > 400 ? 100 : 50, xmax = Math.ceil(tot / xs) * xs;
+  const Lg = 46, Tg = 18, Rg = G.w - 20, Bg = G.h - 26, X = (q) => Lg + q / 1000 / xmax * (Rg - Lg), Y = (T) => Bg - (T + 20) / 140 * (Bg - Tg);
+  axes(c, Lg, Tg, Rg, Bg, 'Q (kJ)', '', xmax, 140, xs, 20);
+  c.fillStyle = '#fff'; c.fillRect(0, Tg - 6, Lg - 2, Bg - Tg + 14);
+  for (let T = -20; T <= 120; T += 20) label(c, T, Lg - 6, Y(T) + 4, '#64748b', 11, 'right', 600);
+  label(c, 'T (°C)', Lg + 6, Tg + 10, '#334155', 12);
+  c.strokeStyle = '#cbd5e1'; c.lineWidth = 2; c.setLineDash([5, 4]); c.beginPath();
+  for (let q = 0; q <= klTot(); q += klTot() / 400) { const s = klState(q); q ? c.lineTo(X(q), Y(s.T)) : c.moveTo(X(q), Y(s.T)); } c.stroke(); c.setLineDash([]);
+  c.strokeStyle = '#dc2626'; c.lineWidth = 3; c.beginPath();
+  for (let q = 0; q <= KL.Q; q += klTot() / 400) { const s = klState(q); q ? c.lineTo(X(q), Y(s.T)) : c.moveTo(X(q), Y(s.T)); } c.lineTo(X(KL.Q), Y(S.T)); c.stroke();
+  $('rk-st').textContent = S.st; $('rk-T').textContent = fmt(S.T, 1) + ' °C'; $('rk-Q').textContent = fmt(KL.Q / 1000, 1) + ' kJ'; $('rk-t').textContent = fmt(KL.Q / KL.P, 0) + ' s';
+}
+
+/* ================= 3. ASAS BLACK ================= */
+const CB = [{ n: 'Air panas', c: 4200 }, { n: 'Aluminium', c: 900 }, { n: 'Besi', c: 450 }, { n: 'Tembaga', c: 390 }];
+const BL = { i: 0, m1: 0.2, T1: 90, m2: 0.1, T2: 30, t: 0, run: false, hist: [] };
+function blRead() {
+  BL.i = +$('l-mat').value; BL.m1 = +$('l-m1').value; BL.T1 = +$('l-T1').value; BL.m2 = +$('l-m2').value; BL.T2 = +$('l-T2').value;
+  $('o-lm1').textContent = fmt(BL.m1) + ' kg'; $('o-lT1').textContent = BL.T1 + ' °C'; $('o-lm2').textContent = fmt(BL.m2) + ' kg'; $('o-lT2').textContent = BL.T2 + ' °C';
+}
+['l-mat', 'l-m1', 'l-T1', 'l-m2', 'l-T2'].forEach((id) => $(id).addEventListener('input', () => { blRead(); blReset(); }));
+const blTc = () => { const a = BL.m1 * CB[BL.i].c, b = BL.m2 * 4200; return (a * BL.T1 + b * BL.T2) / (a + b); };
+const blTemps = (t) => { const Tc = blTc(), f = Math.exp(-0.9 * t); return [Tc + (BL.T1 - Tc) * f, Tc + (BL.T2 - Tc) * f]; };
+function blPlay() { BL.t = 0; BL.run = true; }
+function blReset() { BL.t = 0; BL.run = false; }
+function blPreset(i, m1, T1, m2, T2) { $('l-mat').value = i; $('l-m1').value = m1; $('l-T1').value = T1; $('l-m2').value = m2; $('l-T2').value = T2; blRead(); blPlay(); }
+function stepBl(dt) { if (!BL.run) return; BL.t += dt; if (BL.t >= 7) { BL.t = 7; BL.run = false; } }
+function drawBl() {
+  const { ctx, w, h } = hidpi($('cv-bl')); ctx.clearRect(0, 0, w, h);
+  const [T1, T2] = blTemps(BL.t), cx = w * 0.4, cw = Math.min(380, w * 0.55), top = 70, bot = h - 30;
+  ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.roundRect(cx - cw / 2 - 18, top - 18, cw + 36, bot - top + 36, 14); ctx.fill();
+  ctx.fillStyle = '#cbd5e1'; for (let k = 0; k < 14; k++) ctx.fillRect(cx - cw / 2 - 14, top - 10 + k * (bot - top + 16) / 14, 10, 4);
+  ctx.fillStyle = 'rgba(56,189,248,.35)'; ctx.fillRect(cx - cw / 2, top + 40, cw, bot - top - 40);
+  ctx.fillStyle = tColor(T2); ctx.globalAlpha = 0.35; ctx.fillRect(cx - cw / 2, top + 40, cw, bot - top - 40); ctx.globalAlpha = 1;
+  const isW = BL.i === 0, ow = cw * 0.4, ox = cx - cw / 2 + 20, oy = top + 70;
+  if (isW) { ctx.fillStyle = tColor(T1); ctx.globalAlpha = 0.8; ctx.beginPath(); ctx.roundRect(ox, oy, ow, bot - oy - 20, 10); ctx.fill(); ctx.globalAlpha = 1; label(ctx, 'air panas (1)', ox + ow / 2, oy + 24, '#fff', 13, 'center'); }
+  else { ctx.fillStyle = tColor(T1); ctx.beginPath(); ctx.roundRect(ox + ow * 0.15, bot - 110, ow * 0.7, 80, 8); ctx.fill(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.stroke(); label(ctx, CB[BL.i].n + ' (1)', ox + ow / 2, bot - 64, '#fff', 13, 'center'); }
+  label(ctx, 'air dingin (2)', cx + cw / 4, top + 66, '#0369a1', 13, 'center');
+  const dT = T1 - T2;
+  if (BL.run && Math.abs(dT) > 0.5) { const n = 3, t = performance.now() / 300; for (let k = 0; k < n; k++) { const yy = oy + 40 + k * 50, ph = (t + k * 0.4) % 1; arrow(ctx, ox + ow + 8 + ph * 30, yy, ox + ow + 40 + ph * 30, yy, '#dc2626', 3); } label(ctx, 'kalor', ox + ow + 40, oy + 30, '#dc2626', 12, 'center'); }
+  thermo(ctx, w - 110, 60, h - 40, T1, 0, 100, fmt(T1, 1) + ' °C'); label(ctx, '(1)', w - 110, h - 6, '#334155', 12, 'center');
+  thermo(ctx, w - 50, 60, h - 40, T2, 0, 100, fmt(T2, 1) + ' °C'); label(ctx, '(2)', w - 50, h - 6, '#334155', 12, 'center');
+  label(ctx, BL.t >= 7 ? 'Kesetimbangan termal tercapai: T = ' + fmt(blTc(), 1) + ' °C' : BL.run ? 'Kalor mengalir dari benda panas ke air dingin…' : 'Tekan Campurkan untuk memulai', 16, 26, BL.t >= 7 ? '#059669' : '#0f2942', 15);
+  const G = hidpi($('cv-bl-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 46, Tg = 18, Rg = G.w - 20, Bg = G.h - 26, X = (t) => Lg + t / 7 * (Rg - Lg), Y = (T) => Bg - T / 100 * (Bg - Tg);
+  axes(c, Lg, Tg, Rg, Bg, 'waktu', 'T (°C)', 7, 100, 1, 20);
+  c.strokeStyle = '#059669'; c.setLineDash([6, 4]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Y(blTc())); c.lineTo(Rg, Y(blTc())); c.stroke(); c.setLineDash([]);
+  label(c, 'Tc = ' + fmt(blTc(), 1) + ' °C', Rg - 4, Y(blTc()) - 6, '#059669', 11, 'right');
+  [[0, '#dc2626'], [1, '#0284c7']].forEach(([j, col]) => { c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); for (let t = 0; t <= BL.t + 1e-9; t += 0.05) { const v = blTemps(t)[j]; t ? c.lineTo(X(t), Y(v)) : c.moveTo(X(t), Y(v)); } c.stroke(); });
+  const Q1 = BL.m1 * CB[BL.i].c * (BL.T1 - T1), Q2 = BL.m2 * 4200 * (T2 - BL.T2);
+  $('rl-Q1').textContent = fmt(Q1, 0) + ' J'; $('rl-Q2').textContent = fmt(Q2, 0) + ' J'; $('rl-Tc').textContent = fmt(blTc(), 1) + ' °C';
+}
+
+/* ================= 4. TERMODINAMIKA ================= */
+const R = 8.314, P0 = 100000, T0 = 300, V0 = R * T0 / P0, GAM = 5 / 3;
+const TM = { p: 'isobarik', x: 40, s: 0, run: false, parts: [] };
+for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283; TM.parts.push({ x: Math.random(), y: Math.random(), vx: Math.cos(a), vy: Math.sin(a) }); }
+function tmFinal() {
+  if (TM.p === 'isokhorik') return { V: V0, T: TM.x };
+  const V = TM.x / 1000;
+  if (TM.p === 'isobarik') return { V, T: P0 * V / R };
+  if (TM.p === 'isotermal') return { V, T: T0 };
+  return { V, T: T0 * Math.pow(V0 / V, GAM - 1) };
+}
+function tmState(s) {
+  const F = tmFinal(); let V, T;
+  if (TM.p === 'isokhorik') { V = V0; T = T0 + (F.T - T0) * s; }
+  else { V = V0 + (F.V - V0) * s; T = TM.p === 'isobarik' ? P0 * V / R : TM.p === 'isotermal' ? T0 : T0 * Math.pow(V0 / V, GAM - 1); }
+  const P = R * T / V, dU = 1.5 * R * (T - T0);
+  let W = 0;
+  if (TM.p === 'isobarik') W = P0 * (V - V0);
+  if (TM.p === 'isotermal') W = R * T0 * Math.log(V / V0);
+  if (TM.p === 'adiabatik') W = -dU;
+  return { V, T, P, W, dU, Q: dU + W };
+}
+function tmProc(p) {
+  TM.p = p; TM.s = 0; TM.run = false;
+  document.querySelectorAll('[data-p]').forEach((b) => b.classList.toggle('primary', b.dataset.p === p));
+  const xs = $('m-x');
+  if (p === 'isokhorik') { $('m-xl').textContent = 'Suhu akhir T'; xs.min = 150; xs.max = 600; xs.step = 25; xs.value = 450; }
+  else { $('m-xl').textContent = 'Volume akhir V'; xs.min = 10; xs.max = 50; xs.step = 2; xs.value = 40; }
+  tmRead();
+}
+function tmRead() { TM.x = +$('m-x').value; $('o-mx').textContent = TM.p === 'isokhorik' ? TM.x + ' K' : TM.x + ' L'; }
+$('m-x').addEventListener('input', () => { tmRead(); TM.s = 0; TM.run = false; });
+function tmPlay() { TM.s = 0; TM.run = true; }
+function tmReset() { TM.s = 0; TM.run = false; }
+function stepTm(dt) {
+  if (TM.run) { TM.s += dt / 2.5; if (TM.s >= 1) { TM.s = 1; TM.run = false; } }
+  const sp = 0.45 * Math.sqrt(tmState(TM.s).T / 300) * dt;
+  TM.parts.forEach((q) => { q.x += q.vx * sp; q.y += q.vy * sp; if (q.x < 0) { q.x = -q.x; q.vx *= -1; } if (q.x > 1) { q.x = 2 - q.x; q.vx *= -1; } if (q.y < 0) { q.y = -q.y; q.vy *= -1; } if (q.y > 1) { q.y = 2 - q.y; q.vy *= -1; } });
+}
+function drawTm() {
+  const { ctx, w, h } = hidpi($('cv-tm')); ctx.clearRect(0, 0, w, h);
+  const S = tmState(TM.s), cx = Math.min(170, w * (w < 600 ? 0.16 : 0.22)), cwid = Math.min(180, w * (w < 600 ? 0.2 : 0.24)), bot = h - 60, hmax = h - 120, hh = S.V / 0.05 * hmax, top = bot - hh;
+  const adi = TM.p === 'adiabatik';
+  ctx.fillStyle = adi ? '#fde68a' : '#cbd5e1'; ctx.fillRect(cx - cwid / 2 - (adi ? 12 : 6), bot - hmax - 20, adi ? 12 : 6, hmax + 26); ctx.fillRect(cx + cwid / 2, bot - hmax - 20, adi ? 12 : 6, hmax + 26); ctx.fillRect(cx - cwid / 2 - (adi ? 12 : 6), bot, cwid + (adi ? 24 : 12), adi ? 12 : 6);
+  ctx.fillStyle = tColor(S.T, 150, 600); ctx.globalAlpha = 0.18; ctx.fillRect(cx - cwid / 2, top, cwid, hh); ctx.globalAlpha = 1;
+  ctx.fillStyle = tColor(S.T, 150, 600);
+  TM.parts.forEach((q) => { ctx.beginPath(); ctx.arc(cx - cwid / 2 + 6 + q.x * (cwid - 12), top + 6 + q.y * (hh - 12), 4, 0, 7); ctx.fill(); });
+  ctx.fillStyle = '#334155'; ctx.fillRect(cx - cwid / 2, top - 14, cwid, 14); ctx.fillRect(cx - 6, top - 60, 12, 46);
+  if (TM.run && Math.abs(S.Q) > 1) {
+    const heat = tmState(Math.min(1, TM.s + 0.01)).Q > S.Q - 1e-9 ? S.Q >= 0 : S.Q < 0;
+    if (!adi) for (let k = 0; k < 5; k++) { const fx = cx - cwid / 2 + 18 + k * (cwid - 36) / 4, t = performance.now() / 140 + k; ctx.fillStyle = S.Q >= 0 ? 'rgba(249,115,22,.85)' : 'rgba(59,130,246,.85)'; ctx.beginPath(); ctx.moveTo(fx - 7, bot + 36); ctx.quadraticCurveTo(fx, bot + 10 + 4 * Math.sin(t), fx + 7, bot + 36); ctx.fill(); }
+  }
+  label(ctx, adi ? 'Dinding terisolasi: Q = 0' : TM.p === 'isokhorik' ? 'Piston dikunci: V tetap' : TM.p === 'isotermal' ? 'Suhu dijaga tetap 300 K' : 'Tekanan dijaga tetap 100 kPa', cx, bot + 52, '#475569', 12, 'center', 600);
+  const Lg = w < 600 ? cx + cwid / 2 + 50 : Math.max(cx + cwid / 2 + 80, w * 0.45), Tg = 30, Rg = w - 24, Bg = h - 50;
+  const X = (V) => Lg + V * 1000 / 60 * (Rg - Lg), Y = (P) => Bg - P / 1000 / 500 * (Bg - Tg);
+  axes(ctx, Lg, Tg, Rg, Bg, 'V (L)', 'P (kPa)', 60, 500, 10, 100);
+  ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let V = 0.006; V <= 0.06; V += 0.0005) { const P = R * T0 / V; V > 0.006 ? ctx.lineTo(X(V), Y(P)) : ctx.moveTo(X(V), Y(P)); } ctx.stroke(); ctx.setLineDash([]);
+  label(ctx, 'isoterm 300 K', X(0.055), Y(R * T0 / 0.055) - 8, '#94a3b8', 11, 'center', 600);
+  const pts = []; for (let k = 0; k <= 60; k++) { const s = k / 60 * TM.s; const q = tmState(s); pts.push([X(q.V), Y(q.P)]); }
+  if (TM.p !== 'isokhorik' && TM.s > 0) { ctx.fillStyle = S.W >= 0 ? 'rgba(234,88,12,.18)' : 'rgba(2,132,199,.18)'; ctx.beginPath(); ctx.moveTo(pts[0][0], Bg); pts.forEach((p) => ctx.lineTo(p[0], p[1])); ctx.lineTo(pts[pts.length - 1][0], Bg); ctx.closePath(); ctx.fill(); label(ctx, 'luas = W', (pts[0][0] + pts[pts.length - 1][0]) / 2, Bg - 12, '#b45309', 12, 'center'); }
+  ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 3; ctx.beginPath(); pts.forEach((p, k) => (k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke();
+  const F = tmState(1); ctx.strokeStyle = '#fdba74'; ctx.setLineDash([3, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); for (let k = 0; k <= 40; k++) { const q = tmState(k / 40); k ? ctx.lineTo(X(q.V), Y(q.P)) : ctx.moveTo(X(q.V), Y(q.P)); } ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#0f2942'; ctx.beginPath(); ctx.arc(X(V0), Y(P0), 5, 0, 7); ctx.fill(); label(ctx, 'awal', X(V0) + 8, Y(P0) - 8, '#0f2942', 11);
+  ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(X(S.V), Y(S.P), 6, 0, 7); ctx.fill();
+  label(ctx, 'Proses ' + TM.p, 16, 26, '#0f2942', 15);
+  $('rm-pr').textContent = TM.p[0].toUpperCase() + TM.p.slice(1);
+  $('rm-st').textContent = fmt(S.P / 1000, 0) + ' kPa · ' + fmt(S.V * 1000, 1) + ' L · ' + fmt(S.T, 0) + ' K';
+  $('rm-W').textContent = fmt(S.W, 0) + ' J'; $('rm-U').textContent = fmt(S.dU, 0) + ' J'; $('rm-Q').textContent = fmt(S.Q, 0) + ' J';
+}
+
+/* ================= Loop animasi ================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tab === 'muai') { stepPm(dt); drawPm(); }
+  if (tab === 'kalor') { stepKl(dt); drawKl(); }
+  if (tab === 'black') { stepBl(dt); drawBl(); }
+  if (tab === 'termo') { stepTm(dt); drawTm(); }
+  requestAnimationFrame(loop);
+}
+pmRead(); klRead(); blRead(); tmProc('isobarik'); requestAnimationFrame(loop);
+</script>
+<script>
+/* ================= Uji Pemahaman (soal berstimulus) ================= */
+const STIM = {
+  s1: { badge: 'Stimulus 1 · Pemuaian', title: 'Celah pada Sambungan Rel',
+    text: 'Rel kereta api dari baja (α = 1,2 × 10⁻⁵ /°C) dipasang dengan panjang tiap batang 12 m pada pagi hari bersuhu 20 °C. Pada siang hari yang terik, suhu rel dapat mencapai 50 °C. Di antara dua batang rel diberi celah kecil.',
+    html: '<svg viewBox="0 0 380 120"><rect x="0" y="80" width="380" height="40" fill="#e7e5e4"/><rect x="10" y="56" width="170" height="14" fill="#475569"/><rect x="190" y="56" width="180" height="14" fill="#475569"/><line x1="185" y1="30" x2="185" y2="50" stroke="#dc2626" stroke-width="2"/><text x="185" y="24" font-size="12" font-weight="700" fill="#dc2626" text-anchor="middle">celah</text><rect x="20" y="70" width="14" height="14" fill="#92400e"/><rect x="100" y="70" width="14" height="14" fill="#92400e"/><rect x="220" y="70" width="14" height="14" fill="#92400e"/><rect x="300" y="70" width="14" height="14" fill="#92400e"/><text x="95" y="108" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">L₀ = 12 m</text></svg>' },
+  s2: { badge: 'Stimulus 2 · Kalor', title: 'Grafik Pemanasan Es',
+    text: 'Sebanyak 0,5 kg es bersuhu −10 °C dipanaskan dengan pemanas listrik 1.000 W hingga menjadi air mendidih. Anggap seluruh energi pemanas diserap es/air. Data: c es = 2.100 J/kg°C, c air = 4.200 J/kg°C, kalor lebur es = 336.000 J/kg.',
+    html: '<svg viewBox="0 0 380 170"><line x1="40" y1="150" x2="360" y2="150" stroke="#334155" stroke-width="1.5"/><line x1="40" y1="10" x2="40" y2="150" stroke="#334155" stroke-width="1.5"/><polyline points="40,140 52,125 160,125 290,25 350,25" fill="none" stroke="#dc2626" stroke-width="3"/><text x="10" y="128" font-size="11" font-weight="700" fill="#475569">0</text><text x="4" y="29" font-size="11" font-weight="700" fill="#475569">100</text><text x="4" y="145" font-size="11" font-weight="700" fill="#475569">−10</text><text x="44" y="118" font-size="11" font-weight="700" fill="#0284c7">A</text><text x="100" y="118" font-size="11" font-weight="700" fill="#0284c7">B</text><text x="230" y="80" font-size="11" font-weight="700" fill="#0284c7">C</text><text x="320" y="18" font-size="11" font-weight="700" fill="#0284c7">D</text><text x="300" y="166" font-size="11" font-weight="700" fill="#334155">Q (kalor)</text><text x="44" y="12" font-size="11" font-weight="700" fill="#334155">T (°C)</text></svg>' },
+  s3: { badge: 'Stimulus 3 · Asas Black', title: 'Mendinginkan Teh Panas',
+    text: 'Rina menuang 200 g teh panas bersuhu 90 °C ke dalam teko, lalu menambahkan 100 g air bersuhu 30 °C agar teh cepat dapat diminum. Kalor jenis teh dianggap sama dengan air, 4.200 J/kg°C. Mula-mula anggap tidak ada kalor yang diserap teko maupun hilang ke udara.',
+    html: '<table><tr><th>Zat</th><th>Massa</th><th>Suhu awal</th><th>Kalor jenis</th></tr><tr><td>Teh panas</td><td>200 g</td><td>90 °C</td><td>4.200 J/kg°C</td></tr><tr><td>Air</td><td>100 g</td><td>30 °C</td><td>4.200 J/kg°C</td></tr></table>' },
+  s4: { badge: 'Stimulus 4 · Hukum I Termodinamika', title: 'Gas dalam Silinder Mesin',
+    text: 'Gas ideal di dalam silinder berpiston dipanaskan perlahan pada tekanan tetap 2 × 10⁵ Pa. Volume gas bertambah dari 3 L menjadi 5 L. Selama proses, gas menyerap kalor sebesar 1.000 J. (1 L = 10⁻³ m³)',
+    html: '<svg viewBox="0 0 380 150"><line x1="60" y1="130" x2="340" y2="130" stroke="#334155" stroke-width="1.5"/><line x1="60" y1="10" x2="60" y2="130" stroke="#334155" stroke-width="1.5"/><rect x="140" y="50" width="120" height="80" fill="rgba(234,88,12,.2)"/><line x1="140" y1="50" x2="260" y2="50" stroke="#ea580c" stroke-width="3"/><polygon points="268,50 256,44 256,56" fill="#ea580c"/><text x="20" y="54" font-size="11" font-weight="700" fill="#475569">2×10⁵</text><text x="140" y="145" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">3</text><text x="260" y="145" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">5</text><text x="330" y="145" font-size="11" font-weight="700" fill="#334155">V (L)</text><text x="64" y="16" font-size="11" font-weight="700" fill="#334155">P (Pa)</text></svg>' }
+};
+const QUIZ = [
+  { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Pertambahan panjang satu batang rel dari pagi hingga siang hari adalah …',
+    opts: ['0,36 mm', '1,44 mm', '4,32 mm', '7,20 mm'], ans: 2,
+    exp: 'ΔL = L₀ α ΔT = 12 × 1,2 × 10⁻⁵ × (50 − 20) = 4,32 × 10⁻³ m = 4,32 mm.' },
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang rel tersebut.',
+    items: [['Celah sambungan dibuat agar rel tidak melengkung ketika memuai.', true], ['Jika rel dibuat dari aluminium (α = 2,4 × 10⁻⁵ /°C), pertambahan panjangnya menjadi dua kali.', true], ['Pada malam hari bersuhu 10 °C, rel lebih pendek 1,44 mm dibanding panjangnya pada 20 °C.', true], ['Pertambahan panjang rel tidak bergantung pada panjang awal rel.', false]],
+    exp: 'Tanpa celah, pemuaian akan mendorong rel hingga melengkung. ΔL sebanding dengan α, jadi α dua kali menghasilkan ΔL dua kali. Pada 10 °C: ΔL = 12 × 1,2 × 10⁻⁵ × (−10) = −1,44 mm. ΔL = L₀αΔT jelas sebanding dengan L₀.' },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Kalor yang diperlukan pada tahap B (seluruh es melebur pada 0 °C) adalah …',
+    opts: ['10,5 kJ', '168 kJ', '210 kJ', '336 kJ'], ans: 1,
+    exp: 'Q = m L = 0,5 × 336.000 = 168.000 J = 168 kJ. Suhu tetap 0 °C selama melebur.' },
+  { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Waktu yang diperlukan dari awal pemanasan hingga air tepat mulai mendidih adalah …',
+    opts: ['178,5 s', '210 s', '388,5 s', '3.885 s'], ans: 2,
+    exp: 'Q total = m c es ΔT + m L + m c air ΔT = 10.500 + 168.000 + 210.000 = 388.500 J. t = Q/P = 388.500 / 1.000 = 388,5 s (sekitar 6,5 menit).' },
+  { s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah pernyataan siswa tentang grafik pemanasan tersebut. Tentukan Benar atau Salah.',
+    items: [['Selama tahap B, suhu tetap 0 °C walaupun pemanas terus menyala.', true], ['Kalor tahap B lebih kecil daripada kalor tahap C (air 0 °C → 100 °C).', true], ['Grafik tahap C lebih landai daripada tahap A karena kalor jenis air lebih besar daripada kalor jenis es.', true], ['Tahap A memerlukan kalor paling besar karena es paling sulit dipanaskan.', false]],
+    exp: 'Saat melebur, kalor dipakai mengubah wujud sehingga suhu tetap. Tahap B = 168 kJ < tahap C = 210 kJ. Kemiringan ΔT/Q = 1/(mc): c air (4.200) > c es (2.100) sehingga tahap C lebih landai. Tahap A hanya 10,5 kJ, paling kecil.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Suhu akhir campuran teh dan air adalah …',
+    opts: ['50 °C', '60 °C', '70 °C', '80 °C'], ans: 2,
+    exp: 'm₁(T₁ − Tc) = m₂(Tc − T₂) → 200(90 − Tc) = 100(Tc − 30) → 18.000 − 200Tc = 100Tc − 3.000 → 300Tc = 21.000 → Tc = 70 °C.' },
+  { s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Beberapa siswa memberi pendapat tentang campuran tersebut. Tentukan Benar atau Salah.',
+    items: [['Kalor yang dilepas teh panas sama dengan kalor yang diterima air dingin.', true], ['Kalor yang dilepas teh panas sebesar 16.800 J.', true], ['Jika teko ikut menyerap kalor, suhu akhir campuran akan lebih rendah dari 70 °C.', true], ['Suhu akhir campuran selalu sama dengan rata-rata kedua suhu awal.', false]],
+    exp: 'Asas Black: Q lepas = Q terima. Q = 0,2 × 4.200 × (90 − 70) = 16.800 J. Kalor yang diserap teko membuat lebih sedikit energi tersisa sehingga Tc < 70 °C. Rata-rata (90 + 30)/2 = 60 °C hanya berlaku bila massa dan kalor jenisnya sama; di sini Tc lebih dekat ke suhu teh karena massanya lebih besar.' },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Usaha yang dilakukan gas selama proses tersebut adalah …',
+    opts: ['200 J', '400 J', '600 J', '1.000 J'], ans: 1,
+    exp: 'Proses isobarik: W = P ΔV = 2 × 10⁵ × (5 − 3) × 10⁻³ = 400 J.' },
+  { s: 's4', lv: 'C4 · Menganalisis', type: 'pg', q: 'Perubahan energi dalam gas selama proses tersebut adalah …',
+    opts: ['−600 J', '400 J', '600 J', '1.400 J'], ans: 2,
+    exp: 'Hukum I Termodinamika: Q = ΔU + W → ΔU = 1.000 − 400 = 600 J (energi dalam bertambah).' },
+  { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang gas tersebut.',
+    items: [['Suhu gas naik selama proses berlangsung.', true], ['Pada proses isokhorik, seluruh kalor yang diserap gas menjadi tambahan energi dalam.', true], ['Pada proses adiabatik tidak ada kalor yang masuk sehingga suhu gas pasti tetap.', false], ['Bertambahnya energi dalam berarti energi kinetik rata-rata partikel gas bertambah.', true]],
+    exp: 'ΔU = +600 J sehingga suhu naik (pada tekanan tetap, V naik berarti T naik). Isokhorik: W = 0 sehingga Q = ΔU. Pada adiabatik Q = 0, tetapi ΔU = −W, jadi suhu berubah (turun saat memuai, naik saat dimampatkan). Energi dalam gas ideal adalah total energi kinetik partikelnya.' }
+];
+let qi = 0; const ANS = QUIZ.map(() => null); const DONE = QUIZ.map(() => false); let showRecap = false;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function isRight(i) { const q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every((it, k) => a[k] === it[1]); }
+function renderQuiz() {
+  const root = $('quiz-root');
+  if (showRecap) return renderRecap(root);
+  const q = QUIZ[qi], s = STIM[q.s], done = DONE[qi];
+  let body = '';
+  if (q.type === 'pg') {
+    body = '<div class="opts">' + q.opts.map((o, k) => {
+      let cls = 'opt'; if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; } else if (ANS[qi] === k) cls += ' ok';
+      return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    const a = ANS[qi] || [];
+    body = '<table class="bs">' + q.items.map((it, k) => {
+      const btn = (val, txt) => { let c = 'tf'; if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; } else if (a[k] === val) c += ' sel'; return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>'; };
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + btn(true, 'Benar') + btn(false, 'Salah') + '</td></tr>';
+    }).join('') + '</table>';
+    if (!done) { const full = q.items.every((_, k) => typeof a[k] === 'boolean'); body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>'; }
+  }
+  const r = isRight(qi);
+  const fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+  const dots = QUIZ.map((_, k) => { const rr = isRight(k); return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+  root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' + s.html + '</div>' +
+    '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+    '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+    '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+    (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showRecap=true;renderQuiz()">Lihat Hasil</button>') + '</div></div></div></div>';
+}
+function pickPG(k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); }
+function pickBS(k, v) { const a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); }
+function checkBS() { DONE[qi] = true; renderQuiz(); }
+function goQ(k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); }
+function renderRecap(root) {
+  const score = QUIZ.reduce((n, _, k) => n + (isRight(k) ? 1 : 0), 0), nil = Math.round(score / QUIZ.length * 100);
+  const levels = {}; QUIZ.forEach((q, k) => { const L = q.lv.split(' · ')[0]; levels[L] = levels[L] || [0, 0]; levels[L][1]++; if (isRight(k)) levels[L][0]++; });
+  const pesan = nil >= 80 ? 'Sangat baik! Pemahaman suhu, kalor, dan termodinamikamu sudah kuat.' : nil >= 60 ? 'Cukup baik. Ulangi lab pada soal yang belum tepat.' : 'Ayo pelajari lagi simulasi tiap subbab, lalu coba kembali.';
+  root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Suhu, Kalor &amp; Termodinamika</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+    '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map((L) => '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>').join('') + '</table>' +
+    '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+}
+function resetQuiz() { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); }
+renderQuiz();
+
+</script>
+</body>
+</html>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css">
+<script src="../../assets/lab3d-studio.js"></script>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css?v=3d4">
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/suhu-kalor.js?v=3d4"></script>

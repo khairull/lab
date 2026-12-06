@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Biologi — Laboratorium Virtual 3D Biologi SMA</title>
+<meta name="description" content="Laboratorium virtual biologi 3D realistik untuk SMA/MA kelas X, XI, dan XII. Model anatomi & sel bisa dilepas-pasang lengkap dengan penunjuk. Bisa dipakai di TV kelas, tablet, dan HP.">
+<meta name="theme-color" content="#0B1B33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%230D9488' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 6c0 9 16 9 16 18s-16 9-16 10'/%3E%3Cpath d='M28 6c0 9-16 9-16 18s16 9 16 10' stroke='%232DD4BF'/%3E%3Cline x1='14' y1='11' x2='26' y2='11'/%3E%3Cline x1='15' y1='20' x2='25' y2='20'/%3E%3Cline x1='14' y1='29' x2='26' y2='29'/%3E%3Ccircle cx='20' cy='20' r='3' fill='%23F26B1D' stroke='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/momentum.css">
+<style>
+  /* ---------- Bilah atas ---------- */
+  .bilah { background: var(--permukaan); border-bottom: 1px solid var(--garis); position: sticky; top: 0; z-index: 10; }
+  .bilah .wadah { display: flex; align-items: center; gap: 1rem; min-height: 4rem; }
+  .merek { display: flex; align-items: center; gap: .65rem; text-decoration: none; color: var(--tinta); }
+  .merek b { font-family: var(--f-judul); font-size: 1.25rem; }
+  .bilah .kanan { margin-left: auto; display: flex; gap: .5rem; }
+
+  /* ---------- Pembuka ---------- */
+  .pembuka { padding: 2.5rem 0 2rem; }
+  .pembuka .wadah { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 2rem; align-items: stretch; }
+  .label-kecil { font-family: var(--f-rumus); font-size: .8rem; letter-spacing: .08em; color: var(--grafit); text-transform: uppercase; }
+  h1 { font-family: var(--f-judul); font-size: clamp(2.3rem, 4.8vw, 3.85rem); line-height: 1.04; letter-spacing: -.02em; margin: .5rem 0 1rem; }
+  .pembuka p.lead { font-size: 1.12rem; color: var(--grafit); max-width: 40rem; margin: 0 0 1.5rem; }
+  .statistik { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .statistik div { display: flex; flex-direction: column; }
+  .statistik b { font-family: var(--f-judul); font-size: 2rem; line-height: 1.1; }
+  .statistik span { font-size: .85rem; color: var(--grafit); }
+
+  .panel-lanjut { border-radius: var(--r-kartu); color: #fff; padding: 1.75rem; display: flex; flex-direction: column; gap: 1rem; justify-content: space-between; min-height: 15rem; }
+  .panel-lanjut .label-kecil { color: #5EEAD4; }
+  .panel-lanjut h2 { font-family: var(--f-judul); font-size: 1.75rem; margin: 0; line-height: 1.15; }
+  .panel-lanjut p { margin: 0; color: #C9D6EE; font-size: .95rem; }
+  .panel-lanjut .rumus { font-family: var(--f-rumus); font-size: 1.65rem; line-height: 1.25; }
+  .panel-lanjut .rumus em { font-style: normal; color: #5EEAD4; }
+
+  /* ---------- Filter kelas ---------- */
+  .alat { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin: 1rem 0 1.5rem; }
+  .segmen { display: inline-flex; padding: .25rem; gap: .25rem; background: var(--permukaan); border: 1px solid var(--garis); border-radius: var(--r-tombol); }
+  .segmen button { min-height: 2.75rem; padding: 0 1.1rem; border: 0; border-radius: 9px; background: transparent; color: var(--grafit); font-weight: 600; }
+  .segmen button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+  .cari { position: relative; flex: 0 1 20rem; }
+  .cari input { width: 100%; min-height: 3rem; border: 1.5px solid var(--garis); border-radius: var(--r-tombol); padding: 0 1rem 0 2.75rem; font: inherit; color: var(--tinta); background: var(--permukaan); }
+  .cari input:focus { border-color: var(--aksen); outline: none; }
+  .cari svg { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); color: var(--grafit); }
+
+  /* ---------- Kartu topik ---------- */
+  .kelas-judul { display: flex; align-items: baseline; gap: .75rem; margin: 2rem 0 1rem; }
+  .kelas-judul h2 { font-family: var(--f-judul); font-size: 1.6rem; margin: 0; }
+  .kelas-judul span { color: var(--grafit); font-size: .9rem; }
+  .kisi { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.25rem; }
+
+  .kartu { position: relative; background: var(--permukaan); border: 1px solid var(--garis); border-radius: var(--r-kartu); padding: 1.4rem; display: flex; flex-direction: column; gap: .7rem; text-decoration: none; color: var(--tinta); min-height: 13.5rem; transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .kartu::before { content: ""; position: absolute; left: 1.4rem; right: 1.4rem; top: 0; height: 4px; border-radius: 0 0 4px 4px; background: var(--warna); }
+  a.kartu:hover { transform: translateY(-3px); box-shadow: 0 12px 28px -12px rgba(11,27,51,.28); border-color: var(--warna); color: var(--tinta); }
+  .kartu h3 { font-family: var(--f-judul); font-size: 1.28rem; margin: 0; line-height: 1.2; }
+  .kartu p { margin: 0; color: var(--grafit); font-size: .94rem; }
+  .kartu .kaki { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: .5rem; font-size: .85rem; }
+  .kartu .buka { font-weight: 600; color: var(--aksen); display: inline-flex; align-items: center; gap: .35rem; }
+  .kartu.segera { background: transparent; border-style: dashed; }
+  .kartu.segera h3, .kartu.segera p { opacity: .75; }
+  .kartu.terakhir { border-color: var(--oranye); }
+  .daftar-lab { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .daftar-lab span { font-size: .74rem; padding: .15rem .5rem; border-radius: var(--r-input); background: var(--kertas); border: 1px solid var(--garis); color: var(--grafit); }
+  .kosong { padding: 3rem 1rem; text-align: center; color: var(--grafit); }
+
+  footer { margin-top: 4rem; padding: 2rem 0 3rem; border-top: 1px solid var(--garis); color: var(--grafit); font-size: .85rem; }
+  footer .wadah { display: flex; flex-wrap: wrap; gap: .5rem 2rem; justify-content: space-between; }
+
+  @media (max-width: 900px) {
+    .pembuka .wadah { grid-template-columns: 1fr; }
+    .panel-lanjut { min-height: 0; }
+  }
+  @media (max-width: 600px) {
+    .pembuka { padding: 1.5rem 0 1rem; }
+    .pembuka p.lead { font-size: 1rem; }
+    .statistik { gap: 1.25rem; }
+    .statistik b { font-size: 1.6rem; }
+    .alat { flex-direction: column; align-items: stretch; }
+    .segmen { display: flex; }
+    .segmen button { flex: 1; padding: 0 .5rem; }
+    .cari { flex-basis: auto; }
+    .kisi { grid-template-columns: 1fr; gap: 1rem; }
+    .kartu { min-height: 0; }
+    .tombol-layar-penuh { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bilah">
+  <div class="wadah">
+    <a class="merek" href="./" aria-label="Lab Biologi, beranda">
+      <svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 6c0 9 16 9 16 18s-16 9-16 10"/>
+        <path d="M28 6c0 9-16 9-16 18s16 9 16 10" stroke="#2DD4BF"/>
+        <line x1="14" y1="11" x2="26" y2="11"/>
+        <line x1="15" y1="20" x2="25" y2="20"/>
+        <line x1="14" y1="29" x2="26" y2="29"/>
+        <circle cx="20" cy="20" r="3" fill="#F26B1D" stroke="none"/>
+      </svg>
+      <b>Lab Biologi</b>
+    </a>
+    <div class="kanan">
+      <button class="tombol tombol-garis tombol-layar-penuh" id="layarPenuh" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span>Layar Penuh</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="pembuka">
+    <div class="wadah">
+      <div>
+        <span class="label-kecil">Laboratorium Virtual 3D · Kurikulum Merdeka (BSKAP 046/H/KR/2025)</span>
+        <h1>Belajar biologi dengan membedah model 3D nyata.</h1>
+        <p class="lead">Atlas anatomi &amp; simulasi fisiologi interaktif untuk kelas X, XI, dan XII. Putar 360°, lepas-pasang setiap organ dan organel, nyalakan penunjuk lengkap, lalu uji pemahamanmu di TV kelas, tablet, maupun HP.</p>
+        <div class="statistik" aria-live="polite">
+          <div><b id="jmlTersedia">0</b><span>topik tersedia</span></div>
+          <div><b id="jmlLab">0</b><span>lab 3D interaktif</span></div>
+          <div><b id="jmlSegera">0</b><span>topik segera hadir</span></div>
+        </div>
+      </div>
+      <div class="panel-lanjut grid-bg" id="panelLanjut">
+        <span class="label-kecil">Mulai di sini</span>
+        <div class="rumus">CO = HR × <em>SV</em> · 🫀</div>
+        <div>
+          <h2 id="lanjutJudul">Sistem Sirkulasi</h2>
+          <p id="lanjutKet">Kelas XI · Bedah Jantung 3D Realistik + EKG + Uji ABO/Rh</p>
+        </div>
+        <a class="tombol tombol-gelap" id="lanjutTautan" href="materi/sistem-sirkulasi/" style="align-self: flex-start">Buka materi →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wadah" aria-labelledby="judulTopik">
+    <h2 id="judulTopik" class="sr-only">Daftar topik biologi</h2>
+    <div class="alat">
+      <div class="segmen" role="group" aria-label="Saring menurut kelas">
+        <button type="button" data-kelas="semua" aria-pressed="true">Semua</button>
+        <button type="button" data-kelas="X" aria-pressed="false">Kelas X</button>
+        <button type="button" data-kelas="XI" aria-pressed="false">Kelas XI</button>
+        <button type="button" data-kelas="XII" aria-pressed="false">Kelas XII</button>
+      </div>
+      <div class="cari">
+        <label for="kataCari" class="sr-only">Cari topik</label>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="kataCari" type="search" placeholder="Cari topik, mis. jantung atau sel" autocomplete="off">
+      </div>
+    </div>
+    <div id="daftarTopik">
+      <noscript><p class="kosong">Aktifkan JavaScript untuk melihat daftar topik. Materi tersedia: <a href="materi/sistem-sirkulasi/">Sistem Sirkulasi</a> dan <a href="materi/sel-transpor/">Sel &amp; Transpor Membran</a>.</p></noscript>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wadah">
+    <span>Lab Biologi · labbiologi.elkhair.my.id</span>
+    <span>Kurikulum Merdeka · Fase E &amp; F (Kemendikdasmen)</span>
+  </div>
+</footer>
+
+<script src="assets/topik.js"></script>
+<script>
+(function () {
+  var TOPIK = window.TOPIK || [];
+  var KELOMPOK = window.KELOMPOK || {};
+  var KUNCI = 'labbiologi:terakhir';
+  var kelasAktif = 'semua';
+  var kata = '';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function bacaTerakhir() { try { return localStorage.getItem(KUNCI); } catch (e) { return null; } }
+  function simpanTerakhir(id) { try { localStorage.setItem(KUNCI, id); } catch (e) {} }
+
+  var tersedia = TOPIK.filter(function (t) { return t.status === 'tersedia'; });
+  document.getElementById('jmlTersedia').textContent = tersedia.length;
+  document.getElementById('jmlSegera').textContent = TOPIK.length - tersedia.length;
+  document.getElementById('jmlLab').textContent = tersedia.reduce(function (n, t) {
+    return n + (t.lab ? t.lab.filter(function (l) { return !/uji/i.test(l); }).length : 0);
+  }, 0);
+
+  var idTerakhir = bacaTerakhir();
+  var terakhir = tersedia.filter(function (t) { return t.id === idTerakhir; })[0];
+  if (terakhir) {
+    document.querySelector('#panelLanjut .label-kecil').textContent = 'Lanjutkan belajar';
+    document.getElementById('lanjutJudul').textContent = terakhir.judul;
+    document.getElementById('lanjutKet').textContent = 'Kelas ' + terakhir.kelas + ' · ' + (KELOMPOK[terakhir.kelompok] || '');
+    document.getElementById('lanjutTautan').href = terakhir.url;
+    document.getElementById('lanjutTautan').textContent = 'Lanjutkan →';
+  }
+  document.getElementById('lanjutTautan').addEventListener('click', function () {
+    simpanTerakhir(terakhir ? terakhir.id : 'sistem-sirkulasi');
+  });
+
+  function kartu(t) {
+    var k = t.kelompok;
+    var gaya = 'style="--warna: var(--' + k + ')"';
+    var chip = '<span class="chip" style="background: var(--' + k + '-bg); color: var(--' + k + '-tx)"><i style="background: var(--' + k + ')"></i>' + esc(KELOMPOK[k]) + '</span>';
+    var lab = t.lab ? '<div class="daftar-lab">' + t.lab.map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('') + '</div>' : '';
+    if (t.status === 'tersedia') {
+      var tandai = t.id === idTerakhir ? ' terakhir' : '';
+      var info = t.id === idTerakhir ? '<span class="lencana" style="background: var(--oranye-muda); color: var(--oranye-teks)">Terakhir dibuka</span>'
+                                     : '<span class="lencana" style="background: #E3F3EA; color: #176B46">Tersedia</span>';
+      return '<a class="kartu' + tandai + '" ' + gaya + ' href="' + esc(t.url) + '" data-id="' + esc(t.id) + '">' + chip +
+        '<h3>' + esc(t.judul) + '</h3><p>' + esc(t.ringkas) + '</p>' + lab +
+        '<div class="kaki">' + info + '<span class="buka">Buka <span aria-hidden="true">→</span></span></div></a>';
+    }
+    return '<div class="kartu segera" ' + gaya + '>' + chip + '<h3>' + esc(t.judul) + '</h3><p>' + esc(t.ringkas) + '</p>' +
+      '<div class="kaki"><span class="lencana" style="background: var(--mod-bg); color: var(--grafit)">Segera hadir</span></div></div>';
+  }
+
+  function tampilkan() {
+    var q = kata.trim().toLowerCase();
+    var hasil = TOPIK.filter(function (t) {
+      if (kelasAktif !== 'semua' && t.kelas !== kelasAktif) return false;
+      if (!q) return true;
+      return (t.judul + ' ' + t.ringkas + ' ' + (t.lab || []).join(' ') + ' ' + (KELOMPOK[t.kelompok] || '')).toLowerCase().indexOf(q) !== -1;
+    });
+    var html = '';
+    ['X', 'XI', 'XII'].forEach(function (kls) {
+      var isi = hasil.filter(function (t) { return t.kelas === kls; });
+      if (!isi.length) return;
+      isi.sort(function (a, b) { return (a.status === 'tersedia' ? 0 : 1) - (b.status === 'tersedia' ? 0 : 1); });
+      var n = isi.filter(function (t) { return t.status === 'tersedia'; }).length;
+      html += '<div class="kelas-judul"><h2>Kelas ' + kls + '</h2><span>' + n + ' dari ' + isi.length + ' topik tersedia</span></div>' +
+              '<div class="kisi">' + isi.map(kartu).join('') + '</div>';
+    });
+    document.getElementById('daftarTopik').innerHTML = html || '<p class="kosong">Topik tidak ditemukan. Coba kata kunci lain.</p>';
+  }
+
+  document.querySelectorAll('.segmen button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      kelasAktif = b.getAttribute('data-kelas');
+      document.querySelectorAll('.segmen button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      tampilkan();
+    });
+  });
+  document.getElementById('kataCari').addEventListener('input', function (e) { kata = e.target.value; tampilkan(); });
+  document.getElementById('daftarTopik').addEventListener('click', function (e) {
+    var a = e.target.closest('a.kartu');
+    if (a) simpanTerakhir(a.getAttribute('data-id'));
+  });
+
+  var tombolLP = document.getElementById('layarPenuh');
+  if (!document.documentElement.requestFullscreen) { tombolLP.style.display = 'none'; }
+  tombolLP.addEventListener('click', function () {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+  });
+  document.addEventListener('fullscreenchange', function () {
+    tombolLP.querySelector('span').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh';
+  });
+
+  tampilkan();
+})();
+</script>
+</body>
+</html>

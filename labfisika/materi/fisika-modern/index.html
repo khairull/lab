@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Virtual Fisika XII — Fisika Modern (Mode TV Interaktif)</title>
+<meta name="theme-color" content="#0a1628">
+<style>
+  :root {
+    --sb: #0a1628; --sb2: #11223d; --sb-hover: #182f52; --sb-line: rgba(148,163,184,.16);
+    --bg: #edf3f9; --card: #fff; --alt: #f8fafc; --line: #dbe4ee;
+    --ink: #0f2942; --muted: #475569; --accent: #0284c7; --accent-soft: #e0f2fe;
+    --orange: #ea580c; --green: #059669; --red: #dc2626; --violet: #7c3aed;
+    --sb-w: 290px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-style: italic; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+
+  .app { display: flex; min-height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: var(--sb-w); flex-shrink: 0; background: var(--sb); color: #e2e8f0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .25s; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid var(--sb-line); }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#38bdf8); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { font-size: 1.05rem; margin: 0; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: #94a3b8; }
+  .close-mobile { display: none; margin-left: auto; background: none; border: 1px solid var(--sb-line); color: #e2e8f0; width: 40px; height: 40px; border-radius: 10px; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-title { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; padding: 12px 10px 6px; font-weight: 700; }
+  .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; padding: 10px; border-radius: 12px; min-height: 56px; margin-bottom: 4px; }
+  .nav-item:hover { background: var(--sb-hover); }
+  .nav-item.active { background: var(--sb2); border-color: rgba(56,189,248,.45); color: #fff; box-shadow: inset 3px 0 0 #38bdf8; }
+  .nav-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .nav-item.active .nav-num { background: #0284c7; }
+  .nav-text b { display: block; font-size: .92rem; }
+  .nav-text span { font-size: .74rem; color: #94a3b8; }
+  .sb-foot { padding: 12px; border-top: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.18); }
+  .tool { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.06); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+  .tool:hover { background: rgba(255,255,255,.12); }
+  .sb-note { font-size: .7rem; color: #64748b; text-align: center; }
+  .app.collapsed .sidebar { width: 84px; }
+  .app.collapsed .brand-text, .app.collapsed .nav-text, .app.collapsed .nav-title, .app.collapsed .tool span.t, .app.collapsed .sb-note { display: none; }
+  .app.collapsed .nav-item { justify-content: center; }
+
+  /* ---------- Workspace ---------- */
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 14px; align-items: flex-start; position: sticky; top: 0; z-index: 20; }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; flex-shrink: 0; }
+  .top-main { flex: 1; min-width: 0; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .title-row h2 { margin: 0; font-size: 1.35rem; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #075985; }
+  .tp { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .cp-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--alt); color: var(--ink); font-weight: 600; font-size: .85rem; }
+  .stage { padding: 20px 24px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,41,66,.05); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 1.02rem; }
+  .hint { font-size: .78rem; color: #0369a1; background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #f8fbff; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  .c-main { height: 340px; }
+  .c-graph { height: 190px; border-top: 1px solid var(--line); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--alt); }
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .ctrl label output { color: var(--accent); font-family: Consolas, monospace; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; background: #fff; }
+  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .r { background: var(--alt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .r span { display: block; font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .r b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .r.hl { background: #ecfeff; border-color: #a5f3fc; }
+  .formula { background: #0f2942; color: #fff; border-radius: 12px; padding: 12px 14px; font-family: 'Cambria Math', Georgia, serif; font-size: 1.1rem; line-height: 1.9; }
+  .formula small { display: block; font-family: 'Segoe UI', sans-serif; font-size: .75rem; color: #94a3b8; }
+  .concept p, .inq li { font-size: .95rem; line-height: 1.65; margin: 0 0 10px; color: #1e293b; }
+  .inq ol { margin: 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-right: 6px; text-transform: uppercase; }
+
+  /* ---------- CP modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,22,40,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-box h3 { margin: 0 0 6px; }
+  .modal-box h4 { margin: 16px 0 6px; font-size: .95rem; color: #075985; }
+  .modal-box li, .modal-box p { font-size: .93rem; line-height: 1.6; }
+
+  /* ---------- Kuis ---------- */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .stim { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; position: sticky; top: 92px; }
+  .stim-badge { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; }
+  .stim h3 { margin: 10px 0 8px; font-size: 1.1rem; }
+  .stim p { font-size: .93rem; line-height: 1.65; margin: 0 0 12px; }
+  .stim svg { width: 100%; height: auto; background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; }
+  .stim table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+  .stim th, .stim td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .stim th { background: #f1f5f9; }
+  .qcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin-bottom: 14px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: .98rem; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .k { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; font-weight: 800; flex-shrink: 0; }
+  .opt.ok { border-color: var(--green); background: #ecfdf5; }
+  .opt.ok .k { background: var(--green); color: #fff; }
+  .opt.no { border-color: var(--red); background: #fef2f2; }
+  .opt.no .k { background: var(--red); color: #fff; }
+  .bs { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .bs td { padding: 8px 10px; background: var(--alt); font-size: .95rem; line-height: 1.5; }
+  .bs td:first-child { border-radius: 12px 0 0 12px; }
+  .bs td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; width: 1%; }
+  .bs .tf { min-height: 44px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; margin-left: 4px; }
+  .bs .tf.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bs .tf.ok { background: var(--green); border-color: var(--green); color: #fff; }
+  .bs .tf.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: .93rem; line-height: 1.6; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .feedback.bad { background: #fff7ed; border: 1px solid #fed7aa; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; }
+  .dot.cur { border-color: var(--ink); }
+  .dot.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .dot.no { background: var(--red); color: #fff; border-color: var(--red); }
+  .recap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; }
+  .recap .big { font-size: 3.2rem; font-weight: 800; color: var(--accent); }
+  .recap table { margin: 16px auto 0; border-collapse: collapse; font-size: .92rem; }
+  .recap td, .recap th { border: 1px solid var(--line); padding: 8px 12px; }
+
+  /* ---------- Responsif ---------- */
+  @media (min-width: 1700px) { html { font-size: 18px; } .c-main { height: 430px; } .c-graph { height: 230px; } }
+  @media (max-width: 1120px) { .grid, .grid2, .quiz { grid-template-columns: 1fr; } .stim { position: static; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s; width: 290px !important; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+    .app.menu-open .sidebar { transform: none; }
+    .close-mobile, .menu-btn { display: inline-grid; place-items: center; }
+    #btn-collapse { display: none; }
+    .topbar { padding: 12px 14px; }
+    .stage { padding: 14px 12px 32px; }
+    .cp-btn span.t { display: none; }
+  }
+  @media (max-width: 480px) {
+    .title-row h2 { font-size: 1.1rem; }
+    .c-main { height: 260px; } .c-graph { height: 160px; }
+    .read { grid-template-columns: 1fr 1fr; }
+    .r b { font-size: 1rem; }
+    .toolbar .btn { flex: 1 1 auto; }
+  }
+  .scrim { display: none; }
+  @media (max-width: 900px) { .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 25; } }
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div class="brand-text"><h1>Lab Fisika XII</h1><p>Fisika Modern · Fase F</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Kuantum &amp; Relativitas</div>
+      <button class="nav-item active" data-tab="foto" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Efek Fotolistrik</b><span>Cahaya sebagai foton</span></span></button>
+      <button class="nav-item" data-tab="relativitas" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Relativitas Khusus</b><span>Dilatasi waktu &amp; kontraksi panjang</span></span></button>
+      <div class="nav-title">Fisika Inti</div>
+      <button class="nav-item" data-tab="peluruhan" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Peluruhan Radioaktif</b><span>Waktu paruh</span></span></button>
+      <button class="nav-item" data-tab="ikat" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Energi Ikat Inti</b><span>Defek massa, fisi &amp; fusi</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Fisika"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · Fisika SMA/MA</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title"></h2><span class="pill">Fisika SMA/MA Kelas XII · Fase F</span></div>
+        <div class="tp" id="top-tp"></div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. EFEK FOTOLISTRIK ================= -->
+      <section class="panel active" id="panel-foto">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Tabung Fotolistrik</h3><span class="hint">Titik berwarna = foton · titik biru = elektron yang terlepas</span></div>
+            <div class="canvas-wrap"><canvas id="cv-ft" class="c-main"></canvas><canvas id="cv-ft-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="ftPreset(1,400,50)">Natrium + ungu 400 nm</button>
+              <button class="btn" onclick="ftPreset(1,700,100)">Natrium + merah terang</button>
+              <button class="btn" onclick="ftPreset(3,250,50)">Seng + ultraviolet</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="ft-m">Logam katode</label><select id="ft-m"><option value="0">Cesium (φ = 2,14 eV)</option><option value="1" selected>Natrium (φ = 2,28 eV)</option><option value="2">Kalsium (φ = 2,87 eV)</option><option value="3">Seng (φ = 4,30 eV)</option><option value="4">Tembaga (φ = 4,70 eV)</option></select></div>
+              <div class="ctrl"><label for="ft-l">Panjang gelombang <span class="math">λ</span> <output id="oft-l">400 nm</output></label><input type="range" id="ft-l" min="200" max="700" step="10" value="400"></div>
+              <div class="ctrl"><label for="ft-I">Intensitas cahaya <output id="oft-I">50%</output></label><input type="range" id="ft-I" min="0" max="100" step="10" value="50"></div>
+              <div class="read">
+                <div class="r"><span>Energi foton E = hc/λ</span><b id="rft-E">–</b></div>
+                <div class="r hl"><span>Energi kinetik maks elektron</span><b id="rft-K">–</b></div>
+                <div class="r"><span>Potensial henti V₀</span><b id="rft-V">–</b></div>
+                <div class="r"><span>Panjang gelombang ambang</span><b id="rft-0">–</b></div>
+                <div class="r"><span>Arus fotolistrik</span><b id="rft-I">–</b></div>
+              </div>
+              <div class="formula"><small>h = 6,63 × 10⁻³⁴ J·s · hc ≈ 1240 eV·nm</small>Ek maks = hf − φ</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Einstein menjelaskan bahwa cahaya terdiri atas paket energi <b>foton</b> (E = hf). Satu foton diserap satu elektron; elektron terlepas hanya jika energi foton lebih besar dari <b>fungsi kerja</b> logam (φ), berapa pun intensitas cahayanya.</p>
+            <p><b>Frekuensi</b> menentukan energi kinetik maksimum elektron, sedangkan <b>intensitas</b> hanya menentukan banyaknya elektron (kuat arus). Gejala ini membuktikan sifat partikel cahaya dan dimanfaatkan pada sel surya, sensor cahaya, dan kamera digital.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Sinari natrium dengan cahaya merah. Naikkan intensitas ke 100%. Adakah elektron yang lepas?</li>
+            <li><span class="tag">Memprediksi</span>Tentukan λ ambang natrium dengan hitungan, lalu temukan dengan slider.</li>
+            <li><span class="tag">Menganalisis</span>Pada grafik Ek–f, apa arti kemiringan garis dan titik potongnya dengan sumbu f?</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa hasil percobaan ini tidak dapat dijelaskan dengan teori gelombang cahaya?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. RELATIVITAS ================= -->
+      <section class="panel" id="panel-relativitas">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Pesawat Antariksa Diamati dari Bumi</h3><span class="hint">Kedua jam dimulai bersamaan dari angka nol</span></div>
+            <div class="canvas-wrap"><canvas id="cv-rl" class="c-main"></canvas><canvas id="cv-rl-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="rlPreset(0.1)">0,1c</button>
+              <button class="btn" onclick="rlPreset(0.6)">0,6c</button>
+              <button class="btn" onclick="rlPreset(0.8)">0,8c</button>
+              <button class="btn" onclick="rlPreset(0.99)">0,99c</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="rl-v">Kecepatan pesawat <span class="math">v</span> <output id="orl-v">0,80c</output></label><input type="range" id="rl-v" min="0" max="0.99" step="0.01" value="0.8"></div>
+              <div class="ctrl"><label for="rl-L">Panjang diam pesawat <span class="math">L₀</span> <output id="orl-L">100 m</output></label><input type="range" id="rl-L" min="20" max="200" step="10" value="100"></div>
+              <div class="read">
+                <div class="r hl"><span>Faktor Lorentz γ</span><b id="rrl-g">–</b></div>
+                <div class="r"><span>1 jam di pesawat = … di Bumi</span><b id="rrl-t">–</b></div>
+                <div class="r"><span>Panjang menurut pengamat Bumi</span><b id="rrl-L">–</b></div>
+                <div class="r"><span>Energi total / energi diam</span><b id="rrl-E">–</b></div>
+              </div>
+              <div class="formula"><small>γ = 1 / √(1 − v²/c²)</small>Δt = γ · Δt₀ · L = L₀ / γ</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Dua postulat Einstein: hukum fisika sama di semua kerangka inersia, dan kelajuan cahaya dalam vakum sama bagi semua pengamat. Akibatnya, menurut pengamat diam, jam yang bergerak berjalan lebih lambat (<b>dilatasi waktu</b>) dan benda yang bergerak tampak lebih pendek searah geraknya (<b>kontraksi panjang</b>).</p>
+            <p>Efek ini hanya terasa pada kecepatan mendekati c. Satelit GPS harus mengoreksi jamnya karena efek relativitas; tanpa koreksi, posisi di peta bergeser beberapa kilometer per hari. Energi diam benda E₀ = mc² menjadi dasar energi nuklir.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Pada 0,1c, adakah perbedaan jam Bumi dan jam pesawat yang berarti?</li>
+            <li><span class="tag">Memprediksi</span>Berapa γ pada 0,6c dan 0,8c? Hitung, lalu cocokkan dengan simulasi.</li>
+            <li><span class="tag">Menganalisis</span>Gunakan grafik γ–v. Mengapa benda bermassa tidak mungkin mencapai kelajuan c?</li>
+            <li><span class="tag">Mengevaluasi</span>Menurut astronot di dalam pesawat, apakah jamnya terasa melambat? Jelaskan.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. PELURUHAN ================= -->
+      <section class="panel" id="panel-peluruhan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Simulasi 400 Inti Radioaktif</h3><span class="hint">Hijau = inti induk belum meluruh · abu-abu = sudah meluruh</span></div>
+            <div class="canvas-wrap"><canvas id="cv-pl" class="c-main"></canvas><canvas id="cv-pl-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="plPlay()" id="pl-run">Jalankan</button>
+              <button class="btn" onclick="plReset()">Ulangi dari awal</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="pl-i">Isotop</label><select id="pl-i"><option value="0">Iodin-131 (T½ = 8 hari) · terapi tiroid</option><option value="1">Teknesium-99m (T½ = 6 jam) · pencitraan medis</option><option value="2">Kobalt-60 (T½ = 5,27 tahun) · radioterapi</option><option value="3">Karbon-14 (T½ = 5.730 tahun) · penanggalan fosil</option></select></div>
+              <div class="ctrl"><label for="pl-m">Massa awal <span class="math">m₀</span> <output id="opl-m">80 mg</output></label><input type="range" id="pl-m" min="10" max="200" step="10" value="80"></div>
+              <div class="ctrl"><label for="pl-t">Waktu berlalu <output id="opl-t">0 × T½</output></label><input type="range" id="pl-t" min="0" max="6" step="0.05" value="0"></div>
+              <div class="read">
+                <div class="r"><span>Waktu sebenarnya</span><b id="rpl-t">–</b></div>
+                <div class="r hl"><span>Massa tersisa m = m₀(½)^(t/T½)</span><b id="rpl-m">–</b></div>
+                <div class="r"><span>Inti tersisa (simulasi / teori)</span><b id="rpl-n">–</b></div>
+                <div class="r"><span>Konstanta peluruhan λ</span><b id="rpl-l">–</b></div>
+              </div>
+              <div class="formula"><small>λ = ln 2 / T½ = 0,693 / T½</small>N = N₀ · (½)^(t / T½)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Inti tidak stabil meluruh secara <b>acak</b>: kita tidak dapat menebak inti mana yang meluruh, tetapi dapat meramalkan jumlahnya secara statistik. <b>Waktu paruh</b> adalah waktu yang diperlukan agar separuh inti meluruh, dan nilainya tidak bergantung pada jumlah awal.</p>
+            <p>Radioisotop dimanfaatkan dalam kedokteran nuklir (I-131, Tc-99m), radioterapi dan sterilisasi alat (Co-60), serta penanggalan fosil (C-14). BRIN dan BAPETEN mengatur pemanfaatannya agar aman bagi manusia dan lingkungan.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Jalankan simulasi. Apakah inti yang meluruh membentuk pola tertentu?</li>
+            <li><span class="tag">Memproses</span>Catat jumlah inti tersisa pada 1, 2, dan 3 waktu paruh. Bandingkan dengan teori.</li>
+            <li><span class="tag">Menganalisis</span>Ulangi simulasi beberapa kali. Mengapa hasilnya sedikit berbeda setiap kali?</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa Tc-99m lebih cocok untuk pencitraan pasien daripada Co-60?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. ENERGI IKAT ================= -->
+      <section class="panel" id="panel-ikat">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Inti Atom dan Energi Ikatnya</h3><span class="hint">Merah = proton · abu-abu = neutron</span></div>
+            <div class="canvas-wrap"><canvas id="cv-ik" class="c-main"></canvas><canvas id="cv-ik-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="ikSet(1)">Helium-4</button>
+              <button class="btn" onclick="ikSet(4)">Besi-56</button>
+              <button class="btn" onclick="ikSet(5)">Uranium-235</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="ik-n">Inti atom</label><select id="ik-n"><option value="0">Deuterium (²H)</option><option value="1" selected>Helium-4 (⁴He)</option><option value="2">Karbon-12 (¹²C)</option><option value="3">Oksigen-16 (¹⁶O)</option><option value="4">Besi-56 (⁵⁶Fe)</option><option value="5">Uranium-235 (²³⁵U)</option></select></div>
+              <div class="read">
+                <div class="r"><span>Proton / neutron</span><b id="rik-z">–</b></div>
+                <div class="r"><span>Massa nukleon penyusun</span><b id="rik-a">–</b></div>
+                <div class="r"><span>Massa inti</span><b id="rik-b">–</b></div>
+                <div class="r"><span>Defek massa Δm</span><b id="rik-d">–</b></div>
+                <div class="r hl"><span>Energi ikat E = Δm × 931,5 MeV</span><b id="rik-E">–</b></div>
+                <div class="r"><span>Energi ikat per nukleon</span><b id="rik-n">–</b></div>
+              </div>
+              <div class="formula"><small>mp = 1,007276 u · mn = 1,008665 u · 1 u = 931,5 MeV</small>Δm = Z·mp + N·mn − m inti</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Massa inti selalu <b>lebih kecil</b> daripada jumlah massa proton dan neutron penyusunnya. Selisih ini, <b>defek massa</b>, setara dengan energi yang diperlukan untuk memisahkan semua nukleon (energi ikat), sesuai E = mc².</p>
+            <p>Makin besar <b>energi ikat per nukleon</b>, makin stabil inti; puncaknya di sekitar besi. Inti ringan melepaskan energi jika bergabung (<b>fusi</b>, sumber energi Matahari), sedangkan inti berat melepaskan energi jika terbelah (<b>fisi</b>, dasar reaktor nuklir).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Memproses</span>Hitung defek massa helium-4 dengan data pada panel, lalu cocokkan.</li>
+            <li><span class="tag">Membandingkan</span>Urutkan keenam inti dari energi ikat per nukleon terkecil sampai terbesar.</li>
+            <li><span class="tag">Menganalisis</span>Gunakan grafik untuk menjelaskan mengapa fisi uranium melepaskan energi.</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa fusi dua inti besi tidak dapat dijadikan sumber energi?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title" onclick="if(event.target===this)openCP(false)">
+  <div class="modal-box">
+    <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran</h3>
+    <p style="color:#475569;margin:0">Fisika SMA/MA · Fase F (Kelas XII) · Topik Fisika Modern</p>
+    <h4>Capaian Pembelajaran (elemen Pemahaman Fisika)</h4>
+    <p>Peserta didik mampu memahami gejala kuantum, teori relativitas, serta fisika inti dan radioaktivitas, termasuk pemanfaatan dan dampaknya bagi kehidupan, serta mendeskripsikan perkembangan teknologi yang berkaitan dengannya.</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis efek fotolistrik untuk menjelaskan sifat partikel cahaya.</li>
+      <li>Menganalisis dilatasi waktu dan kontraksi panjang berdasarkan teori relativitas khusus.</li>
+      <li>Menerapkan konsep waktu paruh untuk menentukan sisa zat radioaktif serta menjelaskan pemanfaatannya.</li>
+      <li>Menganalisis defek massa dan energi ikat inti untuk menjelaskan reaksi fisi dan fusi.</li>
+    </ol>
+    <h4>Keterampilan Proses yang Dilatih</h4>
+    <p>Mengamati · Mempertanyakan dan memprediksi · Merencanakan dan melakukan penyelidikan · Memproses dan menganalisis data · Mengevaluasi dan refleksi · Mengomunikasikan hasil.</p>
+    <h4>Profil Pelajar Pancasila</h4>
+    <p>Bernalar kritis (membedakan prediksi teori klasik dan teori modern), mandiri (menyelidiki melalui simulasi), berkebinekaan global (mengenal perkembangan sains dunia), dan berakhlak terhadap alam (mempertimbangkan keselamatan dan dampak lingkungan teknologi nuklir).</p>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="openCP(false)">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= Utilitas ================= */
+const fmt = (n, d = 1) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
+const $ = (id) => document.getElementById(id);
+const g = 10;
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function hidpi(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 3, dash) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.setLineDash(dash ? [6, 4] : []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, color = '#0f2942', size = 13, align = 'left', weight = 700) {
+  ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, x, y);
+}
+function axes(ctx, L, T, R, B, xlab, ylab, xmax, ymax, xstep, ystep) {
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += xstep) { const x = L + v / xmax * (R - L); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), x, B + 14, '#64748b', 11, 'center', 600); }
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) { const y = B - v / ymax * (B - T); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), L - 6, y + 4, '#64748b', 11, 'right', 600); }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+  label(ctx, xlab, R, B - 6, '#334155', 12, 'right'); label(ctx, ylab, L + 6, T + 10, '#334155', 12, 'left');
+}
+const niceStep = (max) => max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
+
+
+
+/* ================= Navigasi ================= */
+const META = {
+  foto: ['1. Efek Fotolistrik', 'Tujuan Pembelajaran: Menganalisis efek fotolistrik untuk menjelaskan sifat partikel cahaya.'],
+  relativitas: ['2. Relativitas Khusus', 'Tujuan Pembelajaran: Menganalisis dilatasi waktu dan kontraksi panjang berdasarkan teori relativitas khusus.'],
+  peluruhan: ['3. Peluruhan Radioaktif', 'Tujuan Pembelajaran: Menerapkan konsep waktu paruh untuk menentukan sisa zat radioaktif serta menjelaskan pemanfaatannya.'],
+  ikat: ['4. Energi Ikat Inti', 'Tujuan Pembelajaran: Menganalisis defek massa dan energi ikat inti untuk menjelaskan reaksi fisi dan fusi.'],
+  kuis: ['5. Uji Pemahaman Fisika Modern', 'Asesmen formatif berbasis stimulus: baca stimulus dengan cermat, lalu jawab soal pada panel kanan.']
+};
+
+let tab = 'foto';
+document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t));
+  $('top-title').textContent = META[t][0]; $('top-tp').textContent = META[t][1];
+  toggleMenu(false); window.scrollTo(0, 0);
+}
+function toggleMenu(open) { $('app').classList.toggle('menu-open', open); }
+function toggleCollapse() { const c = $('app').classList.toggle('collapsed'); $('collapse-ico').textContent = c ? '▶' : '◀'; }
+function toggleFullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.addEventListener('fullscreenchange', () => { $('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+function openCP(o) { $('cp-modal').classList.toggle('open', o); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openCP(false); toggleMenu(false); } });
+$('top-tp').textContent = META.foto[1];
+
+function drawBox(ctx, x, y, w, h, fill, txt) {
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(15,41,66,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (txt) label(ctx, txt, x + w / 2, y + h / 2 + 5, '#fff', 14, 'center');
+}
+
+function bars(ctx, x, B, items, max, H, bw = 34) {
+  items.forEach((it, i) => {
+    const X = x + i * (bw + 16), h = Math.max(0, Math.min(1, it.v / max)) * H;
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(X, B - H, bw, H);
+    ctx.fillStyle = it.c; ctx.fillRect(X, B - h, bw, h);
+    label(ctx, it.n, X + bw / 2, B + 16, '#334155', 12, 'center');
+    label(ctx, fmt(it.v, 0), X + bw / 2, B - h - 6, it.c, 11, 'center');
+  });
+}
+
+
+$('top-title').textContent = META.foto[0];
+
+
+const mn = (s) => String(s).replace('-', '−');
+
+/* ================= 1. EFEK FOTOLISTRIK ================= */
+const MTL = [['Cesium', 2.14], ['Natrium', 2.28], ['Kalsium', 2.87], ['Seng', 4.30], ['Tembaga', 4.70]];
+const FT = { m: 1, l: 400, I: 50, ph: [], el: [], acc: 0, hit: 0, cnt: [] };
+function ftRead() { FT.m = +$('ft-m').value; FT.l = +$('ft-l').value; FT.I = +$('ft-I').value; $('oft-l').textContent = FT.l + ' nm'; $('oft-I').textContent = FT.I + '%'; }
+['ft-m', 'ft-l', 'ft-I'].forEach((id) => $(id).addEventListener('input', ftRead));
+function ftPreset(m, l, I) { $('ft-m').value = m; $('ft-l').value = l; $('ft-I').value = I; ftRead(); }
+function wlColor(l) {
+  if (l < 380) return '#7c3aed';
+  let r = 0, g = 0, b = 0;
+  if (l < 440) { r = (440 - l) / 60; b = 1; } else if (l < 490) { g = (l - 440) / 50; b = 1; } else if (l < 510) { g = 1; b = (510 - l) / 20; }
+  else if (l < 580) { r = (l - 510) / 70; g = 1; } else if (l < 645) { r = 1; g = (645 - l) / 65; } else r = 1;
+  return 'rgb(' + Math.round(r * 235) + ',' + Math.round(g * 215) + ',' + Math.round(b * 235) + ')';
+}
+function drawFt(dt) {
+  const { ctx, w, h } = hidpi($('cv-ft')); ctx.clearRect(0, 0, w, h);
+  const phi = MTL[FT.m][1], E = 1240 / FT.l, K = E - phi, col = wlColor(FT.l);
+  const xc = w > 520 ? w * 0.3 : 70, xa = w > 520 ? w * 0.78 : w - 40, yt = 96, yb = h - 26, lx = w > 520 ? w * 0.08 : 24, ly = 70;
+  ctx.fillStyle = 'rgba(226,232,240,.45)'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(xc - 26, yt - 16, xa - xc + 52, yb - yt + 32, 30); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#64748b'; ctx.fillRect(xc - 8, yt, 10, yb - yt); ctx.fillStyle = '#334155'; ctx.fillRect(xa - 2, yt, 8, yb - yt);
+  label(ctx, MTL[FT.m][0], xc - 3, yb + 18, '#334155', 12, 'center'); label(ctx, 'anode', xa + 2, yb + 18, '#334155', 12, 'center');
+  ctx.fillStyle = '#fde68a'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(lx, ly, 12, 0, 7); ctx.fill(); ctx.stroke();
+  FT.acc += FT.I * 0.3 * dt;
+  while (FT.acc >= 1) { FT.acc -= 1; FT.ph.push({ t: 0, y: yt + 14 + Math.random() * (yb - yt - 28) }); }
+  const sx = xc + 2 - lx;
+  FT.ph = FT.ph.filter((p) => {
+    p.t += dt * 1.6; const x = lx + sx * p.t, y = ly + (p.y - ly) * p.t;
+    if (p.t >= 1) { if (K > 0 && Math.random() < 0.6) FT.el.push({ x: xc + 4, y: p.y, vx: 50 + 170 * Math.sqrt(K / 3), vy: (Math.random() - 0.5) * 30 }); return false; }
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); return true;
+  });
+  FT.el = FT.el.filter((e) => {
+    e.x += e.vx * dt; e.y += e.vy * dt; if (e.x >= xa - 2) { FT.hit++; return false; }
+    ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.arc(e.x, e.y, 3.5, 0, 7); ctx.fill(); label(ctx, '−', e.x, e.y - 5, '#2563eb', 10, 'center'); return true;
+  });
+  FT.cnt.push(FT.hit); FT.hit = 0; if (FT.cnt.length > 60) FT.cnt.shift();
+  const rate = FT.cnt.reduce((a, b) => a + b, 0);
+  label(ctx, K > 0 ? 'Ek maks = ' + fmt(K, 2) + ' eV' : 'Tidak ada elektron lepas', 16, 28, K > 0 ? '#0f2942' : '#dc2626', 18);
+  label(ctx, 'E foton = ' + fmt(E, 2) + ' eV · φ = ' + fmt(phi, 2) + ' eV', 16, 50, '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-ft-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 46, Tg = 14, Rg = G.w - 16, Bg = G.h - 22, X = (f) => Lg + f / 15 * (Rg - Lg), Y = (k) => Bg - k / 5 * (Bg - Tg);
+  axes(c, Lg, Tg, Rg, Bg, 'f (× 10¹⁴ Hz)', 'Ek (eV)', 15, 5, 3, 1);
+  MTL.forEach(([n, p], i) => {
+    const f0 = p / 0.4136; c.strokeStyle = i === FT.m ? '#ea580c' : 'rgba(148,163,184,.55)'; c.lineWidth = i === FT.m ? 2.5 : 1.2;
+    c.beginPath(); c.moveTo(X(f0), Y(0)); c.lineTo(X(15), Y(Math.min(5, 0.4136 * (15 - f0)))); c.stroke();
+    if (i === FT.m) label(c, 'f₀ = ' + fmt(f0, 2), X(f0), Bg - 6, '#ea580c', 11, 'center');
+  });
+  const f = 3000 / FT.l; c.fillStyle = col; c.strokeStyle = '#0f2942'; c.lineWidth = 1.5; c.beginPath(); c.arc(X(f), Y(Math.max(0, K)), 6, 0, 7); c.fill(); c.stroke();
+  label(c, 'kemiringan = h', X(13), Y(Math.min(5, 0.4136 * (13 - phi / 0.4136))) - 10, '#ea580c', 11, 'right');
+  $('rft-E').textContent = fmt(E, 2) + ' eV'; $('rft-K').textContent = K > 0 ? fmt(K, 2) + ' eV' : '0 (tidak lepas)'; $('rft-V').textContent = K > 0 ? fmt(K, 2) + ' V' : '–';
+  $('rft-0').textContent = fmt(1240 / phi, 0) + ' nm'; $('rft-I').textContent = K <= 0 ? 'nol' : FT.I === 0 ? 'nol (tidak ada cahaya)' : rate + ' elektron/s (∝ intensitas)';
+}
+
+/* ================= 2. RELATIVITAS ================= */
+const RL = { v: 0.8, L: 100, x: 0, te: 0, ts: 0 };
+function rlRead() { RL.v = +$('rl-v').value; RL.L = +$('rl-L').value; $('orl-v').textContent = fmt(RL.v, 2) + 'c'; $('orl-L').textContent = RL.L + ' m'; RL.te = 0; RL.ts = 0; }
+['rl-v', 'rl-L'].forEach((id) => $(id).addEventListener('input', rlRead));
+function rlPreset(v) { $('rl-v').value = v; rlRead(); }
+const gam = (v) => 1 / Math.sqrt(1 - v * v);
+function clock(ctx, x, y, r, t, col, name) {
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; ctx.beginPath(); ctx.moveTo(x + (r - 6) * Math.cos(a), y + (r - 6) * Math.sin(a)); ctx.lineTo(x + (r - 2) * Math.cos(a), y + (r - 2) * Math.sin(a)); ctx.stroke(); }
+  const a = t / 60 * 2 * Math.PI - Math.PI / 2; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (r - 10) * Math.cos(a), y + (r - 10) * Math.sin(a)); ctx.stroke();
+  label(ctx, name, x, y - r - 8, col, 12, 'center'); label(ctx, fmt(t, 1) + ' menit', x, y + r + 16, '#0f2942', 13, 'center');
+}
+function drawRl(dt) {
+  const { ctx, w, h } = hidpi($('cv-rl')); ctx.clearRect(0, 0, w, h);
+  const g = gam(RL.v), Lmax = Math.min(240, w * 0.5) * RL.L / 200, Lp = Lmax / g, sy = w > 520 ? 104 : 84;
+  RL.te += dt * 6; RL.ts += dt * 6 / g; RL.x = (RL.x + RL.v * 260 * dt) % (w + Lmax + 40);
+  ctx.fillStyle = '#0f2942'; for (let i = 0; i < 40; i++) { const sx = (i * 97) % w, syy = 70 + ((i * 53) % 70); ctx.globalAlpha = 0.25; ctx.fillRect(sx, syy, 2, 2); } ctx.globalAlpha = 1;
+  const x0 = RL.x - Lp - 20;
+  ctx.fillStyle = '#0284c7'; ctx.beginPath(); ctx.roundRect(x0, sy - 14, Lp, 28, 8); ctx.fill();
+  ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(x0 + Lp, sy - 14); ctx.lineTo(x0 + Lp + 18 / Math.sqrt(g), sy); ctx.lineTo(x0 + Lp, sy + 14); ctx.closePath(); ctx.fill();
+  if (RL.v > 0.05) { ctx.fillStyle = 'rgba(249,115,22,.5)'; ctx.beginPath(); ctx.moveTo(x0, sy - 8); ctx.lineTo(x0 - 16 - 20 * RL.v, sy); ctx.lineTo(x0, sy + 8); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle = '#e0f2fe'; for (let k = 1; k <= 3; k++) { ctx.beginPath(); ctx.arc(x0 + Lp * k / 4, sy, 4, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; const rx = 16;
+  ctx.beginPath(); ctx.moveTo(rx, sy + 26); ctx.lineTo(rx + Lmax, sy + 26); ctx.stroke(); ctx.setLineDash([]);
+  label(ctx, 'L₀ = ' + RL.L + ' m (panjang diam)', rx, sy + 42, '#64748b', 11, 'left', 600);
+  const cr = Math.min(42, (h - 200) / 2 + 10), cyc = h - cr - 26;
+  clock(ctx, w * 0.28, cyc, cr, RL.te, '#16a34a', 'Jam di Bumi'); clock(ctx, w * 0.72, cyc, cr, RL.ts, '#0284c7', 'Jam di pesawat');
+  label(ctx, 'γ = ' + fmt(g, 3), 16, 28, '#0f2942', 18);
+  label(ctx, 'L = ' + fmt(RL.L / g, 1) + ' m menurut pengamat Bumi', 16, 50, '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-rl-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 46, Tg = 14, Rg = G.w - 16, Bg = G.h - 22, X = (v) => Lg + v * (Rg - Lg), Y = (y) => Bg - (Math.min(y, 8) - 1) / 7 * (Bg - Tg);
+  c.strokeStyle = '#e2e8f0'; c.lineWidth = 1;
+  for (let v = 0; v <= 1.0001; v += 0.2) { c.beginPath(); c.moveTo(X(v), Tg); c.lineTo(X(v), Bg); c.stroke(); label(c, fmt(v, 1), X(v), Bg + 14, '#64748b', 11, 'center', 600); }
+  for (let y = 1; y <= 8; y++) { c.beginPath(); c.moveTo(Lg, Y(y)); c.lineTo(Rg, Y(y)); c.stroke(); if (y % 2 || y === 1) label(c, String(y), Lg - 6, Y(y) + 4, '#64748b', 11, 'right', 600); }
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Tg); c.lineTo(Lg, Bg); c.lineTo(Rg, Bg); c.stroke();
+  label(c, 'v / c', Rg, Bg - 6, '#334155', 12, 'right'); label(c, 'γ', Lg + 6, Tg + 10, '#334155', 12);
+  c.strokeStyle = '#7c3aed'; c.lineWidth = 2.5; c.beginPath(); for (let v = 0; v <= 0.992; v += 0.002) { v ? c.lineTo(X(v), Y(gam(v))) : c.moveTo(X(0), Y(1)); } c.stroke();
+  c.setLineDash([4, 4]); c.strokeStyle = '#dc2626'; c.beginPath(); c.moveTo(X(1), Tg); c.lineTo(X(1), Bg); c.stroke(); c.setLineDash([]);
+  label(c, 'v = c', X(1) - 4, Tg + 10, '#dc2626', 11, 'right');
+  c.fillStyle = '#ea580c'; c.beginPath(); c.arc(X(RL.v), Y(g), 6, 0, 7); c.fill();
+  $('rrl-g').textContent = fmt(g, 3); $('rrl-t').textContent = fmt(g * 60, 1) + ' menit'; $('rrl-L').textContent = fmt(RL.L / g, 1) + ' m'; $('rrl-E').textContent = fmt(g, 3) + '×';
+}
+
+/* ================= 3. PELURUHAN ================= */
+const ISO = [['Iodin-131', 8, 'hari'], ['Teknesium-99m', 6, 'jam'], ['Kobalt-60', 5.27, 'tahun'], ['Karbon-14', 5730, 'tahun']];
+const PL = { i: 0, m: 80, t: 0, run: false, u: [] };
+function plReset() { PL.u = Array.from({ length: 400 }, () => -Math.log2(1 - Math.random())); $('pl-t').value = 0; plRead(); }
+function plRead() { PL.i = +$('pl-i').value; PL.m = +$('pl-m').value; PL.t = +$('pl-t').value; $('opl-m').textContent = PL.m + ' mg'; $('opl-t').textContent = fmt(PL.t, 2) + ' × T½'; }
+['pl-i', 'pl-m', 'pl-t'].forEach((id) => $(id).addEventListener('input', plRead));
+function plPlay() { if (PL.t >= 5.99) { $('pl-t').value = 0; plRead(); } PL.run = !PL.run; $('pl-run').textContent = PL.run ? 'Jeda' : 'Jalankan'; }
+const fTime = (x, u) => (x >= 100 ? Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : fmt(x, x < 10 ? 2 : 1)) + ' ' + u;
+function drawPl(dt) {
+  if (PL.run) { PL.t = Math.min(6, PL.t + dt * 0.5); $('pl-t').value = PL.t; $('opl-t').textContent = fmt(PL.t, 2) + ' × T½'; if (PL.t >= 6) { PL.run = false; $('pl-run').textContent = 'Jalankan'; } }
+  const { ctx, w, h } = hidpi($('cv-pl')); ctx.clearRect(0, 0, w, h);
+  const I = ISO[PL.i], left = PL.u.filter((u) => u > PL.t).length, th = 400 * Math.pow(0.5, PL.t);
+  const gs = Math.min((w - 40) / 20, (h - 80) / 20), x0 = (w - gs * 20) / 2, y0 = 68 + (h - 74 - gs * 20) / 2;
+  PL.u.forEach((u, k) => {
+    const x = x0 + (k % 20 + 0.5) * gs, y = y0 + (Math.floor(k / 20) + 0.5) * gs, alive = u > PL.t;
+    ctx.fillStyle = alive ? '#16a34a' : '#cbd5e1'; ctx.beginPath(); ctx.arc(x, y, gs * 0.36, 0, 7); ctx.fill();
+  });
+  label(ctx, 'Tersisa ' + left + ' dari 400 inti', 16, 28, '#0f2942', 18);
+  label(ctx, I[0] + ' · t = ' + fTime(PL.t * I[1], I[2]), 16, 50, '#475569', 13, 'left', 600);
+  const G = hidpi($('cv-pl-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 46, Tg = 14, Rg = G.w - 16, Bg = G.h - 22, X = (t) => Lg + t / 6 * (Rg - Lg), Y = (f) => Bg - f * (Bg - Tg);
+  c.strokeStyle = '#e2e8f0'; c.lineWidth = 1;
+  for (let t = 0; t <= 6; t++) { c.beginPath(); c.moveTo(X(t), Tg); c.lineTo(X(t), Bg); c.stroke(); label(c, t ? t + 'T½' : '0', X(t), Bg + 14, '#64748b', 11, 'center', 600); }
+  [0.25, 0.5, 0.75, 1].forEach((f) => { c.beginPath(); c.moveTo(Lg, Y(f)); c.lineTo(Rg, Y(f)); c.stroke(); label(c, Math.round(f * 100) + '%', Lg - 6, Y(f) + 4, '#64748b', 11, 'right', 600); });
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Tg); c.lineTo(Lg, Bg); c.lineTo(Rg, Bg); c.stroke();
+  label(c, 'N/N₀', Lg + 6, Tg + 10, '#334155', 12); label(c, 'waktu', Rg, Bg - 6, '#334155', 12, 'right');
+  c.strokeStyle = '#16a34a'; c.lineWidth = 2.5; c.beginPath(); for (let t = 0; t <= 6.001; t += 0.05) { t ? c.lineTo(X(t), Y(Math.pow(0.5, t))) : c.moveTo(X(0), Y(1)); } c.stroke();
+  c.setLineDash([4, 4]); c.strokeStyle = '#94a3b8'; [1, 2, 3].forEach((t) => { c.beginPath(); c.moveTo(X(t), Y(Math.pow(0.5, t))); c.lineTo(Lg, Y(Math.pow(0.5, t))); c.stroke(); }); c.setLineDash([]);
+  c.fillStyle = '#ea580c'; c.beginPath(); c.arc(X(PL.t), Y(left / 400), 6, 0, 7); c.fill();
+  $('rpl-t').textContent = fTime(PL.t * I[1], I[2]); $('rpl-m').textContent = fmt(PL.m * Math.pow(0.5, PL.t), 2) + ' mg';
+  $('rpl-n').textContent = left + ' / ' + fmt(th, 0); $('rpl-l').textContent = (0.693 / I[1] < 0.001 ? fmt(0.693 / I[1] * 1e4, 2) + ' × 10⁻⁴' : fmt(0.693 / I[1], 4)) + ' per ' + I[2];
+}
+
+/* ================= 4. ENERGI IKAT ================= */
+const NUC = [['Deuterium ²H', 1, 1, 2.013553], ['Helium-4 ⁴He', 2, 2, 4.001504], ['Karbon-12 ¹²C', 6, 6, 11.996706], ['Oksigen-16 ¹⁶O', 8, 8, 15.990523], ['Besi-56 ⁵⁶Fe', 26, 30, 55.920663], ['Uranium-235 ²³⁵U', 92, 143, 234.993422]];
+const MP = 1.007276, MNn = 1.008665;
+let IK = 1;
+function ikSet(i) { $('ik-n').value = i; IK = i; }
+$('ik-n').addEventListener('input', () => { IK = +$('ik-n').value; });
+const ikB = (n) => { const d = n[1] * MP + n[2] * MNn - n[3]; return { d, E: d * 931.5, A: n[1] + n[2] }; };
+function semf(A) { const Z = A / (2 + 0.0154 * Math.pow(A, 2 / 3)), B = 15.75 * A - 17.8 * Math.pow(A, 2 / 3) - 0.711 * Z * (Z - 1) / Math.pow(A, 1 / 3) - 23.7 * Math.pow(A - 2 * Z, 2) / A; return B / A; }
+function drawIk(t) {
+  const { ctx, w, h } = hidpi($('cv-ik')); ctx.clearRect(0, 0, w, h);
+  const n = NUC[IK], B = ikB(n), A = B.A, rb = A > 100 ? 4.2 : A > 30 ? 6 : A > 4 ? 11 : 17, s = rb * 1.05, cx = w / 2, cy = h / 2 + 34;
+  const pr = new Array(A).fill(false); for (let i = 0, p = 0; i < A && p < n[1]; i++) { if ((i * n[1]) % A < n[1] || A - i <= n[1] - p) { if (!pr[i] && p < n[1]) { pr[i] = true; p++; } } }
+  for (let i = 0; i < A; i++) {
+    const r = s * Math.sqrt(i + 0.5), a = i * 2.39996 + t * 0.0003, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+    const gr = ctx.createRadialGradient(x - rb / 3, y - rb / 3, 1, x, y, rb); gr.addColorStop(0, pr[i] ? '#fecaca' : '#f1f5f9'); gr.addColorStop(1, pr[i] ? '#dc2626' : '#64748b');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, rb, 0, 7); ctx.fill();
+  }
+  label(ctx, n[0] + ': ' + n[1] + ' proton, ' + n[2] + ' neutron', 16, 50, '#475569', 13, 'left', 600);
+  label(ctx, 'E ikat = ' + fmt(B.E, 1) + ' MeV', 16, 28, '#0f2942', 18);
+  const G = hidpi($('cv-ik-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 46, Tg = 14, Rg = G.w - 16, Bg = G.h - 22, X = (a) => Lg + a / 240 * (Rg - Lg), Y = (b) => Bg - b / 9 * (Bg - Tg);
+  axes(c, Lg, Tg, Rg, Bg, 'nomor massa A', 'E ikat/nukleon (MeV)', 240, 9, 40, 3);
+  c.setLineDash([5, 4]); c.strokeStyle = '#94a3b8'; c.lineWidth = 2; c.beginPath(); for (let a = 12; a <= 240; a += 2) { a > 12 ? c.lineTo(X(a), Y(semf(a))) : c.moveTo(X(a), Y(semf(a))); } c.stroke(); c.setLineDash([]);
+  NUC.forEach((m, i) => { const b = ikB(m); c.fillStyle = i === IK ? '#ea580c' : '#0284c7'; c.beginPath(); c.arc(X(b.A), Y(b.E / b.A), i === IK ? 7 : 4.5, 0, 7); c.fill(); });
+  label(c, '← fusi melepas energi', X(4) + 4, Y(2.2), '#16a34a', 11, 'left'); label(c, 'fisi melepas energi →', X(236), Y(6.2), '#dc2626', 11, 'right');
+  const sum = n[1] * MP + n[2] * MNn;
+  $('rik-z').textContent = n[1] + ' / ' + n[2]; $('rik-a').textContent = fmt(sum, 6).replace(/0+$/, '') + ' u'; $('rik-b').textContent = fmt(n[3], 6) + ' u';
+  $('rik-d').textContent = fmt(B.d, 6) + ' u'; $('rik-E').textContent = fmt(B.E, 1) + ' MeV'; $('rik-n').textContent = fmt(B.E / A, 2) + ' MeV';
+}
+
+/* ================= Loop animasi ================= */
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
+  if (tab === 'foto') drawFt(dt);
+  if (tab === 'relativitas') drawRl(dt);
+  if (tab === 'peluruhan') drawPl(dt);
+  if (tab === 'ikat') drawIk(now);
+  requestAnimationFrame(loop);
+}
+ftRead(); rlRead(); plReset(); requestAnimationFrame(loop);
+</script>
+<script>
+/* ================= Uji Pemahaman (soal berstimulus) ================= */
+const STIM = {
+  s1: { badge: 'Stimulus 1 · Efek Fotolistrik', title: 'Percobaan Sel Fotolistrik',
+    text: 'Dalam percobaan, permukaan logam natrium (fungsi kerja 2,28 eV) disinari cahaya ungu berpanjang gelombang 400 nm. Gunakan hc = 1240 eV·nm. Siswa juga mencoba cahaya merah (700 nm) dengan intensitas sangat tinggi.',
+    html: '<table><tr><th>Cahaya</th><th>λ</th><th>Energi foton</th><th>Hasil</th></tr><tr><td>Ungu</td><td>400 nm</td><td>3,10 eV</td><td>ada arus</td></tr><tr><td>Merah (sangat terang)</td><td>700 nm</td><td>1,77 eV</td><td>tidak ada arus</td></tr></table>' },
+  s2: { badge: 'Stimulus 2 · Relativitas', title: 'Perjalanan Pesawat Antariksa',
+    text: 'Sebuah pesawat antariksa yang panjang diamnya 100 m bergerak dengan kecepatan 0,8c relatif terhadap Bumi. Menurut jam di dalam pesawat, sebuah eksperimen berlangsung selama 30 menit.',
+    html: '<svg viewBox="0 0 380 80"><rect x="90" y="26" width="180" height="28" rx="8" fill="#0284c7"/><polygon points="270,26 296,40 270,54" fill="#f97316"/><polygon points="90,32 66,40 90,48" fill="#fdba74"/><text x="180" y="45" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">L₀ = 100 m</text><text x="320" y="44" font-size="13" font-weight="700" fill="#0f2942">v = 0,8c</text><text x="20" y="72" font-size="11" font-weight="700" fill="#16a34a">pengamat di Bumi</text></svg>' },
+  s3: { badge: 'Stimulus 3 · Radioaktivitas', title: 'Iodin-131 di Rumah Sakit',
+    text: 'Sebuah rumah sakit menerima 80 mg iodin-131 untuk terapi kelenjar tiroid. Waktu paruh I-131 adalah 8 hari. Karena pengiriman tertunda, bahan tersebut baru dipakai 24 hari setelah diproduksi.',
+    html: '<table><tr><th>Waktu (hari)</th><th>0</th><th>8</th><th>16</th><th>24</th></tr><tr><td>Massa I-131 (mg)</td><td>80</td><td>?</td><td>?</td><td>?</td></tr></table>' },
+  s4: { badge: 'Stimulus 4 · Energi Ikat', title: 'Energi di Balik Inti Helium',
+    text: 'Inti helium-4 tersusun atas 2 proton dan 2 neutron. Massa proton 1,00728 u, massa neutron 1,00866 u, massa inti helium-4 4,00151 u, dan 1 u setara 931,5 MeV. Grafik energi ikat per nukleon mencapai puncak sekitar 8,8 MeV pada besi-56, sedangkan uranium-235 sekitar 7,6 MeV.',
+    html: '<table><tr><th>Inti</th><th>Energi ikat per nukleon</th></tr><tr><td>Helium-4</td><td>≈ 7,1 MeV</td></tr><tr><td>Besi-56</td><td>≈ 8,8 MeV</td></tr><tr><td>Uranium-235</td><td>≈ 7,6 MeV</td></tr></table>' }
+};
+const QUIZ = [
+  { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Energi kinetik maksimum elektron yang terlepas oleh cahaya ungu adalah …',
+    opts: ['0,82 eV', '2,28 eV', '3,10 eV', '5,38 eV'], ans: 0,
+    exp: 'E foton = 1240/400 = 3,10 eV. Ek maks = E − φ = 3,10 − 2,28 = 0,82 eV.' },
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan berikut.',
+    items: [['Cahaya merah 700 nm tidak dapat melepaskan elektron dari natrium walaupun intensitasnya diperbesar.', true], ['Jika intensitas cahaya ungu dijadikan 2×, energi kinetik maksimum elektron menjadi 2×.', false], ['Panjang gelombang ambang natrium sekitar 544 nm.', true], ['Potensial henti untuk cahaya ungu adalah 0,82 volt.', true]],
+    exp: 'Foton merah (1,77 eV) kurang dari φ = 2,28 eV, sehingga intensitas berapa pun tidak melepaskan elektron. Intensitas hanya menambah jumlah elektron, bukan Ek maks. λ₀ = 1240/2,28 ≈ 544 nm. eV₀ = Ek maks → V₀ = 0,82 V.' },
+  { s: 's1', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Hasil percobaan dengan cahaya merah sangat terang paling tepat digunakan untuk …',
+    opts: ['Mendukung teori gelombang, karena energi cahaya bergantung pada intensitas', 'Menolak teori gelombang, karena energi yang diserap elektron bergantung pada frekuensi foton, bukan intensitas', 'Membuktikan bahwa natrium bukan logam', 'Membuktikan bahwa cahaya merah tidak membawa energi'], ans: 1,
+    exp: 'Teori gelombang memprediksi cahaya cukup terang pasti melepaskan elektron. Kenyataannya tidak, karena satu elektron menyerap satu foton yang energinya hf. Ini bukti sifat partikel cahaya. Cahaya merah tetap membawa energi, hanya per fotonnya kurang dari fungsi kerja.' },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Menurut pengamat di Bumi, lama eksperimen tersebut adalah …',
+    opts: ['18 menit', '30 menit', '50 menit', '83 menit'], ans: 2,
+    exp: 'γ = 1/√(1 − 0,8²) = 1/0,6 = 5/3. Δt = γΔt₀ = 5/3 × 30 = 50 menit.' },
+  { s: 's2', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan berikut.',
+    items: [['Menurut pengamat di Bumi, panjang pesawat adalah 60 m.', true], ['Astronot di dalam pesawat merasakan jamnya sendiri berjalan lambat.', false], ['Faktor Lorentz pesawat tersebut sekitar 1,67.', true], ['Jika pesawat dipercepat terus, kecepatannya suatu saat dapat melebihi c.', false]],
+    exp: 'L = L₀/γ = 100 × 0,6 = 60 m. Bagi astronot, jam di pesawat berjalan normal (ia diam terhadap jamnya); yang lambat adalah jam pesawat menurut pengamat Bumi. γ = 5/3 ≈ 1,67. Saat v mendekati c, γ menuju tak hingga, sehingga benda bermassa tidak dapat mencapai, apalagi melebihi, c.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Massa I-131 yang tersisa saat bahan dipakai adalah …',
+    opts: ['40 mg', '26,7 mg', '20 mg', '10 mg'], ans: 3,
+    exp: '24 hari = 3 waktu paruh. m = 80 × (½)³ = 80/8 = 10 mg.' },
+  { s: 's3', lv: 'C4 · Menganalisis', type: 'bs', q: 'Analisislah peluruhan I-131 tersebut, lalu tentukan Benar atau Salah.',
+    items: [['Setelah 16 hari, massa I-131 yang tersisa adalah 20 mg.', true], ['Konstanta peluruhan I-131 sekitar 0,087 per hari.', true], ['Jika rumah sakit menerima 160 mg, waktu paruhnya menjadi 16 hari.', false], ['Setelah 80 hari, I-131 habis sama sekali.', false]],
+    exp: '16 hari = 2T½ → 80/4 = 20 mg. λ = 0,693/8 ≈ 0,087 per hari. Waktu paruh adalah sifat isotop dan tidak bergantung pada jumlah awal. Setelah 80 hari (10T½) masih tersisa 80/1024 ≈ 0,08 mg; peluruhan eksponensial tidak pernah tepat nol.' },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Energi ikat inti helium-4 sekitar …',
+    opts: ['7,1 MeV', '14,2 MeV', '28,3 MeV', '56,6 MeV'], ans: 2,
+    exp: 'Δm = 2(1,00728) + 2(1,00866) − 4,00151 = 4,03188 − 4,00151 = 0,03037 u. E = 0,03037 × 931,5 ≈ 28,3 MeV (≈ 7,1 MeV per nukleon).' },
+  { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Berdasarkan grafik energi ikat per nukleon, tentukan Benar atau Salah.',
+    items: [['Besi-56 termasuk inti paling stabil.', true], ['Penggabungan inti-inti hidrogen menjadi helium di Matahari melepaskan energi.', true], ['Pembelahan U-235 menghasilkan inti-inti yang energi ikat per nukleonnya lebih kecil daripada U-235.', false], ['Energi yang dilepaskan reaksi inti berasal dari massa yang hilang sesuai E = mc².', true]],
+    exp: 'Energi ikat per nukleon terbesar (≈ 8,8 MeV) berarti paling stabil. Fusi inti ringan dan fisi inti berat sama-sama menghasilkan inti dengan energi ikat per nukleon lebih besar (lebih dekat ke puncak), sehingga energi dilepaskan. Massa yang hilang berubah menjadi energi.' },
+  { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Seorang siswa mengusulkan reaktor yang menggabungkan dua inti besi-56 untuk menghasilkan energi besar. Penilaian yang paling tepat adalah …',
+    opts: ['Usulan tepat, karena fusi selalu melepaskan energi', 'Usulan tidak tepat, karena besi berada di puncak kurva; menggabungkannya justru memerlukan energi', 'Usulan tepat, karena besi paling banyak tersedia di Bumi', 'Usulan tidak tepat, karena besi tidak memiliki energi ikat'], ans: 1,
+    exp: 'Inti hasil penggabungan dua besi (A = 112) memiliki energi ikat per nukleon lebih kecil daripada besi, sehingga reaksi itu menyerap energi. Fusi hanya menguntungkan untuk inti ringan, dan fisi hanya untuk inti berat.' }
+];
+let qi = 0; const ANS = QUIZ.map(() => null); const DONE = QUIZ.map(() => false); let showRecap = false;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function isRight(i) { const q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every((it, k) => a[k] === it[1]); }
+function renderQuiz() {
+  const root = $('quiz-root');
+  if (showRecap) return renderRecap(root);
+  const q = QUIZ[qi], s = STIM[q.s], done = DONE[qi];
+  let body = '';
+  if (q.type === 'pg') {
+    body = '<div class="opts">' + q.opts.map((o, k) => {
+      let cls = 'opt'; if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; } else if (ANS[qi] === k) cls += ' ok';
+      return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    const a = ANS[qi] || [];
+    body = '<table class="bs">' + q.items.map((it, k) => {
+      const btn = (val, txt) => { let c = 'tf'; if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; } else if (a[k] === val) c += ' sel'; return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>'; };
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + btn(true, 'Benar') + btn(false, 'Salah') + '</td></tr>';
+    }).join('') + '</table>';
+    if (!done) { const full = q.items.every((_, k) => typeof a[k] === 'boolean'); body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>'; }
+  }
+  const r = isRight(qi);
+  const fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+  const dots = QUIZ.map((_, k) => { const rr = isRight(k); return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+  root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' + s.html + '</div>' +
+    '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+    '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+    '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+    (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showRecap=true;renderQuiz()">Lihat Hasil</button>') + '</div></div></div></div>';
+}
+function pickPG(k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); }
+function pickBS(k, v) { const a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); }
+function checkBS() { DONE[qi] = true; renderQuiz(); }
+function goQ(k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); }
+function renderRecap(root) {
+  const score = QUIZ.reduce((n, _, k) => n + (isRight(k) ? 1 : 0), 0), nil = Math.round(score / QUIZ.length * 100);
+  const levels = {}; QUIZ.forEach((q, k) => { const L = q.lv.split(' · ')[0]; levels[L] = levels[L] || [0, 0]; levels[L][1]++; if (isRight(k)) levels[L][0]++; });
+  const pesan = nil >= 80 ? 'Luar biasa! Kamu sudah menguasai gejala kuantum, relativitas, radioaktivitas, dan energi ikat inti.' : nil >= 60 ? 'Cukup baik. Ulangi lab pada soal yang belum tepat.' : 'Ayo pelajari lagi simulasi tiap subbab, lalu coba kembali.';
+  root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Fisika Modern</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+    '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map((L) => '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>').join('') + '</table>' +
+    '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+}
+function resetQuiz() { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); }
+renderQuiz();
+
+</script>
+</body>
+</html>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css">
+<script src="../../assets/lab3d-studio.js"></script>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css?v=3d4">
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/fisika-modern.js?v=3d4"></script>

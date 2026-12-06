@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Virtual Fisika X — Energi Terbarukan (Mode TV Interaktif)</title>
+<meta name="theme-color" content="#0a1628">
+<style>
+  :root {
+    --sb: #0a1628; --sb2: #11223d; --sb-hover: #182f52; --sb-line: rgba(148,163,184,.16);
+    --bg: #edf3f9; --card: #fff; --alt: #f8fafc; --line: #dbe4ee;
+    --ink: #0f2942; --muted: #475569; --accent: #0284c7; --accent-soft: #e0f2fe;
+    --orange: #ea580c; --green: #059669; --red: #dc2626; --violet: #7c3aed;
+    --sb-w: 290px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; cursor: pointer; }
+  .math { font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-style: italic; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+
+  .app { display: flex; min-height: 100vh; }
+  /* ---------- Sidebar ---------- */
+  .sidebar { width: var(--sb-w); flex-shrink: 0; background: var(--sb); color: #e2e8f0; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; transition: width .25s; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid var(--sb-line); }
+  .brand-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg,#0284c7,#38bdf8); display: grid; place-items: center; flex-shrink: 0; }
+  .brand h1 { font-size: 1.05rem; margin: 0; }
+  .brand p { margin: 2px 0 0; font-size: .78rem; color: #94a3b8; }
+  .close-mobile { display: none; margin-left: auto; background: none; border: 1px solid var(--sb-line); color: #e2e8f0; width: 40px; height: 40px; border-radius: 10px; }
+  .nav { flex: 1; overflow-y: auto; padding: 10px; }
+  .nav-title { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: #64748b; padding: 12px 10px 6px; font-weight: 700; }
+  .nav-item { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: #cbd5e1; padding: 10px; border-radius: 12px; min-height: 56px; margin-bottom: 4px; }
+  .nav-item:hover { background: var(--sb-hover); }
+  .nav-item.active { background: var(--sb2); border-color: rgba(56,189,248,.45); color: #fff; box-shadow: inset 3px 0 0 #38bdf8; }
+  .nav-num { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.07); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+  .nav-item.active .nav-num { background: #0284c7; }
+  .nav-text b { display: block; font-size: .92rem; }
+  .nav-text span { font-size: .74rem; color: #94a3b8; }
+  .sb-foot { padding: 12px; border-top: 1px solid var(--sb-line); display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,.18); }
+  .tool { width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: rgba(255,255,255,.06); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+  .tool:hover { background: rgba(255,255,255,.12); }
+  .sb-note { font-size: .7rem; color: #64748b; text-align: center; }
+  .app.collapsed .sidebar { width: 84px; }
+  .app.collapsed .brand-text, .app.collapsed .nav-text, .app.collapsed .nav-title, .app.collapsed .tool span.t, .app.collapsed .sb-note { display: none; }
+  .app.collapsed .nav-item { justify-content: center; }
+
+  /* ---------- Workspace ---------- */
+  .work { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 14px; align-items: flex-start; position: sticky; top: 0; z-index: 20; }
+  .menu-btn { display: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 1.3rem; flex-shrink: 0; }
+  .top-main { flex: 1; min-width: 0; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .title-row h2 { margin: 0; font-size: 1.35rem; }
+  .pill { font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: #075985; }
+  .tp { margin-top: 4px; font-size: .9rem; color: var(--muted); }
+  .cp-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--alt); color: var(--ink); font-weight: 600; font-size: .85rem; }
+  .stage { padding: 20px 24px 40px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade .25s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(15,41,66,.05); }
+  .card-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 1.02rem; }
+  .hint { font-size: .78rem; color: #0369a1; background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+  .canvas-wrap { position: relative; background: #f8fbff; }
+  canvas { display: block; width: 100%; touch-action: none; }
+  .c-main { height: 340px; }
+  .c-graph { height: 190px; border-top: 1px solid var(--line); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--alt); }
+  .btn { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink); font-weight: 600; font-size: .88rem; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.warn { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+  .body { padding: 16px 18px; display: flex; flex-direction: column; gap: 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-weight: 700; font-size: .9rem; margin-bottom: 6px; }
+  .ctrl label output { color: var(--accent); font-family: Consolas, monospace; }
+  input[type=range] { width: 100%; height: 32px; accent-color: var(--accent); }
+  select { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); padding: 0 10px; font: inherit; background: #fff; }
+  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .r { background: var(--alt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .r span { display: block; font-size: .75rem; color: var(--muted); font-weight: 600; }
+  .r b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .r.hl { background: #ecfeff; border-color: #a5f3fc; }
+  .formula { background: #0f2942; color: #fff; border-radius: 12px; padding: 12px 14px; font-family: 'Cambria Math', Georgia, serif; font-size: 1.1rem; line-height: 1.9; }
+  .formula small { display: block; font-family: 'Segoe UI', sans-serif; font-size: .75rem; color: #94a3b8; }
+  .concept p, .inq li { font-size: .95rem; line-height: 1.65; margin: 0 0 10px; color: #1e293b; }
+  .inq ol { margin: 0; padding-left: 20px; }
+  .tag { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: #334155; margin-right: 6px; text-transform: uppercase; }
+
+  /* ---------- CP modal ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,22,40,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; border-radius: 18px; max-width: 720px; width: 100%; max-height: 88vh; overflow: auto; padding: 22px 24px; }
+  .modal-box h3 { margin: 0 0 6px; }
+  .modal-box h4 { margin: 16px 0 6px; font-size: .95rem; color: #075985; }
+  .modal-box li, .modal-box p { font-size: .93rem; line-height: 1.6; }
+
+  /* ---------- Kuis ---------- */
+  .quiz { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+  .stim { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px; position: sticky; top: 92px; }
+  .stim-badge { display: inline-block; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 999px; }
+  .stim h3 { margin: 10px 0 8px; font-size: 1.1rem; }
+  .stim p { font-size: .93rem; line-height: 1.65; margin: 0 0 12px; }
+  .stim svg { width: 100%; height: auto; background: #f8fbff; border: 1px solid var(--line); border-radius: 12px; }
+  .stim table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 4px; }
+  .stim th, .stim td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; }
+  .stim th { background: #f1f5f9; }
+  .qcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+  .q-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; font-size: .8rem; color: var(--muted); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; line-height: 1.6; font-weight: 600; margin-bottom: 14px; }
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt { display: flex; gap: 12px; align-items: center; text-align: left; min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: .98rem; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); }
+  .opt .k { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f1f5f9; font-weight: 800; flex-shrink: 0; }
+  .opt.ok { border-color: var(--green); background: #ecfdf5; }
+  .opt.ok .k { background: var(--green); color: #fff; }
+  .opt.no { border-color: var(--red); background: #fef2f2; }
+  .opt.no .k { background: var(--red); color: #fff; }
+  .bs { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+  .bs td { padding: 8px 10px; background: var(--alt); font-size: .95rem; line-height: 1.5; }
+  .bs td:first-child { border-radius: 12px 0 0 12px; }
+  .bs td:last-child { border-radius: 0 12px 12px 0; white-space: nowrap; width: 1%; }
+  .bs .tf { min-height: 44px; min-width: 64px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; margin-left: 4px; }
+  .bs .tf.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .bs .tf.ok { background: var(--green); border-color: var(--green); color: #fff; }
+  .bs .tf.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .feedback { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: .93rem; line-height: 1.6; display: none; }
+  .feedback.show { display: block; }
+  .feedback.good { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .feedback.bad { background: #fff7ed; border: 1px solid #fed7aa; }
+  .q-nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: .85rem; }
+  .dot.cur { border-color: var(--ink); }
+  .dot.ok { background: var(--green); color: #fff; border-color: var(--green); }
+  .dot.no { background: var(--red); color: #fff; border-color: var(--red); }
+  .recap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 24px; text-align: center; }
+  .recap .big { font-size: 3.2rem; font-weight: 800; color: var(--accent); }
+  .recap table { margin: 16px auto 0; border-collapse: collapse; font-size: .92rem; }
+  .recap td, .recap th { border: 1px solid var(--line); padding: 8px 12px; }
+
+  /* ---------- Responsif ---------- */
+  @media (min-width: 1700px) { html { font-size: 18px; } .c-main { height: 430px; } .c-graph { height: 230px; } }
+  @media (max-width: 1120px) { .grid, .grid2, .quiz { grid-template-columns: 1fr; } .stim { position: static; } }
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); transition: transform .25s; width: 290px !important; box-shadow: 0 0 40px rgba(0,0,0,.4); }
+    .app.menu-open .sidebar { transform: none; }
+    .close-mobile, .menu-btn { display: inline-grid; place-items: center; }
+    #btn-collapse { display: none; }
+    .topbar { padding: 12px 14px; }
+    .stage { padding: 14px 12px 32px; }
+    .cp-btn span.t { display: none; }
+  }
+  @media (max-width: 480px) {
+    .title-row h2 { font-size: 1.1rem; }
+    .c-main { height: 260px; } .c-graph { height: 160px; }
+    .read { grid-template-columns: 1fr 1fr; }
+    .r b { font-size: 1rem; }
+    .toolbar .btn { flex: 1 1 auto; }
+  }
+  .scrim { display: none; }
+  @media (max-width: 900px) { .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 25; } }
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <div class="brand-text"><h1>Lab Fisika X</h1><p>Energi Terbarukan · Fase E</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Pembangkit Terbarukan</div>
+      <button class="nav-item active" data-tab="air" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Pembangkit Air</b><span>Konversi &amp; efisiensi</span></span></button>
+      <button class="nav-item" data-tab="surya" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Panel Surya</b><span>Intensitas &amp; sudut datang</span></span></button>
+      <button class="nav-item" data-tab="angin" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Turbin Angin</b><span>Daya ∝ v³</span></span></button>
+      <div class="nav-title">Aksi Nyata</div>
+      <button class="nav-item" data-tab="hemat" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Audit Energi Rumah</b><span>kWh, biaya &amp; emisi CO₂</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Fisika"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · Fisika SMA/MA</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title"></h2><span class="pill">Fisika SMA/MA Kelas X · Fase E</span></div>
+        <div class="tp" id="top-tp"></div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. PEMBANGKIT AIR ================= -->
+      <section class="panel active" id="panel-air">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Pembangkit Listrik Tenaga Mikrohidro</h3><span class="hint">Energi potensial air → kinetik → listrik</span></div>
+            <div class="canvas-wrap"><canvas id="cv-air" class="c-main"></canvas><canvas id="cv-air-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="airPreset(10,0.5,60)">PLTMH desa</button>
+              <button class="btn" onclick="airPreset(80,4,90)">PLTA bendungan</button>
+              <button class="btn" onclick="airPreset(10,0.15,60)">Kemarau (debit turun)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="a-h">Tinggi jatuh air <span class="math">h</span> <output id="o-ah">10 m</output></label><input type="range" id="a-h" min="2" max="100" step="1" value="10"></div>
+              <div class="ctrl"><label for="a-q">Debit air <span class="math">Q</span> <output id="o-aq">0,50 m³/s</output></label><input type="range" id="a-q" min="0.05" max="5" step="0.05" value="0.5"></div>
+              <div class="ctrl"><label for="a-e">Efisiensi turbin–generator <span class="math">η</span> <output id="o-ae">60%</output></label><input type="range" id="a-e" min="30" max="95" step="1" value="60"></div>
+              <div class="read">
+                <div class="r"><span>Daya air masuk ρgQh</span><b id="ra-in">–</b></div>
+                <div class="r hl"><span>Daya listrik keluar</span><b id="ra-out">–</b></div>
+                <div class="r"><span>Energi terbuang</span><b id="ra-loss">–</b></div>
+                <div class="r"><span>Cukup untuk ± rumah (900 W)</span><b id="ra-rmh">–</b></div>
+              </div>
+              <div class="formula"><small>ρ = 1000 kg/m³, g = 10 m/s²</small>P_listrik = η · ρ · g · Q · h</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Energi tidak dapat diciptakan atau dimusnahkan, hanya <b>berubah bentuk</b>. Pada pembangkit air, energi potensial air diubah menjadi energi kinetik, lalu energi mekanik turbin, dan akhirnya energi listrik.</p>
+            <p>Tidak ada pembangkit yang 100% efisien. <b>Efisiensi</b> η = energi berguna / energi masukan. Sisa energi terbuang sebagai kalor, bunyi, dan gesekan. Air termasuk sumber <b>terbarukan</b> karena terus diisi oleh siklus hidrologi.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Ubah h dan Q bergantian. Besaran mana yang lebih berpengaruh pada daya?</li>
+            <li><span class="tag">Memprediksi</span>Jika h dan Q sama-sama digandakan, berapa kali daya listriknya? Uji di simulasi.</li>
+            <li><span class="tag">Menganalisis</span>Klik "Kemarau". Mengapa PLTMH desa sering kekurangan daya pada musim kemarau?</li>
+            <li><span class="tag">Mengomunikasikan</span>Gambarkan diagram alir perubahan energi dari air di hulu sampai lampu di rumah.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. PANEL SURYA ================= -->
+      <section class="panel" id="panel-surya">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Panel Surya di Atap Sekolah</h3><span class="hint">Daya bergantung pada intensitas dan sudut datang cahaya</span></div>
+            <div class="canvas-wrap"><canvas id="cv-sr" class="c-main"></canvas><canvas id="cv-sr-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn primary" id="sr-btn" onclick="srPlay()">▶ Jalankan satu hari</button>
+              <button class="btn" onclick="srSet(12)">Tengah hari</button>
+              <button class="btn" onclick="srSet(8)">Pagi</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="s-t">Waktu <output id="o-st">12.00</output></label><input type="range" id="s-t" min="6" max="18" step="0.01" value="12"></div>
+              <div class="ctrl"><label for="s-b">Kemiringan panel (− menghadap timur, + menghadap barat) <output id="o-sb">0°</output></label><input type="range" id="s-b" min="-60" max="60" step="5" value="0"></div>
+              <div class="ctrl"><label for="s-A">Luas panel <span class="math">A</span> <output id="o-sA">16 m²</output></label><input type="range" id="s-A" min="2" max="40" step="1" value="16"></div>
+              <div class="ctrl"><label for="s-e">Efisiensi panel <span class="math">η</span> <output id="o-se">20%</output></label><input type="range" id="s-e" min="10" max="25" step="1" value="20"></div>
+              <div class="ctrl"><label for="s-c">Cuaca</label><select id="s-c"><option value="1">Cerah</option><option value="0.5">Berawan</option><option value="0.2">Mendung</option></select></div>
+              <div class="read">
+                <div class="r"><span>Intensitas cahaya I</span><b id="rs-I">–</b></div>
+                <div class="r"><span>Sudut datang θ</span><b id="rs-th">–</b></div>
+                <div class="r hl"><span>Daya listrik P</span><b id="rs-P">–</b></div>
+                <div class="r"><span>Energi sehari</span><b id="rs-E">–</b></div>
+              </div>
+              <div class="formula"><small>θ = sudut antara sinar dan garis normal panel</small>P = η · I · A · cos θ</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p><b>Sel surya</b> mengubah energi cahaya langsung menjadi energi listrik (efek fotovoltaik). Panel komersial umumnya memiliki efisiensi 15–22%.</p>
+            <p>Daya paling besar ketika sinar datang <b>tegak lurus</b> panel (θ = 0°). Indonesia berada di sekitar khatulistiwa sehingga mendapat penyinaran cukup sepanjang tahun, rata-rata setara 4–5 jam penyinaran penuh per hari.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Jalankan satu hari. Kapan daya mencapai maksimum?</li>
+            <li><span class="tag">Memprediksi</span>Pada pukul 08.00, ke arah mana panel harus dimiringkan agar dayanya terbesar?</li>
+            <li><span class="tag">Merencanakan</span>Tentukan luas panel minimum agar energi sehari mencapai 20 kWh pada cuaca cerah.</li>
+            <li><span class="tag">Mengevaluasi</span>Bandingkan energi sehari saat cerah dan mendung. Apa konsekuensinya bagi desain sistem (baterai)?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. TURBIN ANGIN ================= -->
+      <section class="panel" id="panel-angin">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Turbin Angin (Pembangkit Listrik Tenaga Bayu)</h3><span class="hint">Energi kinetik angin → listrik</span></div>
+            <div class="canvas-wrap"><canvas id="cv-an" class="c-main"></canvas><canvas id="cv-an-g" class="c-graph"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="anPreset(5,2)">Turbin kecil pesisir</button>
+              <button class="btn" onclick="anPreset(10,2)">Angin 2× lebih kencang</button>
+              <button class="btn" onclick="anPreset(8,40)">Turbin besar (PLTB)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="w-v">Kecepatan angin <span class="math">v</span> <output id="o-wv">5 m/s</output></label><input type="range" id="w-v" min="0" max="15" step="0.5" value="5"></div>
+              <div class="ctrl"><label for="w-r">Panjang bilah (jari-jari) <span class="math">r</span> <output id="o-wr">2 m</output></label><input type="range" id="w-r" min="1" max="50" step="1" value="2"></div>
+              <div class="ctrl"><label for="w-e">Efisiensi <span class="math">η</span> <output id="o-we">40%</output></label><input type="range" id="w-e" min="20" max="59" step="1" value="40"></div>
+              <div class="read">
+                <div class="r"><span>Luas sapuan A = πr²</span><b id="rw-A">–</b></div>
+                <div class="r"><span>Daya angin ½ρAv³</span><b id="rw-in">–</b></div>
+                <div class="r hl"><span>Daya listrik</span><b id="rw-P">–</b></div>
+                <div class="r"><span>Energi sehari (24 jam)</span><b id="rw-E">–</b></div>
+              </div>
+              <div class="formula"><small>ρ udara = 1,2 kg/m³ · batas Betz η ≤ 59%</small>P = ½ · η · ρ · A · v³</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Angin memiliki <b>energi kinetik</b>. Massa udara yang melewati bilah tiap sekon sebanding dengan ρAv, sehingga daya angin sebanding dengan <b>v³</b>. Angin dua kali lebih kencang memberi daya delapan kali lebih besar.</p>
+            <p>Turbin tidak dapat mengambil seluruh energi angin; batas teoretisnya 59% (batas Betz). Indonesia memiliki PLTB Sidrap di Sulawesi Selatan dengan puluhan turbin besar.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Memprediksi</span>Jika kecepatan angin digandakan, berapa kali dayanya? Uji dengan tombol contoh.</li>
+            <li><span class="tag">Menganalisis</span>Jika panjang bilah digandakan, berapa kali dayanya? Mengapa?</li>
+            <li><span class="tag">Memproses</span>Gunakan grafik P–v untuk menentukan kecepatan angin minimum agar turbin kecil menghasilkan 1 kW.</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa lokasi turbin angin dipilih di pesisir atau perbukitan terbuka?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. AUDIT ENERGI ================= -->
+      <section class="panel" id="panel-hemat">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Audit Energi Listrik Rumah Tangga</h3><span class="hint">Atur lama pemakaian tiap alat per hari</span></div>
+            <div class="canvas-wrap"><canvas id="cv-hm" class="c-main"></canvas></div>
+            <div class="toolbar">
+              <button class="btn" onclick="hmPreset(0)">Kebiasaan boros</button>
+              <button class="btn" onclick="hmPreset(1)">Kebiasaan hemat</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol &amp; Pembacaan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="h-lamp">Jenis lampu (5 buah)</label><select id="h-lamp"><option value="10">LED 10 W</option><option value="60">Pijar 60 W</option></select></div>
+              <div id="hm-ctrls"></div>
+              <div class="read">
+                <div class="r"><span>Energi per hari</span><b id="rh-d">–</b></div>
+                <div class="r"><span>Energi per bulan</span><b id="rh-m">–</b></div>
+                <div class="r"><span>Biaya per bulan</span><b id="rh-c">–</b></div>
+                <div class="r hl"><span>Emisi CO₂ per bulan</span><b id="rh-co">–</b></div>
+                <div class="r"><span>Luas panel surya setara</span><b id="rh-pv">–</b></div>
+                <div class="r"><span>Pohon penyerap setara</span><b id="rh-tr">–</b></div>
+              </div>
+              <div class="formula"><small>Tarif Rp1.444,70/kWh · faktor emisi 0,8 kg CO₂/kWh</small>E (kWh) = P (kW) × t (jam)</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci</h3></div><div class="body">
+            <p>Energi listrik yang dibayar dihitung dalam <b>kWh</b>: daya alat (kW) dikali lama pemakaian (jam). Alat berdaya kecil yang menyala lama, seperti kulkas, dapat memakai energi lebih banyak daripada alat berdaya besar yang dipakai sebentar.</p>
+            <p>Sebagian besar listrik di Indonesia masih dihasilkan dari batu bara, sehingga setiap kWh menyumbang emisi CO₂. <b>Hemat energi</b> dan beralih ke energi terbarukan adalah aksi nyata mengurangi pemanasan global.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Alat manakah yang memakai energi terbesar per hari? Apakah alat itu juga yang dayanya terbesar?</li>
+            <li><span class="tag">Memproses</span>Bandingkan emisi CO₂ antara kebiasaan boros dan hemat dalam satu bulan.</li>
+            <li><span class="tag">Merencanakan</span>Data pemakaian listrik di rumahmu sendiri, lalu masukkan ke simulasi.</li>
+            <li><span class="tag">Mengomunikasikan</span>Buat poster tiga langkah hemat energi paling berdampak untuk keluargamu.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title" onclick="if(event.target===this)openCP(false)">
+  <div class="modal-box">
+    <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran</h3>
+    <p style="color:#475569;margin:0">Fisika SMA/MA · Fase E (Kelas X) · Topik Energi Terbarukan</p>
+    <h4>Capaian Pembelajaran (Fase E)</h4>
+    <p>Peserta didik mampu mendeskripsikan gejala alam dalam cakupan keterampilan proses dalam pengukuran, perubahan iklim dan pemanasan global, pencemaran lingkungan, energi alternatif, dan pemanfaatannya.</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis perubahan bentuk energi dan efisiensi pada pembangkit listrik tenaga air.</li>
+      <li>Menganalisis pengaruh intensitas, sudut datang cahaya, luas, dan efisiensi terhadap daya panel surya.</li>
+      <li>Menganalisis hubungan kecepatan angin dan ukuran bilah terhadap daya turbin angin.</li>
+      <li>Menghitung pemakaian energi listrik, biaya, dan emisi CO₂ rumah tangga serta merancang aksi hemat energi.</li>
+    </ol>
+    <h4>Keterampilan Proses yang Dilatih</h4>
+    <p>Mengamati · Mempertanyakan dan memprediksi · Merencanakan dan melakukan penyelidikan · Memproses dan menganalisis data · Mengevaluasi dan refleksi · Mengomunikasikan hasil.</p>
+    <h4>Profil Pelajar Pancasila</h4>
+    <p>Berkebinekaan global dan peduli lingkungan (menjaga bumi sebagai rumah bersama), bernalar kritis (membandingkan sumber energi berdasarkan data), dan gotong royong (merancang aksi hemat energi bersama keluarga dan sekolah).</p>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" onclick="openCP(false)">Tutup</button></div>
+  </div>
+</div>
+
+<script>
+/* ================= Utilitas ================= */
+const fmt = (n, d = 1) => (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).replace('.', ',');
+const $ = (id) => document.getElementById(id);
+const g = 10;
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };
+function hidpi(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) {
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w: r.width, h: r.height };
+}
+function arrow(ctx, x1, y1, x2, y2, color, lw = 3, dash) {
+  if (Math.hypot(x2 - x1, y2 - y1) < 2) return;
+  const ang = Math.atan2(y2 - y1, x2 - x1), hl = 11;
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.setLineDash(dash ? [6, 4] : []);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - hl * Math.cos(ang - 0.45), y2 - hl * Math.sin(ang - 0.45));
+  ctx.lineTo(x2 - hl * Math.cos(ang + 0.45), y2 - hl * Math.sin(ang + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, txt, x, y, color = '#0f2942', size = 13, align = 'left', weight = 700) {
+  ctx.fillStyle = color; ctx.font = weight + ' ' + size + 'px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = align; ctx.fillText(txt, x, y);
+}
+function axes(ctx, L, T, R, B, xlab, ylab, xmax, ymax, xstep, ystep) {
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let v = 0; v <= xmax + 1e-9; v += xstep) { const x = L + v / xmax * (R - L); ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, B); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), x, B + 14, '#64748b', 11, 'center', 600); }
+  for (let v = 0; v <= ymax + 1e-9; v += ystep) { const y = B - v / ymax * (B - T); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(R, y); ctx.stroke(); label(ctx, fmt(v, v % 1 ? 1 : 0), L - 6, y + 4, '#64748b', 11, 'right', 600); }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+  label(ctx, xlab, R, B - 6, '#334155', 12, 'right'); label(ctx, ylab, L + 6, T + 10, '#334155', 12, 'left');
+}
+const niceStep = (max) => max <= 5 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : max <= 60 ? 10 : max <= 150 ? 25 : 50;
+
+
+
+/* ================= Navigasi ================= */
+const META = {
+  air: ['1. Pembangkit Listrik Tenaga Air', 'Tujuan Pembelajaran: Menganalisis perubahan bentuk energi dan efisiensi pada pembangkit listrik tenaga air.'],
+  surya: ['2. Panel Surya', 'Tujuan Pembelajaran: Menganalisis pengaruh intensitas, sudut datang cahaya, luas, dan efisiensi terhadap daya panel surya.'],
+  angin: ['3. Turbin Angin', 'Tujuan Pembelajaran: Menganalisis hubungan kecepatan angin dan ukuran bilah terhadap daya turbin angin.'],
+  hemat: ['4. Audit Energi Rumah Tangga', 'Tujuan Pembelajaran: Menghitung pemakaian energi listrik, biaya, dan emisi CO₂ rumah tangga serta merancang aksi hemat energi.'],
+  kuis: ['5. Uji Pemahaman Energi Terbarukan', 'Asesmen formatif berbasis stimulus: baca stimulus dengan cermat, lalu jawab soal pada panel kanan.']
+};
+
+let tab = 'air';
+document.querySelectorAll('.nav-item').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  tab = t;
+  document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + t));
+  $('top-title').textContent = META[t][0]; $('top-tp').textContent = META[t][1];
+  toggleMenu(false); window.scrollTo(0, 0);
+}
+function toggleMenu(open) { $('app').classList.toggle('menu-open', open); }
+function toggleCollapse() { const c = $('app').classList.toggle('collapsed'); $('collapse-ico').textContent = c ? '▶' : '◀'; }
+function toggleFullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+document.addEventListener('fullscreenchange', () => { $('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+function openCP(o) { $('cp-modal').classList.toggle('open', o); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { openCP(false); toggleMenu(false); } });
+$('top-tp').textContent = META.air[1];
+
+function drawBox(ctx, x, y, w, h, fill, txt) {
+  ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(15,41,66,.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  if (txt) label(ctx, txt, x + w / 2, y + h / 2 + 5, '#fff', 14, 'center');
+}
+
+function bars(ctx, x, B, items, max, H, bw = 34) {
+  items.forEach((it, i) => {
+    const X = x + i * (bw + 16), h = Math.max(0, Math.min(1, it.v / max)) * H;
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(X, B - H, bw, H);
+    ctx.fillStyle = it.c; ctx.fillRect(X, B - h, bw, h);
+    label(ctx, it.n, X + bw / 2, B + 16, '#334155', 12, 'center');
+    label(ctx, fmt(it.v, 0), X + bw / 2, B - h - 6, it.c, 11, 'center');
+  });
+}
+
+
+$('top-title').textContent = META.air[0];
+
+
+const pw = (W) => W >= 1e6 ? fmt(W / 1e6, 2) + ' MW' : W >= 1000 ? fmt(W / 1000, 2) + ' kW' : fmt(W, 0) + ' W';
+const rupiah = (x) => 'Rp' + Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/* ================= 1. PEMBANGKIT AIR ================= */
+const AIR = { h: 10, q: 0.5, e: 60, t: 0 };
+function airRead() {
+  AIR.h = +$('a-h').value; AIR.q = +$('a-q').value; AIR.e = +$('a-e').value;
+  $('o-ah').textContent = AIR.h + ' m'; $('o-aq').textContent = fmt(AIR.q, 2) + ' m³/s'; $('o-ae').textContent = AIR.e + '%';
+}
+['a-h', 'a-q', 'a-e'].forEach((id) => $(id).addEventListener('input', airRead));
+function airPreset(h, q, e) { $('a-h').value = h; $('a-q').value = q; $('a-e').value = e; airRead(); }
+function drawAir(dt) {
+  AIR.t += dt;
+  const { ctx, w, h } = hidpi($('cv-air')); ctx.clearRect(0, 0, w, h);
+  const Pin = 1000 * 10 * AIR.q * AIR.h, Pout = Pin * AIR.e / 100;
+  const top = 50, bot = h - 50, yTop = top + (1 - AIR.h / 100) * (bot - top - 90), resW = Math.min(170, w * 0.28);
+  ctx.fillStyle = '#86efac'; ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, yTop + 40); ctx.lineTo(resW + 40, yTop + 40); ctx.lineTo(w * 0.62, bot); ctx.lineTo(w, bot); ctx.lineTo(w, h); ctx.fill();
+  ctx.fillStyle = '#7dd3fc'; ctx.fillRect(0, yTop, resW, 40); label(ctx, 'waduk / sungai hulu', 8, yTop - 8, '#0369a1', 12, 'left');
+  ctx.fillStyle = '#64748b'; ctx.fillRect(resW, yTop - 6, 14, 52);
+  const tx = w * 0.62, ty = bot - 30;
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 12 + AIR.q * 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(resW + 7, yTop + 30); ctx.lineTo(tx - 20, ty); ctx.stroke(); ctx.lineCap = 'butt';
+  const vw = Math.sqrt(2 * 10 * AIR.h), n = Math.ceil(4 + AIR.q * 3);
+  for (let i = 0; i < n; i++) { const f = ((AIR.t * vw / 30 + i / n) % 1), x = resW + 7 + (tx - 20 - resW - 7) * f, y = yTop + 30 + (ty - yTop - 30) * f; ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(tx - 30, ty - 44, 74, 60, 6); ctx.fill(); ctx.stroke();
+  const ang = AIR.t * (1 + vw / 4) * Math.min(1, AIR.q * 4);
+  ctx.save(); ctx.translate(tx - 2, ty - 14); ctx.rotate(ang); ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(16, 0); ctx.stroke(); } ctx.restore();
+  label(ctx, 'turbin', tx + 7, ty + 32, '#334155', 12, 'center');
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(tx + 44, ty - 30); ctx.lineTo(w - 120, 70); ctx.stroke(); ctx.setLineDash([]);
+  const homes = Math.floor(Pout / 900), show = Math.min(12, homes);
+  for (let k = 0; k < 12; k++) { const hx = w - 140 + (k % 4) * 32, hy = 40 + Math.floor(k / 4) * 34; ctx.fillStyle = k < show ? '#fde047' : '#cbd5e1'; ctx.fillRect(hx, hy + 10, 22, 16); ctx.beginPath(); ctx.moveTo(hx - 3, hy + 11); ctx.lineTo(hx + 11, hy); ctx.lineTo(hx + 25, hy + 11); ctx.fill(); }
+  label(ctx, homes > 12 ? '+ ' + (homes - 12) + ' rumah lagi' : homes + ' rumah menyala', w - 92, 162, '#475569', 12, 'center');
+  ctx.strokeStyle = '#7c3aed'; ctx.lineWidth = 1.5; arrow(ctx, 22, yTop + 40, 22, ty + 10, '#7c3aed', 1.5); label(ctx, 'h = ' + AIR.h + ' m', 30, (yTop + ty) / 2 + 40, '#7c3aed', 13, 'left');
+  const G = hidpi($('cv-air-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const L = 120, R = G.w - 30, sc = (R - L) / Pin, bh = 34, y1 = 26, y2 = 26 + bh + 24;
+  c.fillStyle = '#0284c7'; c.fillRect(L, y1, R - L, bh); label(c, 'Energi air masuk', L - 8, y1 + 22, '#334155', 12, 'right'); label(c, pw(Pin) + ' (100%)', L + 8, y1 + 22, '#fff', 13, 'left');
+  c.fillStyle = '#16a34a'; c.fillRect(L, y2, Pout * sc, bh); c.fillStyle = '#f97316'; c.fillRect(L + Pout * sc, y2, (Pin - Pout) * sc, bh);
+  label(c, 'Hasil konversi', L - 8, y2 + 22, '#334155', 12, 'right');
+  if (Pout * sc > 90) label(c, 'listrik ' + AIR.e + '%', L + 8, y2 + 22, '#fff', 12, 'left');
+  if ((Pin - Pout) * sc > 90) label(c, 'terbuang ' + (100 - AIR.e) + '%', R - 8, y2 + 22, '#fff', 12, 'right');
+  label(c, 'Hukum kekekalan energi: energi masuk = energi listrik + energi terbuang (kalor, bunyi, gesekan)', L, G.h - 18, '#475569', 12, 'left', 600);
+  $('ra-in').textContent = pw(Pin); $('ra-out').textContent = pw(Pout); $('ra-loss').textContent = pw(Pin - Pout); $('ra-rmh').textContent = homes.toLocaleString('id-ID') + ' rumah';
+}
+
+/* ================= 2. PANEL SURYA ================= */
+const SR = { t: 12, b: 0, A: 16, e: 20, c: 1, play: false };
+const srI = (t) => (t <= 6 || t >= 18 ? 0 : 1000 * Math.pow(Math.sin(Math.PI * (t - 6) / 12), 1.2));
+const srTheta = (t, b) => { const alpha = 180 * (t - 6) / 12, nrm = 90 + b; return alpha - nrm; };
+const srP = (t) => { const th = srTheta(t, SR.b) * Math.PI / 180, cs = Math.cos(th); return Math.max(0, cs) * srI(t) * SR.c * SR.A * SR.e / 100; };
+function srRead() {
+  SR.t = +$('s-t').value; SR.b = +$('s-b').value; SR.A = +$('s-A').value; SR.e = +$('s-e').value; SR.c = +$('s-c').value;
+  const hh = Math.floor(SR.t), mm = Math.round((SR.t - hh) * 60); $('o-st').textContent = String(hh).padStart(2, '0') + '.' + String(mm).padStart(2, '0');
+  $('o-sb').textContent = SR.b + '°'; $('o-sA').textContent = SR.A + ' m²'; $('o-se').textContent = SR.e + '%';
+}
+['s-t', 's-b', 's-A', 's-e', 's-c'].forEach((id) => $(id).addEventListener('input', srRead));
+function srPlay() { SR.play = !SR.play; if (SR.play && SR.t >= 17.9) $('s-t').value = 6; $('sr-btn').textContent = SR.play ? '⏸ Jeda' : '▶ Jalankan satu hari'; srRead(); }
+function srSet(t) { SR.play = false; $('sr-btn').textContent = '▶ Jalankan satu hari'; $('s-t').value = t; srRead(); }
+function stepSr(dt) { if (!SR.play) return; let t = SR.t + dt * 1.2; if (t >= 18) { t = 18; SR.play = false; $('sr-btn').textContent = '▶ Jalankan satu hari'; } SR.t = t; $('s-t').value = t.toFixed(2); const hh = Math.floor(t), mm = Math.round((t - hh) * 60); $('o-st').textContent = String(hh).padStart(2, '0') + '.' + String(mm).padStart(2, '0'); }
+function drawSr() {
+  const { ctx, w, h } = hidpi($('cv-sr')); ctx.clearRect(0, 0, w, h);
+  const day = srI(SR.t) > 0; const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, day ? (SR.c < 0.5 ? '#94a3b8' : '#7dd3fc') : '#1e293b'); sky.addColorStop(1, '#f0f9ff'); ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+  const gx = w / 2, gy = h - 40, Rs = Math.min(w / 2 - 40, h - 80), al = Math.PI * (SR.t - 6) / 12;
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.arc(gx, gy, Rs, Math.PI, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+  const sx = gx - Rs * Math.cos(al), sy = gy - Rs * Math.sin(al);
+  if (day) { ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(sx, sy, 20, 0, 7); ctx.fill(); }
+  if (SR.c < 1) { ctx.fillStyle = SR.c < 0.5 ? 'rgba(100,116,139,.85)' : 'rgba(255,255,255,.85)'; [[0.3, 50], [0.55, 70], [0.75, 45]].forEach(([fx, fy]) => { ctx.beginPath(); ctx.ellipse(w * fx, fy, 50, 18, 0, 0, 7); ctx.fill(); }); }
+  ctx.fillStyle = '#a3a3a3'; ctx.fillRect(0, gy, w, h - gy); label(ctx, 'Timur', 12, gy + 24, '#fff', 13, 'left'); label(ctx, 'Barat', w - 12, gy + 24, '#fff', 13, 'right');
+  const pb = SR.b * Math.PI / 180, pl = Math.min(130, w * 0.22), px = gx, py = gy - 30;
+  ctx.strokeStyle = '#475569'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px, py); ctx.stroke();
+  const ex = Math.cos(pb) * pl / 2, ey = Math.sin(pb) * pl / 2;
+  ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(px - ex, py - ey); ctx.lineTo(px + ex, py + ey); ctx.stroke();
+  const nx = Math.sin(pb), ny = -Math.cos(pb);
+  arrow(ctx, px, py, px + nx * 70, py + ny * 70, '#16a34a', 2, true); label(ctx, 'normal', px + nx * 78, py + ny * 78, '#16a34a', 11, 'center');
+  if (day) {
+    for (let k = -2; k <= 2; k++) { const ox = k * 14 * Math.sin(al), oy = k * 14 * Math.cos(al) * -1; ctx.strokeStyle = 'rgba(250,204,21,.9)'; ctx.lineWidth = 2; const x1 = sx + ox, y1 = sy + oy, x2 = px + ox * 0.6, y2 = py + oy * 0.6; ctx.beginPath(); ctx.moveTo(x1 + (x2 - x1) * 0.2, y1 + (y2 - y1) * 0.2); ctx.lineTo(x2, y2); ctx.stroke(); }
+  }
+  const th = srTheta(SR.t, SR.b), P = day ? srP(SR.t) : 0;
+  label(ctx, 'P = ' + pw(P), 16, 26, '#0f2942', 18); label(ctx, day ? 'θ = ' + fmt(Math.abs(th), 0) + '°' + (Math.abs(th) >= 90 ? ' (sinar dari belakang panel)' : '') : 'Malam: tidak ada cahaya', 16, 48, '#334155', 13, 'left', 600);
+  let E = 0; for (let t = 6; t < 18; t += 0.05) E += srP(t) * 0.05;
+  const G = hidpi($('cv-sr-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 50, Tg = 20, Rg = G.w - 16, Bg = G.h - 26, Pm = Math.max(1000, SR.A * SR.e / 100 * 1000);
+  c.strokeStyle = '#e2e8f0'; c.lineWidth = 1; for (let t = 6; t <= 18; t += 2) { const x = Lg + (t - 6) / 12 * (Rg - Lg); c.beginPath(); c.moveTo(x, Tg); c.lineTo(x, Bg); c.stroke(); label(c, t + '.00', x, Bg + 14, '#64748b', 11, 'center', 600); }
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Tg); c.lineTo(Lg, Bg); c.lineTo(Rg, Bg); c.stroke(); label(c, 'P (kW)', Lg + 6, Tg + 10, '#334155', 12); label(c, fmt(Pm / 1000, 1), Lg - 6, Tg + 4, '#64748b', 11, 'right', 600);
+  c.fillStyle = 'rgba(234,88,12,.18)'; c.strokeStyle = '#ea580c'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(Lg, Bg);
+  for (let t = 6; t <= 18.001; t += 0.1) c.lineTo(Lg + (t - 6) / 12 * (Rg - Lg), Bg - srP(t) / Pm * (Bg - Tg)); c.lineTo(Rg, Bg); c.fill(); c.stroke();
+  c.fillStyle = '#0f2942'; c.beginPath(); c.arc(Lg + (SR.t - 6) / 12 * (Rg - Lg), Bg - P / Pm * (Bg - Tg), 6, 0, 7); c.fill();
+  label(c, (G.w > 520 ? 'Luas daerah di bawah kurva = energi sehari = ' : 'E sehari = ') + fmt(E / 1000, 1) + ' kWh', Rg, Tg + 10, '#ea580c', 12, 'right');
+  $('rs-I').textContent = fmt(srI(SR.t) * SR.c, 0) + ' W/m²'; $('rs-th').textContent = day ? fmt(Math.abs(th), 0) + '°' : '–'; $('rs-P').textContent = pw(P); $('rs-E').textContent = fmt(E / 1000, 1) + ' kWh';
+}
+
+/* ================= 3. TURBIN ANGIN ================= */
+const AN = { v: 5, r: 2, e: 40, a: 0 };
+const anP = (v) => 0.5 * AN.e / 100 * 1.2 * Math.PI * AN.r * AN.r * v * v * v;
+function anRead() { AN.v = +$('w-v').value; AN.r = +$('w-r').value; AN.e = +$('w-e').value; $('o-wv').textContent = fmt(AN.v, 1) + ' m/s'; $('o-wr').textContent = AN.r + ' m'; $('o-we').textContent = AN.e + '%'; }
+['w-v', 'w-r', 'w-e'].forEach((id) => $(id).addEventListener('input', anRead));
+function anPreset(v, r) { $('w-v').value = v; $('w-r').value = r; anRead(); }
+function drawAn(dt) {
+  const { ctx, w, h } = hidpi($('cv-an')); ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#86efac'; ctx.fillRect(0, h - 30, w, 30);
+  const hx = w * 0.58, hy = 70 + (h - 300) * 0.2, bl = Math.min(hy - 14, h - hy - 50) * (0.45 + 0.55 * Math.min(1, AN.r / 50));
+  ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#94a3b8'; ctx.beginPath(); ctx.moveTo(hx - 6, hy); ctx.lineTo(hx - 12, h - 30); ctx.lineTo(hx + 12, h - 30); ctx.lineTo(hx + 6, hy); ctx.fill(); ctx.stroke();
+  AN.a += dt * AN.v / Math.max(1.5, Math.sqrt(AN.r)) * 0.9;
+  for (let k = 0; k < 3; k++) { const a = AN.a + k * 2 * Math.PI / 3; ctx.save(); ctx.translate(hx, hy); ctx.rotate(a); ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -4); ctx.quadraticCurveTo(bl * 0.4, -10, bl, -2); ctx.lineTo(bl, 2); ctx.lineTo(0, 5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(hx, hy, 8, 0, 7); ctx.fill();
+  const t = performance.now() / 1000;
+  for (let k = 0; k < 9; k++) { const y = 40 + k * (h - 90) / 8, x = ((t * AN.v * 22 + k * 67) % (hx - 30)); if (AN.v > 0) { ctx.strokeStyle = 'rgba(2,132,199,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 10 + AN.v * 3, y); ctx.stroke(); } }
+  label(ctx, 'angin ' + fmt(AN.v, 1) + ' m/s →', 16, 26, '#0369a1', 15);
+  label(ctx, 'r = ' + AN.r + ' m', hx + 14, hy - 12, '#334155', 12, 'left');
+  const P = anP(AN.v); label(ctx, 'P listrik = ' + pw(P), w - 16, 26, '#0f2942', 16, 'right');
+  const G = hidpi($('cv-an-g')), c = G.ctx; c.clearRect(0, 0, G.w, G.h);
+  const Lg = 56, Tg = 20, Rg = G.w - 16, Bg = G.h - 26, Pm = Math.max(anP(15), 1);
+  c.strokeStyle = '#e2e8f0'; c.lineWidth = 1; for (let v = 0; v <= 15; v += 3) { const x = Lg + v / 15 * (Rg - Lg); c.beginPath(); c.moveTo(x, Tg); c.lineTo(x, Bg); c.stroke(); label(c, String(v), x, Bg + 14, '#64748b', 11, 'center', 600); }
+  c.strokeStyle = '#334155'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(Lg, Tg); c.lineTo(Lg, Bg); c.lineTo(Rg, Bg); c.stroke(); label(c, 'v (m/s)', Rg, Bg - 6, '#334155', 12, 'right'); label(c, 'P', Lg + 6, Tg + 10, '#334155', 12); label(c, pw(Pm), Lg - 4, Tg + 4, '#64748b', 10, 'right', 600);
+  c.strokeStyle = '#0284c7'; c.lineWidth = 2.5; c.beginPath(); for (let v = 0; v <= 15.001; v += 0.1) { const x = Lg + v / 15 * (Rg - Lg), y = Bg - anP(v) / Pm * (Bg - Tg); v ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+  c.fillStyle = '#ea580c'; c.beginPath(); c.arc(Lg + AN.v / 15 * (Rg - Lg), Bg - P / Pm * (Bg - Tg), 6, 0, 7); c.fill();
+  label(c, 'Kurva P ∝ v³', Lg + 14, Tg + 28, '#0284c7', 12, 'left');
+  $('rw-A').textContent = fmt(Math.PI * AN.r * AN.r, 1) + ' m²'; $('rw-in').textContent = pw(P / (AN.e / 100)); $('rw-P').textContent = pw(P); $('rw-E').textContent = fmt(P * 24 / 1000, 1) + ' kWh';
+}
+
+/* ================= 4. AUDIT ENERGI ================= */
+const HM = [
+  { n: 'Lampu (5 buah)', p: 50, t: 10, max: 24, c: '#facc15' },
+  { n: 'Kulkas', p: 100, t: 24, max: 24, c: '#0284c7' },
+  { n: 'Televisi', p: 80, t: 5, max: 24, c: '#7c3aed' },
+  { n: 'Rice cooker', p: 300, t: 2, max: 24, c: '#ea580c' },
+  { n: 'Setrika', p: 350, t: 0.5, max: 6, c: '#dc2626' },
+  { n: 'Kipas angin', p: 45, t: 8, max: 24, c: '#16a34a' }
+];
+$('hm-ctrls').innerHTML = HM.map((a, i) => '<div class="ctrl"><label for="h-' + i + '">' + a.n + ' · <span id="hp-' + i + '">' + a.p + ' W</span> <output id="ho-' + i + '"></output></label><input type="range" id="h-' + i + '" min="0" max="' + a.max + '" step="0.5" value="' + a.t + '"></div>').join('');
+function hmRead() {
+  HM[0].p = 5 * +$('h-lamp').value; $('hp-0').textContent = HM[0].p + ' W';
+  HM.forEach((a, i) => { a.t = +$('h-' + i).value; $('ho-' + i).textContent = fmt(a.t, 1) + ' jam/hari'; });
+}
+HM.forEach((a, i) => $('h-' + i).addEventListener('input', hmRead)); $('h-lamp').addEventListener('input', hmRead);
+function hmPreset(k) {
+  const T = k ? [6, 24, 3, 1, 0.5, 4] : [14, 24, 10, 4, 2, 16]; $('h-lamp').value = k ? 10 : 60; T.forEach((t, i) => { $('h-' + i).value = t; }); hmRead();
+}
+function drawHm() {
+  const { ctx, w, h } = hidpi($('cv-hm')); ctx.clearRect(0, 0, w, h);
+  const E = HM.map((a) => a.p * a.t / 1000), tot = E.reduce((x, y) => x + y, 0), mx = Math.max(1, ...E);
+  const L = Math.min(130, w * 0.3), R = w - 80, T = 46, rowH = (h - T - 20) / HM.length;
+  label(ctx, 'Energi per hari tiap alat (kWh)', 16, 26, '#0f2942', 15);
+  HM.forEach((a, i) => {
+    const y = T + i * rowH, bw = E[i] / mx * (R - L);
+    label(ctx, a.n, L - 8, y + rowH / 2 + 4, '#334155', 12, 'right');
+    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(L, y + 6, R - L, rowH - 12); ctx.fillStyle = a.c; ctx.fillRect(L, y + 6, bw, rowH - 12);
+    label(ctx, fmt(E[i], 2) + ' kWh', L + bw + 6, y + rowH / 2 + 4, '#0f2942', 12, 'left');
+  });
+  const m = tot * 30;
+  $('rh-d').textContent = fmt(tot, 2) + ' kWh'; $('rh-m').textContent = fmt(m, 1) + ' kWh'; $('rh-c').textContent = rupiah(m * 1444.7);
+  $('rh-co').textContent = fmt(m * 0.8, 1) + ' kg'; $('rh-pv').textContent = fmt(tot / (0.2 * 4.5), 1) + ' m²'; $('rh-tr').textContent = Math.ceil(m * 0.8 * 12 / 22) + ' pohon';
+}
+
+/* ================= Loop animasi ================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tab === 'air') drawAir(dt);
+  if (tab === 'surya') { stepSr(dt); drawSr(); }
+  if (tab === 'angin') drawAn(dt);
+  if (tab === 'hemat') drawHm();
+  requestAnimationFrame(loop);
+}
+airRead(); srRead(); anRead(); hmRead(); requestAnimationFrame(loop);
+</script>
+<script>
+/* ================= Uji Pemahaman (soal berstimulus) ================= */
+const STIM = {
+  s1: { badge: 'Stimulus 1 · Pembangkit Air', title: 'PLTMH di Desa Pegunungan',
+    text: 'Sebuah desa di pegunungan membangun Pembangkit Listrik Tenaga Mikrohidro (PLTMH). Air sungai dialirkan melalui pipa pesat dan jatuh setinggi 10 m dengan debit 0,5 m³/s untuk memutar turbin. Efisiensi gabungan turbin dan generator 60%. Gunakan ρ air = 1000 kg/m³ dan g = 10 m/s².',
+    html: '<svg viewBox="0 0 380 130"><rect x="0" y="20" width="90" height="24" fill="#7dd3fc"/><path d="M0 44 L110 44 L250 110 L380 110 L380 130 L0 130 Z" fill="#86efac"/><line x1="92" y1="38" x2="240" y2="98" stroke="#475569" stroke-width="10" stroke-linecap="round"/><rect x="232" y="78" width="56" height="36" rx="5" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="260" y="100" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">turbin</text><line x1="40" y1="46" x2="40" y2="108" stroke="#7c3aed" stroke-width="2"/><text x="46" y="84" font-size="12" font-weight="700" fill="#7c3aed">h = 10 m</text><text x="300" y="70" font-size="12" font-weight="700" fill="#0369a1">Q = 0,5 m³/s</text></svg>' },
+  s2: { badge: 'Stimulus 2 · Panel Surya', title: 'Atap Sekolah Bertenaga Surya',
+    text: 'Sekolah memasang 10 modul panel surya di atap. Setiap modul berukuran 1,6 m² dengan efisiensi 20%. Pada siang hari yang cerah, intensitas cahaya matahari yang tegak lurus panel sekitar 1000 W/m². Rata-rata penyinaran di daerah itu setara 5 jam penyinaran penuh per hari.',
+    html: '<table><tr><th>Besaran</th><th>Nilai</th></tr><tr><td>Jumlah modul</td><td>10</td></tr><tr><td>Luas tiap modul</td><td>1,6 m²</td></tr><tr><td>Efisiensi</td><td>20%</td></tr><tr><td>Intensitas (tegak lurus)</td><td>1000 W/m²</td></tr><tr><td>Penyinaran setara</td><td>5 jam/hari</td></tr></table>' },
+  s3: { badge: 'Stimulus 3 · Turbin Angin', title: 'Turbin Angin di Pesisir',
+    text: 'Kelompok nelayan memasang turbin angin kecil dengan panjang bilah (jari-jari sapuan) 2 m dan efisiensi 40%. Kecepatan angin rata-rata di pantai 5 m/s. Massa jenis udara 1,2 kg/m³ dan π = 3,14.',
+    html: '<svg viewBox="0 0 380 120"><rect width="380" height="120" fill="#e0f2fe"/><rect y="100" width="380" height="20" fill="#fde68a"/><polygon points="246,40 240,100 252,100" fill="#cbd5e1"/><circle cx="246" cy="40" r="6" fill="#475569"/><line x1="246" y1="40" x2="246" y2="6" stroke="#64748b" stroke-width="5"/><line x1="246" y1="40" x2="276" y2="57" stroke="#64748b" stroke-width="5"/><line x1="246" y1="40" x2="216" y2="57" stroke="#64748b" stroke-width="5"/><g stroke="#0284c7" stroke-width="2"><line x1="40" y1="30" x2="90" y2="30"/><line x1="60" y1="50" x2="110" y2="50"/><line x1="30" y1="70" x2="80" y2="70"/></g><text x="40" y="94" font-size="12" font-weight="700" fill="#0369a1">v = 5 m/s</text><text x="290" y="30" font-size="12" font-weight="700" fill="#334155">r = 2 m</text></svg>' },
+  s4: { badge: 'Stimulus 4 · Audit Energi', title: 'Pemakaian Listrik Keluarga Rina',
+    text: 'Rina mencatat pemakaian alat listrik di rumahnya dalam sehari. Tarif listrik Rp1.444,70/kWh dan setiap 1 kWh listrik dari jaringan menghasilkan sekitar 0,8 kg CO₂. Anggap satu bulan = 30 hari.',
+    html: '<table><tr><th>Alat</th><th>Daya</th><th>Lama/hari</th></tr><tr><td>5 lampu LED</td><td>10 W per lampu</td><td>10 jam</td></tr><tr><td>Kulkas</td><td>100 W</td><td>24 jam</td></tr><tr><td>Televisi</td><td>80 W</td><td>5 jam</td></tr><tr><td>Rice cooker</td><td>300 W</td><td>2 jam</td></tr></table>' }
+};
+const QUIZ = [
+  { s: 's1', lv: 'C3 · Menerapkan', type: 'pg', q: 'Daya listrik yang dihasilkan PLTMH tersebut adalah …',
+    opts: ['3 kW', '30 kW', '50 kW', '300 kW'], ans: 1,
+    exp: 'Daya air masuk = ρgQh = 1000 × 10 × 0,5 × 10 = 50.000 W. Daya listrik = η × daya masuk = 0,6 × 50.000 = 30.000 W = 30 kW.' },
+  { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap pernyataan tentang PLTMH tersebut.',
+    items: [['Urutan perubahan energinya: energi potensial → energi kinetik → energi mekanik turbin → energi listrik.', true], ['Sebesar 20 kW energi terbuang menjadi kalor, bunyi, dan gesekan.', true], ['Jika debit dan tinggi jatuh air sama-sama digandakan, daya listrik menjadi 2 kali semula.', false], ['Pada musim kemarau debit sungai turun sehingga daya listrik PLTMH ikut turun.', true]],
+    exp: 'Energi potensial air berubah menjadi kinetik saat jatuh, memutar turbin, lalu generator menghasilkan listrik. Energi terbuang = 50 − 30 = 20 kW. P ∝ Q × h sehingga keduanya digandakan membuat daya 4 kali. Debit kecil berarti daya kecil.' },
+  { s: 's2', lv: 'C3 · Menerapkan', type: 'pg', q: 'Daya listrik total yang dihasilkan panel surya sekolah saat siang cerah adalah …',
+    opts: ['320 W', '1,6 kW', '3,2 kW', '16 kW'], ans: 2,
+    exp: 'Luas total = 10 × 1,6 = 16 m². P = η · I · A = 0,20 × 1000 × 16 = 3.200 W = 3,2 kW.' },
+  { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Energi listrik rata-rata yang dihasilkan panel surya sekolah dalam sehari adalah …',
+    opts: ['3,2 kWh', '16 kWh', '32 kWh', '160 kWh'], ans: 1,
+    exp: 'E = P × t = 3,2 kW × 5 jam = 16 kWh per hari.' },
+  { s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Kepala sekolah membuat beberapa pernyataan. Evaluasilah kebenarannya.',
+    items: [['Jika sinar matahari membentuk sudut 60° terhadap garis normal panel, dayanya tinggal setengahnya.', true], ['Efisiensi 20% berarti 80% energi cahaya yang diterima tidak menjadi energi listrik.', true], ['Kebutuhan sekolah 20 kWh per hari dapat dipenuhi seluruhnya oleh panel ini.', false], ['Pada hari mendung, energi yang dihasilkan sama dengan hari cerah.', false]],
+    exp: 'P ∝ cos θ dan cos 60° = 0,5. Efisiensi 20% berarti 80% energi berubah menjadi kalor atau dipantulkan. Panel hanya menghasilkan 16 kWh per hari, kurang dari 20 kWh. Saat mendung intensitas cahaya turun sehingga energi yang dihasilkan lebih kecil.' },
+  { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Daya listrik yang dihasilkan turbin angin pada kecepatan angin rata-rata adalah sekitar …',
+    opts: ['150 W', '377 W', '754 W', '1.884 W'], ans: 1,
+    exp: 'A = πr² = 3,14 × 4 = 12,56 m². P = ½ · η · ρ · A · v³ = 0,5 × 0,4 × 1,2 × 12,56 × 125 ≈ 377 W.' },
+  { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Saat angin bertiup 10 m/s, daya listrik turbin menjadi … kali daya pada 5 m/s.',
+    opts: ['2', '4', '8', '16'], ans: 2,
+    exp: 'Daya turbin sebanding dengan v³. Kecepatan menjadi 2 kali sehingga daya menjadi 2³ = 8 kali.' },
+  { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Energi listrik yang dipakai keluarga Rina dalam sehari adalah …',
+    opts: ['0,53 kWh', '3,9 kWh', '4,3 kWh', '39 kWh'], ans: 1,
+    exp: 'Lampu: 5 × 10 W × 10 jam = 0,5 kWh. Kulkas: 100 × 24 = 2,4 kWh. TV: 80 × 5 = 0,4 kWh. Rice cooker: 300 × 2 = 0,6 kWh. Total = 3,9 kWh.' },
+  { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah setiap kesimpulan Rina.',
+    items: [['Energi listrik yang dipakai dalam sebulan 117 kWh.', true], ['Rice cooker memakai energi paling besar per hari karena dayanya paling besar.', false], ['Jika kelima lampu LED diganti lampu pijar 60 W, pemakaian energi bertambah 2,5 kWh per hari.', true], ['Emisi CO₂ dari pemakaian listrik sehari sekitar 3,1 kg.', true]],
+    exp: 'Sebulan = 3,9 × 30 = 117 kWh. Kulkas memakai energi terbesar (2,4 kWh) karena menyala 24 jam walaupun dayanya kecil. Tambahan = 5 × (60 − 10) W × 10 jam = 2,5 kWh. Emisi = 3,9 × 0,8 ≈ 3,1 kg CO₂.' },
+  { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Rina ingin mengurangi emisi CO₂ keluarganya secara nyata. Strategi yang paling tepat adalah …',
+    opts: ['Memakai peralatan hemat energi, mengurangi waktu pakai yang tidak perlu, dan memasang panel surya atap', 'Menyalakan alat-alat secara bergantian tanpa mengurangi lama pemakaiannya', 'Menaikkan daya langganan listrik rumah', 'Mengganti lampu LED dengan lampu pijar agar lebih terang'], ans: 0,
+    exp: 'Emisi sebanding dengan energi (kWh) dari jaringan. Mengurangi kWh lewat efisiensi dan waktu pakai, serta menggantinya dengan energi surya, menurunkan emisi. Menyalakan bergantian tanpa mengurangi waktu pakai tidak mengubah kWh. Menaikkan daya langganan tidak mengurangi energi, dan lampu pijar justru boros.' }
+];
+let qi = 0; const ANS = QUIZ.map(() => null); const DONE = QUIZ.map(() => false); let showRecap = false;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function isRight(i) { const q = QUIZ[i], a = ANS[i]; if (!DONE[i]) return null; return q.type === 'pg' ? a === q.ans : q.items.every((it, k) => a[k] === it[1]); }
+function renderQuiz() {
+  const root = $('quiz-root');
+  if (showRecap) return renderRecap(root);
+  const q = QUIZ[qi], s = STIM[q.s], done = DONE[qi];
+  let body = '';
+  if (q.type === 'pg') {
+    body = '<div class="opts">' + q.opts.map((o, k) => {
+      let cls = 'opt'; if (done) { if (k === q.ans) cls += ' ok'; else if (k === ANS[qi]) cls += ' no'; } else if (ANS[qi] === k) cls += ' ok';
+      return '<button class="' + cls + '" ' + (done ? 'disabled' : '') + ' onclick="pickPG(' + k + ')"><span class="k">' + 'ABCD'[k] + '</span><span>' + esc(o) + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    const a = ANS[qi] || [];
+    body = '<table class="bs">' + q.items.map((it, k) => {
+      const btn = (val, txt) => { let c = 'tf'; if (done) { if (it[1] === val) c += ' ok'; else if (a[k] === val) c += ' no'; } else if (a[k] === val) c += ' sel'; return '<button class="' + c + '" ' + (done ? 'disabled' : '') + ' onclick="pickBS(' + k + ',' + val + ')">' + txt + '</button>'; };
+      return '<tr><td>' + esc(it[0]) + '</td><td>' + btn(true, 'Benar') + btn(false, 'Salah') + '</td></tr>';
+    }).join('') + '</table>';
+    if (!done) { const full = q.items.every((_, k) => typeof a[k] === 'boolean'); body += '<button class="btn primary" style="margin-top:8px" ' + (full ? '' : 'disabled') + ' onclick="checkBS()">Periksa jawaban</button>'; }
+  }
+  const r = isRight(qi);
+  const fb = done ? '<div class="feedback show ' + (r ? 'good' : 'bad') + '"><b>' + (r ? 'Tepat!' : 'Belum tepat.') + '</b> ' + esc(q.exp) + '</div>' : '';
+  const dots = QUIZ.map((_, k) => { const rr = isRight(k); return '<button class="dot' + (k === qi ? ' cur' : '') + (rr === true ? ' ok' : rr === false ? ' no' : '') + '" onclick="goQ(' + k + ')" aria-label="Soal ' + (k + 1) + '">' + (k + 1) + '</button>'; }).join('');
+  root.innerHTML = '<div class="quiz"><div class="stim"><span class="stim-badge">' + esc(s.badge) + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.text) + '</p>' + s.html + '</div>' +
+    '<div class="qcard"><div class="q-meta"><span>Soal ' + (qi + 1) + ' dari ' + QUIZ.length + ' · ' + (q.type === 'pg' ? 'Pilihan ganda' : 'Pilihan ganda kompleks (Benar/Salah)') + '</span><span>' + esc(q.lv) + '</span></div>' +
+    '<div class="q-text">' + esc(q.q) + '</div>' + body + fb +
+    '<div class="q-nav"><div class="dots">' + dots + '</div><div style="display:flex;gap:8px"><button class="btn" ' + (qi === 0 ? 'disabled' : '') + ' onclick="goQ(' + (qi - 1) + ')">← Sebelumnya</button>' +
+    (qi < QUIZ.length - 1 ? '<button class="btn primary" onclick="goQ(' + (qi + 1) + ')">Berikutnya →</button>' : '<button class="btn primary" onclick="showRecap=true;renderQuiz()">Lihat Hasil</button>') + '</div></div></div></div>';
+}
+function pickPG(k) { ANS[qi] = k; DONE[qi] = true; renderQuiz(); }
+function pickBS(k, v) { const a = ANS[qi] || []; a[k] = v; ANS[qi] = a; renderQuiz(); }
+function checkBS() { DONE[qi] = true; renderQuiz(); }
+function goQ(k) { qi = Math.max(0, Math.min(QUIZ.length - 1, k)); showRecap = false; renderQuiz(); }
+function renderRecap(root) {
+  const score = QUIZ.reduce((n, _, k) => n + (isRight(k) ? 1 : 0), 0), nil = Math.round(score / QUIZ.length * 100);
+  const levels = {}; QUIZ.forEach((q, k) => { const L = q.lv.split(' · ')[0]; levels[L] = levels[L] || [0, 0]; levels[L][1]++; if (isRight(k)) levels[L][0]++; });
+  const pesan = nil >= 80 ? 'Sangat baik! Pemahamanmu tentang energi terbarukan dan efisiensi energi sudah kuat.' : nil >= 60 ? 'Cukup baik. Ulangi lab pada soal yang belum tepat.' : 'Ayo pelajari lagi simulasi tiap subbab, lalu coba kembali.';
+  root.innerHTML = '<div class="recap"><h3 style="margin:0">Rekap Uji Pemahaman Energi Terbarukan</h3><div class="big">' + nil + '</div><p>' + score + ' dari ' + QUIZ.length + ' soal benar · ' + pesan + '</p>' +
+    '<table><tr><th>Level kognitif</th><th>Benar</th></tr>' + Object.keys(levels).sort().map((L) => '<tr><td>' + L + '</td><td>' + levels[L][0] + ' / ' + levels[L][1] + '</td></tr>').join('') + '</table>' +
+    '<div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="goQ(0)">Tinjau soal</button><button class="btn primary" onclick="resetQuiz()">Ulangi dari awal</button></div></div>';
+}
+function resetQuiz() { ANS.fill(null); DONE.fill(false); qi = 0; showRecap = false; renderQuiz(); }
+renderQuiz();
+
+</script>
+</body>
+</html>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css">
+<script src="../../assets/lab3d-studio.js"></script>
+
+<link rel="stylesheet" href="../../assets/lab3d-studio.css?v=3d4">
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/energi-terbarukan.js?v=3d4"></script>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Biologi XI — Sistem Pernapasan Manusia (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/bio3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🫁</div>
+      <div class="brand-text"><h1>Lab Biologi XI</h1><p>Pernapasan · 3D Lab</p></div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Anatomi &amp; Pertukaran Gas 3D</div>
+      <button class="nav-item active" data-tab="paru" role="tab"><span class="nav-num">1</span><span class="nav-text"><b>Anatomi Paru 3D</b><span>9 bagian lepas-pasang</span></span></button>
+      <button class="nav-item" data-tab="alveolus" role="tab"><span class="nav-num">2</span><span class="nav-text"><b>Alveolus &amp; Difusi O₂/CO₂</b><span>Tekanan parsial gas</span></span></button>
+      <div class="nav-title">Mekanisme &amp; Kapasitas</div>
+      <button class="nav-item" data-tab="napas" role="tab"><span class="nav-num">3</span><span class="nav-text"><b>Pernapasan Dada &amp; Perut</b><span>Inspirasi vs ekspirasi 3D</span></span></button>
+      <button class="nav-item" data-tab="spirometer" role="tab"><span class="nav-num">4</span><span class="nav-text"><b>Spirometer Kapasitas</b><span>TV, IRV, ERV, RV &amp; KV</span></span></button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab"><span class="nav-num">5</span><span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span></button>
+    </nav>
+    <div class="sb-foot">
+      <a class="tool" href="../../"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span class="t">Dashboard</span></a>
+      <button class="tool" type="button" onclick="toggleFullscreen()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="t" id="fs-label">Layar Penuh (TV)</span></button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()"><span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span></button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row"><h2 id="top-title">Anatomi Paru-paru 3D (Lepas-Pasang)</h2><span class="pill">Biologi SMA/MA Kelas XI · Fase F</span></div>
+        <div class="tp" id="top-tp">Mengidentifikasi saluran napas, lobus paru kanan (3 lobus) vs kiri (2 lobus), pleura, dan diafragma.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)"><span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span></button>
+    </header>
+
+    <main class="stage">
+      <section class="panel active" id="panel-paru">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Atlas Paru &amp; Trakeobronkial 3D (BodyParts3D)</h3><span class="hint">Klik lobus atau pleura untuk lepas-pasang</span></div>
+            <div class="bio3d-stage" id="stage-paru"></div>
+            <div class="bio-challenge" id="chal-paru"></div>
+            <div class="toolbar" id="tb-paru"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Paru-paru</h3></div>
+            <div class="body"><div id="insp-paru"></div><div class="part-list" id="parts-paru"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-alveolus">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Zoom Alveolus &amp; Pertukaran Gas 3D</h3><span class="hint">Biru = O₂ masuk kapiler · Oranye = CO₂ keluar ke alveolus</span></div>
+            <div class="bio3d-stage" id="stage-alveolus"></div>
+            <div class="bio-challenge" id="chal-alveolus"></div>
+            <div class="toolbar" id="tb-alveolus"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Tekanan Parsial &amp; Inspektor Alveolus</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="a-po2">Tekanan Parsial pO₂ Alveolus <output id="o-po2">104 mmHg</output></label><input type="range" id="a-po2" min="50" max="150" step="2" value="104"></div>
+              <div class="read"><div class="r hl" style="grid-column:span 2"><span>Selisih Gradien ΔpO₂ (Alveolus − Kapiler)</span><b id="ra-grad">64 mmHg (Difusi Cepat)</b></div></div>
+              <div id="insp-alveolus"></div>
+              <div class="part-list" id="parts-alveolus"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-napas">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Mekanisme Pernapasan Dada vs Perut 3D</h3><span class="hint">Amati pergerakan rusuk, diafragma &amp; aliran udara</span></div>
+            <div class="bio3d-stage" id="stage-napas"></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Pernapasan</h3></div>
+            <div class="body">
+              <div class="ctrl"><label for="n-mode">Mekanisme Pernapasan</label>
+                <select id="n-mode" class="field">
+                  <option value="perut">Pernapasan Perut (Dominan Otot Diafragma)</option>
+                  <option value="dada">Pernapasan Dada (Dominan Otot Antar-Rusuk)</option>
+                </select>
+              </div>
+              <div class="ctrl"><label for="n-rr">Frekuensi Pernapasan <output id="o-nrr">16 /mnt</output></label><input type="range" id="n-rr" min="10" max="35" step="1" value="16"></div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Fase Aktif</span><b id="rn-fase">-</b></div>
+                <div class="r"><span>Tekanan Intratoraks</span><b id="rn-tekanan">-</b></div>
+                <div class="r"><span>Kerja Otot</span><b id="rn-otot" style="font-size:.82rem">-</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-spirometer">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h"><h3>Spirogram Volume &amp; Kapasitas Paru</h3><span class="hint">Klik tombol manuver napas untuk merekam kurva spirometer</span></div>
+            <canvas id="cv-spiro" class="c-graph" style="height:360px"></canvas>
+            <div class="toolbar">
+              <button type="button" class="btn primary" data-spiro="tv">🌬️ Napas Biasa (TV)</button>
+              <button type="button" class="btn" data-spiro="irv">⬆️ Tarik Napas Maksimal (IRV)</button>
+              <button type="button" class="btn" data-spiro="erv">⬇️ Embuskan Maksimal (ERV)</button>
+              <button type="button" class="btn" data-spiro="vc">📈 Uji Kapasitas Vital (KV)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><h3>Referensi Volume Paru Dewasa Sehat</h3></div>
+            <div class="body">
+              <div class="read">
+                <div class="r"><span>Volume Tidal (TV)</span><b>500 mL</b></div>
+                <div class="r"><span>Komplementer (IRV)</span><b>3.000 mL</b></div>
+                <div class="r"><span>Suplementer (ERV)</span><b>1.100 mL</b></div>
+                <div class="r"><span>Volume Residu (RV)</span><b>1.200 mL</b></div>
+                <div class="r hl"><span>Kapasitas Vital (KV)</span><b>4.600 mL</b></div>
+                <div class="r hl"><span>Kapasitas Total (KT)</span><b>5.800 mL</b></div>
+              </div>
+              <div class="formula"><small>Rumus Kapasitas Paru</small>KV = TV + IRV + ERV<br>KT = KV + RV (udara residu tetap menjaga alveolus terbuka)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-kuis"><div id="quiz-root"></div></section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Sistem Pernapasan</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p>Keputusan Kepala BSKAP Kemendikdasmen No. <b>046/H/KR/2025</b> — Biologi SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Mengidentifikasi organ sistem pernapasan (laring, trakea, bronkus, lobus paru, pleura, diafragma) melalui pembedahan 3D lepas-pasang.</li>
+      <li>Menganalisis mekanisme pertukaran gas O₂ dan CO₂ di alveolus berdasarkan perbedaan tekanan parsial.</li>
+      <li>Membandingkan mekanisme inspirasi–ekspirasi pada pernapasan dada dan perut serta menghitung kapasitas paru dengan spirometer.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/bio3d-studio.js"></script>
+<script src="../../assets/bio-quiz.js"></script>
+<script type="module" src="../../assets/bio3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/sistem-pernapasan.js"></script>
+<script>
+initBioTabs({
+  paru: { title: 'Anatomi Paru-paru 3D (Lepas-Pasang)', tp: 'Mengidentifikasi laring, trakea, bronkus, lobus paru kanan-kiri, pleura, dan diafragma.' },
+  alveolus: { title: 'Alveolus & Pertukaran Gas 3D', tp: 'Menganalisis arah difusi O₂ dan CO₂ menuruni gradien tekanan parsial.' },
+  napas: { title: 'Mekanisme Pernapasan Dada & Perut 3D', tp: 'Membandingkan kontraksi otot antar-rusuk dan diafragma saat inspirasi dan ekspirasi.' },
+  spirometer: { title: 'Spirometer Volume & Kapasitas Paru', tp: 'Menghitung Kapasitas Vital (KV) dan Kapasitas Total Paru (KT) dari data spirogram.' },
+  kuis: { title: 'Uji Pemahaman Sistem Pernapasan', tp: 'Menjawab 10 soal berstimulus (C3–C5) mengenai anatomi paru, difusi gas, dan kapasitas paru.' }
+});
+
+initBioQuiz({
+  title: 'Rekap Uji Pemahaman Sistem Pernapasan',
+  stim: {
+    s1: { badge: 'Stimulus 1 · Anatomi & Pleura', title: 'Kasus Pneumotoraks Pasca-Kecelakaan', text: 'Seorang korban kecelakaan mengalami luka tusuk kecil yang menembus dinding dada kanan hingga merobek selaput pleura parietal, menyebabkan paru kanan mengempis (kolaps).', html: '' },
+    s2: { badge: 'Stimulus 2 · Difusi Alveolus', title: 'Data Tekanan Parsial Gas (mmHg)', text: 'Pengukuran tekanan parsial O₂ dan CO₂ pada dua lokasi berbeda: Dataran Rendah (Pantai) vs Puncak Gunung.',
+      html: '<table><tr><th>Lokasi</th><th>pO₂ Alveolus</th><th>pO₂ Kapiler Masuk</th><th>pCO₂ Alveolus</th><th>pCO₂ Kapiler Masuk</th></tr>' +
+            '<tr><td>Pantai (0 mdpl)</td><td>104</td><td>40</td><td>40</td><td>45</td></tr>' +
+            '<tr><td>Gunung (4.000 mdpl)</td><td>55</td><td>40</td><td>34</td><td>45</td></tr></table>' },
+    s3: { badge: 'Stimulus 3 · Mekanisme Napas', title: 'Perubahan Tekanan Intratoraks Saat Bernapas', text: 'Sensor mencatat perubahan volume rongga dada dan tekanan udara dalam paru selama satu siklus napas penuh.', html: '' },
+    s4: { badge: 'Stimulus 4 · Data Spirometer', title: 'Hasil Uji Spirometer Dua Siswa', text: 'Dua siswa kelas XI diukur volume pernapasannya (dalam mL).',
+      html: '<table><tr><th>Siswa</th><th>TV</th><th>IRV</th><th>ERV</th><th>RV</th></tr>' +
+            '<tr><td>Atlet Renang</td><td>600</td><td>3.400</td><td>1.400</td><td>1.200</td></tr>' +
+            '<tr><td>Perokok Aktif</td><td>450</td><td>2.100</td><td>800</td><td>1.650</td></tr></table>' }
+  },
+  quiz: [
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'pg', q: 'Mengapa robeknya selaput pleura membuat paru kanan langsung mengempis?',
+      opts: ['Pleura adalah tempat pembentukan oksigen paru', 'Udara luar masuk ke rongga pleura sehingga tekanan negatif pemegang paru hilang', 'Diafragma terputus dari batang otak', 'Trakea kehilangan cincin kartilagonya'], ans: 1,
+      exp: 'Rongga pleura normalnya bertekanan negatif untuk menjaga paru tetap menempel ke dinding dada. Kebocoran udara (pneumotoraks) meniadakan tekanan negatif tersebut.' },
+    { s: 's1', lv: 'C4 · Menganalisis', type: 'bs', q: 'Evaluasilah pernyataan tentang anatomi paru-paru.',
+      items: [['Paru-paru kanan memiliki 3 lobus sedangkan paru kiri memiliki 2 lobus karena memberi ruang bagi jantung.', true], ['Cincin tulang rawan huruf C pada trakea mencegah saluran napas tertutup saat inspirasi.', true], ['Epiglotis tetap terbuka saat kita menelan nasi agar udara dan makanan masuk bersamaan ke paru.', false]],
+      exp: 'Epiglotis menutup laring secara refleks saat menelan agar makanan masuk ke esofagus, bukan trakea.' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'pg', q: 'Berdasarkan Stimulus 2, mengapa pendaki di Gunung (4.000 mdpl) mudah terengah-engah?',
+      opts: ['Tekanan parsial pCO₂ darah turun drastis menjadi nol', 'Selisih gradien pO₂ antara alveolus dan kapiler menyusut dari 64 mmHg menjadi hanya 15 mmHg sehingga difusi O₂ melambat', 'Hemoglobin berubah tidak bisa mengikat oksigen di ketinggian', 'Diafragma tidak bisa berkontraksi di dataran tinggi'], ans: 1,
+      exp: 'Di ketinggian, pO₂ alveolus turun menjadi 55 mmHg, sehingga gaya dorong difusi ΔpO₂ = 55 − 40 = 15 mmHg (jauh lebih kecil dari 64 mmHg di pantai).' },
+    { s: 's2', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah pernyataan mengenai pengangkutan gas dalam darah.',
+      items: [['Sekitar 98% oksigen diangkut eritrosit dalam bentuk oksihemoglobin (HbO₂).', true], ['Sebagian besar CO₂ diangkut dalam bentuk ion bikarbonat (HCO₃⁻) di plasma darah.', true], ['Gas CO₂ berdifusi dari alveolus menuju kapiler paru karena pCO₂ alveolus lebih tinggi daripada kapiler.', false]],
+      exp: 'pCO₂ kapiler (45 mmHg) lebih tinggi daripada alveolus (40 mmHg), sehingga CO₂ berdifusi dari kapiler darah keluar ke alveolus.' },
+    { s: 's3', lv: 'C4 · Menganalisis', type: 'pg', q: 'Urutan peristiwa yang benar saat terjadi INSPIRASI pada pernapasan perut adalah …',
+      opts: ['Diafragma relaksasi → rongga dada mengecil → tekanan paru naik → udara masuk', 'Diafragma kontraksi (mendatar) → volume rongga dada membesar → tekanan paru turun (<760 mmHg) → udara masuk', 'Otot antar-rusuk dalam kontraksi → tulang rusuk turun → udara masuk', 'Tekanan paru > tekanan atmosfer → udara terdorong masuk'], ans: 1,
+      exp: 'Sesuai hukum Boyle, pembesaran volume rongga dada menurunkan tekanan intrapulmoner di bawah tekanan atmosfer sehingga udara mengalir masuk.' },
+    { s: 's3', lv: 'C3 · Menerapkan', type: 'pg', q: 'Pusat pengaturan otomatis ritme bernapas di otak yang sangat peka terhadap kenaikan kadar CO₂ / penurunan pH darah adalah …',
+      opts: ['Serebelum', 'Medula Oblongata dan Pons', 'Lobus Oksipital', 'Hipokampus'], ans: 1,
+      exp: 'Kemoreseptor di medula oblongata mendeteksi kenaikan H⁺ akibat CO₂ tinggi dan mempercepat laju napas.' },
+    { s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs', q: 'Evaluasilah mekanisme pernapasan dada dan perut.',
+      items: [['Saat inspirasi pernapasan dada, otot antar-rusuk luar (interkostalis eksternal) berkontraksi mengangkat tulang rusuk.', true], ['Ekspirasi normal (tenang) berlangsung secara pasif akibat relaksasi otot diafragma dan antar-rusuk.', true], ['Saat lari cepat, otot perut dapat membantu ekspirasi paksa dengan mendorong diafragma ke atas.', true]],
+      exp: 'Ketiga pernyataan akurat secara fisiologi respirasi.' },
+    { s: 's4', lv: 'C3 · Menerapkan', type: 'pg', q: 'Berdasarkan Stimulus 4, berapakah Kapasitas Vital (KV) dan Kapasitas Total (KT) Atlet Renang?',
+      opts: ['KV = 4.800 mL · KT = 6.000 mL', 'KV = 5.400 mL · KT = 6.600 mL', 'KV = 4.000 mL · KT = 5.200 mL', 'KV = 5.200 mL · KT = 6.400 mL'], ans: 1,
+      exp: 'KV = TV + IRV + ERV = 600 + 3.400 + 1.400 = 5.400 mL. KT = KV + RV = 5.400 + 1.200 = 6.600 mL.' },
+    { s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg', q: 'Mengapa pada Perokok Aktif (Stimulus 4) nilai RV meningkat sementara IRV dan ERV menurun?',
+      opts: ['Karena elastisitas dinding alveolus dan bronkiolus rusak sehingga udara tua terperangkap di paru (air trapping) dan sulit diembuskan', 'Karena paru perokok menghasilkan oksigen cadangan lebih banyak', 'Karena volume rongga dada membesar permanen menjadi lebih sehat', 'Karena otot diafragma berubah menjadi tulang rawan'], ans: 0,
+      exp: 'Asap rokok memicu kerusakan jaringan elastis alveolus (emfisema/PPOK) sehingga udara sisa (RV) terjebak di dalam paru dan mengurangi kapasitas napas aktif.' },
+    { s: 's4', lv: 'C4 · Menganalisis', type: 'bs', q: 'Tentukan Benar atau Salah kesimpulan dari data spirometer Stimulus 4.',
+      items: [['Kapasitas Vital perokok aktif (3.350 mL) jauh lebih rendah daripada atlet renang (5.400 mL).', true], ['Volume Residu (RV) adalah udara yang tetap tinggal di paru meski kita mengembuskan napas sekuat tenaga.', true], ['Udara Volume Tidal sebesar 500 mL seluruhnya mencapai alveolus tanpa ada yang tersisa di trakea.', false]],
+      exp: 'Sekitar 150 mL dari Volume Tidal tetap berada di ruang rugi anatomis (trakea dan bronkus) dan tidak ikut pertukaran gas.' }
+  ]
+});
+</script>
+</body>
+</html>

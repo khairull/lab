@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lab Virtual Fisika XI — Fluida 3D (Kurikulum Merdeka)</title>
+  <meta name="theme-color" content="#0a1628" />
+  <style>
+    :root {
+      --sb: #091324;
+      --sb-card: #10203b;
+      --sb-hover: #172e54;
+      --sb-line: rgba(148, 163, 184, 0.16);
+      --sb-w: 288px;
+      --sb-w-col: 82px;
+
+      --bg: #edf2f8;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --primary: #0b1f38;
+      --accent: #0284c7;
+      --accent-2: #2563eb;
+      --accent-soft: #e0f2fe;
+      --emerald: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --shadow: 0 12px 32px rgba(11, 31, 56, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.45;
+      user-select: none;
+    }
+
+    .app-shell { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+
+    .sidebar {
+      width: var(--sb-w);
+      min-width: var(--sb-w);
+      background: linear-gradient(180deg, #07101f 0%, #0c1b33 65%, #0e2444 100%);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--sb-line);
+      transition: width 0.24s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 40;
+      box-shadow: 6px 0 28px rgba(7, 16, 31, 0.2);
+    }
+
+    .sidebar.collapsed { width: var(--sb-w-col); min-width: var(--sb-w-col); }
+
+    .sidebar-brand {
+      padding: 18px 16px 14px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      border-bottom: 1px solid var(--sb-line);
+      min-height: 82px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+    }
+
+    .brand-text { overflow: hidden; white-space: nowrap; }
+    .brand-text h1 { font-size: 1.12rem; font-weight: 800; color: #fff; letter-spacing: -0.01em; }
+    .brand-text p { font-size: 0.76rem; color: #7dd3fc; font-weight: 600; margin-top: 2px; }
+
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-section-title,
+    .sidebar.collapsed .nav-label-wrap,
+    .sidebar.collapsed .sidebar-footer-text,
+    .sidebar.collapsed .tv-btn-text { display: none; }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.3) transparent;
+    }
+
+    .nav-section-title {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #64748b;
+      padding: 10px 12px 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      font-family: inherit;
+      padding: 10px 12px;
+      border-radius: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      transition: all 0.18s ease;
+      min-height: 54px;
+    }
+
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 10px 0; }
+    .nav-item:hover { background: var(--sb-hover); color: #ffffff; }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(37, 99, 235, 0.24));
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.22);
+    }
+
+    .nav-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.07);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .nav-icon {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      box-shadow: 0 3px 10px rgba(56, 189, 248, 0.4);
+    }
+
+    .nav-label-wrap { display: flex; flex-direction: column; overflow: hidden; }
+    .nav-title { font-size: 0.94rem; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-sub { font-size: 0.73rem; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-item.active .nav-sub { color: #bae6fd; }
+
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--sb-line);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .tv-tool-btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 10px;
+      transition: all 0.16s ease;
+    }
+
+    .tv-tool-btn:hover { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.55); color: #fff; }
+    .sidebar-footer-text { font-size: 0.7rem; color: #64748b; text-align: center; padding-top: 2px; }
+
+    .workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow: hidden; }
+
+    .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .topbar-left { display: flex; flex-direction: column; min-width: 0; }
+    .topbar-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar-title-row h2 { font-size: 1.28rem; font-weight: 800; color: var(--primary); letter-spacing: -0.015em; }
+
+    .kurikulum-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      white-space: nowrap;
+    }
+
+    .topbar-cp { font-size: 0.85rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .badge-3d {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0b1f38, #1e3a5f);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+
+    .stage-container { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; }
+    .sim-panel { display: none; flex: 1; min-height: 0; animation: fadeSlide 0.24s ease; }
+    .sim-panel.active { display: flex; flex-direction: column; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .sim-grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(365px, 1fr); gap: 18px; min-height: 0; height: 100%; }
+
+    @media (max-width: 1120px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .workspace { height: auto; overflow: visible; }
+      .sim-grid { grid-template-columns: 1fr; height: auto; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .card-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border-light);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .card-header h3 { font-size: 1.02rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .hint-pill { font-size: 0.77rem; font-weight: 700; color: #0369a1; background: #e0f2fe; padding: 4px 11px; border-radius: 999px; }
+
+    .canvas-stage {
+      position: relative;
+      flex: 1;
+      min-height: 400px;
+      background: radial-gradient(circle at 50% 18%, #162b4d 0%, #0d1b33 58%, #071020 100%);
+      border-bottom: 1px solid var(--border-light);
+      overflow: hidden;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    .stage-hud { position: absolute; top: 12px; left: 14px; display: flex; gap: 8px; pointer-events: none; }
+
+    .hud-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(6px);
+      color: #bae6fd;
+      border: 1px solid rgba(125, 211, 252, 0.25);
+    }
+
+    .canvas-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: #ffffff; flex-shrink: 0; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      min-height: 42px;
+      padding: 7px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn:hover { background: #f1f5f9; border-color: #94a3b8; transform: translateY(-1px); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #0284c7; color: #ffffff; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3); }
+    .btn-primary:hover { background: linear-gradient(135deg, #0369a1, #1d4ed8); color: #fff; }
+
+    .controls-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 13px; }
+    .control-group { background: var(--surface-alt); border: 1px solid var(--border-light); border-radius: 13px; padding: 11px 14px; }
+    .control-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.92rem; font-weight: 700; color: var(--primary); margin-bottom: 9px; }
+    .control-val { font-family: 'Consolas', 'Courier New', monospace; font-size: 0.96rem; color: #0369a1; background: var(--accent-soft); padding: 3px 10px; border-radius: 7px; font-weight: 800; border: 1px solid #bae6fd; }
+
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 10px; border-radius: 999px; background: #cbd5e1; outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #0284c7); border: 3px solid #ffffff; box-shadow: 0 3px 10px rgba(2, 132, 199, 0.45); cursor: pointer; transition: transform 0.12s ease; }
+    input[type="range"]::-webkit-slider-thumb:hover, input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.16); }
+    input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #0284c7); border: 3px solid #ffffff; box-shadow: 0 3px 10px rgba(2, 132, 199, 0.45); cursor: pointer; }
+
+    select { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--border); font-family: inherit; font-size: 0.94rem; font-weight: 600; color: var(--text); background: #ffffff; cursor: pointer; }
+    .checkbox-row { display: flex; align-items: center; gap: 10px; font-size: 0.91rem; font-weight: 600; color: var(--primary); cursor: pointer; }
+    .checkbox-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .metric-box { background: #ffffff; border: 1.5px solid var(--border-light); border-radius: 12px; padding: 10px 12px; }
+    .metric-box .m-label { font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .metric-box .m-value { font-family: 'Consolas', 'Courier New', monospace; font-size: 1.22rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+    .metric-box.highlight { background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border-color: #7dd3fc; }
+    .metric-box.highlight .m-value { color: #0369a1; }
+
+    .status-pill { display: inline-flex; align-items: center; font-size: 0.82rem; font-weight: 800; padding: 5px 13px; border-radius: 999px; }
+    .pill-float { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .pill-hover { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .pill-sink  { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
+
+    .formula-card { background: linear-gradient(180deg, #0b1f38 0%, #122d50 100%); color: #f8fafc; border-radius: 13px; padding: 13px 15px; }
+    .formula-card h4 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: #7dd3fc; margin-bottom: 7px; }
+    .math-eq { background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(125, 211, 252, 0.28); border-radius: 9px; padding: 9px 11px; text-align: center; font-family: 'Cambria Math', 'Times New Roman', Georgia, serif; font-size: 1.2rem; font-weight: 600; color: #ffffff; margin-bottom: 8px; }
+    .math-eq .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.92em; }
+    .math-eq .frac .num { border-bottom: 1.5px solid #fff; padding: 0 4px 1px; line-height: 1.15; }
+    .math-eq .frac .den { padding: 1px 4px 0; line-height: 1.15; }
+    .var-list { font-size: 0.8rem; color: #cbd5e1; list-style: none; display: grid; gap: 3px; }
+
+    .quiz-deck { flex: 1; display: flex; flex-direction: column; gap: 14px; min-height: 0; height: 100%; }
+    .quiz-slide-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    .slide-card { flex: 1; background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius); box-shadow: var(--shadow); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr); overflow: hidden; min-height: 0; animation: fadeSlide 0.24s ease; }
+    .stimulus-pane { background: linear-gradient(180deg, #f0f7ff 0%, #e6f0fa 100%); border-right: 1px solid var(--border-light); padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .stimulus-badge { display: inline-flex; align-items: center; gap: 7px; align-self: flex-start; background: var(--primary); color: #7dd3fc; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; padding: 5px 12px; border-radius: 999px; }
+    .stimulus-title { font-size: 1.14rem; font-weight: 800; color: var(--primary); line-height: 1.3; }
+    .stimulus-text { font-size: 0.94rem; color: #1e293b; line-height: 1.54; background: rgba(255, 255, 255, 0.8); border-left: 4px solid var(--accent); padding: 11px 14px; border-radius: 0 11px 11px 0; }
+    .stimulus-visual { background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 13px; padding: 10px; display: grid; place-items: center; flex: 1; min-height: 175px; }
+    .stimulus-visual svg { width: 100%; max-height: 210px; height: auto; display: block; }
+    .stimulus-data-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .data-chip { font-family: Consolas, monospace; font-size: 0.84rem; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: #fff; border: 1px solid #93c5fd; color: #0369a1; }
+    .question-pane { padding: 20px 24px; display: flex; flex-direction: column; gap: 13px; overflow-y: auto; background: #fff; }
+    .quiz-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .slide-num-pill { font-size: 0.83rem; font-weight: 800; color: #0369a1; background: var(--accent-soft); padding: 4px 12px; border-radius: 999px; border: 1px solid #bae6fd; }
+    .slide-topic-pill { font-size: 0.78rem; font-weight: 700; color: var(--muted); background: var(--surface-alt); padding: 4px 11px; border-radius: 999px; border: 1px solid var(--border-light); }
+    .quiz-q { font-size: 1.12rem; font-weight: 700; color: var(--text); line-height: 1.5; }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+    .quiz-opt { display: flex; align-items: center; gap: 13px; min-height: 54px; padding: 11px 16px; border: 2px solid var(--border); border-radius: 13px; cursor: pointer; font-family: inherit; font-size: 1rem; font-weight: 600; text-align: left; transition: all 0.15s ease; background: #fff; color: var(--text); }
+    .opt-letter { width: 34px; height: 34px; border-radius: 9px; background: #f1f5f9; color: var(--primary); display: grid; place-items: center; font-weight: 800; flex-shrink: 0; }
+    .quiz-opt:hover:not(:disabled) { background: #f0f9ff; border-color: var(--accent); transform: translateX(3px); }
+    .quiz-opt.correct { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+    .quiz-opt.correct .opt-letter { background: #10b981; color: #fff; }
+    .quiz-opt.wrong { background: #fff1f2; border-color: #e11d48; color: #9f1239; }
+    .quiz-opt.wrong .opt-letter { background: #e11d48; color: #fff; }
+    .quiz-feedback { margin-top: 4px; padding: 13px 16px; border-radius: 12px; background: #f0f9ff; border: 1.5px solid #7dd3fc; font-size: 0.94rem; color: #0c4a6e; line-height: 1.5; }
+    .quiz-nav-bar { background: var(--surface); border: 1px solid var(--border-light); border-radius: 15px; padding: 11px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; box-shadow: var(--shadow); flex-shrink: 0; }
+    .slide-dots { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .slide-dot { min-width: 42px; height: 42px; padding: 0 11px; border-radius: 11px; border: 2px solid var(--border); background: #fff; color: var(--primary); font-family: inherit; font-size: 0.92rem; font-weight: 800; cursor: pointer; }
+    .slide-dot.current { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .slide-dot.dot-correct { background: #d1fae5; border-color: #10b981; color: #065f46; }
+    .slide-dot.dot-correct.current { background: #059669; color: #fff; }
+    .slide-dot.dot-wrong { background: #ffe4e6; border-color: #e11d48; color: #9f1239; }
+    .slide-dot.dot-wrong.current { background: #e11d48; color: #fff; }
+    .quiz-score-chip { font-size: 0.92rem; font-weight: 800; padding: 8px 15px; border-radius: 11px; background: linear-gradient(135deg, #0b1f38, #0284c7); color: #fff; }
+    .summary-slide { flex: 1; background: #fff; border: 1px solid var(--border-light); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; }
+    .summary-ring { width: 148px; height: 148px; border-radius: 50%; background: linear-gradient(135deg, #0284c7, #0b1f38); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 12px 28px rgba(2, 132, 199, 0.35); }
+    .summary-list { width: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; text-align: left; }
+    .summary-row { padding: 11px 14px; border-radius: 11px; border: 1.5px solid var(--border-light); background: var(--surface-alt); font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+
+    .mobile-menu-btn { display: none; width: 44px; height: 44px; border-radius: 11px; border: 1.5px solid var(--border); background: #fff; color: var(--primary); font-size: 1.35rem; font-weight: 800; cursor: pointer; align-items: center; justify-content: center; flex-shrink: 0; }
+    .mobile-close-btn { display: none; margin-left: auto; width: 38px; height: 38px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 1.15rem; cursor: pointer; align-items: center; justify-content: center; flex-shrink: 0; }
+    .mobile-backdrop { display: none; position: fixed; inset: 0; background: rgba(7, 16, 31, 0.58); backdrop-filter: blur(2px); z-index: 90; }
+    .mobile-backdrop.show { display: block; }
+
+    @media (max-width: 900px) {
+      html, body { overflow-y: auto; overflow-x: hidden; height: auto; font-size: 15px; }
+      .app-shell { height: auto; min-height: 100vh; width: 100%; overflow: visible; }
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: min(84vw, 300px) !important; min-width: 0 !important; transform: translateX(-105%); transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1); z-index: 100; }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .sidebar.collapsed .brand-text, .sidebar.collapsed .nav-section-title, .sidebar.collapsed .nav-label-wrap, .sidebar.collapsed .sidebar-footer-text, .sidebar.collapsed .tv-btn-text { display: block; }
+      .sidebar.collapsed .nav-item { justify-content: flex-start; padding: 10px 12px; }
+      #btn-collapse { display: none; }
+      .mobile-menu-btn, .mobile-close-btn { display: inline-flex; }
+      .workspace { width: 100%; height: auto; overflow: visible; }
+      .topbar { position: sticky; top: 0; z-index: 50; padding: 10px 14px; gap: 10px; }
+      .topbar-title-row h2 { font-size: 1.02rem; }
+      .topbar-cp { white-space: normal; font-size: 0.78rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .badge-3d { display: none; }
+      .stage-container { padding: 12px; overflow: visible; }
+      .sim-grid { grid-template-columns: 1fr; gap: 14px; }
+      .canvas-stage { height: 320px; min-height: 295px; flex: none; }
+      .controls-body { padding: 14px; overflow: visible; }
+      .slide-card { grid-template-columns: 1fr; }
+      .stimulus-pane { border-right: none; border-bottom: 1px solid var(--border-light); padding: 16px; }
+      .question-pane { padding: 16px; }
+      .quiz-nav-bar { padding: 10px 12px; justify-content: center; }
+    }
+
+    @media (max-width: 480px) {
+      .canvas-stage { height: 290px; min-height: 270px; }
+      .metric-box .m-value { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mobile-backdrop" id="mobile-backdrop" onclick="closeMobileMenu()"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi Materi Fluida 3D">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">💧</div>
+        <div class="brand-text">
+          <h1>Lab Fisika XI</h1>
+          <p>Fluida 3D · Fase F</p>
+        </div>
+        <button class="mobile-close-btn" type="button" onclick="closeMobileMenu()" aria-label="Tutup Menu">✕</button>
+      </div>
+
+      <nav class="sidebar-nav" role="tablist">
+        <div class="nav-section-title">Fluida Statis</div>
+
+        <button class="nav-item active" data-tab="hidrostatis" role="tab">
+          <span class="nav-icon">🌡️</span>
+          <span class="nav-label-wrap">
+            <span class="nav-title">Tekanan Hidrostatis</span>
+            <span class="nav-sub">P = P₀ + ρ · g · h</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-tab="pascal" role="tab">
+          <span class="nav-icon">🚗</span>
+          <span class="nav-label-wrap">
+            <span class="nav-title">Hukum Pascal</span>
+            <span class="nav-sub">Dongkrak Hidrolik 3D</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-tab="archimedes" role="tab">
+          <span class="nav-icon">⚓</span>
+          <span class="nav-label-wrap">
+            <span class="nav-title">Hukum Archimedes</span>
+            <span class="nav-sub">Gaya Apung (Fₐ = ρf · g · Vbf)</span>
+          </span>
+        </button>
+
+        <div class="nav-section-title">Fluida Dinamis</div>
+
+        <button class="nav-item" data-tab="bernoulli" role="tab">
+          <span class="nav-icon">🌊</span>
+          <span class="nav-label-wrap">
+            <span class="nav-title">Kontinuitas & Bernoulli</span>
+            <span class="nav-sub">Tabung Venturi 3D</span>
+          </span>
+        </button>
+
+        <button class="nav-item" data-tab="torricelli" role="tab">
+          <span class="nav-icon">⛲</span>
+          <span class="nav-label-wrap">
+            <span class="nav-title">Teorema Torricelli</span>
+            <span class="nav-sub">Menara Tangki Bocor 3D</span>
+          </span>
+        </button>
+
+        <div class="nav-section-title">Evaluasi Kelas</div>
+
+        <button class="nav-item" data-tab="kuis" role="tab">
+          <span class="nav-icon">📝</span>
+          <span class="nav-label-wrap">
+            <span class="nav-title">Uji Pemahaman</span>
+            <span class="nav-sub">5 Slide Stimulus HOTS</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="tv-tool-btn" href="../../" title="Kembali ke Dashboard Lab Fisika">
+          <span>🏠</span>
+          <span class="tv-btn-text">Dashboard Lab</span>
+        </a>
+        <button class="tv-tool-btn" id="btn-fullscreen" onclick="toggleFullscreen()" title="Layar Penuh TV">
+          <span>🖥️</span>
+          <span class="tv-btn-text" id="fs-label">Layar Penuh (TV)</span>
+        </button>
+        <button class="tv-tool-btn" id="btn-collapse" onclick="toggleSidebar()" title="Kecilkan Menu">
+          <span id="collapse-icon">◀</span>
+          <span class="tv-btn-text">Sembunyikan Menu</span>
+        </button>
+        <div class="sidebar-footer-text">Lab Fisika · Kurikulum Merdeka</div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button class="mobile-menu-btn" type="button" onclick="openMobileMenu()" aria-label="Buka Menu">☰</button>
+        <div class="topbar-left">
+          <div class="topbar-title-row">
+            <h2 id="topbar-title">1. Tekanan Hidrostatis & Tekanan Mutlak</h2>
+            <span class="kurikulum-pill">Fisika SMA/MA Kelas XI · Fase F</span>
+          </div>
+          <div class="topbar-cp" id="topbar-cp">
+            Tujuan Pembelajaran: Menganalisis pengaruh kedalaman (h), massa jenis fluida (ρ), dan gravitasi (g) terhadap tekanan hidrostatis.
+          </div>
+        </div>
+        <span class="badge-3d">🧊 Perangkat Lab 3D Interaktif</span>
+      </header>
+
+      <main class="stage-container">
+
+        <section id="panel-hidrostatis" class="sim-panel active">
+          <div class="sim-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>🧪 Tabung Silinder 3D & Manometer</h3>
+                <span class="hint-pill">👆 Sentuh & geser probe sensor naik-turun</span>
+              </div>
+              <div class="canvas-stage">
+                <div class="stage-hud"><span class="hud-tag">3D Borosilicate Apparatus</span></div>
+                <canvas id="canvas-hidro"></canvas>
+              </div>
+              <div class="canvas-toolbar">
+                <div class="btn-group">
+                  <button class="btn" onclick="setHidroPreset(1000, 5)">🏊 Kolam Air (5 m)</button>
+                  <button class="btn" onclick="setHidroPreset(1025, 10)">🤿 Laut Dalam (10 m)</button>
+                  <button class="btn" onclick="setHidroPreset(13600, 0.76)">⚗️ Raksa (0,76 m)</button>
+                </div>
+                <button class="btn" onclick="resetHidro()">↺ Reset</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>⚙️ Kontrol & Pembacaan</h3></div>
+              <div class="controls-body">
+                <div class="control-group">
+                  <label class="control-label" for="hidro-fluid">Jenis Fluida (<i>ρ</i>)</label>
+                  <select id="hidro-fluid">
+                    <option value="800">Minyak Goreng (800 kg/m³)</option>
+                    <option value="1000" selected>Air Tawar (1.000 kg/m³)</option>
+                    <option value="1025">Air Laut (1.025 kg/m³)</option>
+                    <option value="1260">Gliserin (1.260 kg/m³)</option>
+                    <option value="13600">Raksa / Hg (13.600 kg/m³)</option>
+                  </select>
+                </div>
+
+                <div class="control-group">
+                  <div class="control-label">
+                    <span>Kedalaman Probe (<i>h</i>)</span>
+                    <span class="control-val" id="hidro-h-val">4,00 m</span>
+                  </div>
+                  <input type="range" id="hidro-h" min="0" max="10" step="0.05" value="4" />
+                </div>
+
+                <div class="control-group">
+                  <div class="control-label">
+                    <span>Gravitasi (<i>g</i>)</span>
+                    <span class="control-val" id="hidro-g-val">9,8 m/s²</span>
+                  </div>
+                  <input type="range" id="hidro-g" min="9.8" max="10" step="0.2" value="9.8" />
+                </div>
+
+                <label class="checkbox-row">
+                  <input type="checkbox" id="hidro-atm" checked />
+                  Sertakan Tekanan Atmosfer (<i>P</i><sub>0</sub> = 101,3 kPa)
+                </label>
+
+                <div class="metrics-grid">
+                  <div class="metric-box highlight"><div class="m-label">Tekanan Hidrostatis (<i>P</i><sub>h</sub>)</div><div class="m-value" id="hidro-ph">39,20 kPa</div></div>
+                  <div class="metric-box highlight"><div class="m-label">Tekanan Mutlak (<i>P</i>)</div><div class="m-value" id="hidro-ptot">140,53 kPa</div></div>
+                  <div class="metric-box"><div class="m-label">Satuan Atmosfer</div><div class="m-value" id="hidro-patm">1,39 atm</div></div>
+                  <div class="metric-box"><div class="m-label">Massa Jenis (<i>ρ</i>)</div><div class="m-value" id="hidro-rho">1.000 kg/m³</div></div>
+                </div>
+
+                <div class="formula-card">
+                  <h4>📐 Rumus Standar (SI)</h4>
+                  <div class="math-eq"><i>P</i><sub>h</sub> = <i>ρ</i> · <i>g</i> · <i>h</i> &nbsp;|&nbsp; <i>P</i> = <i>P</i><sub>0</sub> + <i>ρ</i> · <i>g</i> · <i>h</i></div>
+                  <ul class="var-list">
+                    <li><strong>P<sub>h</sub></strong> : Tekanan hidrostatis (Pa = N/m²)</li>
+                    <li><strong>h</strong> : Kedalaman diukur dari permukaan fluida (m)</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-pascal" class="sim-panel">
+          <div class="sim-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>🚗 Dongkrak Hidrolik 3D</h3>
+                <span class="hint-pill">👆 Sentuh piston atau tombol untuk menekan</span>
+              </div>
+              <div class="canvas-stage">
+                <div class="stage-hud"><span class="hud-tag">3D Dual-Cylinder Hydraulic Lift</span></div>
+                <canvas id="canvas-pascal"></canvas>
+              </div>
+              <div class="canvas-toolbar">
+                <div class="btn-group">
+                  <button class="btn btn-primary" id="pascal-press-btn" onclick="togglePascalPress()">⬇ Tekan Piston 1</button>
+                  <button class="btn" onclick="resetPascal()">↺ Reset</button>
+                </div>
+                <span style="font-size:0.86rem; font-weight:700; color:var(--muted);">Kekekalan Volume: <i>A</i><sub>1</sub>·<i>h</i><sub>1</sub> = <i>A</i><sub>2</sub>·<i>h</i><sub>2</sub></span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>⚙️ Parameter Hidrolik</h3></div>
+              <div class="controls-body">
+                <div class="control-group"><div class="control-label"><span>Gaya Tekan Input (<i>F</i><sub>1</sub>)</span><span class="control-val" id="pascal-f1-val">500 N</span></div><input type="range" id="pascal-f1" min="100" max="2000" step="50" value="500" /></div>
+                <div class="control-group"><div class="control-label"><span>Luas Penampang Kecil (<i>A</i><sub>1</sub>)</span><span class="control-val" id="pascal-a1-val">20 cm²</span></div><input type="range" id="pascal-a1" min="10" max="100" step="5" value="20" /></div>
+                <div class="control-group"><div class="control-label"><span>Luas Penampang Besar (<i>A</i><sub>2</sub>)</span><span class="control-val" id="pascal-a2-val">400 cm²</span></div><input type="range" id="pascal-a2" min="100" max="1000" step="20" value="400" /></div>
+
+                <div class="metrics-grid">
+                  <div class="metric-box highlight"><div class="m-label">Gaya Angkat (<i>F</i><sub>2</sub>)</div><div class="m-value" id="pascal-f2">10.000 N</div></div>
+                  <div class="metric-box highlight"><div class="m-label">Massa Diangkat</div><div class="m-value" id="pascal-mass">1.020 kg</div></div>
+                  <div class="metric-box"><div class="m-label">Tekanan Fluida (<i>P</i>)</div><div class="m-value" id="pascal-p">250 kPa</div></div>
+                  <div class="metric-box"><div class="m-label">Keuntungan Mekanis</div><div class="m-value" id="pascal-km">20,0 ×</div></div>
+                </div>
+
+                <div class="formula-card">
+                  <h4>📐 Rumus Hukum Pascal</h4>
+                  <div class="math-eq">
+                    <span class="frac"><span class="num"><i>F</i><sub>1</sub></span><span class="den"><i>A</i><sub>1</sub></span></span> = <span class="frac"><span class="num"><i>F</i><sub>2</sub></span><span class="den"><i>A</i><sub>2</sub></span></span> &nbsp;⇒&nbsp; <i>F</i><sub>2</sub> = <i>F</i><sub>1</sub> · <span class="frac"><span class="num"><i>A</i><sub>2</sub></span><span class="den"><i>A</i><sub>1</sub></span></span>
+                  </div>
+                  <ul class="var-list"><li><strong>P<sub>1</sub> = P<sub>2</sub></strong> : Tekanan diteruskan sama besar ke segala arah.</li></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-archimedes" class="sim-panel">
+          <div class="sim-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>⚓ Bejana Gaya Apung 3D</h3>
+                <span id="arch-status-pill" class="status-pill pill-float">TERAPUNG</span>
+              </div>
+              <div class="canvas-stage">
+                <div class="stage-hud"><span class="hud-tag">3D Buoyancy Physics</span></div>
+                <canvas id="canvas-arch"></canvas>
+              </div>
+              <div class="canvas-toolbar">
+                <div class="btn-group">
+                  <button class="btn" onclick="setArchPreset(600, 1000)">🪵 Kayu (Terapung)</button>
+                  <button class="btn" onclick="setArchPreset(1000, 1000)">🚤 Melayang</button>
+                  <button class="btn" onclick="setArchPreset(2700, 1000)">🧱 Aluminium (Tenggelam)</button>
+                  <button class="btn" onclick="setArchPreset(917, 1025)">🧊 Es di Laut</button>
+                </div>
+                <button class="btn btn-primary" onclick="dropArchBlock()">🔄 Jatuhkan Ulang</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>⚙️ Parameter Benda & Fluida</h3></div>
+              <div class="controls-body">
+                <div class="control-group"><div class="control-label"><span>Massa Jenis Benda (<i>ρ</i><sub>b</sub>)</span><span class="control-val" id="arch-rhob-val">600 kg/m³</span></div><input type="range" id="arch-rhob" min="200" max="3000" step="10" value="600" /></div>
+                <div class="control-group"><div class="control-label"><span>Massa Jenis Fluida (<i>ρ</i><sub>f</sub>)</span><span class="control-val" id="arch-rhof-val">1.000 kg/m³</span></div><input type="range" id="arch-rhof" min="600" max="2000" step="25" value="1000" /></div>
+                <div class="control-group"><div class="control-label"><span>Volume Total Benda (<i>V</i><sub>b</sub>)</span><span class="control-val" id="arch-vb-val">0,050 m³ (50 L)</span></div><input type="range" id="arch-vb" min="0.01" max="0.10" step="0.005" value="0.05" /></div>
+
+                <div class="metrics-grid">
+                  <div class="metric-box"><div class="m-label">Gaya Berat (<i>w</i>)</div><div class="m-value" id="arch-w" style="color:var(--rose);">294,0 N</div></div>
+                  <div class="metric-box"><div class="m-label">Gaya Apung (<i>F</i><sub>A</sub>)</div><div class="m-value" id="arch-fa" style="color:var(--emerald);">294,0 N</div></div>
+                  <div class="metric-box highlight"><div class="m-label">Volume Tercelup</div><div class="m-value" id="arch-vbf">60,0% (30 L)</div></div>
+                  <div class="metric-box"><div class="m-label">Berat Semu</div><div class="m-value" id="arch-ws">0,0 N</div></div>
+                </div>
+
+                <div class="formula-card">
+                  <h4>📐 Rumus Hukum Archimedes</h4>
+                  <div class="math-eq"><i>F</i><sub>A</sub> = <i>ρ</i><sub>f</sub> · <i>g</i> · <i>V</i><sub>bf</sub> &nbsp;|&nbsp; <i>w</i><sub>semu</sub> = <i>w</i> − <i>F</i><sub>A</sub></div>
+                  <ul class="var-list"><li><strong>Terapung:</strong> <i>ρ</i><sub>b</sub> &lt; <i>ρ</i><sub>f</sub> · <strong>Melayang:</strong> <i>ρ</i><sub>b</sub> = <i>ρ</i><sub>f</sub> · <strong>Tenggelam:</strong> <i>ρ</i><sub>b</sub> &gt; <i>ρ</i><sub>f</sub></li></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-bernoulli" class="sim-panel">
+          <div class="sim-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>🌊 Tabung Venturi 3D & Piezometer</h3>
+                <span class="hint-pill">Penampang sempit → Laju naik, Tekanan turun</span>
+              </div>
+              <div class="canvas-stage">
+                <div class="stage-hud"><span class="hud-tag">3D Glass Venturi Flow</span></div>
+                <canvas id="canvas-bernoulli"></canvas>
+              </div>
+              <div class="canvas-toolbar">
+                <div class="btn-group">
+                  <button class="btn btn-primary" id="bern-play-btn" onclick="toggleBernPlay()">⏸ Jeda Aliran</button>
+                  <button class="btn" onclick="setBernPreset(2.0, 20, 10)">Rasio 2 : 1</button>
+                  <button class="btn" onclick="setBernPreset(1.5, 24, 8)">Penyempitan 3 : 1</button>
+                </div>
+                <span style="font-size:0.84rem; font-weight:600; color:var(--muted);">Warna aliran: biru (lambat) → oranye (cepat)</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>⚙️ Parameter Aliran</h3></div>
+              <div class="controls-body">
+                <div class="control-group"><div class="control-label"><span>Kecepatan Masuk (<i>v</i><sub>1</sub>)</span><span class="control-val" id="bern-v1-val">2,0 m/s</span></div><input type="range" id="bern-v1" min="0.5" max="4.0" step="0.1" value="2.0" /></div>
+                <div class="control-group"><div class="control-label"><span>Diameter Lebar (<i>d</i><sub>1</sub>)</span><span class="control-val" id="bern-d1-val">20 cm</span></div><input type="range" id="bern-d1" min="14" max="28" step="1" value="20" /></div>
+                <div class="control-group"><div class="control-label"><span>Diameter Sempit (<i>d</i><sub>2</sub>)</span><span class="control-val" id="bern-d2-val">12 cm</span></div><input type="range" id="bern-d2" min="8" max="20" step="1" value="12" /></div>
+                <div class="control-group"><div class="control-label"><span>Tekanan Awal (<i>P</i><sub>1</sub>)</span><span class="control-val" id="bern-p1-val">150 kPa</span></div><input type="range" id="bern-p1" min="120" max="220" step="5" value="150" /></div>
+
+                <div class="metrics-grid">
+                  <div class="metric-box highlight"><div class="m-label">Debit Aliran (<i>Q</i>)</div><div class="m-value" id="bern-q">62,8 L/s</div></div>
+                  <div class="metric-box highlight"><div class="m-label">Kecepatan 2 (<i>v</i><sub>2</sub>)</div><div class="m-value" id="bern-v2">5,56 m/s</div></div>
+                  <div class="metric-box"><div class="m-label">Tekanan 2 (<i>P</i><sub>2</sub>)</div><div class="m-value" id="bern-p2">136,5 kPa</div></div>
+                  <div class="metric-box"><div class="m-label">Beda Tinggi Δ<i>h</i></div><div class="m-value" id="bern-dh">1,37 m</div></div>
+                </div>
+
+                <div class="formula-card">
+                  <h4>📐 Kontinuitas & Bernoulli</h4>
+                  <div class="math-eq"><i>Q</i> = <i>A</i><sub>1</sub><i>v</i><sub>1</sub> = <i>A</i><sub>2</sub><i>v</i><sub>2</sub> &nbsp;|&nbsp; <i>P</i><sub>1</sub> + ½<i>ρv</i><sub>1</sub>² = <i>P</i><sub>2</sub> + ½<i>ρv</i><sub>2</sub>²</div>
+                  <ul class="var-list"><li><strong>P<sub>1</sub> − P<sub>2</sub> = ρ g Δh</strong> terbaca dari selisih tinggi kolom piezometer.</li></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-torricelli" class="sim-panel">
+          <div class="sim-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>⛲ Tangki Silinder 3D (Torricelli)</h3>
+                <span class="hint-pill">👆 Sentuh & geser katup lubang naik-turun</span>
+              </div>
+              <div class="canvas-stage">
+                <div class="stage-hud"><span class="hud-tag">3D Parabolic Water Jet</span></div>
+                <canvas id="canvas-torr"></canvas>
+              </div>
+              <div class="canvas-toolbar">
+                <div class="btn-group">
+                  <button class="btn" onclick="setTorrPreset(8, 2)">Lubang Atas (2 m)</button>
+                  <button class="btn btn-primary" onclick="setTorrPreset(8, 4)">⭐ Tengah — Jarak Maks! (4 m)</button>
+                  <button class="btn" onclick="setTorrPreset(8, 6)">Lubang Bawah (6 m)</button>
+                </div>
+                <label class="checkbox-row"><input type="checkbox" id="torr-show-max" checked /> Jejak parabolik</label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><h3>⚙️ Parameter Tangki</h3></div>
+              <div class="controls-body">
+                <div class="control-group"><div class="control-label"><span>Tinggi Permukaan Air (<i>H</i>)</span><span class="control-val" id="torr-H-val">8,0 m</span></div><input type="range" id="torr-H" min="3" max="10" step="0.5" value="8" /></div>
+                <div class="control-group"><div class="control-label"><span>Kedalaman Lubang (<i>h</i>)</span><span class="control-val" id="torr-h-val">4,00 m</span></div><input type="range" id="torr-h" min="0.5" max="7.5" step="0.25" value="4" /></div>
+
+                <div class="metrics-grid">
+                  <div class="metric-box highlight"><div class="m-label">Kecepatan (<i>v</i>)</div><div class="m-value" id="torr-v">8,85 m/s</div></div>
+                  <div class="metric-box highlight"><div class="m-label">Jarak Pancaran (<i>x</i>)</div><div class="m-value" id="torr-x">8,00 m</div></div>
+                  <div class="metric-box"><div class="m-label">Tinggi Lubang (<i>h</i><sub>2</sub>)</div><div class="m-value" id="torr-h2">4,00 m</div></div>
+                  <div class="metric-box"><div class="m-label">Waktu Jatuh (<i>t</i>)</div><div class="m-value" id="torr-t">0,90 s</div></div>
+                </div>
+
+                <div class="formula-card">
+                  <h4>📐 Rumus Teorema Torricelli</h4>
+                  <div class="math-eq"><i>v</i> = √(2<i>gh</i>) &nbsp;|&nbsp; <i>t</i> = √(2<i>h</i><sub>2</sub>/<i>g</i>) &nbsp;|&nbsp; <i>x</i> = 2√(<i>h</i> · <i>h</i><sub>2</sub>)</div>
+                  <ul class="var-list"><li><strong>Jarak Maksimum</strong> tercapai tepat di tengah tangki (<i>h</i> = <i>h</i><sub>2</sub> = ½<i>H</i>).</li></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-kuis" class="sim-panel">
+          <div class="quiz-deck">
+            <div class="quiz-slide-stage" id="quiz-slide-stage"></div>
+            <div class="quiz-nav-bar">
+              <button class="btn" id="quiz-prev-btn" onclick="changeQuizSlide(-1)">◀ Sebelumnya</button>
+              <div class="slide-dots" id="quiz-dots"></div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="quiz-score-chip" id="quiz-score">Skor: 0 / 5</span>
+                <button class="btn btn-primary" id="quiz-next-btn" onclick="changeQuizSlide(1)">Berikutnya ▶</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (num, dec = 2) =>
+      num.toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+
+    function setupHiDPI(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const w = Math.round(rect.width * dpr);
+      const h = Math.round(rect.height * dpr);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function drawLabBench(ctx, w, h, benchY) {
+      const grad = ctx.createLinearGradient(0, benchY, 0, h);
+      grad.addColorStop(0, '#1e2f4a');
+      grad.addColorStop(0.18, '#16243b');
+      grad.addColorStop(1, '#0b1424');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, benchY, w, h - benchY);
+
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, benchY); ctx.lineTo(w, benchY); ctx.stroke();
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      const cx = w / 2;
+      for (let i = -6; i <= 6; i++) {
+        ctx.beginPath(); ctx.moveTo(cx + i * 55, benchY); ctx.lineTo(cx + i * 115, h); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawGlassCylinderBack(ctx, cx, topY, botY, rx, ry) {
+      ctx.save();
+      const shGrad = ctx.createRadialGradient(cx, botY + 6, rx * 0.2, cx, botY + 6, rx * 1.25);
+      shGrad.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
+      shGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = shGrad;
+      ctx.beginPath(); ctx.ellipse(cx, botY + 6, rx * 1.22, ry * 1.35, 0, 0, Math.PI * 2); ctx.fill();
+
+      const bodyGrad = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
+      bodyGrad.addColorStop(0, 'rgba(186, 230, 253, 0.16)');
+      bodyGrad.addColorStop(0.25, 'rgba(255, 255, 255, 0.05)');
+      bodyGrad.addColorStop(0.75, 'rgba(255, 255, 255, 0.03)');
+      bodyGrad.addColorStop(1, 'rgba(186, 230, 253, 0.18)');
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx, topY, rx, ry, 0, Math.PI, Math.PI * 2);
+      ctx.lineTo(cx + rx, botY);
+      ctx.ellipse(cx, botY, rx, ry, 0, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.32)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(cx, topY, rx, ry, 0, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawGlassCylinderFront(ctx, cx, topY, botY, rx, ry) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, topY); ctx.lineTo(cx - rx, botY);
+      ctx.moveTo(cx + rx, topY); ctx.lineTo(cx + rx, botY);
+      ctx.stroke();
+
+      const specGrad = ctx.createLinearGradient(cx - rx * 0.78, 0, cx - rx * 0.52, 0);
+      specGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      specGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.22)');
+      specGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = specGrad;
+      ctx.fillRect(cx - rx * 0.78, topY + ry * 0.4, rx * 0.26, botY - topY - ry * 0.4);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+      ctx.fillRect(cx + rx * 0.68, topY + ry * 0.4, rx * 0.1, botY - topY - ry * 0.4);
+
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.5)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(cx, botY, rx, ry, 0, 0, Math.PI); ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawFluidCylinder(ctx, cx, surfY, botY, rx, ry, palette, t) {
+      ctx.save();
+      const bodyGrad = ctx.createLinearGradient(cx - rx, surfY, cx + rx, botY);
+      bodyGrad.addColorStop(0, palette.light);
+      bodyGrad.addColorStop(0.45, palette.mid);
+      bodyGrad.addColorStop(1, palette.dark);
+
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx, surfY, rx - 2, ry * 0.92, 0, 0, Math.PI);
+      ctx.lineTo(cx - (rx - 2), botY);
+      ctx.ellipse(cx, botY, rx - 2, ry * 0.92, 0, Math.PI, 0, true);
+      ctx.closePath();
+      ctx.fill();
+
+      const topGrad = ctx.createRadialGradient(cx - rx * 0.25, surfY - ry * 0.2, 2, cx, surfY, rx);
+      topGrad.addColorStop(0, palette.meniscusLight);
+      topGrad.addColorStop(1, palette.meniscusDark);
+      ctx.fillStyle = topGrad;
+      ctx.beginPath(); ctx.ellipse(cx, surfY + Math.sin(t * 2.4) * 1.2, rx - 2, ry * 0.92, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMetalCylinder(ctx, cx, topY, botY, rx, ry, tone = 'steel') {
+      ctx.save();
+      const grad = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
+      if (tone === 'brass') {
+        grad.addColorStop(0, '#92400e'); grad.addColorStop(0.3, '#fcd34d'); grad.addColorStop(0.65, '#d97706'); grad.addColorStop(1, '#78350f');
+      } else {
+        grad.addColorStop(0, '#334155'); grad.addColorStop(0.28, '#e2e8f0'); grad.addColorStop(0.62, '#64748b'); grad.addColorStop(1, '#1e293b');
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(cx, topY, rx, ry, 0, Math.PI, Math.PI * 2);
+      ctx.lineTo(cx + rx, botY);
+      ctx.ellipse(cx, botY, rx, ry, 0, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = tone === 'brass' ? '#fde68a' : '#cbd5e1';
+      ctx.beginPath(); ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw3DArrow(ctx, x1, y1, x2, y2, color, width = 3.5, headLen = 11) {
+      const dx = x2 - x1, dy = y2 - y1;
+      if (Math.hypot(dx, dy) < 3) return;
+      const angle = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.shadowColor = color; ctx.shadowBlur = 10;
+      ctx.strokeStyle = color; ctx.fillStyle = color;
+      ctx.lineWidth = width; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 5.5), y2 - headLen * Math.sin(angle - Math.PI / 5.5));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 5.5), y2 - headLen * Math.sin(angle + Math.PI / 5.5));
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawPillLabel(ctx, x, y, text, accentColor = '#38bdf8', align = 'center') {
+      ctx.save();
+      ctx.font = '700 13px Consolas, Segoe UI, monospace';
+      const tw = ctx.measureText(text).width, pw = tw + 18, ph = 25;
+      let bx = x - pw / 2;
+      if (align === 'left') bx = x; else if (align === 'right') bx = x - pw;
+      const by = y - ph / 2;
+      ctx.fillStyle = 'rgba(9, 19, 36, 0.82)';
+      ctx.strokeStyle = accentColor; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(bx, by, pw, ph, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, bx + pw / 2, y + 0.5);
+      ctx.restore();
+    }
+
+    function getFluidPalette(rho) {
+      if (rho <= 850) return { light: 'rgba(253, 224, 71, 0.56)', mid: 'rgba(234, 179, 8, 0.62)', dark: 'rgba(161, 98, 7, 0.72)', meniscusLight: 'rgba(254, 249, 195, 0.75)', meniscusDark: 'rgba(234, 179, 8, 0.55)' };
+      if (rho <= 1010) return { light: 'rgba(56, 189, 248, 0.44)', mid: 'rgba(14, 165, 233, 0.54)', dark: 'rgba(3, 105, 161, 0.68)', meniscusLight: 'rgba(186, 230, 253, 0.72)', meniscusDark: 'rgba(14, 165, 233, 0.52)' };
+      if (rho <= 1100) return { light: 'rgba(34, 211, 238, 0.48)', mid: 'rgba(6, 182, 212, 0.58)', dark: 'rgba(14, 116, 144, 0.74)', meniscusLight: 'rgba(165, 243, 252, 0.72)', meniscusDark: 'rgba(8, 145, 178, 0.56)' };
+      if (rho <= 1500) return { light: 'rgba(196, 181, 253, 0.44)', mid: 'rgba(139, 92, 246, 0.52)', dark: 'rgba(91, 33, 182, 0.68)', meniscusLight: 'rgba(237, 233, 254, 0.72)', meniscusDark: 'rgba(124, 58, 237, 0.5)' };
+      return { light: 'rgba(226, 232, 240, 0.88)', mid: 'rgba(148, 163, 184, 0.92)', dark: 'rgba(71, 85, 105, 0.96)', meniscusLight: 'rgba(248, 250, 252, 0.95)', meniscusDark: 'rgba(148, 163, 184, 0.85)' };
+    }
+
+    const TAB_META = {
+      hidrostatis: { title: '1. Tekanan Hidrostatis & Tekanan Mutlak', cp: 'Tujuan Pembelajaran: Menganalisis pengaruh kedalaman (h), massa jenis fluida (ρ), dan gravitasi (g) terhadap tekanan hidrostatis.' },
+      pascal: { title: '2. Hukum Pascal — Dongkrak Hidrolik 3D', cp: 'Tujuan Pembelajaran: Menerapkan prinsip Hukum Pascal untuk menentukan gaya angkat, keuntungan mekanis, dan kekekalan volume fluida.' },
+      archimedes: { title: '3. Hukum Archimedes — Gaya Apung 3D', cp: 'Tujuan Pembelajaran: Menganalisis gaya apung (Fₐ) dan memprediksi kondisi benda (terapung, melayang, tenggelam) berdasarkan massa jenis.' },
+      bernoulli: { title: '4. Asas Kontinuitas & Hukum Bernoulli — Venturi 3D', cp: 'Tujuan Pembelajaran: Menerapkan Asas Kontinuitas dan Hukum Bernoulli pada aliran fluida ideal dalam pipa Venturi.' },
+      torricelli: { title: '5. Teorema Torricelli — Tangki Bocor 3D', cp: 'Tujuan Pembelajaran: Menghitung kecepatan semburan air, waktu jatuh, dan jarak jangkauan pancaran horizontal pada tangki berlubang.' },
+      kuis: { title: '6. Uji Pemahaman Konsep Fluida (Slide Stimulus)', cp: 'Asesmen Formatif Kelas XI: 5 slide soal pilihan ganda berbasis stimulus kontekstual lengkap dengan pembahasan.' }
+    };
+
+    let activeTab = 'hidrostatis';
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.sim-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        document.getElementById('panel-' + activeTab).classList.add('active');
+        document.getElementById('topbar-title').textContent = TAB_META[activeTab].title;
+        document.getElementById('topbar-cp').textContent = TAB_META[activeTab].cp;
+        closeMobileMenu();
+        if (window.innerWidth <= 900) window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    function openMobileMenu() { document.getElementById('sidebar').classList.add('mobile-open'); document.getElementById('mobile-backdrop').classList.add('show'); }
+    function closeMobileMenu() { document.getElementById('sidebar').classList.remove('mobile-open'); document.getElementById('mobile-backdrop').classList.remove('show'); }
+    function toggleSidebar() { const sb = document.getElementById('sidebar'); sb.classList.toggle('collapsed'); document.getElementById('collapse-icon').textContent = sb.classList.contains('collapsed') ? '▶' : '◀'; }
+    function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); }
+    document.addEventListener('fullscreenchange', () => { document.getElementById('fs-label').textContent = document.fullscreenElement ? 'Keluar Layar Penuh' : 'Layar Penuh (TV)'; });
+
+    const hidroFluidEl = document.getElementById('hidro-fluid'), hidroHEl = document.getElementById('hidro-h'), hidroGEl = document.getElementById('hidro-g'), hidroAtmEl = document.getElementById('hidro-atm'), hidroCanvas = document.getElementById('canvas-hidro');
+    let hidroGeom = { surfY: 90, fluidH: 250 }, hidroDragging = false;
+    hidroCanvas.addEventListener('pointerdown', (e) => { hidroDragging = true; hidroCanvas.setPointerCapture(e.pointerId); updateHidroFromPointer(e); });
+    hidroCanvas.addEventListener('pointermove', (e) => { if (hidroDragging) updateHidroFromPointer(e); });
+    hidroCanvas.addEventListener('pointerup', () => { hidroDragging = false; });
+    function updateHidroFromPointer(e) { const rect = hidroCanvas.getBoundingClientRect(); const frac = Math.max(0, Math.min(1, (e.clientY - rect.top - hidroGeom.surfY) / hidroGeom.fluidH)); hidroHEl.value = String(Math.round(frac * 10 * 20) / 20); updateHidroReadout(); }
+    const hidroBubbles = Array.from({ length: 24 }, () => ({ x: (Math.random() - 0.5) * 1.65, y: Math.random(), r: 2 + Math.random() * 4, speed: 0.04 + Math.random() * 0.08 }));
+    function updateHidroReadout() {
+      const rho = parseFloat(hidroFluidEl.value), h = parseFloat(hidroHEl.value), g = parseFloat(hidroGEl.value), P0 = hidroAtmEl.checked ? 101325 : 0, Ph = rho * g * h, Ptot = P0 + Ph;
+      document.getElementById('hidro-h-val').textContent = fmt(h, 2) + ' m';
+      document.getElementById('hidro-g-val').textContent = fmt(g, 1) + ' m/s²';
+      document.getElementById('hidro-ph').textContent = Ph >= 1e6 ? fmt(Ph / 1e6, 2) + ' MPa' : fmt(Ph / 1000, 2) + ' kPa';
+      document.getElementById('hidro-ptot').textContent = Ptot >= 1e6 ? fmt(Ptot / 1e6, 2) + ' MPa' : fmt(Ptot / 1000, 2) + ' kPa';
+      document.getElementById('hidro-patm').textContent = fmt(Ptot / 101325, 2) + ' atm';
+      document.getElementById('hidro-rho').textContent = rho.toLocaleString('id-ID') + ' kg/m³';
+    }
+    function setHidroPreset(rho, h) { hidroFluidEl.value = String(rho); hidroHEl.value = String(h); updateHidroReadout(); }
+    function resetHidro() { hidroFluidEl.value = '1000'; hidroHEl.value = '4'; hidroGEl.value = '9.8'; hidroAtmEl.checked = true; updateHidroReadout(); }
+    [hidroFluidEl, hidroHEl, hidroGEl, hidroAtmEl].forEach(el => el.addEventListener('input', updateHidroReadout));
+    updateHidroReadout();
+
+    function drawHidro(t) {
+      const setup = setupHiDPI(hidroCanvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      ctx.clearRect(0, 0, w, h);
+
+      const rho = parseFloat(hidroFluidEl.value), depth = parseFloat(hidroHEl.value), g = parseFloat(hidroGEl.value);
+      const P0 = hidroAtmEl.checked ? 101325 : 0, Ph = rho * g * depth, Ptot = P0 + Ph;
+      const palette = getFluidPalette(rho);
+
+      const isNarrow = w < 480, benchY = h - 54;
+      drawLabBench(ctx, w, h, benchY);
+
+      const rx = isNarrow ? Math.min(105, w * 0.30) : Math.min(155, w * 0.23), ry = rx * 0.22;
+      const cx = isNarrow ? w * 0.52 : w * 0.36, topY = 74, botY = benchY + 6, surfY = topY + 26, fluidH = botY - surfY - ry * 0.4;
+      hidroGeom = { surfY, fluidH };
+
+      if (hidroAtmEl.checked) {
+        ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px Segoe UI, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Tekanan Atmosfer P₀ = 1 atm', cx, 24);
+        for (let i = -1; i <= 1; i++) {
+          const ax = cx + i * rx * 0.55, bob = Math.sin(t * 2.6 + i) * 3;
+          draw3DArrow(ctx, ax, 34 + bob, ax, surfY - ry - 4 + bob, '#94a3b8', 2.4, 8);
+        }
+      }
+
+      drawGlassCylinderBack(ctx, cx, topY, botY, rx, ry);
+      drawFluidCylinder(ctx, cx, surfY, botY, rx, ry, palette, t);
+
+      ctx.save();
+      hidroBubbles.forEach(b => {
+        b.y -= b.speed * 0.008;
+        if (b.y < 0.04) { b.y = 0.96; b.x = (Math.random() - 0.5) * 1.6; }
+        const bx = cx + b.x * (rx - 14) + Math.sin(t * 2.2 + b.y * 9) * 2.5, by = surfY + ry * 0.6 + b.y * (fluidH - ry);
+        const bg = ctx.createRadialGradient(bx - b.r * 0.3, by - b.r * 0.3, 0.5, bx, by, b.r);
+        bg.addColorStop(0, 'rgba(255,255,255,0.85)'); bg.addColorStop(1, 'rgba(186,230,253,0.18)');
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, b.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)'; ctx.fillStyle = '#cbd5e1'; ctx.font = '700 12px Consolas, monospace'; ctx.textAlign = 'right';
+      for (let m = 0; m <= 10; m += 2) {
+        const ryTick = surfY + (m / 10) * fluidH;
+        ctx.beginPath(); ctx.moveTo(cx - rx - 10, ryTick); ctx.lineTo(cx - rx - 2, ryTick); ctx.stroke();
+        ctx.fillText(m + 'm', cx - rx - 14, ryTick + 4);
+      }
+
+      const sensorX = cx, sensorY = surfY + (depth / 10) * fluidH;
+      const gx = w * 0.77, gy = benchY - 105, gr = Math.min(86, (w - (cx + rx)) * 0.36);
+
+      ctx.save(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(sensorX, sensorY - 12); ctx.lineTo(sensorX, topY - 22);
+      if (!isNarrow && gr > 44) ctx.bezierCurveTo(sensorX, topY - 46, gx, topY - 46, gx, gy - gr);
+      ctx.stroke(); ctx.restore();
+
+      const arrowLen = Math.min(48, 14 + (Ph / 120000) * 28);
+      if (depth > 0.05) {
+        [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].forEach(ang => {
+          draw3DArrow(ctx, sensorX + Math.cos(ang) * (20 + arrowLen), sensorY + Math.sin(ang) * (20 + arrowLen), sensorX + Math.cos(ang) * 18, sensorY + Math.sin(ang) * 18, '#fb7185', 2.8, 8);
+        });
+      }
+
+      drawMetalCylinder(ctx, sensorX, sensorY - 12, sensorY + 10, 14, 4.5, hidroDragging ? 'brass' : 'steel');
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(sensorX, sensorY, 5, 0, Math.PI * 2); ctx.fill();
+
+      drawGlassCylinderFront(ctx, cx, topY, botY, rx, ry);
+
+      if (depth > 0.3) {
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx - rx + 18, surfY); ctx.lineTo(cx - rx + 18, sensorY); ctx.stroke(); ctx.restore();
+        drawPillLabel(ctx, cx - rx + 24, (surfY + sensorY) / 2, 'h = ' + fmt(depth, 2) + ' m', '#38bdf8', 'left');
+      }
+
+      if (!isNarrow && gr > 44) {
+        drawMetalCylinder(ctx, gx, benchY - 6, benchY + 8, gr * 0.72, 10, 'steel');
+        drawMetalCylinder(ctx, gx, gy + gr - 4, benchY - 2, 10, 3, 'steel');
+
+        const bezelGrad = ctx.createLinearGradient(gx - gr, gy - gr, gx + gr, gy + gr);
+        bezelGrad.addColorStop(0, '#f8fafc'); bezelGrad.addColorStop(0.5, '#64748b'); bezelGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = bezelGrad; ctx.beginPath(); ctx.arc(gx, gy, gr + 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.fill();
+
+        const startAng = Math.PI * 0.75, endAng = Math.PI * 2.25;
+        for (let i = 0; i <= 10; i++) {
+          const a = startAng + (i / 10) * (endAng - startAng);
+          ctx.strokeStyle = i >= 8 ? '#fb7185' : '#94a3b8'; ctx.lineWidth = i % 2 === 0 ? 2.5 : 1.2;
+          ctx.beginPath(); ctx.moveTo(gx + Math.cos(a) * (gr - 14), gy + Math.sin(a) * (gr - 14)); ctx.lineTo(gx + Math.cos(a) * (gr - 4), gy + Math.sin(a) * (gr - 4)); ctx.stroke();
+        }
+
+        ctx.fillStyle = '#020617'; ctx.beginPath(); ctx.roundRect(gx - 42, gy + gr * 0.3, 84, 24, 5); ctx.fill();
+        ctx.fillStyle = '#38bdf8'; ctx.font = '800 13px Consolas, monospace'; ctx.textAlign = 'center';
+        ctx.fillText(fmt(Ptot / 1000, 1) + ' kPa', gx, gy + gr * 0.3 + 16);
+
+        const maxScale = rho > 5000 ? 1500000 : 250000;
+        const needleAng = startAng + Math.min(1, Ptot / maxScale) * (endAng - startAng);
+        ctx.save(); ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 8; ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + Math.cos(needleAng) * (gr - 18), gy + Math.sin(needleAng) * (gr - 18)); ctx.stroke(); ctx.restore();
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(gx, gy, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)'; ctx.beginPath(); ctx.arc(gx, gy, gr - 3, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+        ctx.fillStyle = '#94a3b8'; ctx.font = '700 11px Segoe UI, sans-serif'; ctx.fillText('MANOMETER 3D', gx, gy - gr * 0.36);
+      }
+    }
+
+    const pascalF1El = document.getElementById('pascal-f1'), pascalA1El = document.getElementById('pascal-a1'), pascalA2El = document.getElementById('pascal-a2'), pascalCanvas = document.getElementById('canvas-pascal');
+    let pascalPressed = false, pascalProgress = 0;
+    pascalCanvas.addEventListener('pointerdown', () => togglePascalPress());
+    function togglePascalPress() { pascalPressed = !pascalPressed; document.getElementById('pascal-press-btn').textContent = pascalPressed ? '⬆ Lepas Piston 1' : '⬇ Tekan Piston 1'; }
+    function resetPascal() { pascalPressed = false; pascalProgress = 0; document.getElementById('pascal-press-btn').textContent = '⬇ Tekan Piston 1'; pascalF1El.value = '500'; pascalA1El.value = '20'; pascalA2El.value = '400'; updatePascalReadout(); }
+    function updatePascalReadout() {
+      const F1 = parseFloat(pascalF1El.value), A1 = parseFloat(pascalA1El.value), A2 = parseFloat(pascalA2El.value), KM = A2 / A1, F2 = F1 * KM, P = F1 / (A1 * 1e-4);
+      document.getElementById('pascal-f1-val').textContent = F1.toLocaleString('id-ID') + ' N';
+      document.getElementById('pascal-a1-val').textContent = A1 + ' cm²';
+      document.getElementById('pascal-a2-val').textContent = A2 + ' cm²';
+      document.getElementById('pascal-f2').textContent = Math.round(F2).toLocaleString('id-ID') + ' N';
+      document.getElementById('pascal-mass').textContent = Math.round(F2 / 9.8).toLocaleString('id-ID') + ' kg';
+      document.getElementById('pascal-p').textContent = fmt(P / 1000, 1) + ' kPa';
+      document.getElementById('pascal-km').textContent = fmt(KM, 1) + ' ×';
+    }
+    [pascalF1El, pascalA1El, pascalA2El].forEach(el => el.addEventListener('input', updatePascalReadout));
+    updatePascalReadout();
+
+    function drawPascal(t) {
+      const setup = setupHiDPI(pascalCanvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      ctx.clearRect(0, 0, w, h);
+
+      pascalProgress += ((pascalPressed ? 1 : 0) - pascalProgress) * 0.085;
+      const F1 = parseFloat(pascalF1El.value), A1 = parseFloat(pascalA1El.value), A2 = parseFloat(pascalA2El.value), F2 = F1 * (A2 / A1);
+      const benchY = h - 52;
+      drawLabBench(ctx, w, h, benchY);
+
+      const s = Math.min(1, w / 560), rx1 = (24 + (A1 / 100) * 20) * s, rx2 = (52 + (A2 / 1000) * 46) * s, ry1 = rx1 * 0.28, ry2 = rx2 * 0.22;
+      const cx1 = w * 0.24, cx2 = w * 0.69, cylTop = h * 0.36, botY = benchY + 4, pipeY = botY - 24 * s, pipeR = 16 * s;
+      const maxD1 = Math.min(82, (botY - cylTop - 44) * 0.55), d1 = pascalProgress * maxD1, d2 = Math.min(72, d1 * (rx1 / rx2) * 1.45);
+      const p1Y = cylTop + 26 + d1, p2Y = cylTop + 86 - d2, oilPalette = getFluidPalette(1000);
+
+      const pGrad = ctx.createLinearGradient(0, pipeY - pipeR, 0, pipeY + pipeR);
+      pGrad.addColorStop(0, 'rgba(186, 230, 253, 0.45)'); pGrad.addColorStop(0.35, 'rgba(14, 165, 233, 0.72)'); pGrad.addColorStop(0.8, 'rgba(3, 105, 161, 0.85)'); pGrad.addColorStop(1, 'rgba(12, 74, 110, 0.9)');
+      ctx.fillStyle = pGrad; ctx.fillRect(cx1, pipeY - pipeR, cx2 - cx1, pipeR * 2);
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.45)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx1 + rx1, pipeY - pipeR); ctx.lineTo(cx2 - rx2, pipeY - pipeR); ctx.moveTo(cx1 + rx1, pipeY + pipeR); ctx.lineTo(cx2 - rx2, pipeY + pipeR); ctx.stroke();
+
+      if (pascalProgress > 0.04) {
+        const span = (cx2 - rx2) - (cx1 + rx1);
+        for (let i = 0; i < 3; i++) {
+          const px = cx1 + rx1 + ((t * 150 + i * (span / 3)) % Math.max(20, span));
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(px, pipeY, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      drawGlassCylinderBack(ctx, cx1, cylTop, botY, rx1, ry1);
+      drawFluidCylinder(ctx, cx1, p1Y, botY, rx1, ry1, oilPalette, t);
+      drawMetalCylinder(ctx, cx1, p1Y - 14, p1Y + 2, rx1 - 3, ry1 * 0.9, 'steel');
+      drawMetalCylinder(ctx, cx1, p1Y - 56, p1Y - 12, Math.max(6, rx1 * 0.24), 3, 'steel');
+      drawGlassCylinderFront(ctx, cx1, cylTop, botY, rx1, ry1);
+
+      drawGlassCylinderBack(ctx, cx2, cylTop, botY, rx2, ry2);
+      drawFluidCylinder(ctx, cx2, p2Y, botY, rx2, ry2, oilPalette, t);
+      drawMetalCylinder(ctx, cx2, p2Y - 14, p2Y + 2, rx2 - 3, ry2 * 0.9, 'steel');
+      drawMetalCylinder(ctx, cx2, p2Y - 46, p2Y - 12, Math.max(10, rx2 * 0.2), 4, 'steel');
+      drawGlassCylinderFront(ctx, cx2, cylTop, botY, rx2, ry2);
+
+      const platY = p2Y - 52;
+      drawMetalCylinder(ctx, cx2, platY, platY + 10, rx2 + 24 * s, ry2 * 0.8, 'steel');
+
+      ctx.save(); ctx.translate(cx2, platY - 2); ctx.scale(s, s);
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(0, 1, 66, 8, 0, 0, Math.PI * 2); ctx.fill();
+      const carGrad = ctx.createLinearGradient(0, -56, 0, -6);
+      carGrad.addColorStop(0, '#38bdf8'); carGrad.addColorStop(0.55, '#0284c7'); carGrad.addColorStop(1, '#075985');
+      ctx.fillStyle = carGrad; ctx.beginPath(); ctx.roundRect(-64, -30, 128, 24, 8); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.moveTo(-40, -30); ctx.lineTo(-22, -54); ctx.lineTo(24, -54); ctx.lineTo(44, -30); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(186, 230, 253, 0.35)'; ctx.beginPath(); ctx.moveTo(-34, -32); ctx.lineTo(-19, -50); ctx.lineTo(18, -50); ctx.lineTo(34, -32); ctx.closePath(); ctx.fill();
+      [-38, 38].forEach(wx => { ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(wx, -6, 12, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(wx, -6, 5.5, 0, Math.PI * 2); ctx.fill(); });
+      ctx.restore();
+
+      draw3DArrow(ctx, cx1, p1Y - 106, cx1, p1Y - 60, '#fb7185', 4, 11);
+      drawPillLabel(ctx, cx1, p1Y - 122, 'F₁ = ' + F1 + ' N', '#fb7185');
+      draw3DArrow(ctx, cx2, p2Y + 46, cx2, p2Y + 4, '#34d399', 4, 11);
+      drawPillLabel(ctx, cx2, p2Y + 62, 'F₂ = ' + Math.round(F2).toLocaleString('id-ID') + ' N', '#34d399');
+      drawPillLabel(ctx, cx1, benchY + 26, 'A₁ = ' + A1 + ' cm²', '#38bdf8');
+      drawPillLabel(ctx, cx2, benchY + 26, 'A₂ = ' + A2 + ' cm²', '#38bdf8');
+    }
+
+    const archRhoBEl = document.getElementById('arch-rhob'), archRhoFEl = document.getElementById('arch-rhof'), archVbEl = document.getElementById('arch-vb'), archCanvas = document.getElementById('canvas-arch');
+    const archState = { y: 65, vy: 0 };
+    function dropArchBlock() { archState.y = 42; archState.vy = 0; }
+    function setArchPreset(rhob, rhof) { archRhoBEl.value = String(rhob); archRhoFEl.value = String(rhof); dropArchBlock(); updateArchReadout(); }
+    function updateArchReadout() {
+      const rhob = parseFloat(archRhoBEl.value), rhof = parseFloat(archRhoFEl.value), vb = parseFloat(archVbEl.value), g = 9.8;
+      const wWeight = rhob * vb * g, fracSub = Math.min(1, rhob / rhof), vbf = vb * fracSub, fa = rhof * g * vbf, wSemu = Math.max(0, wWeight - fa);
+      document.getElementById('arch-rhob-val').textContent = rhob.toLocaleString('id-ID') + ' kg/m³';
+      document.getElementById('arch-rhof-val').textContent = rhof.toLocaleString('id-ID') + ' kg/m³';
+      document.getElementById('arch-vb-val').textContent = fmt(vb, 3) + ' m³ (' + Math.round(vb * 1000) + ' L)';
+      document.getElementById('arch-w').textContent = fmt(wWeight, 1) + ' N';
+      document.getElementById('arch-fa').textContent = fmt(fa, 1) + ' N';
+      document.getElementById('arch-vbf').textContent = fmt(fracSub * 100, 1) + '% (' + fmt(vbf * 1000, 1) + ' L)';
+      document.getElementById('arch-ws').textContent = fmt(wSemu, 1) + ' N';
+      const pill = document.getElementById('arch-status-pill');
+      if (Math.abs(rhob - rhof) < 15) { pill.textContent = 'MELAYANG (ρb ≈ ρf)'; pill.className = 'status-pill pill-hover'; }
+      else if (rhob < rhof) { pill.textContent = 'TERAPUNG (ρb < ρf)'; pill.className = 'status-pill pill-float'; }
+      else { pill.textContent = 'TENGGELAM (ρb > ρf)'; pill.className = 'status-pill pill-sink'; }
+    }
+    [archRhoBEl, archRhoFEl, archVbEl].forEach(el => el.addEventListener('input', updateArchReadout));
+    updateArchReadout();
+
+    function draw3DCube(ctx, cx, topY, size, rhob) {
+      const dx = size * 0.24, dy = size * 0.16, x = cx - size / 2;
+      let topC = '#f59e0b', frontC = '#d97706', sideC = '#92400e';
+      if (rhob >= 900 && rhob <= 1150) { topC = '#2dd4bf'; frontC = '#0d9488'; sideC = '#115e59'; }
+      else if (rhob > 1150) { topC = '#cbd5e1'; frontC = '#64748b'; sideC = '#334155'; }
+      ctx.save();
+      ctx.fillStyle = frontC; ctx.fillRect(x, topY, size, size);
+      ctx.fillStyle = topC; ctx.beginPath(); ctx.moveTo(x, topY); ctx.lineTo(x + dx, topY - dy); ctx.lineTo(x + size + dx, topY - dy); ctx.lineTo(x + size, topY); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = sideC; ctx.beginPath(); ctx.moveTo(x + size, topY); ctx.lineTo(x + size + dx, topY - dy); ctx.lineTo(x + size + dx, topY + size - dy); ctx.lineTo(x + size, topY + size); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.4; ctx.strokeRect(x, topY, size, size);
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 13px Consolas, monospace'; ctx.textAlign = 'center';
+      ctx.fillText('ρb=' + rhob, cx, topY + size * 0.56);
+      ctx.restore();
+    }
+
+    function drawArch(t) {
+      const setup = setupHiDPI(archCanvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      ctx.clearRect(0, 0, w, h);
+
+      const rhob = parseFloat(archRhoBEl.value), rhof = parseFloat(archRhoFEl.value), vb = parseFloat(archVbEl.value);
+      const benchY = h - 48;
+      drawLabBench(ctx, w, h, benchY);
+
+      const rx = Math.min(165, w * 0.29), ry = rx * 0.21, cx = w * 0.46, topY = 78, botY = benchY + 6;
+      const baseSurfY = topY + (botY - topY) * 0.30, bScale = w < 460 ? 0.78 : 1, blockSize = (58 + Math.cbrt(vb / 0.05) * 32) * bScale;
+      const curSubPx = Math.max(0, Math.min(blockSize, (archState.y + blockSize) - baseSurfY));
+      const risePx = (curSubPx / blockSize) * (vb / 0.1) * 28, surfY = baseSurfY - risePx;
+      const subPx = Math.max(0, Math.min(blockSize, (archState.y + blockSize) - surfY)), subFrac = subPx / blockSize;
+
+      const acc = 460 * (1 - (rhof / rhob) * subFrac), drag = subFrac > 0 ? 0.90 : 0.992;
+      archState.vy = (archState.vy + acc * 0.016) * drag; archState.y += archState.vy * 0.016;
+      if (archState.y + blockSize > botY - ry * 0.3) { archState.y = botY - ry * 0.3 - blockSize; archState.vy *= -0.25; }
+      if (archState.y < 24) { archState.y = 24; archState.vy = 0; }
+
+      const palette = getFluidPalette(rhof);
+      drawGlassCylinderBack(ctx, cx, topY, botY, rx, ry);
+      drawFluidCylinder(ctx, cx, surfY, botY, rx, ry, palette, t);
+      draw3DCube(ctx, cx, archState.y, blockSize, rhob);
+
+      if (subPx > 2) {
+        ctx.save(); ctx.fillStyle = palette.mid; ctx.globalAlpha = 0.38;
+        ctx.fillRect(cx - rx + 4, surfY, (rx - 4) * 2, botY - surfY); ctx.restore();
+      }
+      drawGlassCylinderFront(ctx, cx, topY, botY, rx, ry);
+
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(148, 163, 184, 0.7)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx + rx, baseSurfY); ctx.lineTo(cx + rx + 24, baseSurfY); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px Segoe UI, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('V₀', cx + rx + 28, baseSurfY + 4);
+      if (risePx > 4) drawPillLabel(ctx, cx + rx + 12, surfY - 4, 'ΔV = +' + fmt(vb * subFrac * 1000, 1) + ' L', '#38bdf8', 'left');
+
+      const cy = archState.y + blockSize / 2, wForce = rhob * vb * 9.8, faForce = rhof * 9.8 * vb * subFrac;
+      const wLen = Math.min(96, Math.max(28, wForce * 0.09)), faLen = Math.min(96, faForce * 0.09);
+
+      draw3DArrow(ctx, cx - 14, cy, cx - 14, cy + wLen, '#fb7185', 4, 10);
+      drawPillLabel(ctx, cx - 26, cy + wLen, 'w = ' + fmt(wForce, 0) + ' N', '#fb7185', 'right');
+      if (faLen > 5) {
+        draw3DArrow(ctx, cx + 14, cy, cx + 14, cy - faLen, '#34d399', 4, 10);
+        drawPillLabel(ctx, cx + 26, cy - faLen, 'Fₐ = ' + fmt(faForce, 0) + ' N', '#34d399', 'left');
+      }
+    }
+
+    const bernV1El = document.getElementById('bern-v1'), bernD1El = document.getElementById('bern-d1'), bernD2El = document.getElementById('bern-d2'), bernP1El = document.getElementById('bern-p1');
+    let bernRunning = true;
+    const bernParticles = Array.from({ length: 84 }, () => ({ u: Math.random(), lane: (Math.random() - 0.5) * 1.6 }));
+    function toggleBernPlay() { bernRunning = !bernRunning; document.getElementById('bern-play-btn').textContent = bernRunning ? '⏸ Jeda Aliran' : '▶ Lanjut Aliran'; }
+    function setBernPreset(v1, d1, d2) { bernV1El.value = String(v1); bernD1El.value = String(d1); bernD2El.value = String(d2); updateBernReadout(); }
+    function getBernData() {
+      const v1 = parseFloat(bernV1El.value), d1cm = parseFloat(bernD1El.value), d2cm = Math.min(d1cm, parseFloat(bernD2El.value));
+      const P1 = parseFloat(bernP1El.value) * 1000, rho = 1000, g = 9.8;
+      const A1 = Math.PI * Math.pow((d1cm / 100) / 2, 2), A2 = Math.PI * Math.pow((d2cm / 100) / 2, 2);
+      const Q = A1 * v1, v2 = Q / A2, P2 = P1 + 0.5 * rho * (v1 * v1 - v2 * v2), dh = (P1 - P2) / (rho * g);
+      return { v1, v2, d1cm, d2cm, Q, P1, P2, dh };
+    }
+    function updateBernReadout() {
+      if (parseFloat(bernD2El.value) > parseFloat(bernD1El.value)) bernD2El.value = bernD1El.value;
+      const d = getBernData();
+      document.getElementById('bern-v1-val').textContent = fmt(d.v1, 1) + ' m/s';
+      document.getElementById('bern-d1-val').textContent = d.d1cm + ' cm';
+      document.getElementById('bern-d2-val').textContent = d.d2cm + ' cm';
+      document.getElementById('bern-p1-val').textContent = fmt(d.P1 / 1000, 0) + ' kPa';
+      document.getElementById('bern-q').textContent = fmt(d.Q * 1000, 1) + ' L/s';
+      document.getElementById('bern-v2').textContent = fmt(d.v2, 2) + ' m/s';
+      document.getElementById('bern-p2').textContent = d.P2 > 0 ? fmt(d.P2 / 1000, 1) + ' kPa' : 'Kavitasi';
+      document.getElementById('bern-dh').textContent = fmt(Math.max(0, d.dh), 2) + ' m';
+    }
+    [bernV1El, bernD1El, bernD2El, bernP1El].forEach(el => el.addEventListener('input', updateBernReadout));
+    updateBernReadout();
+
+    function pipeHalfRadius(u, r1, r2) {
+      if (u < 0.25) return r1;
+      if (u < 0.38) return r1 + (r2 - r1) * (0.5 - 0.5 * Math.cos(Math.PI * ((u - 0.25) / 0.13)));
+      if (u <= 0.62) return r2;
+      if (u < 0.75) return r2 + (r1 - r2) * (0.5 - 0.5 * Math.cos(Math.PI * ((u - 0.62) / 0.13)));
+      return r1;
+    }
+
+    function drawBernoulli() {
+      const setup = setupHiDPI(document.getElementById('canvas-bernoulli'));
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      ctx.clearRect(0, 0, w, h);
+
+      const d = getBernData(), isNarrow = w < 480, benchY = h - 46;
+      drawLabBench(ctx, w, h, benchY);
+
+      const pipeY = h * 0.68, padX = isNarrow ? 22 : 44, pipeLen = w - padX * 2;
+      const rScale = isNarrow ? 1.55 : 2.55, r1 = d.d1cm * rScale, r2 = d.d2cm * rScale;
+
+      drawMetalCylinder(ctx, padX + pipeLen * 0.14, pipeY + r1 - 2, benchY + 4, 10, 3, 'steel');
+      drawMetalCylinder(ctx, padX + pipeLen * 0.86, pipeY + r1 - 2, benchY + 4, 10, 3, 'steel');
+
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) { const u = i / 80, x = padX + u * pipeLen, r = pipeHalfRadius(u, r1, r2); if (i === 0) ctx.moveTo(x, pipeY - r); else ctx.lineTo(x, pipeY - r); }
+      for (let i = 80; i >= 0; i--) { const u = i / 80, x = padX + u * pipeLen, r = pipeHalfRadius(u, r1, r2); ctx.lineTo(x, pipeY + r); }
+      ctx.closePath();
+
+      const tubeGrad = ctx.createLinearGradient(0, pipeY - r1, 0, pipeY + r1);
+      tubeGrad.addColorStop(0, 'rgba(186, 230, 253, 0.35)'); tubeGrad.addColorStop(0.28, 'rgba(14, 165, 233, 0.45)'); tubeGrad.addColorStop(0.75, 'rgba(3, 105, 161, 0.58)'); tubeGrad.addColorStop(1, 'rgba(12, 74, 110, 0.72)');
+      ctx.fillStyle = tubeGrad; ctx.fill();
+
+      bernParticles.forEach(p => {
+        const rHere = pipeHalfRadius(p.u, r1, r2), speedFactor = Math.pow(r1 / rHere, 2);
+        if (bernRunning) { p.u += d.v1 * 0.0023 * speedFactor; if (p.u > 1) p.u -= 1; }
+        const px = padX + p.u * pipeLen, py = pipeY + p.lane * (rHere - 5), streak = Math.min(40, 7 + d.v1 * 3.0 * speedFactor);
+        ctx.strokeStyle = speedFactor > 1.85 ? '#fb923c' : '#7dd3fc'; ctx.lineWidth = speedFactor > 1.85 ? 3.2 : 2.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(px - streak, py); ctx.lineTo(px, py); ctx.stroke();
+      });
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)'; ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) { const u = i / 80, x = padX + u * pipeLen, r = pipeHalfRadius(u, r1, r2); if (i === 0) ctx.moveTo(x, pipeY - r * 0.65); else ctx.lineTo(x, pipeY - r * 0.65); }
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.65)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); for (let i = 0; i <= 80; i++) { const u = i / 80, x = padX + u * pipeLen, r = pipeHalfRadius(u, r1, r2); if (i === 0) ctx.moveTo(x, pipeY - r); else ctx.lineTo(x, pipeY - r); } ctx.stroke();
+      ctx.beginPath(); for (let i = 0; i <= 80; i++) { const u = i / 80, x = padX + u * pipeLen, r = pipeHalfRadius(u, r1, r2); if (i === 0) ctx.moveTo(x, pipeY + r); else ctx.lineTo(x, pipeY + r); } ctx.stroke();
+
+      [padX, padX + pipeLen].forEach(fx => {
+        ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.ellipse(fx, pipeY, 8, r1 + 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
+      });
+
+      const t1X = padX + 0.16 * pipeLen, t2X = padX + 0.50 * pipeLen, tubeRx = isNarrow ? 9 : 12, tubeTop = 44, maxColH = pipeY - r1 - tubeTop - 16;
+      const h1Px = Math.max(14, Math.min(maxColH + 22, ((d.P1 - 90000) / 140000) * (maxColH + 22)));
+      const h2Px = Math.max(5, Math.min(maxColH + 22, ((Math.max(90000, d.P2) - 90000) / 140000) * (maxColH + 22)));
+
+      function draw3DPiezo(tx, rAtTube, colH, label, pVal, vVal) {
+        const baseY = pipeY - rAtTube, colTop = Math.max(tubeTop + 8, baseY - colH);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(tx - tubeRx, tubeTop, tubeRx * 2, baseY - tubeTop + 2);
+        const cGrad = ctx.createLinearGradient(tx - tubeRx, 0, tx + tubeRx, 0);
+        cGrad.addColorStop(0, '#0284c7'); cGrad.addColorStop(0.35, '#7dd3fc'); cGrad.addColorStop(1, '#0369a1');
+        ctx.fillStyle = cGrad; ctx.fillRect(tx - tubeRx + 2, colTop, (tubeRx - 2) * 2, baseY - colTop + 2);
+        ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.ellipse(tx, colTop, tubeRx - 2, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(224,242,254,0.65)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(tx - tubeRx, tubeTop); ctx.lineTo(tx - tubeRx, baseY); ctx.moveTo(tx + tubeRx, tubeTop); ctx.lineTo(tx + tubeRx, baseY); ctx.stroke();
+        drawMetalCylinder(ctx, tx, baseY - 5, baseY + 3, tubeRx + 3, 3.5, 'brass');
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '700 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, tx, tubeTop - 10);
+        drawPillLabel(ctx, tx, pipeY + rAtTube + 22, fmt(pVal / 1000, 1) + ' kPa · ' + fmt(vVal, 1) + ' m/s', '#38bdf8');
+        return colTop;
+      }
+
+      const top1 = draw3DPiezo(t1X, r1, h1Px, 'Piezometer 1', d.P1, d.v1);
+      const top2 = draw3DPiezo(t2X, r2, h2Px, 'Piezometer 2', Math.max(0, d.P2), d.v2);
+
+      if (top2 - top1 > 6) {
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(t1X + tubeRx, top1); ctx.lineTo(t2X - tubeRx - 6, top1); ctx.moveTo(t2X - tubeRx - 34, top2); ctx.lineTo(t2X - tubeRx, top2); ctx.stroke(); ctx.restore();
+        const midX = t2X - tubeRx - 20;
+        draw3DArrow(ctx, midX, top1, midX, top2, '#fb7185', 2.8, 8);
+        drawPillLabel(ctx, midX - 10, (top1 + top2) / 2, 'Δh = ' + fmt(d.dh, 2) + ' m', '#fb7185', 'right');
+      }
+    }
+
+    const torrHEl = document.getElementById('torr-H'), torrHoleEl = document.getElementById('torr-h'), torrShowMaxEl = document.getElementById('torr-show-max'), torrCanvas = document.getElementById('canvas-torr');
+    let torrGeom = { surfY: 60, scalePxPerM: 32, H: 8 }, torrDragging = false;
+    torrCanvas.addEventListener('pointerdown', (e) => { torrDragging = true; torrCanvas.setPointerCapture(e.pointerId); updateTorrFromPointer(e); });
+    torrCanvas.addEventListener('pointermove', (e) => { if (torrDragging) updateTorrFromPointer(e); });
+    torrCanvas.addEventListener('pointerup', () => { torrDragging = false; });
+    function updateTorrFromPointer(e) { const rect = torrCanvas.getBoundingClientRect(); const rawH = (e.clientY - rect.top - torrGeom.surfY) / torrGeom.scalePxPerM; torrHoleEl.value = String(Math.max(0.5, Math.min(torrGeom.H - 0.5, Math.round(rawH * 4) / 4))); updateTorrReadout(); }
+    const torrDrops = Array.from({ length: 50 }, (_, i) => ({ phase: i / 50 }));
+    function setTorrPreset(H, hDepth) { torrHEl.value = String(H); torrHoleEl.max = String(H - 0.5); torrHoleEl.value = String(hDepth); updateTorrReadout(); }
+    function updateTorrReadout() {
+      const H = parseFloat(torrHEl.value); torrHoleEl.max = String((H - 0.5).toFixed(2));
+      let hDepth = parseFloat(torrHoleEl.value); if (hDepth > H - 0.5) { hDepth = H - 0.5; torrHoleEl.value = String(hDepth); }
+      const h2 = H - hDepth, g = 9.8, v = Math.sqrt(2 * g * hDepth), tFall = Math.sqrt((2 * h2) / g), xRange = v * tFall;
+      document.getElementById('torr-H-val').textContent = fmt(H, 1) + ' m';
+      document.getElementById('torr-h-val').textContent = fmt(hDepth, 2) + ' m';
+      document.getElementById('torr-v').textContent = fmt(v, 2) + ' m/s';
+      document.getElementById('torr-x').textContent = fmt(xRange, 2) + ' m';
+      document.getElementById('torr-h2').textContent = fmt(h2, 2) + ' m';
+      document.getElementById('torr-t').textContent = fmt(tFall, 2) + ' s';
+    }
+    [torrHEl, torrHoleEl].forEach(el => el.addEventListener('input', updateTorrReadout));
+    updateTorrReadout();
+
+    function drawTorricelli(t) {
+      const setup = setupHiDPI(torrCanvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+      ctx.clearRect(0, 0, w, h);
+
+      const H = parseFloat(torrHEl.value), hDepth = parseFloat(torrHoleEl.value), h2 = H - hDepth, g = 9.8;
+      const v = Math.sqrt(2 * g * hDepth), tFall = Math.sqrt((2 * h2) / g), xRange = v * tFall;
+      const isNarrow = w < 480, groundY = h - 62;
+      drawLabBench(ctx, w, h, groundY);
+
+      const rx = isNarrow ? 34 : 58, ry = rx * 0.24, cx = isNarrow ? 88 : 138, holeX = cx + rx;
+      const scalePxPerM = Math.min((groundY - 48) / 10, (w - (holeX + 28)) / 10.5);
+      const tankTop = groundY - 10 * scalePxPerM, surfY = groundY - H * scalePxPerM, holeY = surfY + hDepth * scalePxPerM;
+      torrGeom = { surfY, scalePxPerM, H };
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.5)'; ctx.fillStyle = '#cbd5e1'; ctx.font = '700 12px Consolas, monospace'; ctx.textAlign = 'center';
+      for (let m = 0; m <= 10; m += 2) {
+        const rxTick = holeX + m * scalePxPerM;
+        if (rxTick < w - 16) { ctx.beginPath(); ctx.moveTo(rxTick, groundY); ctx.lineTo(rxTick, groundY + 7); ctx.stroke(); ctx.fillText(m + 'm', rxTick, groundY + 21); }
+      }
+
+      drawGlassCylinderBack(ctx, cx, tankTop, groundY + 2, rx, ry);
+      drawFluidCylinder(ctx, cx, surfY, groundY + 2, rx, ry, getFluidPalette(1000), t);
+      drawGlassCylinderFront(ctx, cx, tankTop, groundY + 2, rx, ry);
+
+      ctx.save(); ctx.fillStyle = torrDragging ? '#f59e0b' : '#d97706'; ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(holeX - 4, holeY - 6, 16, 12, 3); ctx.fill(); ctx.stroke(); ctx.restore();
+
+      if (torrShowMaxEl.checked) {
+        ctx.save(); ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12; ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let i = 0; i <= 50; i++) { const ti = (i / 50) * tFall, px = holeX + 10 + v * ti * scalePxPerM, py = holeY + 0.5 * g * ti * ti * scalePxPerM; if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+        ctx.stroke(); ctx.restore();
+      }
+
+      torrDrops.forEach(drop => {
+        const frac = (drop.phase + t * 0.95) % 1, ti = frac * tFall;
+        ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(holeX + 10 + v * ti * scalePxPerM, holeY + 0.5 * g * ti * ti * scalePxPerM, 3.2, 0, Math.PI * 2); ctx.fill();
+      });
+
+      const impactX = holeX + 10 + xRange * scalePxPerM;
+      for (let r = 0; r < 2; r++) {
+        const ph = (t * 1.8 + r * 0.5) % 1;
+        ctx.save(); ctx.globalAlpha = 1 - ph; ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(impactX, groundY + 2, 6 + ph * 26, 2 + ph * 7, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx - rx - 12, surfY); ctx.lineTo(cx - rx - 12, holeY); ctx.stroke();
+      ctx.fillStyle = '#fb7185'; ctx.font = '800 12px Consolas, monospace'; ctx.textAlign = 'right';
+      ctx.fillText('h=' + fmt(hDepth, 1) + 'm', cx - rx - 16, (surfY + holeY) / 2 + 4);
+
+      ctx.strokeStyle = '#2dd4bf';
+      ctx.beginPath(); ctx.moveTo(cx - rx - 12, holeY); ctx.lineTo(cx - rx - 12, groundY); ctx.stroke();
+      ctx.fillStyle = '#2dd4bf';
+      ctx.fillText('h₂=' + fmt(h2, 1) + 'm', cx - rx - 16, (holeY + groundY) / 2 + 4);
+
+      draw3DArrow(ctx, holeX + 10, groundY + 38, impactX, groundY + 38, '#38bdf8', 3, 9);
+      drawPillLabel(ctx, (holeX + 10 + impactX) / 2, groundY + 38, 'x = ' + fmt(xRange, 2) + ' m', '#38bdf8');
+      draw3DArrow(ctx, holeX + 14, holeY, holeX + 14 + v * 6.5, holeY, '#fbbf24', 3.2, 9);
+      drawPillLabel(ctx, holeX + 20, holeY - 22, 'v = ' + fmt(v, 2) + ' m/s', '#fbbf24', 'left');
+    }
+
+    const quizData = [
+      {
+        topic: 'Tekanan Hidrostatis · C3',
+        stimLabel: 'Stimulus 1 · Konteks Kelautan',
+        stimTitle: 'Eksplorasi Terumbu Karang di Taman Nasional Bunaken',
+        stimText: 'Seorang peneliti kelautan menyelam secara vertikal hingga kedalaman 15 m di bawah permukaan laut untuk mendokumentasikan ekosistem terumbu karang. Tekanan total yang dialami penyelam merupakan gabungan tekanan udara luar dan tekanan hidrostatis air laut.',
+        stimData: ['h = 15 m', 'ρ laut = 1.025 kg/m³', 'P₀ = 100 kPa', 'g = 10 m/s²'],
+        stimSvg: `<svg viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="380" height="44" fill="#e0f2fe"/><path d="M0 44 Q48 36 95 44 T190 44 T285 44 T380 44 L380 185 L0 185 Z" fill="#0284c7" fill-opacity="0.32"/><path d="M0 44 Q48 36 95 44 T190 44 T285 44 T380 44" fill="none" stroke="#0284c7" stroke-width="3"/><text x="190" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2942">Tekanan Udara Luar P₀ = 100 kPa</text><line x1="85" y1="44" x2="85" y2="146" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="5,4"/><circle cx="85" cy="44" r="4" fill="#e11d48"/><circle cx="85" cy="146" r="4" fill="#e11d48"/><text x="74" y="100" text-anchor="end" font-size="13" font-weight="800" fill="#e11d48">h = 15 m</text><rect x="150" y="132" width="56" height="24" rx="12" fill="#0f2942"/><circle cx="212" cy="144" r="10" fill="#38bdf8" stroke="#0f2942" stroke-width="2.5"/><text x="185" y="174" text-anchor="middle" font-size="12" font-weight="700" fill="#0f2942">Penyelam (ρ = 1.025 kg/m³)</text></svg>`,
+        q: 'Berdasarkan data pada stimulus di atas, berapakah tekanan mutlak (total) yang dialami penyelam pada kedalaman 15 m tersebut?',
+        opts: ['153,75 kPa', '202,50 kPa', '253,75 kPa', '305,00 kPa'],
+        ans: 2,
+        exp: 'P = P₀ + ρ·g·h = 100.000 + (1.025 × 10 × 15) = 100.000 + 153.750 = 253.750 Pa = 253,75 kPa.'
+      },
+      {
+        topic: 'Hukum Pascal · C3',
+        stimLabel: 'Stimulus 2 · Teknologi Otomotif',
+        stimTitle: 'Sistem Dongkrak Hidrolik di Bengkel Servis Mobil',
+        stimText: 'Bengkel modern menggunakan dongkrak hidrolik berisi oli tak termampatkan. Mekanik memberikan gaya tekan kecil pada piston 1 (luas 25 cm²) agar tekanan diteruskan sama besar ke piston 2 (luas 500 cm²) untuk mengangkat mobil seberat 12.000 N.',
+        stimData: ['A₁ = 25 cm²', 'A₂ = 500 cm²', 'F₂ = 12.000 N', 'P₁ = P₂'],
+        stimSvg: `<svg viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg"><path d="M55 75 L55 162 L325 162 L325 90 L215 90 L215 134 L105 134 L105 75 Z" fill="#0284c7" fill-opacity="0.34"/><path d="M55 52 L55 162 L325 162 L325 52" fill="none" stroke="#0f172a" stroke-width="4"/><path d="M105 52 L105 134 L215 134 L215 52" fill="none" stroke="#0f172a" stroke-width="4"/><rect x="57" y="65" width="46" height="12" fill="#475569"/><line x1="80" y1="22" x2="80" y2="60" stroke="#e11d48" stroke-width="4"/><polygon points="80,64 73,52 87,52" fill="#e11d48"/><text x="80" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#e11d48">F₁ = ?</text><rect x="217" y="80" width="106" height="12" fill="#475569"/><rect x="230" y="42" width="80" height="24" rx="6" fill="#0284c7"/><path d="M242 42 L252 24 L288 24 L298 42 Z" fill="#38bdf8"/><circle cx="248" cy="68" r="8" fill="#0f172a"/><circle cx="292" cy="68" r="8" fill="#0f172a"/><text x="270" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">Mobil F₂ = 12.000 N</text><text x="80" y="179" text-anchor="middle" font-size="12" font-weight="800" fill="#0f2942">A₁ = 25 cm²</text><text x="270" y="179" text-anchor="middle" font-size="12" font-weight="800" fill="#0f2942">A₂ = 500 cm²</text></svg>`,
+        q: 'Berapakah gaya minimum (F₁) yang harus diberikan pada penampang kecil agar mobil seberat 12.000 N dapat terangkat?',
+        opts: ['400 N', '600 N', '800 N', '1.200 N'],
+        ans: 1,
+        exp: 'F₁/A₁ = F₂/A₂ ⇒ F₁ = F₂ × (A₁/A₂) = 12.000 × (25 / 500) = 600 N.'
+      },
+      {
+        topic: 'Hukum Archimedes · C4',
+        stimLabel: 'Stimulus 3 · Fenomena Gaya Apung',
+        stimTitle: 'Pengujian Massa Jenis Balok Kayu di Air Tawar',
+        stimText: 'Siswa memasukkan balok kayu homogen ke dalam tangki berisi air tawar (ρ = 1.000 kg/m³). Setelah setimbang, tepat 30% bagian volume balok kayu muncul di atas permukaan air, sedangkan 70% sisanya tercelup.',
+        stimData: ['ρ air = 1.000 kg/m³', 'V muncul = 30%', 'V tercelup = 70%', 'Terapung'],
+        stimSvg: `<svg viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg"><rect x="65" y="70" width="250" height="98" fill="#0ea5e9" fill-opacity="0.34"/><path d="M65 30 L65 168 L315 168 L315 30" fill="none" stroke="#0f172a" stroke-width="4"/><rect x="145" y="42" width="90" height="92" rx="6" fill="#b45309" stroke="#0f172a" stroke-width="2.5"/><line x1="65" y1="70" x2="315" y2="70" stroke="#0284c7" stroke-width="3"/><text x="250" y="60" font-size="12" font-weight="800" fill="#b45309">30% muncul</text><text x="250" y="110" font-size="12" font-weight="800" fill="#0369a1">70% tercelup</text><text x="190" y="96" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">ρb = ?</text><line x1="180" y1="88" x2="180" y2="152" stroke="#e11d48" stroke-width="3.5"/><polygon points="180,156 174,145 186,145" fill="#e11d48"/><text x="168" y="152" text-anchor="end" font-size="12" font-weight="800" fill="#e11d48">w</text><line x1="202" y1="88" x2="202" y2="22" stroke="#10b981" stroke-width="3.5"/><polygon points="202,18 196,29 208,29" fill="#10b981"/><text x="214" y="30" text-anchor="start" font-size="12" font-weight="800" fill="#047857">Fₐ</text></svg>`,
+        q: 'Berdasarkan hasil pengamatan tersebut, berapakah massa jenis balok kayu (ρb) yang diuji siswa?',
+        opts: ['300 kg/m³', '600 kg/m³', '700 kg/m³', '800 kg/m³'],
+        ans: 2,
+        exp: 'Vbf = 70% = 0,7 Vb. Saat terapung w = Fₐ ⇒ ρb·Vb = ρf·Vbf ⇒ ρb = 1.000 × 0,7 = 700 kg/m³.'
+      },
+      {
+        topic: 'Kontinuitas & Bernoulli · C4',
+        stimLabel: 'Stimulus 4 · Fluida Dinamis',
+        stimTitle: 'Pengukuran Debit Aliran Air dengan Pipa Venturi',
+        stimText: 'Air (fluida ideal) mengalir melalui pipa mendatar dari bagian lebar (Penampang 1) menuju bagian menyempit (Penampang 2) dengan dua tabung piezometer vertikal untuk memantau tekanan.',
+        stimData: ['A₁ > A₂', 'Pipa mendatar', 'Q = A₁v₁ = A₂v₂', 'P + ½ρv² = konstan'],
+        stimSvg: `<svg viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg"><path d="M20 105 L110 105 C140 105 145 124 170 124 L210 124 C235 124 240 105 270 105 L360 105 L360 165 L270 165 C240 165 235 146 210 146 L170 146 C145 146 140 165 110 165 L20 165 Z" fill="#0ea5e9" fill-opacity="0.34" stroke="#0f172a" stroke-width="3.5"/><rect x="66" y="24" width="18" height="81" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/><rect x="68" y="38" width="14" height="67" fill="#0284c7" fill-opacity="0.6"/><rect x="181" y="24" width="18" height="100" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/><rect x="183" y="82" width="14" height="42" fill="#0284c7" fill-opacity="0.6"/><text x="75" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#0f2942">P₁</text><text x="190" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#0f2942">P₂</text><line x1="84" y1="38" x2="181" y2="38" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4,3"/><text x="134" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="#e11d48">Δh</text><text x="75" y="180" text-anchor="middle" font-size="12" font-weight="800" fill="#0369a1">Penampang 1 (v₁)</text><text x="190" y="180" text-anchor="middle" font-size="12" font-weight="800" fill="#d97706">Penampang 2 (v₂)</text></svg>`,
+        q: 'Pernyataan yang BENAR mengenai aliran air di bagian pipa yang sempit (Penampang 2) adalah...',
+        opts: ['Kecepatan aliran berkurang dan tekanan fluida bertambah', 'Kecepatan aliran bertambah dan tekanan fluida berkurang', 'Kecepatan aliran dan tekanan fluida sama-sama bertambah', 'Debit aliran bertambah karena luas penampang mengecil'],
+        ans: 1,
+        exp: 'Sesuai Kontinuitas (A₁v₁ = A₂v₂), penyempitan memperbesar kelajuan (v₂ > v₁). Sesuai Bernoulli, kenaikan kelajuan menurunkan tekanan (P₂ < P₁).'
+      },
+      {
+        topic: 'Teorema Torricelli · C3',
+        stimLabel: 'Stimulus 5 · Tangki Air',
+        stimTitle: 'Kebocoran pada Menara Tandon Air Sekolah',
+        stimText: 'Sebuah tandon air silinder setinggi 10 m terisi penuh. Muncul lubang kebocoran kecil pada dinding samping yang berjarak 2 m di bawah permukaan atas air sehingga air memancar mendatar hingga jatuh ke tanah.',
+        stimData: ['H = 10 m', 'h = 2 m (atas)', 'h₂ = 8 m (bawah)', 'x = 2√(h · h₂)'],
+        stimSvg: `<svg viewBox="0 0 380 185" xmlns="http://www.w3.org/2000/svg"><line x1="15" y1="156" x2="365" y2="156" stroke="#334155" stroke-width="3"/><rect x="65" y="26" width="80" height="130" fill="#0ea5e9" fill-opacity="0.35"/><path d="M65 20 L65 156 L145 156 L145 58 M145 48 L145 20" fill="none" stroke="#0f172a" stroke-width="4"/><path d="M145 53 Q220 53 275 156" fill="none" stroke="#0284c7" stroke-width="4" stroke-dasharray="6,4"/><circle cx="275" cy="156" r="5" fill="#0284c7"/><line x1="52" y1="26" x2="52" y2="53" stroke="#e11d48" stroke-width="2.5"/><text x="46" y="44" text-anchor="end" font-size="12" font-weight="800" fill="#e11d48">h = 2 m</text><line x1="52" y1="53" x2="52" y2="156" stroke="#0d9488" stroke-width="2.5"/><text x="46" y="110" text-anchor="end" font-size="12" font-weight="800" fill="#0d9488">h₂ = 8 m</text><line x1="145" y1="170" x2="270" y2="170" stroke="#0369a1" stroke-width="3"/><polygon points="275,170 265,165 265,175" fill="#0369a1"/><text x="210" y="182" text-anchor="middle" font-size="13" font-weight="800" fill="#0369a1">x = ?</text></svg>`,
+        q: 'Berapakah jarak pancaran mendatar (x) air saat pertama kali menyentuh permukaan tanah?',
+        opts: ['4 m', '6 m', '8 m', '10 m'],
+        ans: 2,
+        exp: 'h = 2 m dan h₂ = 10 − 2 = 8 m. Dengan Teorema Torricelli: x = 2√(2 × 8) = 2√16 = 8 m.'
+      }
+    ];
+
+    let currentSlide = 0, userAnswers = new Array(quizData.length).fill(null);
+    function getQuizScore() { return userAnswers.reduce((acc, ans, idx) => acc + (ans === quizData[idx].ans ? 1 : 0), 0); }
+
+    function renderQuizSlide() {
+      const stage = document.getElementById('quiz-slide-stage'), dotsWrap = document.getElementById('quiz-dots');
+      const prevBtn = document.getElementById('quiz-prev-btn'), nextBtn = document.getElementById('quiz-next-btn'), score = getQuizScore();
+      document.getElementById('quiz-score').textContent = `Skor: ${score} / ${quizData.length}`;
+
+      dotsWrap.innerHTML = '';
+      quizData.forEach((item, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        let cls = 'slide-dot';
+        if (idx === currentSlide) cls += ' current';
+        if (userAnswers[idx] !== null) cls += userAnswers[idx] === item.ans ? ' dot-correct' : ' dot-wrong';
+        dot.className = cls; dot.textContent = String(idx + 1);
+        dot.addEventListener('click', () => { currentSlide = idx; renderQuizSlide(); });
+        dotsWrap.appendChild(dot);
+      });
+
+      const sumDot = document.createElement('button');
+      sumDot.type = 'button';
+      sumDot.className = 'slide-dot' + (currentSlide === quizData.length ? ' current' : '');
+      sumDot.textContent = '🏆 Hasil';
+      sumDot.addEventListener('click', () => { currentSlide = quizData.length; renderQuizSlide(); });
+      dotsWrap.appendChild(sumDot);
+
+      prevBtn.disabled = currentSlide === 0; prevBtn.style.opacity = currentSlide === 0 ? '0.45' : '1';
+      nextBtn.textContent = currentSlide >= quizData.length - 1 ? (currentSlide === quizData.length ? '🔄 Ulangi Kuis' : 'Lihat Hasil 🏆') : 'Berikutnya ▶';
+
+      if (currentSlide === quizData.length) {
+        const pct = Math.round((score / quizData.length) * 100);
+        const predikat = pct >= 80 ? 'Sangat Baik 🌟' : pct >= 60 ? 'Baik 👍' : 'Perlu Penguatan 💪';
+        stage.innerHTML = `<div class="summary-slide"><div class="summary-ring"><div style="font-size:2.4rem; font-weight:900; line-height:1;">${pct}</div><div style="font-size:0.85rem; color:#bae6fd; font-weight:700; margin-top:4px;">${score} dari ${quizData.length} Benar</div></div><div><h3 style="font-size:1.5rem; color:var(--primary); font-weight:800;">Rekap Uji Pemahaman Fluida</h3><p style="font-size:1.04rem; color:var(--muted); margin-top:4px;">Predikat: <strong style="color:var(--accent);">${predikat}</strong></p></div><div class="summary-list">${quizData.map((it, i) => { const st = userAnswers[i] === null ? '⏳ Belum' : (userAnswers[i] === it.ans ? '✅ Benar' : '❌ Salah'); return `<div class="summary-row" onclick="goToQuizSlide(${i})"><span>Soal ${i + 1} · ${it.topic.split('·')[0]}</span><span>${st}</span></div>`; }).join('')}</div><button class="btn btn-primary" onclick="resetQuiz()">🔄 Mulai Ulang Kuis</button></div>`;
+        return;
+      }
+
+      const item = quizData[currentSlide], chosen = userAnswers[currentSlide], letters = ['A', 'B', 'C', 'D'];
+      stage.innerHTML = `<div class="slide-card"><div class="stimulus-pane"><span class="stimulus-badge">📘 ${item.stimLabel}</span><div class="stimulus-title">${item.stimTitle}</div><div class="stimulus-text">${item.stimText}</div><div class="stimulus-visual">${item.stimSvg}</div><div class="stimulus-data-row">${item.stimData.map(d => `<span class="data-chip">${d}</span>`).join('')}</div></div><div class="question-pane"><div class="quiz-meta"><span class="slide-num-pill">Slide Soal ${currentSlide + 1} / ${quizData.length}</span><span class="slide-topic-pill">${item.topic}</span></div><div class="quiz-q">${item.q}</div><div class="quiz-options" id="slide-opts"></div>${chosen !== null ? `<div class="quiz-feedback"><strong>${chosen === item.ans ? '✅ Jawaban Benar!' : '❌ Kurang Tepat.'}</strong><br/>${item.exp}</div>` : `<div style="font-size:0.86rem; color:var(--muted); margin-top:auto; padding-top:8px;">👆 Pilih jawaban A–D untuk menampilkan kunci dan pembahasan langkah demi langkah.</div>`}</div></div>`;
+
+      const optsWrap = document.getElementById('slide-opts');
+      item.opts.forEach((optText, oIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        let cls = 'quiz-opt';
+        if (chosen !== null) { if (oIdx === item.ans) cls += ' correct'; else if (oIdx === chosen) cls += ' wrong'; }
+        btn.className = cls; btn.disabled = chosen !== null;
+        btn.innerHTML = `<span class="opt-letter">${letters[oIdx]}</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => { userAnswers[currentSlide] = oIdx; renderQuizSlide(); });
+        optsWrap.appendChild(btn);
+      });
+    }
+
+    function goToQuizSlide(idx) { currentSlide = idx; renderQuizSlide(); }
+    function changeQuizSlide(delta) { if (currentSlide === quizData.length && delta > 0) { resetQuiz(); return; } currentSlide = Math.max(0, Math.min(quizData.length, currentSlide + delta)); renderQuizSlide(); }
+    function resetQuiz() { currentSlide = 0; userAnswers = new Array(quizData.length).fill(null); renderQuizSlide(); }
+    document.addEventListener('keydown', (e) => { if (activeTab !== 'kuis') return; if (e.key === 'ArrowRight') changeQuizSlide(1); else if (e.key === 'ArrowLeft') changeQuizSlide(-1); });
+    renderQuizSlide();
+
+    function animate(ms) {
+      const t = ms / 1000;
+      if (activeTab === 'hidrostatis') drawHidro(t);
+      else if (activeTab === 'pascal') drawPascal(t);
+      else if (activeTab === 'archimedes') drawArch(t);
+      else if (activeTab === 'bernoulli') drawBernoulli();
+      else if (activeTab === 'torricelli') drawTorricelli(t);
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/fluida.js?v=3d4"></script>
+
+<script src="../../assets/lab3d-engine.js?v=3d4"></script>
+<script src="../../assets/scenes3d/fluida.js?v=3d4"></script>
