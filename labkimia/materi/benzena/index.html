@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XII — Benzena &amp; Turunannya (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">⬡</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XII</h1>
+        <p>Benzena · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Struktur &amp; Tata Nama</div>
+      <button class="nav-item active" data-tab="resonansi-pi" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Resonansi Elektron π 3D</b><span>Struktur Kekulé vs cincin delokalisasi</span></span>
+      </button>
+      <button class="nav-item" data-tab="tata-nama-omp" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Tata Nama o–m–p 3D</b><span>Posisi orto (1,2), meta (1,3), para (1,4)</span></span>
+      </button>
+      <div class="nav-title">Reaksi &amp; Turunan Penting</div>
+      <button class="nav-item" data-tab="substitusi-aromatik" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Substitusi Elektrofilik</b><span>Nitrasi, halogenasi, alkilasi, sulfonasi</span></span>
+      </button>
+      <button class="nav-item" data-tab="turunan-benzena" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Turunan Benzena Penting</b><span>Fenol, toluena, anilina, aspirin &amp; K3</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Kestabilan Aromatik &amp; Delokalisasi Elektron π Benzena 3D</h2>
+          <span class="pill">Kimia SMA/MA Kelas XII · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Menjelaskan kestabilan cincin benzena (C₆H₆) melalui konsep resonansi dan delokalisasi enam elektron π di atas dan di bawah bidang cincin.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. RESONANSI ELEKTRON PI 3D ================= -->
+      <section class="panel active" id="panel-resonansi-pi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Struktur Benzena C₆H₆ 3D · Kekulé vs Hibrida Resonansi π</h3>
+              <span class="hint">Bandingkan ikatan rangkap terlokalisasi Kekulé dengan cincin elektron π terdelokalisasi</span>
+            </div>
+            <div class="chem3d-stage" id="stage-resonansi"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Model Struktur Benzena</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Representasi Cincin Aromatik</label>
+                <div class="seg" id="rs-seg">
+                  <button type="button" data-rs="kek1">Kekulé I</button>
+                  <button type="button" data-rs="kek2">Kekulé II</button>
+                  <button type="button" class="active" data-rs="hibrida">Hibrida Resonansi π</button>
+                </div>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Panjang Ikatan C–C</span><b id="rrs-len">Semua 6 ikatan identik 1,39 Å (Orde 1,5)</b></div>
+                <div class="r"><span>Bentuk &amp; Hibridisasi</span><b id="rrs-geo">Heksagonal Planar (120°) · sp²</b></div>
+                <div class="r"><span>Awan Elektron π</span><b id="rrs-pi">6 elektron π terdelokalisasi merata di 6 karbon</b></div>
+                <div class="r"><span>Kecenderungan Reaksi</span><b id="rrs-reak">Lebih mudah SUBSTITUSI (mempertahankan aromatisitas)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Mengapa Benzena Tahan Adisi?</h3></div><div class="body">
+            <p>Meskipun berumus C₆H₆, benzena bukanlah triena biasa. Keenam ikatan C–C memiliki panjang identik <b>1,39 Å</b> (antara tunggal 1,54 Å dan rangkap 1,34 Å) karena <b>delokalisasi 6 elektron π</b> membentuk awan cincin stabil (energi resonansi ~150 kJ/mol). Oleh sebab itu benzena sukar diadisi Br₂ tanpa katalis dan cenderung mengalami <b>substitusi elektrofilik</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Bandingkan mode <b>Kekulé I</b> dan <b>Hibrida Resonansi π</b>, lalu putar model secara miring untuk melihat dua cincin donat elektron π mengapit bidang cincin!</li>
+            <li><span class="tag">Menganalisis</span>Mengapa reaksi adisi H₂ pada benzena melepas energi hidrogenasi lebih kecil daripada 3 kali sikloheksena?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. TATA NAMA ORTO - META - PARA 3D ================= -->
+      <section class="panel" id="panel-tata-nama-omp">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Cincin Disubstitusi Benzena 3D (Orto, Meta, Para)</h3>
+              <span class="hint">Pilih substituen &amp; posisi (1,2 / 1,3 / 1,4) untuk membaca nama IUPAC dan trivial</span>
+            </div>
+            <div class="chem3d-stage" id="stage-omp"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Konfigurasi Disubstitusi Benzena</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="om-sub">Jenis Gugus Substituen Kembar</label>
+                <select id="om-sub" class="field">
+                  <option value="ch3" selected>Gugus Metil (–CH₃) → Xilena</option>
+                  <option value="cl">Atom Kloro (–Cl) → Diklorobenzena</option>
+                  <option value="no2">Gugus Nitro (–NO₂) → Dinitrobenzena</option>
+                  <option value="oh">Gugus Hidroksil (–OH) → Dihidroksibenzena</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label>Posisi Relatif Substituen Kedua</label>
+                <div class="seg" id="om-pos">
+                  <button type="button" class="active" data-pos="orto">Orto (1,2-)</button>
+                  <button type="button" data-pos="meta">Meta (1,3-)</button>
+                  <button type="button" data-pos="para">Para (1,4-)</button>
+                </div>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Nama IUPAC (Penomoran 1–6)</span><b id="rom-iupac">1,2-dimetilbenzena</b></div>
+                <div class="r"><span>Nama Trivial / Awalan o–m–p</span><b id="rom-triv">o-xilena (orto-dimetilbenzena)</b></div>
+                <div class="r"><span>Sudut Pemisah di Cincin</span><b id="rom-sudut">60° (bersebelahan pada C1 &amp; C2)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Aturan Penamaan Orto, Meta, dan Para</h3></div><div class="body">
+            <p>Untuk benzena dengan <b>2 substituen</b>, penomoran 1,2- disebut posisi <b>orto (o-)</b>, posisi 1,3- disebut <b>meta (m-)</b>, dan posisi berseberangan 1,4- disebut <b>para (p-)</b>. Bila dua substituennya berbeda, gugus berprioritas lebih tinggi mendapat nomor 1 (urutan prioritas: –COOH &gt; –SO₃H &gt; –CHO &gt; –OH &gt; –NH₂ &gt; –R &gt; –NO₂ &gt; –X).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Ubah posisi dari <b>Orto</b> → <b>Meta</b> → <b>Para</b> pada diklorobenzena. Mengapa p-diklorobenzena simetris sehingga momen dipol bersihnya nol (non-polar)?</li>
+            <li><span class="tag">Menerapkan</span>Apa nama IUPAC untuk cincin benzena dengan gugus –OH di C1 dan –NO₂ di C4?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. SUBSTITUSI ELEKTROFILIK AROMATIK ================= -->
+      <section class="panel" id="panel-substitusi-aromatik">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Animasi Substitusi Elektrofilik Benzena 3D</h3>
+              <span class="hint">Geser tahap reaksi untuk mengamati masuknya elektrofil &amp; keluarnya proton H⁺</span>
+            </div>
+            <div class="chem3d-stage" id="stage-sub"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Jenis Reaksi Substitusi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="sb-sel">Empat Reaksi Utama Benzena</label>
+                <select id="sb-sel" class="field">
+                  <option value="halogen" selected>1. Halogenasi: + Cl₂ (Katalis FeCl₃) → Klorobenzena</option>
+                  <option value="nitrasi">2. Nitrasi: + HNO₃ (Katalis H₂SO₄ pekat) → Nitrobenzena</option>
+                  <option value="alkilasi">3. Alkilasi Friedel–Crafts: + CH₃Cl (Katalis AlCl₃) → Toluena</option>
+                  <option value="sulfonasi">4. Sulfonasi: + SO₃ (H₂SO₄ berasap) → Asam Benzenasulfonat</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="sb-prog">Tahap Mekanisme Substitusi <output id="o-sbprog">100%</output></label>
+                <input type="range" id="sb-prog" min="0" max="100" step="2" value="100">
+              </div>
+              <div class="chem-eq" id="rsb-eq">C₆H₆ + Cl₂ —(FeCl₃)→ C₆H₅Cl + HCl</div>
+              <div class="read">
+                <div class="r hl"><span>Elektrofil Penyerang</span><b id="rsb-elek">Ion Kloronium (Cl⁺)</b></div>
+                <div class="r"><span>Produk Turunan Benzena</span><b id="rsb-prod">Klorobenzena + HCl</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Mekanisme Umum Substitusi Elektrofilik</h3></div><div class="body">
+            <p>Cincin benzena yang kaya elektron π bertindak sebagai nukleofil yang diserang oleh <b>elektrofil (E⁺)</b> seperti Cl⁺, NO₂⁺ (ion nitronium), R⁺ (karbokation), atau SO₃ membentuk zat antara karbokation siklik (ion arenium), lalu segera melepas H⁺ untuk memulihkan sistem aromatik yang stabil.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Geser progres di sekitar <b>50%</b> pada reaksi <b>Nitrasi</b> dan amati saat NO₂⁺ dan H⁺ sama-sama terikat sesaat di C1 sebelum H⁺ terlepas bersama HSO₄⁻!</li>
+            <li><span class="tag">Menghitung</span>Mengapa halogenasi benzena dengan Cl₂ memerlukan katalis FeCl₃ sedangkan reaksi alkena dengan Br₂ berjalan seketika tanpa katalis?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. TURUNAN BENZENA PENTING ================= -->
+      <section class="panel" id="panel-turunan-benzena">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas 3D Turunan Benzena dalam Industri &amp; Kesehatan</h3>
+              <span class="hint">Inspeksi struktur 3D dan aspek keamanan bahan turunan aromatik</span>
+            </div>
+            <div class="chem3d-stage" id="stage-turunan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Senyawa Turunan Benzena</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="tb-sel">Senyawa Aromatik Penting</label>
+                <select id="tb-sel" class="field">
+                  <option value="fenol" selected>Fenol (C₆H₅OH) — Antiseptik Karbol &amp; Resin</option>
+                  <option value="toluena">Toluena (C₆H₅CH₃) — Pelarut Cat &amp; Bahan TNT</option>
+                  <option value="anilina">Anilina (C₆H₅NH₂) — Zat Warna Azo &amp; Obat</option>
+                  <option value="benzoat">Asam Benzoat (C₆H₅COOH) — Pengawet Makanan/Minuman</option>
+                  <option value="nitro">Nitrobenzena (C₆H₅NO₂) — Minyak Mirbane &amp; Parasetamol</option>
+                  <option value="aspirin">Aspirin (Asam Asetilsalisilat) — Analgesik</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Nama &amp; Gugus Substituen</span><b id="rtb-nama">Fenol (Hidroksibenzena · –OH)</b></div>
+                <div class="r"><span>Sifat Asam–Basa &amp; Fisis</span><b id="rtb-sifat">Asam lemah (Ka ≈ 10⁻¹⁰); bereaksi dgn NaOH</b></div>
+                <div class="r"><span>Kegunaan &amp; Bahaya K3</span><b id="rtb-guna" style="font-size:.82rem">Desinfektan karbol; iritasi korosif kuat pada kulit</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Sifat Khusus Fenol vs Anilina vs Asam Benzoat</h3></div><div class="body">
+            <p>Meskipun sama-sama mengandung –OH seperti alkohol, <b>fenol</b> jauh lebih asam (bereaksi dengan NaOH membentuk natrium fenoksida) karena anion fenoksida distabilkan resonansi cincin benzena. Sebaliknya, <b>anilina (–NH₂)</b> bersifat basa lemah, dan garam <b>natrium benzoat</b> dipakai luas sebagai pengawet pangan.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Bandingkan struktur 3D <b>Fenol</b> dan <b>Aspirin</b>. Mengapa turunan asam salisilat diasam-asetatkan menjadi aspirin untuk mengurangi iritasi lambung?</li>
+            <li><span class="tag">Mengevaluasi</span>Jelaskan alasan pelarangan penggunaan benzena murni secara bebas di sekolah maupun industri sebagai pelarut terbuka (sifat karsinogenik).</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Benzena &amp; Turunannya</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XII).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menjelaskan konsep resonansi elektron π dan kestabilan aromatik cincin benzena dibanding alkena terbuka.</li>
+      <li>Menentukan tata nama IUPAC serta awalan orto–meta–para pada senyawa benzena tersubstitusi.</li>
+      <li>Menuliskan persamaan reaksi substitusi elektrofilik benzena (halogenasi, nitrasi, alkilasi, dan sulfonasi).</li>
+      <li>Menganalisis sifat keasaman–kebasaan, kegunaan, dan dampak K3 berbagai turunan benzena penting.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=6"></script>
+<script type="module" src="../../assets/scenes3d/benzena.js?v=6"></script>
+<script>
+initChemTabs({
+  'resonansi-pi':        { title: 'Kestabilan Aromatik & Delokalisasi Elektron π Benzena 3D', tp: 'Menjelaskan kestabilan cincin benzena (C₆H₆) melalui konsep resonansi dan delokalisasi enam elektron π di atas dan di bawah bidang cincin.' },
+  'tata-nama-omp':       { title: 'Tata Nama Disubstitusi Orto–Meta–Para (1,2 / 1,3 / 1,4)', tp: 'Menentukan nama IUPAC dan trivial turunan benzena tersubstitusi serta hubungan kesimetrian o–m–p dengan kepolaran molekul.' },
+  'substitusi-aromatik': { title: 'Reaksi Substitusi Elektrofilik Cincin Aromatik', tp: 'Mengidentifikasi peran katalis dan elektrofil pada reaksi halogenasi, nitrasi, alkilasi Friedel–Crafts, serta sulfonasi benzena.' },
+  'turunan-benzena':     { title: 'Sifat, Kegunaan & Keselamatan Turunan Benzena', tp: 'Mengevaluasi manfaat dan risiko K3 fenol, toluena, anilina, asam benzoat, nitrobenzena, serta aspirin.' },
+  kuis:                  { title: 'Uji Pemahaman Benzena & Turunannya', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) terkait resonansi benzena, tata nama o–m–p, substitusi elektrofilik, dan turunan benzena.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Benzena & Turunannya',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Data Panjang Ikatan & Kalor Hidrogenasi Benzena',
+      title: 'Bukti Eksperimental Resonansi C₆H₆',
+      text: 'Pengukuran difraksi sinar-X menunjukkan panjang ikatan tunggal C–C adalah 1,54 Å, ikatan rangkap C=C adalah 1,34 Å, sedangkan keenam ikatan C–C pada benzena semuanya sama persis <b>1,39 Å</b>. Kalor hidrogenasi sikloheksena (1 rangkap dua) adalah −120 kJ/mol, namun hidrogenasi sempurna benzena hanya melepas −208 kJ/mol (bukan −360 kJ/mol).',
+      html: ''
+    },
+    s2: {
+      badge: 'Stimulus 2 · Tiga Isomer Disubstitusi Benzena',
+      title: 'Penamaan & Momen Dipol Diklorobenzena dan Hidroksibenzaldehida',
+      text: 'Diketahui tiga isomer diklorobenzena (o-, m-, p-C₆H₄Cl₂) serta turunan benzena dengan dua substituen berbeda yaitu gugus –OH dan –NO₂ pada posisi C1 dan C4 (berseberangan).',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Jalur Sintesis Bahan Baku Obat & Peledak TNT',
+      title: 'Reaksi Substitusi Benzena Berurutan',
+      text: 'Di pabrik kimia, benzena direaksikan dengan klorometana (CH₃Cl) dan katalis AlCl₃ anhidrat menghasilkan <b>Senyawa X</b>; kemudian Senyawa X mengalami nitrasi lanjut menggunakan campuran HNO₃ pekat dan H₂SO₄ pekat.',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Uji Sifat Kimia Tiga Turunan Benzena',
+      title: 'Perbandingan Kelarutan dalam NaOH(aq) dan HCl(aq)',
+      text: 'Tiga senyawa cair/padat A (Fenol), B (Anilina), dan C (Asam Benzoat) diuji kelarutannya di dalam air, larutan basa NaOH, dan larutan asam HCl.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu Stimulus 1, berapakah energi stabilisasi (energi resonansi) cincin benzena dan apa buktinya terhadap struktur Kekulé?',
+      opts: [
+        'Sekitar 360 − 208 = 152 kJ/mol lebih stabil dibanding model 3 rangkap dua kaku; semua ikatan C–C sama panjang 1,39 Å membuktikan delokalisasi π',
+        'Sekitar 120 kJ/mol; 3 ikatan tetap panjang 1,54 Å dan 3 ikatan 1,34 Å',
+        'Energi resonansi = 0 kJ/mol',
+        'Benzena lebih tidak stabil dari sikloheksatriena hipotesis'
+      ],
+      ans: 0,
+      exp: 'Selisih entalpi hidrogenasi teoretis (−360 kJ) dan terukur (−208 kJ) sebesar 152 kJ/mol adalah energi resonansi akibat delokalisasi 6 elektron π.'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Karena kestabilan energi resonansi sebesar ~152 kJ/mol tersebut, reaksi khas apa yang paling mudah dialami benzena agar cincin aromatiknya tetap utuh?',
+      opts: [
+        'Substitusi elektrofilik (menggantikan atom H tanpa memutus awan cincin aromatik permanen)',
+        'Adisi spontan oleh air brom tanpa katalis pada suhu kamar',
+        'Oksidasi hebat oleh KMnO₄ dingin menjadi CO₂',
+        'Polimerisasi adisi seperti etena'
+      ],
+      ans: 0,
+      exp: 'Adisi merusak sistem aromatik berenergi rendah, sedangkan substitusi elektrofilik mengembalikan aromatisitas setelah pelepasan H⁺.'
+    },
+    {
+      s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan Stimulus 2, nama IUPAC yang tepat untuk senyawa benzena dengan gugus –OH dan –NO₂ pada posisi berseberangan (1,4-) adalah …',
+      opts: [
+        '4-nitrofenol (atau p-nitrofenol), karena –OH berprioritas lebih tinggi menjadi induk fenol (C1)',
+        '4-hidroksinitrobenzena',
+        '2-nitrofenol',
+        '3-nitrofenol (m-nitrofenol)'
+      ],
+      ans: 0,
+      exp: 'Gugus –OH berprioritas lebih tinggi dari –NO₂ sehingga C pengikat –OH bernomor 1 (nama induk fenol) dan –NO₂ di C4 → 4-nitrofenol.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai isomer posisi orto–meta–para pada Stimulus 2.',
+      items: [
+        ['1,3-diklorobenzena memiliki nama lain m-diklorobenzena (meta).', true],
+        ['p-diklorobenzena (1,4-) bersifat non-polar secara keseluruhan karena kedua vektor ikatan C–Cl tepat berlawanan arah dan saling meniadakan.', true],
+        ['Posisi orto selalu merujuk pada atom karbon nomor 1 dan 4 pada cincin benzena.', false]
+      ],
+      exp: 'Posisi 1,4 disebut para (p-), sedangkan orto (o-) adalah posisi bersebelahan 1,2.'
+    },
+    {
+      s: 's3', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Pada Stimulus 3, jenis reaksi tahap pertama (benzena + CH₃Cl dengan katalis AlCl₃) dan identitas Senyawa X adalah …',
+      opts: [
+        'Alkilasi Friedel–Crafts menghasilkan Toluena (metilbenzena)',
+        'Sulfonasi menghasilkan Asam Benzenasulfonat',
+        'Nitrasi menghasilkan Nitrobenzena',
+        'Adisi menghasilkan Sikloheksana'
+      ],
+      ans: 0,
+      exp: 'CH₃Cl + AlCl₃ menghasilkan elektrofil CH₃⁺ yang mensubstitusi H pada benzena (alkilasi Friedel–Crafts) membentuk metilbenzena (toluena).'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Dalam reaksi nitrasi tahap kedua pada Stimulus 3, apa fungsi campuran HNO₃ pekat + H₂SO₄ pekat?',
+      opts: [
+        'H₂SO₄ memprotonasi HNO₃ sehingga menghasilkan elektrofil aktif ion nitronium (NO₂⁺)',
+        'H₂SO₄ mengendapkan benzena sebagai garam sulfat',
+        'HNO₃ bertindak sebagai pelarut inert yang tidak bereaksi',
+        'Campuran tersebut langsung mereduksi NO₂ menjadi NH₂'
+      ],
+      ans: 0,
+      exp: 'Asam sulfat pekat mendehidrasi asam nitrat (HNO₃ + 2H₂SO₄ → NO₂⁺ + H₃O⁺ + 2HSO₄⁻) untuk membentuk elektrofil kuat NO₂⁺.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai reaksi substitusi aromatik lainnya.',
+      items: [
+        ['Reaksi benzena dengan Cl₂ dengan bantuan FeCl₃ atau AlCl₃ pada kondisi gelap menghasilkan klorobenzena + HCl.', true],
+        ['Reaksi benzena dengan Cl₂ di bawah sinar UV kuat tanpa FeCl₃ justru berlangsung secara adisi radikal membentuk C₆H₆Cl₆ (BHC).', true],
+        ['Sulfonasi benzena menghasilkan senyawa yang mudah larut dalam air berupa anilina.', false]
+      ],
+      exp: 'Sulfonasi benzena menghasilkan asam benzenasulfonat (C₆H₅SO₃H), bukan anilina (C₆H₅NH₂).'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu Stimulus 4, mengapa Senyawa A (Fenol) larut dalam larutan basa NaOH sedangkan etanol sukar bereaksi dengan NaOH encer?',
+      opts: [
+        'Ion fenoksida (C₆H₅O⁻) yang terbentuk distabilkan oleh delokalisasi muatan negatif ke dalam cincin benzena sehingga fenol jauh lebih asam dibanding etanol',
+        'Karena fenol mengandung atom nitrogen seperti anilina',
+        'Karena cincin benzena mendorong elektron ke O–H lebih kuat dari etil',
+        'Karena NaOH mengubah fenol menjadi plastik'
+      ],
+      ans: 0,
+      exp: 'Resonansi muatan negatif oksigen ke posisi orto dan para cincin benzena menstabilkan ion fenoksida sehingga H fenolik mudah dilepas kepada basa NaOH.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Masih dari Stimulus 4, senyawa manakah yang dapat larut dalam larutan asam kuat HCl(aq) membentuk garam amonium larut air?',
+      opts: [
+        'Anilina (C₆H₅NH₂), karena gugus –NH₂ memiliki pasangan elektron bebas yang bersifat basa lemah',
+        'Asam benzoat (C₆H₅COOH)',
+        'Toluena (C₆H₅CH₃)',
+        'Nitrobenzena (C₆H₅NO₂)'
+      ],
+      ans: 0,
+      exp: 'Anilina adalah amina aromatik bersifat basa lemah sehingga bereaksi dengan HCl membentuk garam anilinium klorida (C₆H₅NH₃⁺Cl⁻) yang larut dalam air.'
+    },
+    {
+      s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah pernyataan mengenai pemanfaatan dan aspek K3 senyawa turunan benzena.',
+      items: [
+        ['Garam natrium benzoat banyak dimanfaatkan sebagai bahan pengawet makanan/minuman yang menghambat pertumbuhan jamur & bakteri.', true],
+        ['Asam asetilsalisilat (aspirin) dan parasetamol merupakan obat analgesik-antipiretik yang struktur intinya mengandung cincin benzena.', true],
+        ['Uap benzena (C₆H₆) aman dihirup langsung dalam waktu lama karena berbau harum manis.', false]
+      ],
+      exp: 'Benzena murni bersifat karsinogenik (berisiko merusak sumsum tulang & memicu leukemia) sehingga harus ditangani dalam lemari asam.'
+    }
+  ]
+});
+</script>
+</body>
+</html>

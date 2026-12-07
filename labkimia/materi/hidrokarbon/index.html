@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XI — Hidrokarbon &amp; Minyak Bumi (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🛢️</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XI</h1>
+        <p>Hidrokarbon · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Struktur &amp; Tata Nama</div>
+      <button class="nav-item active" data-tab="hibridisasi" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Hibridisasi Karbon 3D</b><span>Orbital sp³, sp², sp &amp; awan π</span></span>
+      </button>
+      <button class="nav-item" data-tab="deret-homolog" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Alkana, Alkena, Alkuna</b><span>Deret homolog &amp; isomer 3D</span></span>
+      </button>
+      <div class="nav-title">Pengolahan Minyak Bumi</div>
+      <button class="nav-item" data-tab="distilasi" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Distilasi Minyak Bumi 3D</b><span>Menara fraksionasi lepas-pasang</span></span>
+      </button>
+      <button class="nav-item" data-tab="oktan" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Bilangan Oktan &amp; Emisi</b><span>Isooktana vs n-heptana &amp; pembakaran</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Kekhasan Atom Karbon &amp; Hibridisasi 3D</h2>
+          <span class="pill">Kimia SMA/MA Kelas XI · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Menganalisis kekhasan atom karbon membentuk 4 ikatan kovalen, geometri hibridisasi sp³–sp²–sp, serta ikatan sigma (σ) dan pi (π).</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. HIBRIDISASI KARBON 3D ================= -->
+      <section class="panel active" id="panel-hibridisasi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Model Hibridisasi Orbital Karbon 3D (sp³, sp², sp)</h3>
+              <span class="hint">Putar 360° untuk membandingkan sudut ikatan tetrahedral, trigonal planar, dan linear</span>
+            </div>
+            <div class="chem3d-stage" id="stage-hibridisasi"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Jenis Hibridisasi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Tipe Hibridisasi Atom C</label>
+                <div class="seg" id="hb-seg">
+                  <button type="button" class="active" data-hb="sp3">sp³ (CH₄)</button>
+                  <button type="button" data-hb="sp2">sp² (C₂H₄)</button>
+                  <button type="button" data-hb="sp">sp (C₂H₂)</button>
+                </div>
+              </div>
+              <label class="ctrl" style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                <input type="checkbox" id="hb-pi" checked style="width:18px;height:18px;accent-color:#6d28d9">
+                <span>Tampilkan Awan Orbital π (Ikatan Rangkap)</span>
+              </label>
+              <div class="read">
+                <div class="r hl"><span>Bentuk &amp; Sudut Ikatan</span><b id="rhb-sudut">Tetrahedral · 109,5°</b></div>
+                <div class="r"><span>Jenis Ikatan C–C / C–H</span><b id="rhb-ikatan">4 ikatan σ (tunggal)</b></div>
+                <div class="r"><span>Kejenuhan Hidrokarbon</span><b id="rhb-jenuh">Jenuh (Alkana)</b></div>
+                <div class="r"><span>Rotasi Sumbu Ikatan</span><b id="rhb-rot">Bebas berputar</b></div>
+              </div>
+              <div class="formula">
+                <small>Kekhasan Atom Karbon (Z = 6 · 1s² 2s² 2p²)</small>
+                1. Membentuk 4 ikatan kovalen stabil.<br>
+                2. Mampu berikatan dengan sesama C membentuk rantai lurus, bercabang, atau siklik.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Hibridisasi Karbon</h3></div><div class="body">
+            <p>Orbital 2s dan 2p karbon mengalami <b>hibridisasi</b> sebelum berikatan: <b>sp³</b> menghasilkan 4 ikatan tunggal (tetrahedral, 109,5°), <b>sp²</b> menyisakan 1 orbital p untuk membentuk ikatan rangkap dua (1σ + 1π, trigonal planar 120°), dan <b>sp</b> menyisakan 2 orbital p untuk ikatan rangkap tiga (1σ + 2π, linear 180°).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Pindah antara <b>sp² (etena)</b> dan <b>sp³ (metana)</b>. Mengapa ikatan rangkap C=C mencegah rotasi bebas?</li>
+            <li><span class="tag">Mengamati</span>Aktifkan awan π pada <b>sp (etuna)</b> dan lihat dua bidang π yang saling tegak lurus mengelilingi sumbu C≡C.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. ALKANA, ALKENA, ALKUNA & ISOMER ================= -->
+      <section class="panel" id="panel-deret-homolog">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Pembentuk Molekul 3D Alkana, Alkena &amp; Alkuna</h3>
+              <span class="hint">Ubah deret homolog, jumlah atom C, dan tipe isomer rangka</span>
+            </div>
+            <div class="chem3d-stage" id="stage-homolog"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Konfigurasi Rantai Karbon</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="dh-seri">Deret Homolog Hidrokarbon</label>
+                <select id="dh-seri" class="field">
+                  <option value="alkana">Alkana — CₙH₂ₙ₊₂ (Ikatan Tunggal)</option>
+                  <option value="alkena">Alkena — CₙH₂ₙ (Rangkap Dua C=C)</option>
+                  <option value="alkuna">Alkuna — CₙH₂ₙ₋₂ (Rangkap Tiga C≡C)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="dh-n">Jumlah Atom Karbon (n) <output id="o-dhn">n = 4</output></label>
+                <input type="range" id="dh-n" min="2" max="6" step="1" value="4">
+              </div>
+              <div class="ctrl">
+                <label>Bentuk Rangka Karbon</label>
+                <div class="seg" id="dh-iso">
+                  <button type="button" class="active" data-iso="lurus">Rantai Lurus (n-)</button>
+                  <button type="button" data-iso="cabang">Bercabang (Isomer)</button>
+                </div>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Nama IUPAC</span><b id="rdh-iupac">n-Butana</b></div>
+                <div class="r"><span>Rumus Molekul</span><b id="rdh-rumus">C₄H₁₀</b></div>
+                <div class="r"><span>Massa Molekul (Mr)</span><b id="rdh-mr">58 g/mol</b></div>
+                <div class="r"><span>Titik Didih (±1 atm)</span><b id="rdh-td">−0,5 °C</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Deret Homolog &amp; Isomer</h3></div><div class="body">
+            <p>Setiap anggota berturutan dalam satu deret homolog berselisih gugus <b>–CH₂–</b> (ΔMr = 14). Semakin panjang rantai karbon, gaya dispersi London meningkat sehingga titik didih naik; sebaliknya pada Mr sama, <b>rantai bercabang</b> lebih rapat bulat sehingga luas kontak antarmolekul mengecil dan titik didihnya lebih rendah daripada rantai lurus.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Pada <b>Alkana n = 4</b>, bandingkan model 3D <b>n-butana</b> dengan <b>2-metilpropana</b>. Mengapa titik didih isomer bercabang lebih rendah?</li>
+            <li><span class="tag">Menganalisis</span>Atur ke <b>Alkena n = 2</b> dan <b>Alkuna n = 2</b>, perhatikan perbedaan kelurusan rantai C pada keduanya.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. DISTILASI MINYAK BUMI 3D ================= -->
+      <section class="panel" id="panel-distilasi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Menara Distilasi Bertingkat Minyak Bumi 3D (Lepas-Pasang)</h3>
+              <span class="hint">Klik setiap fraksi untuk inspeksi atau geser suhu kolom pemanas</span>
+            </div>
+            <div class="chem3d-stage" id="stage-distilasi"></div>
+            <div class="chem-challenge" id="chal-dist"></div>
+            <div class="toolbar" id="tb-dist"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Suhu &amp; Inspektor Fraksi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ds-suhu">Suhu Pemisahan Aktif <output id="o-dssuhu">150 °C</output></label>
+                <input type="range" id="ds-suhu" min="20" max="420" step="5" value="150">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Fraksi Dominan</span><b id="rds-fraksi">Bensin / Nafta</b></div>
+                <div class="r"><span>Panjang Rantai C</span><b id="rds-rantai">C₅ – C₁₀</b></div>
+                <div class="r"><span>Trayek Titik Didih</span><b id="rds-didih">40 – 175 °C</b></div>
+                <div class="r"><span>Kegunaan Utama</span><b id="rds-guna" style="font-size:.82rem">Bahan bakar kendaraan &amp; petrokimia</b></div>
+              </div>
+              <div id="insp-dist"></div>
+              <div>
+                <div style="font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">6 Fraksi Menara Distilasi</div>
+                <div class="part-list" id="parts-dist"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Prinsip Pemisahan Distilasi Bertingkat</h3></div><div class="body">
+            <p>Minyak mentah dipanaskan di tanur (~400 °C) lalu uapnya naik melewati kolom bertingkat yang suhunya makin dingin ke arah puncak. Fraksi berantai pendek bertitik didih rendah mengembun di tingkat atas (<b>gas LPG, bensin</b>), sedangkan fraksi berat tetap cair/mengembun di bawah (<b>solar, pelumas, residu aspal</b>).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Geser suhu dari <b>30 °C</b> ke <b>380 °C</b> dan ikuti posisi baki pengumpul pada menara distilasi 3D.</li>
+            <li><span class="tag">Menguji</span>Aktifkan <b>Mode Rakit</b> dan uji pemahamanmu memilih ke-6 fraksi menara distilasi.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. BILANGAN OKTAN & EMISI ================= -->
+      <section class="panel" id="panel-oktan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Struktur 3D n-Heptana vs Isooktana &amp; Simulasi Pembakaran</h3>
+              <span class="hint">Bandingkan rantai lurus rawan ketukan mesin vs rantai bercabang beroktan tinggi</span>
+            </div>
+            <div class="chem3d-stage" id="stage-oktan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Campuran Bahan Bakar &amp; Jenis Pembakaran</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ok-ron">Kadar Isooktana (Bilangan Oktan / RON) <output id="o-okron">RON 92</output></label>
+                <input type="range" id="ok-ron" min="88" max="98" step="1" value="92">
+              </div>
+              <div class="ctrl">
+                <label>Kondisi Pasokan Oksigen Pembakaran</label>
+                <div class="seg" id="ok-bakar">
+                  <button type="button" class="active" data-bk="sempurna">Sempurna (O₂ Cukup)</button>
+                  <button type="button" data-bk="taksempurna">Kurang O₂ (Tak Sempurna)</button>
+                </div>
+              </div>
+              <div class="chem-eq" id="rok-eq">2 C₈H₁₈ + 25 O₂ → 16 CO₂ + 18 H₂O + Energi</div>
+              <div class="read">
+                <div class="r hl"><span>Komposisi Campuran</span><b id="rok-komp">92% Isooktana · 8% n-Heptana</b></div>
+                <div class="r"><span>Ketahanan Ketukan (Knocking)</span><b id="rok-ketuk">Baik (Kompresi Menengah)</b></div>
+                <div class="r"><span>Gas Emisi Dominan</span><b id="rok-emisi">CO₂ + Uap H₂O</b></div>
+                <div class="r"><span>Dampak Lingkungan</span><b id="rok-dampak" style="font-size:.82rem">Efek rumah kaca CO₂ (tanpa CO beracun)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Bilangan Oktan &amp; Emisi</h3></div><div class="body">
+            <p><b>Bilangan oktan (RON)</b> ditetapkan dari campuran pembanding <b>isooktana</b> (2,2,4-trimetilpentana, RON = 100) yang terbakar mulus tanpa ketukan mesin dan <b>n-heptana</b> (RON = 0) yang mudah meledak prematur. Pembakaran tak sempurna karena kurang O₂ menghasilkan gas beracun <b>CO</b> (mengikat hemoglobin) dan partikulat jelaga <b>C(s)</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Amati model 3D kiri (<b>n-heptana</b>) dan kanan (<b>isooktana</b>). Mengapa bentuk kompak bercabang mencegah pembakaran spontan prematur?</li>
+            <li><span class="tag">Menganalisis</span>Ubah kondisi menjadi <b>Kurang O₂</b> dan identifikasi perubahan partikel gas buang serta bahaya kesehatan CO.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Hidrokarbon &amp; Minyak Bumi</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis kekhasan atom karbon serta tipe hibridisasi sp³, sp², dan sp pada senyawa hidrokarbon.</li>
+      <li>Menentukan tata nama IUPAC, rumus molekul, dan isomer struktur alkana, alkena, serta alkuna.</li>
+      <li>Menjelaskan pemisahan fraksi minyak bumi melalui distilasi bertingkat berdasarkan perbedaan titik didih.</li>
+      <li>Mengevaluasi bilangan oktan bahan bakar serta dampak pembakaran sempurna dan tidak sempurna hidrokarbon.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/hidrokarbon.js?v=5"></script>
+<script>
+document.querySelectorAll('#ok-bakar button[data-bk]').forEach((b) => {
+  if (!b.classList.contains('active')) b.removeAttribute('style');
+});
+initChemTabs({
+  hibridisasi:     { title: 'Kekhasan Atom Karbon & Hibridisasi 3D', tp: 'Menganalisis kekhasan atom karbon membentuk 4 ikatan kovalen, geometri hibridisasi sp³–sp²–sp, serta ikatan sigma (σ) dan pi (π).' },
+  'deret-homolog': { title: 'Deret Homolog Alkana, Alkena, Alkuna & Isomer 3D', tp: 'Menentukan tata nama IUPAC, rumus umum deret homolog, isomer rantai karbon, serta pengaruh percabangan terhadap titik didih.' },
+  distilasi:       { title: 'Menara Distilasi Bertingkat Minyak Bumi 3D', tp: 'Mengidentifikasi prinsip pemisahan minyak mentah berdasarkan gradien titik didih dan kegunaan 6 fraksi utama minyak bumi.' },
+  oktan:           { title: 'Bilangan Oktan (RON) & Dampak Pembakaran Hidrokarbon', tp: 'Membandingkan struktur isooktana vs n-heptana serta mengevaluasi produk emisi pembakaran sempurna dan tidak sempurna.' },
+  kuis:            { title: 'Uji Pemahaman Hidrokarbon & Minyak Bumi', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) terkait hibridisasi, isomer, distilasi fraksional, dan bilangan oktan.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Hidrokarbon & Minyak Bumi',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Analisis Struktur Senyawa Karbon',
+      title: 'Tiga Molekul Hidrokarbon 2-Karbon & Metana',
+      text: 'Diketahui tiga senyawa hidrokarbon sederhana: <b>A = Etana (C₂H₆)</b>, <b>B = Etena (C₂H₄)</b>, dan <b>C = Etuna (C₂H₂)</b>.',
+      html: ''
+    },
+    s2: {
+      badge: 'Stimulus 2 · Data Titik Didih Isomer Pentana (C₅H₁₂)',
+      title: 'Perbandingan Gaya Antarmolekul Tiga Isomer',
+      text: 'Ketiga senyawa berikut memiliki rumus molekul sama C₅H₁₂ (Mr = 72 g/mol), namun titik didihnya berbeda:',
+      html: '<table><tr><th>Nama IUPAC</th><th>Bentuk Rangka</th><th>Titik Didih (°C)</th></tr>' +
+            '<tr><td>n-pentana</td><td>Lurus tak bercabang</td><td>36,1</td></tr>' +
+            '<tr><td>2-metilbutana (isopentana)</td><td>1 cabang metil</td><td>27,8</td></tr>' +
+            '<tr><td>2,2-dimetilpropana (neopentana)</td><td>2 cabang metil (kompak bulat)</td><td>9,5</td></tr></table>'
+    },
+    s3: {
+      badge: 'Stimulus 3 · Fraksi Kolom Distilasi Kilang Minyak',
+      title: 'Pemisahan Berdasarkan Trayek Titik Didih',
+      text: 'Sebuah menara distilasi memisahkan minyak mentah pada suhu masuk 380 °C menjadi beberapa fraksi pada baki penampung dari puncak hingga dasar kolom.',
+      html: '<table><tr><th>Posisi Baki</th><th>Trayek Suhu (°C)</th><th>Panjang Rantai C</th></tr>' +
+            '<tr><td>Puncak (I)</td><td>&lt; 40 °C</td><td>C₁ – C₄</td></tr>' +
+            '<tr><td>Atas (II)</td><td>40 – 175 °C</td><td>C₅ – C₁₀</td></tr>' +
+            '<tr><td>Tengah (III)</td><td>250 – 350 °C</td><td>C₁₅ – C₁₈</td></tr>' +
+            '<tr><td>Dasar (IV)</td><td>&gt; 400 °C</td><td>&gt; C₂₅</td></tr></table>'
+    },
+    s4: {
+      badge: 'Stimulus 4 · Uji Bahan Bakar & Emisi Kendaraan',
+      title: 'Komparasi Bensin RON 88 vs RON 95 di Ruang Bakar',
+      text: 'Dua sampel bensin diuji pada mesin berkompresi tinggi. Bensin P setara campuran 88% isooktana dan 12% n-heptana, sedangkan Bensin Q setara 95% isooktana dan 5% n-heptana. Kendaraan tua mengalami kekurangan udara masuk di ruang bakar.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Hibridisasi atom karbon dan sudut ikatan pada senyawa B (Etena, C₂H₄) dan C (Etuna, C₂H₂) berturut-turut adalah …',
+      opts: [
+        'sp² (120°) dan sp (180°)',
+        'sp³ (109,5°) dan sp² (120°)',
+        'sp (180°) dan sp³ (109,5°)',
+        'sp² (109,5°) dan sp³ (180°)'
+      ],
+      ans: 0,
+      exp: 'Etena memiliki ikatan rangkap dua C=C (hibridisasi sp², trigonal planar 120°), sedangkan Etuna memiliki ikatan rangkap tiga C≡C (hibridisasi sp, linear 180°).'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa senyawa B (etena) dapat mengalami reaksi adisi dengan Br₂ sedangkan senyawa A (etana) sukar bereaksi pada suhu ruang?',
+      opts: [
+        'Karena ikatan π pada rangkap dua etena lebih lemah dan mudah putus dibanding ikatan σ tunggal etana',
+        'Karena etana tidak memiliki atom karbon bervalensi empat',
+        'Karena sudut ikatan etena lebih kecil dari 90°',
+        'Karena atom H pada etena bersifat ionik'
+      ],
+      ans: 0,
+      exp: 'Pada ikatan rangkap dua terdapat 1 ikatan σ dan 1 ikatan π. Tumpang tindih samping orbital p pada ikatan π lebih lemah sehingga mudah putus oleh pereaksi adisi seperti Br₂.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan Stimulus 2, mengapa titik didih 2,2-dimetilpropana jauh lebih rendah (9,5 °C) dibandingkan n-pentana (36,1 °C)?',
+      opts: [
+        'Karena Mr 2,2-dimetilpropana jauh lebih kecil dari n-pentana',
+        'Karena struktur bercabang lebih membulat sehingga luas permukaan sentuh antarmolekul dan gaya Londonnya melemah',
+        'Karena n-pentana membentuk ikatan hidrogen antarmolekul',
+        'Karena 2,2-dimetilpropana memiliki ikatan kovalen rangkap tiga'
+      ],
+      ans: 1,
+      exp: 'Ketiganya merupakan isomer dengan Mr sama (72). Percabangan memperkecil luas bidang kontak antar-molekul sehingga gaya dispersi London melemah dan titik didih turun.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai deret homolog dan isomer hidrokarbon.',
+      items: [
+        ['n-pentana, 2-metilbutana, dan 2,2-dimetilpropana merupakan isomer rangka satu sama lain.', true],
+        ['Pasangan C₄H₈ dan C₅H₁₀ berada dalam deret homolog yang sama (alkena) dengan selisih gugus –CH₂–.', true],
+        ['Senyawa C₃H₆ sudah pasti tidak bisa memiliki isomer struktur sama sekali karena atom C baru berjumlah tiga.', false]
+      ],
+      exp: 'C₃H₆ memiliki 2 isomer: propena (rantai terbuka alkena) dan siklopropana (isomer gugus fungsi sikloalkana).'
+    },
+    {
+      s: 's3', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Mengacu pada tabel Stimulus 3, fraksi yang keluar di Baki Atas (II) dan Baki Tengah (III) secara berturut-turut dimanfaatkan sebagai …',
+      opts: [
+        'Bensin/nafta dan bahan bakar diesel (solar)',
+        'Gas LPG dan aspal jalan raya',
+        'Aspal jalan raya dan bensin kendaraan',
+        'Kerosin dan gas alam metana'
+      ],
+      ans: 0,
+      exp: 'Trayek 40–175 °C (C₅–C₁₀) adalah fraksi bensin/nafta, sedangkan 250–350 °C (C₁₅–C₁₈) merupakan fraksi solar/diesel.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Dasar utama yang memungkinkan pemisahan minyak mentah dalam menara distilasi bertingkat adalah perbedaan …',
+      opts: [
+        'Kelarutan fraksi hidrokarbon dalam pelarut air',
+        'Titik didih masing-masing komponen hidrokarbon yang berkorelasi dengan panjang rantai C',
+        'Daya hantar listrik tiap fraksi minyak mentah',
+        'Warna alami fraksi pada suhu kamar'
+      ],
+      ans: 1,
+      exp: 'Distilasi bertingkat bekerja berdasarkan perbedaan titik didih; uap hidrokarbon mengembun pada ketinggian kolom saat suhu lokal turun hingga mencapai titik embunnya.'
+    },
+    {
+      s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah pernyataan berikut tentang pengolahan fraksi minyak bumi.',
+      items: [
+        ['Uap minyak yang sampai ke baki puncak memiliki titik didih paling rendah dan rantai karbon paling pendek.', true],
+        ['Untuk meningkatkan proporsi fraksi bensin dari fraksi berat solar/pelumas, kilang melakukan proses perengkahan (cracking).', true],
+        ['Aspal keluar di bagian paling atas kolom distilasi karena massa jenisnya paling ringan.', false]
+      ],
+      exp: 'Aspal adalah residu rantai >C₂₅ bertitik didih >400 °C sehingga tetap tertinggal di dasar menara distilasi.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan Stimulus 4, perbandingan kinerja Bensin Q (RON 95) terhadap Bensin P (RON 88) pada mesin berkompresi tinggi adalah …',
+      opts: [
+        'Bensin Q mengandung lebih banyak n-heptana sehingga ketukan mesin meningkat',
+        'Bensin Q lebih tahan terhadap ketukan (knocking) karena kadar isooktana bercabangnya lebih tinggi',
+        'Keduanya memiliki ketahanan ketukan identik karena sama-sama berasal dari minyak bumi',
+        'Bensin P lebih hemat karena rantai lurus lebih sulit terbakar spontan'
+      ],
+      ans: 1,
+      exp: 'RON 95 setara 95% isooktana yang strukturnya bercabang dan terbakar terkendali pada tekanan kompresi tinggi sehingga mengurangi gejala knocking.'
+    },
+    {
+      s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg',
+      q: 'Ketika mesin kendaraan tua pada Stimulus 4 mengalami kekurangan oksigen saat membakar oktana, gas buang beracun berbahaya utama yang terbentuk adalah …',
+      opts: [
+        'Gas O₂ murni yang menyegarkan udara',
+        'Gas karbon monoksida (CO) yang mengikat hemoglobin 200× lebih kuat daripada O₂ serta partikel karbon (jelaga)',
+        'Gas nitrogen (N₂) tidak reaktif',
+        'Uap air murni tanpa karbon'
+      ],
+      ans: 1,
+      exp: 'Pembakaran tidak sempurna menghasilkan CO beracun dan jelaga (C). CO mengganggu pengangkutan oksigen darah karena afinitasnya tinggi terhadap hemoglobin.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai peningkatan bilangan oktan ramah lingkungan.',
+      items: [
+        ['Penggunaan zat aditif TEL (tetraetil timbal) kini dilarang karena mencemari lingkungan dengan logam berat timbal (Pb).', true],
+        ['Proses reforming mengubah hidrokarbon rantai lurus menjadi rantai bercabang atau aromatik untuk menaikkan bilangan oktan.', true],
+        ['Pembakaran sempurna hidrokarbon tidak menghasilkan gas CO₂ sama sekali.', false]
+      ],
+      exp: 'Pembakaran sempurna hidrokarbon selalu menghasilkan gas karbon dioksida (CO₂) dan uap air (H₂O).'
+    }
+  ]
+});
+</script>
+</body>
+</html>

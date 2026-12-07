@@ -1,0 +1,16 @@
+{
+  "hdris": {
+    "studio_lab": "studio_small_09"
+  },
+  "textures": {
+    "bench": "granite_tile",
+    "wood": "wood_table_001",
+    "metal": "metal_plate"
+  },
+  "models": [
+    "lightbulb_01",
+    "vintage_microscope",
+    "brass_vase_01",
+    "plastic_thermos"
+  ]
+}

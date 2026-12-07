@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XII — Senyawa Karbon &amp; Gugus Fungsi (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🧬</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XII</h1>
+        <p>Senyawa Karbon · 3D</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Struktur &amp; Keisomeran</div>
+      <button class="nav-item active" data-tab="gugus-fungsi" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Atlas 7 Gugus Fungsi 3D</b><span>Alkohol, eter, aldehida, keton, ester</span></span>
+      </button>
+      <button class="nav-item" data-tab="isomer-optis" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Isomer Struktur &amp; Optis</b><span>Cermin kiral atom C* asimetris</span></span>
+      </button>
+      <div class="nav-title">Reaksi &amp; Aplikasi</div>
+      <button class="nav-item" data-tab="uji-karbon" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Uji Tollens &amp; Esterifikasi</b><span>Tabung uji aldehida vs keton 3D</span></span>
+      </button>
+      <button class="nav-item" data-tab="aplikasi-organik" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Aplikasi Senyawa Organik</b><span>Etanol, aseton, asam asetat &amp; ester</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Atlas 3D Tujuh Gugus Fungsi Senyawa Karbon</h2>
+          <span class="pill">Kimia SMA/MA Kelas XII · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Mengidentifikasi struktur 3D, tata nama IUPAC, rumus umum, dan pasangan isomer fungsi dari tujuh golongan senyawa turunan alkana.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. ATLAS 7 GUGUS FUNGSI 3D ================= -->
+      <section class="panel active" id="panel-gugus-fungsi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Model 3D Molekul &amp; Sorotan Gugus Fungsi</h3>
+              <span class="hint">Putar model 3D untuk mengenali gugus aktif (bercahaya lembut) setiap golongan</span>
+            </div>
+            <div class="chem3d-stage" id="stage-gugus"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Golongan Gugus Fungsi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="gf-sel">7 Golongan Senyawa Turunan Alkana</label>
+                <select id="gf-sel" class="field">
+                  <option value="alkohol" selected>1. Alkohol / Alkanol (–OH) — Etanol</option>
+                  <option value="eter">2. Eter / Alkoksi Alkana (–O–) — Metoksimetana</option>
+                  <option value="aldehida">3. Aldehida / Alkanal (–CHO) — Etanal</option>
+                  <option value="keton">4. Keton / Alkanon (–CO–) — Propanon</option>
+                  <option value="karboksilat">5. Asam Karboksilat (–COOH) — Asam Etanoat</option>
+                  <option value="ester">6. Ester / Alkil Alkanoat (–COO–) — Metil Etanoat</option>
+                  <option value="halo">7. Haloalkana (–X) — Kloroetana</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Gugus Fungsi &amp; Rumus Umum</span><b id="rgf-rumus">–OH · CₙH₂ₙ₊₂O</b></div>
+                <div class="r"><span>Nama IUPAC &amp; Akhiran</span><b id="rgf-iupac">Etanol (akhiran -ol)</b></div>
+                <div class="r"><span>Pasangan Isomer Fungsi</span><b id="rgf-iso">Berisomer fungsi dengan Eter (–O–)</b></div>
+                <div class="r"><span>Sifat Khas Utama</span><b id="rgf-sifat" style="font-size:.82rem">Membentuk ikatan hidrogen; titik didih tinggi</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Tiga Pasangan Isomer Gugus Fungsi Utama</h3></div><div class="body">
+            <p>Senyawa karbon dengan rumus molekul sama tetapi gugus fungsinya berbeda disebut <b>isomer fungsi</b>: (1) <b>Alkohol &amp; Eter</b> (C<sub>n</sub>H<sub>2n+2</sub>O), (2) <b>Aldehida &amp; Keton</b> (C<sub>n</sub>H<sub>2n</sub>O), serta (3) <b>Asam Karboksilat &amp; Ester</b> (C<sub>n</sub>H<sub>2n</sub>O<sub>2</sub>).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Bandingkan model 3D <b>Etanol</b> vs <b>Metoksimetana</b> (keduanya C₂H₆O). Mengapa titik didih etanol (+78 °C) jauh lebih tinggi dari metoksimetana (−24 °C)?</li>
+            <li><span class="tag">Mengamati</span>Bandingkan letak gugus karbonil (C=O) pada <b>Aldehida</b> (ujung rantai) vs <b>Keton</b> (di tengah diapit 2 karbon).</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. ISOMER OPTIS & CERMIN KIRAL ================= -->
+      <section class="panel" id="panel-isomer-optis">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Cermin Kiralitas 3D · Enantiomer L- vs D-Asam Laktat</h3>
+              <span class="hint">Uji apakah bayangan cermin molekul kiral (4 gugus berbeda pada C*) dapat ditumpuk persis</span>
+            </div>
+            <div class="chem3d-stage" id="stage-isomer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Uji Superposisi Enantiomer</h3></div>
+            <div class="body">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="io-super">▶ Uji Tumpuk Bayangan (Superposisi)</button>
+                <button type="button" class="btn warn" id="io-reset">↺ Kembalikan ke Posisi Cermin</button>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Syarat Atom Karbon Kiral (C*)</span><b id="rio-syarat">Mengikat 4 gugus berbeda (–H, –OH, –CH₃, –COOH)</b></div>
+                <div class="r"><span>Hasil Uji Superposisi</span><b id="rio-hasil">Posisi cermin terpisah (seperti tangan kiri &amp; kanan)</b></div>
+                <div class="r"><span>Sifat Optis Aktif</span><b id="rio-optis">Memutar bidang cahaya terpolarisasi ke arah berlawanan (±)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kiralitas &amp; Isomer Optis</h3></div><div class="body">
+            <p>Suatu molekul bersifat <b>kiral</b> dan memiliki <b>isomer optis</b> apabila mengandung minimal satu <b>atom karbon asimetris (C*)</b> yang mengikat empat gugus berlainan. Sepasang enantiomer memiliki titik didih &amp; kelarutan identik, namun arah putar cahaya terpolarisasinya berlawanan dan aktivitas biologisnya dapat berbeda drastis.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Klik <b>Uji Tumpuk Bayangan</b> dan lihat bahwa meski dua gugus segaris, dua gugus lainnya tetap bertukar sisi (tidak pernah berhimpit)!</li>
+            <li><span class="tag">Menganalisis</span>Apakah senyawa 2-kloropropana (CH₃–CHCl–CH₃) memiliki atom karbon kiral? Mengapa?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. UJI TOLLENS, FEHLING & ESTERIFIKASI ================= -->
+      <section class="panel" id="panel-uji-karbon">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Meja Tabung Uji Kualitatif 3D · Aldehida vs Keton &amp; Esterifikasi</h3>
+              <span class="hint">Pilih pereaksi lalu panaskan untuk membedakan aldehida dari keton</span>
+            </div>
+            <div class="chem3d-stage" id="stage-ujikarbon"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Uji Reaksi Identifikasi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="uk-mode">Pilih Jenis Uji Laboratorium</label>
+                <select id="uk-mode" class="field">
+                  <option value="tollens">1. Uji Tollens (AgNO₃ + NH₃) — Cermin Perak Ag↓</option>
+                  <option value="fehling">2. Uji Fehling (Cu²⁺ Tartrat) — Endapan Merah Bata Cu₂O↓</option>
+                  <option value="ester">3. Reaksi Esterifikasi (Asam Asetat + Etanol / H₂SO₄)</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="uk-run">▶ Panaskan &amp; Amati Reaksi</button>
+                <button type="button" class="btn warn" id="uk-reset">↺ Reset Tabung</button>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Tabung Kiri (Aldehida / Ester)</span><b id="ruk-l">Siap dipanaskan dengan pereaksi Tollens</b></div>
+                <div class="r"><span>Tabung Kanan (Keton Pembanding)</span><b id="ruk-r">Propanon (CH₃COCH₃)</b></div>
+                <div class="r"><span>Persamaan Reaksi Kunci</span><b id="ruk-eq" style="font-size:.82rem">R–CHO + 2[Ag(NH₃)₂]⁺ + 3OH⁻ → R–COO⁻ + 2Ag↓ + 4NH₃ + 2H₂O</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Membedakan Aldehida vs Keton di Lab</h3></div><div class="body">
+            <p><b>Aldehida</b> mudah dioksidasi oleh oksidator lemah seperti pereaksi <b>Tollens</b> (menghasilkan lapisan cermin perak Ag↓) dan <b>Fehling</b> (membentuk endapan merah bata Cu₂O↓). Sebaliknya, <b>keton tidak dapat dioksidasi</b> oleh keduanya sehingga uji negatif. Sementara itu, reaksi asam karboksilat + alkohol dengan katalis H₂SO₄ pekat menghasilkan <b>ester</b> beraroma buah.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Jalankan uji <b>Tollens</b> dan uji <b>Fehling</b>. Mengapa tabung kanan (keton) tidak menunjukkan cermin perak maupun endapan merah bata?</li>
+            <li><span class="tag">Menganalisis</span>Bagaimana cara membedakan alkohol primer, sekunder, dan tersier menggunakan oksidasi KMnO₄/K₂Cr₂O₇?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. APLIKASI SENYAWA ORGANIK ================= -->
+      <section class="panel" id="panel-aplikasi-organik">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Model 3D Senyawa Karbon Penting dalam Kehidupan</h3>
+              <span class="hint">Inspeksi struktur 3D bahan kimia industri, farmasi, dan rumah tangga</span>
+            </div>
+            <div class="chem3d-stage" id="stage-aplikasi"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Senyawa Organik</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ao-sel">Senyawa Terapan</label>
+                <select id="ao-sel" class="field">
+                  <option value="etanol" selected>Etanol (CH₃CH₂OH) — Antiseptik &amp; Bioetanol</option>
+                  <option value="aseton">Aseton (CH₃COCH₃) — Pelarut Pembersih Kuteks</option>
+                  <option value="asetat">Asam Asetat (CH₃COOH) — Cuka Makan</option>
+                  <option value="etilasetat">Etil Asetat (CH₃COOC₂H₅) — Essence Aroma Buah</option>
+                  <option value="formalin">Metanal / Formaldehida (HCHO) — Resin &amp; Pengawet Non-Pangan</option>
+                  <option value="kloroform">Triklorometana / Kloroform (CHCl₃) — Pelarut Organik</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Golongan &amp; Rumus</span><b id="rao-gol">Alkohol Primer · C₂H₅OH</b></div>
+                <div class="r"><span>Kegunaan Tepat &amp; Aman</span><b id="rao-guna" style="font-size:.82rem">Antiseptik 70%, pelarut parfum, bahan bakar</b></div>
+                <div class="r"><span>Peringatan K3 &amp; Etika</span><b id="rao-k3" style="font-size:.82rem">Mudah terbakar (GHS02); jangan dekatkan api terbuka</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Penggunaan Aman Senyawa Turunan Alkana</h3></div><div class="body">
+            <p>Banyak senyawa turunan alkana sangat bermanfaat bila digunakan sesuai peruntukannya: <b>etanol</b> sebagai antiseptik medis, <b>etil asetat &amp; amil asetat</b> sebagai penyedap aroma ester, dan <b>asam cuka</b> sebagai pengatur rasa makanan. Namun beberapa bahan seperti <b>formalin (metanal)</b> dan <b>metanol</b> bersifat toksik sehingga dilarang keras untuk campuran makanan.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menganalisis</span>Mengapa penggunaan alkohol 70% lebih efektif membunuh kuman daripada alkohol 96% absolut?</li>
+            <li><span class="tag">Mengevaluasi</span>Jelaskan risiko kesehatan penyalahgunaan formalin pada pengawetan bahan pangan!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Senyawa Karbon</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XII).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menentukan struktur, gugus fungsi, tata nama IUPAC, serta sifat fisis alkohol, eter, aldehida, keton, asam karboksilat, ester, dan haloalkana.</li>
+      <li>Mengidentifikasi isomer posisi, isomer fungsi, serta isomer optis pada senyawa bermolekul kiral.</li>
+      <li>Membedakan pereaksi identifikasi khas (Tollens, Fehling, uji esterifikasi, dan oksidasi alkohol primer–sekunder–tersier).</li>
+      <li>Mengevaluasi kegunaan dan bahaya senyawa karbon penting dalam industri, pangan, maupun kesehatan.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=7"></script>
+<script type="module" src="../../assets/scenes3d/senyawa-karbon.js?v=7"></script>
+<script>
+initChemTabs({
+  'gugus-fungsi':     { title: 'Atlas 3D Tujuh Gugus Fungsi Senyawa Karbon', tp: 'Mengidentifikasi struktur 3D, tata nama IUPAC, rumus umum, dan pasangan isomer fungsi dari tujuh golongan senyawa turunan alkana.' },
+  'isomer-optis':     { title: 'Kiralitas & Isomer Optis (Bayangan Cermin 3D)', tp: 'Menentukan atom karbon kiral (C*) yang mengikat empat gugus berbeda serta membuktikan sifat tak dapat ditumpukkan pada enantiomer.' },
+  'uji-karbon':       { title: 'Uji Kualitatif Tollens, Fehling & Esterifikasi 3D', tp: 'Membedakan senyawa aldehida terhadap keton menggunakan pereaksi Tollens/Fehling dan merancang sintesis ester.' },
+  'aplikasi-organik': { title: 'Aplikasi & Keamanan Senyawa Turunan Alkana', tp: 'Menghubungkan gugus fungsi senyawa karbon dengan sifat fisis, kegunaan industri/medis, serta aspek keselamatan K3.' },
+  kuis:               { title: 'Uji Pemahaman Senyawa Karbon & Gugus Fungsi', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) terkait tata nama, isomer optis/fungsi, reaksi oksidasi, dan uji identifikasi.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Senyawa Karbon & Gugus Fungsi',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Dua Senyawa Isomer Berumus Molekul C₃H₈O',
+      title: 'Perbandingan Titik Didih Senyawa P (+97 °C) vs Senyawa Q (+11 °C)',
+      text: 'Dua cairan tak berwarna P dan Q mempunyai rumus molekul sama C₃H₈O. Senyawa P mendidih pada 97 °C dan bereaksi dengan logam natrium menghasilkan gas H₂, sedangkan senyawa Q mendidih pada 11 °C dan tidak bereaksi dengan logam Na.',
+      html: ''
+    },
+    s2: {
+      badge: 'Stimulus 2 · Identifikasi Dua Isomer C₃H₆O di Laboratorium',
+      title: 'Pengujian dengan Pereaksi Tollens & Fehling',
+      text: 'Siswa menguji dua sampel X dan Y (keduanya berumus molekul C₃H₆O). Sampel X menghasilkan cermin perak pada tabung uji Tollens dan endapan merah bata pada uji Fehling. Sampel Y tidak bereaksi positif dengan kedua pereaksi tersebut dan berbau khas pembersih cat kuku.',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Struktur Molekul Asam 2-Hidroksipropanoat (Asam Laktat)',
+      title: 'Kiralitas pada Senyawa Biologis',
+      text: 'Asam laktat dalam otot memiliki struktur CH₃–CH(OH)–COOH di mana atom karbon nomor 2 berikatan langsung dengan empat gugus berbeda: –H, –OH, –CH₃, dan –COOH.',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Sintesis Senyawa Beraroma Nanas & Pisang',
+      title: 'Reaksi Asam Karboksilat + Alkohol dengan Katalis H₂SO₄ Pekat',
+      text: 'Dalam tabung reaksi dipanaskan campuran asam etanoat (CH₃COOH) dan propan-1-ol (CH₃CH₂CH₂OH) dengan beberapa tetes asam sulfat pekat sehingga tercium aroma pir/buah segar.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu Stimulus 1, golongan gugus fungsi dan kemungkinan struktur untuk Senyawa P dan Q berturut-turut adalah …',
+      opts: [
+        'P adalah Alkohol (propan-1-ol) dan Q adalah Eter (metoksietana)',
+        'P adalah Eter dan Q adalah Alkohol',
+        'P adalah Keton dan Q adalah Ester',
+        'Keduanya adalah Asam Karboksilat'
+      ],
+      ans: 0,
+      exp: 'Rumus C₃H₈O merupakan pasangan isomer fungsi alkohol–eter. Alkohol (P) memiliki gugus –OH yang dapat bereaksi dengan Na melepas H₂ serta membentuk ikatan hidrogen antar-molekul sehingga titik didihnya tinggi (97 °C).'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai reaksi oksidasi alkohol (isomer P) dengan oksidator K₂Cr₂O₇/H⁺.',
+      items: [
+        ['Oksidasi alkohol primer (propan-1-ol) menghasilkan propanal lalu dapat teroksidasi lanjut menjadi asam propanoat.', true],
+        ['Oksidasi alkohol sekunder (propan-2-ol) menghasilkan keton (propanon).', true],
+        ['Alkohol tersier seperti 2-metilpropan-2-ol mudah teroksidasi menghasilkan aldehida pada kondisi lunak.', false]
+      ],
+      exp: 'Alkohol tersier tidak memiliki atom H pada karbon pengikat –OH sehingga tahan terhadap oksidasi lunak.'
+    },
+    {
+      s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan hasil uji Stimulus 2, nama IUPAC yang tepat untuk Sampel X dan Sampel Y berturut-turut adalah …',
+      opts: [
+        'X = Propanal (Aldehida) dan Y = Propanon / Aseton (Keton)',
+        'X = Propanon dan Y = Propanal',
+        'X = Asam propanoat dan Y = Metil etanoat',
+        'X = Propan-1-ol dan Y = Etana'
+      ],
+      ans: 0,
+      exp: 'Aldehida (propanal) bereaksi positif dengan Tollens (Ag↓) dan Fehling (Cu₂O↓), sedangkan keton (propanon/aseton) bereaksi negatif.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Dalam reaksi dengan pereaksi Tollens pada Stimulus 2, Sampel X mengalami … sedangkan ion kompleks perak [Ag(NH₃)₂]⁺ mengalami …',
+      opts: [
+        'Sampel X teroksidasi menjadi anion karboksilat, sedangkan Ag⁺ tereduksi menjadi logam perak Ag(s)',
+        'Sampel X tereduksi menjadi alkohol, sedangkan Ag⁺ teroksidasi',
+        'Kedua pereaksi hanya mengalami penguapan fisik',
+        'Sampel X membentuk endapan besi(III)'
+      ],
+      ans: 0,
+      exp: 'Aldehida bertindak sebagai reduktor lemah yang mengoksidasi gugus –CHO menjadi karboksilat sambil mereduksi Ag⁺ menjadi endapan cermin perak Ag(s).'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai tata nama dan sifat aldehida/keton.',
+      items: [
+        ['Gugus karbonil (C=O) pada aldehida selalu berada pada atom karbon ujung (C nomor 1).', true],
+        ['Propanal dan propanon merupakan pasangan isomer fungsi berumus C₃H₆O.', true],
+        ['Keton memiliki gugus –OH langsung pada karbon karbonilnya.', false]
+      ],
+      exp: 'Gugus –OH terikat pada C=O adalah gugus karboksilat (–COOH), bukan keton (–CO–).'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu Stimulus 3, mengapa asam laktat bersifat optis aktif (dapat memutar bidang polarisasi cahaya)?',
+      opts: [
+        'Karena memiliki 1 atom C asimetris (kiral) yang mengikat 4 gugus berbeda sehingga bayangan cerminnya tidak dapat berhimpit',
+        'Karena memiliki ikatan rangkap tiga C≡C',
+        'Karena larut sempurna di dalam bensin non-polar',
+        'Karena bermassa molekul di atas 1000 g/mol'
+      ],
+      ans: 0,
+      exp: 'Keberadaan atom karbon kiral C* menyebabkan terbentuknya sepasang enantiomer bayangan cermin yang memutar bidang cahaya terpolarisasi secara berlawanan.'
+    },
+    {
+      s: 's3', lv: 'C5 · Mengevaluasi', type: 'pg',
+      q: 'Di antara senyawa berikut ini, manakah yang JUGA memiliki atom karbon kiral sehingga berisomer optis?',
+      opts: [
+        'Butan-2-ol (CH₃–CH(OH)–CH₂–CH₃)',
+        'Propan-2-ol (CH₃–CH(OH)–CH₃)',
+        'Etana (CH₃–CH₃)',
+        '2-metilpropana ((CH₃)₃CH)'
+      ],
+      ans: 0,
+      exp: 'Pada butan-2-ol, atom C nomor 2 mengikat 4 gugus yang semuanya berbeda: –H, –OH, –CH₃, dan –CH₂CH₃.'
+    },
+    {
+      s: 's4', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan Stimulus 4, produk ester yang terbentuk dari asam etanoat + propan-1-ol adalah …',
+      opts: [
+        'Propil etanoat (CH₃COOCH₂CH₂CH₃) + H₂O',
+        'Etil propanoat + H₂O',
+        'Metil etanoat + H₂',
+        'Propil eter + CO₂'
+      ],
+      ans: 0,
+      exp: 'Ester diberi nama [gugus alkil dari alkohol] + [nama asam dengan akhiran -oat]: propanol menjadi propil, asam etanoat menjadi etanoat → propil etanoat.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Dalam reaksi esterifikasi pada Stimulus 4, apa dua fungsi penambahan beberapa tetes H₂SO₄ pekat?',
+      opts: [
+        'Sebagai katalis untuk mempercepat reaksi serta zat pengikat air (higroskopis) agar kesetimbangan bergeser ke kanan menghasilkan lebih banyak ester',
+        'Sebagai bahan baku utama pembentukan rantai karbon propil',
+        'Untuk mendinginkan tabung reaksi ke suhu 0 °C',
+        'Untuk mengubah ester menjadi sabun natrium'
+      ],
+      ans: 0,
+      exp: 'H₂SO₄ pekat bertindak sebagai katalis asam sekaligus penarik air hasil samping (+ H₂O) untuk mendorong pergeseran kesetimbangan ke arah produk ester.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah tentang reaksi asam karboksilat, ester, dan haloalkana.',
+      items: [
+        ['Hidrolisis ester dalam suasana basa (misal dengan NaOH) menghasilkan alkohol dan garam karboksilat (reaksi penyabunan/saponifikasi).', true],
+        ['Pasangan isomer fungsi untuk asam butanoat (C₄H₈O₂) antara lain metil propanoat dan etil etanoat.', true],
+        ['Penggunaan CFC (klorofluorokarbon) secara bebas aman bagi lapisan ozon stratosfer.', false]
+      ],
+      exp: 'Radikal klorin hasil penguraian CFC oleh sinar UV merusak lapisan ozon (O₃) stratosfer sehingga kini dilarang oleh Protokol Montreal.'
+    }
+  ]
+});
+</script>
+</body>
+</html>

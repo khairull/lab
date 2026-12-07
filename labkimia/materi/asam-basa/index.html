@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XI — Larutan Asam–Basa &amp; Titrasi (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🧪</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XI</h1>
+        <p>Asam–Basa · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Konsep &amp; Pengukuran pH</div>
+      <button class="nav-item active" data-tab="teori-ab" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Teori Asam–Basa 3D</b><span>Arrhenius, Brønsted–Lowry &amp; Lewis</span></span>
+      </button>
+      <button class="nav-item" data-tab="indikator" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Indikator &amp; Skala pH 3D</b><span>Rak tabung reaksi &amp; spektrum warna</span></span>
+      </button>
+      <div class="nav-title">Analisis &amp; Ionisasi</div>
+      <button class="nav-item" data-tab="titrasi" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Titrasi Asam–Basa 3D</b><span>Buret, labu Erlenmeyer &amp; kurva pH</span></span>
+      </button>
+      <button class="nav-item" data-tab="kekuatan-ab" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Kekuatan Asam (Ka/Kb)</b><span>Perbandingan ionisasi kuat vs lemah</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Teori Asam–Basa 3D (Arrhenius, Brønsted–Lowry &amp; Lewis)</h2>
+          <span class="pill">Kimia SMA/MA Kelas XI · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Membandingkan definisi asam–basa menurut Arrhenius (ion H⁺/OH⁻), Brønsted–Lowry (transfer proton H⁺), dan Lewis (donor–akseptor PEB).</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. TEORI ASAM-BASA 3D ================= -->
+      <section class="panel active" id="panel-teori-ab">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Transfer Proton &amp; Pasangan Elektron 3D</h3>
+              <span class="hint">Geser slider reaksi untuk mengamati transfer H⁺ atau pembentukan ikatan koordinasi</span>
+            </div>
+            <div class="chem3d-stage" id="stage-teori"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Teori &amp; Kontrol Reaksi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ab-mode">Model Teori Asam–Basa</label>
+                <select id="ab-mode" class="field">
+                  <option value="bronsted">Brønsted–Lowry — HCl + H₂O ⇌ Cl⁻ + H₃O⁺</option>
+                  <option value="arrhenius">Arrhenius — HCl(aq) → H⁺(aq) + Cl⁻(aq)</option>
+                  <option value="lewis">Lewis — NH₃ + BF₃ → H₃N→BF₃ (Donor PEB)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="ab-prog">Tahap Reaksi (Reaktan → Produk) <output id="o-abprog">0%</output></label>
+                <input type="range" id="ab-prog" min="0" max="100" step="1" value="0">
+              </div>
+              <div class="chem-eq" id="rab-eq">HCl (Asam) + H₂O (Basa) ⇌ Cl⁻ (Basa Konjugasi) + H₃O⁺ (Asam Konjugasi)</div>
+              <div class="read">
+                <div class="r hl"><span>Spesies Asam</span><b id="rab-asam" style="font-size:.86rem">HCl (Donor H⁺)</b></div>
+                <div class="r"><span>Spesies Basa</span><b id="rab-basa" style="font-size:.86rem">H₂O (Akseptor H⁺)</b></div>
+                <div class="r"><span>Partikel Berpindah</span><b id="rab-part" style="font-size:.86rem">Proton (H⁺)</b></div>
+                <div class="r"><span>Cakupan Teori</span><b id="rab-cakupan" style="font-size:.82rem">Pelarut air &amp; non-air</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Tiga Teori Asam–Basa</h3></div><div class="body">
+            <p><b>Arrhenius</b> mendefinisikan asam sebagai zat yang melepas H<sup>+</sup> dalam air dan basa melepas OH<sup>−</sup>. <b>Brønsted–Lowry</b> memperluasnya sebagai donor (asam) dan akseptor (basa) proton H<sup>+</sup> sehingga memunculkan <b>pasangan asam–basa konjugasi</b>.</p>
+            <p><b>Lewis</b> paling luas: asam adalah <b>akseptor pasangan elektron</b> (BF<sub>3</sub>, AlCl<sub>3</sub>, H<sup>+</sup>), sedangkan basa adalah <b>donor pasangan elektron</b> (NH<sub>3</sub>, H<sub>2</sub>O).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Pilih <b>Brønsted–Lowry</b> dan geser tahap reaksi dari 0% ke 100%. Perhatikan perpindahan atom H putih dari Cl ke O membentuk ion hidronium H<sub>3</sub>O<sup>+</sup>.</li>
+            <li><span class="tag">Menganalisis</span>Buka <b>Lewis</b> dan jelaskan mengapa BF<sub>3</sub> termasuk asam Lewis meski tidak memiliki atom hidrogen!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. INDIKATOR & SKALA pH 3D ================= -->
+      <section class="panel" id="panel-indikator">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Rak 6 Tabung Reaksi Indikator &amp; Skala pH 3D</h3>
+              <span class="hint">Uji spektrum warna larutan pada berbagai indikator kimia &amp; alami</span>
+            </div>
+            <div class="chem3d-stage" id="stage-indikator"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pengaturan Larutan &amp; Indikator</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="in-larutan">Contoh Larutan Sehari-hari &amp; Lab</label>
+                <select id="in-larutan" class="field">
+                  <option value="1.0">HCl 0,1 M (Asam Kuat — pH 1,0)</option>
+                  <option value="2.0">Asam Lambung / Jus Lemon (pH 2,0)</option>
+                  <option value="3.0">Cuka Dapur CH₃COOH (pH 3,0)</option>
+                  <option value="5.5">Air Hujan Normal (pH 5,5)</option>
+                  <option value="7.0" selected>Akuades / Air Murni (Netral — pH 7,0)</option>
+                  <option value="7.4">Darah Manusia (pH 7,4)</option>
+                  <option value="8.5">Larutan Soda Kue NaHCO₃ (pH 8,5)</option>
+                  <option value="11.0">Amonia Rumah Tangga NH₃ (pH 11,0)</option>
+                  <option value="13.0">NaOH 0,1 M (Basa Kuat — pH 13,0)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="in-ph">Atau Atur pH Langsung <output id="o-inph">7,0</output></label>
+                <input type="range" id="in-ph" min="0" max="14" step="0.1" value="7.0">
+                <div class="ph-bar" style="margin-top:8px"><div class="ph-marker" id="in-marker" style="left:50%"></div></div>
+              </div>
+              <div class="ctrl">
+                <label for="in-ind">Indikator Utama yang Disorot</label>
+                <select id="in-ind" class="field">
+                  <option value="universal">Indikator Universal (pH 1–14)</option>
+                  <option value="pp">Fenolftalein / PP (Trayek 8,3–10,0)</option>
+                  <option value="btb">Bromtimol Biru / BTB (Trayek 6,0–7,6)</option>
+                  <option value="mm">Metil Merah / MM (Trayek 4,2–6,2)</option>
+                  <option value="mo">Metil Jingga / MO (Trayek 3,1–4,4)</option>
+                  <option value="kubis">Ekstrak Kubis Ungu (Antosianin)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>pH &amp; Sifat Larutan</span><b id="rin-sifat">pH 7,0 · Netral</b></div>
+                <div class="r"><span>pOH (pada 25 °C)</span><b id="rin-poh">7,0</b></div>
+                <div class="r"><span>Konsentrasi [H⁺]</span><b id="rin-h">1,0 × 10⁻⁷ M</b></div>
+                <div class="r"><span>Konsentrasi [OH⁻]</span><b id="rin-oh">1,0 × 10⁻⁷ M</b></div>
+              </div>
+              <div id="rin-swatch" class="swatch"><i style="background:#22c55e"></i><span>Indikator Universal: Hijau (Netral)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Skala pH &amp; Indikator</h3></div><div class="body">
+            <p>Pada suhu 25 °C, tetapan kesetimbangan air <i>K<sub>w</sub></i> = [H<sup>+</sup>][OH<sup>−</sup>] = 10<sup>−14</sup> sehingga pH + pOH = 14. Setiap penurunan 1 satuan pH berarti keasaman ([H<sup>+</sup>]) meningkat <b>10 kali lipat</b>.</p>
+            <p><b>Indikator asam–basa</b> adalah asam atau basa organik lemah yang bentuk terionisasi dan tak terionisasinya memiliki warna berbeda pada rentang (trayek) pH tertentu.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Amati keenam tabung reaksi sekaligus sambil menggeser slider pH dari <b>2,0</b> ke <b>12,0</b>. Tabung mana yang berubah warna paling awal dan paling akhir?</li>
+            <li><span class="tag">Merancang</span>Jika Anda menguji cuka dapur (pH 3,0), indikator mana saja dari daftar yang dapat membedakannya dari akuades (pH 7,0)?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. TITRASI ASAM-BASA 3D ================= -->
+      <section class="panel" id="panel-titrasi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Meja Praktikum Titrasi Asam–Basa 3D (Buret 50 mL)</h3>
+              <span class="hint">Teteskan titran, amati perubahan warna indikator &amp; lonjakan kurva pH</span>
+            </div>
+            <div class="chem3d-stage" id="stage-titrasi"></div>
+            <canvas class="c-graph" id="g-titrasi" aria-label="Kurva titrasi pH terhadap volume titran"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Panel Kontrol Titrasi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ti-sken">Skenario Analit (25,0 mL) + Titran (0,10 M)</label>
+                <select id="ti-sken" class="field">
+                  <option value="kuat">HCl 0,10 M (25 mL) + NaOH 0,10 M (Buret)</option>
+                  <option value="lemah">CH₃COOH 0,10 M (25 mL) + NaOH 0,10 M (Buret)</option>
+                  <option value="basa-lemah">NH₃ 0,10 M (25 mL) + HCl 0,10 M (Buret)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="ti-ind">Indikator dalam Labu Erlenmeyer</label>
+                <select id="ti-ind" class="field">
+                  <option value="pp">Fenolftalein / PP (8,3–10,0 · Tak berwarna → Merah muda)</option>
+                  <option value="btb">Bromtimol Biru / BTB (6,0–7,6 · Kuning → Hijau → Biru)</option>
+                  <option value="mm">Metil Merah / MM (4,2–6,2 · Merah → Jingga → Kuning)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="ti-vol">Volume Titran Ditambahkan <output id="o-tivol">0,0 mL</output></label>
+                <input type="range" id="ti-vol" min="0" max="50" step="0.5" value="0">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="ti-drop">+0,5 mL Tetes</button>
+                <button type="button" class="btn" id="ti-pour">+2,0 mL Tuang</button>
+                <button type="button" class="btn" id="ti-auto">▶ Auto-Titrasi</button>
+                <button type="button" class="btn warn" id="ti-reset">↺ Reset</button>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>pH Campuran Sekarang</span><b id="rti-ph">1,00</b></div>
+                <div class="r"><span>Titik Ekuivalen (V_eq)</span><b id="rti-eq">25,0 mL (pH 7,00)</b></div>
+                <div class="r"><span>Warna Indikator</span><b id="rti-warna" style="font-size:.86rem">Tak berwarna</b></div>
+                <div class="r"><span>Status Titrasi</span><b id="rti-status" style="font-size:.82rem">Sebelum Ekuivalen</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Titrasi &amp; Pemilihan Indikator</h3></div><div class="body">
+            <p>Pada <b>titik ekuivalen</b>, mol ekuivalen asam tepat habis bereaksi dengan mol ekuivalen basa (<i>n<sub>a</sub></i> · <i>M<sub>a</sub></i> · <i>V<sub>a</sub></i> = <i>n<sub>b</sub></i> · <i>M<sub>b</sub></i> · <i>V<sub>b</sub></i>). Untuk HCl + NaOH, pH ekuivalen tepat <b>7,00</b>; untuk CH<sub>3</sub>COOH + NaOH, garam asetat terhidrolisis basa sehingga pH ekuivalen <b>8,72 (&gt; 7)</b>; sedangkan NH<sub>3</sub> + HCl menghasilkan pH ekuivalen <b>5,28 (&lt; 7)</b>.</p>
+            <p>Indikator yang tepat harus memiliki trayek perubahan warna yang memotong bagian kurva paling curam di sekitar titik ekuivalen (<b>PP</b> cocok untuk asam lemah + basa kuat, sedangkan <b>Metil Merah</b> cocok untuk basa lemah + asam kuat).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Pilih <b>CH₃COOH + NaOH</b> dengan indikator <b>Metil Merah</b> vs <b>Fenolftalein</b>. Mengapa Metil Merah berubah warna jauh sebelum 25,0 mL (galat titrasi)?</li>
+            <li><span class="tag">Menganalisis</span>Pada titrasi <b>CH₃COOH + NaOH</b> di volume setengah ekuivalen (<i>V</i> = 12,5 mL), cek nilai pH-nya — mengapa pH = p<i>K<sub>a</sub></i> = 4,74?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. KEKUATAN ASAM-BASA (Ka, Kb, alpha) ================= -->
+      <section class="panel" id="panel-kekuatan-ab">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Perbandingan Mikroskopik Ionisasi Asam Kuat vs Asam Lemah 3D</h3>
+              <span class="hint">Amati rasio partikel terionisasi (H₃O⁺, A⁻) terhadap molekul utuh (HA)</span>
+            </div>
+            <div class="chem3d-stage" id="stage-kekuatan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Parameter Molaritas &amp; Tetapan K<sub>a</sub></h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="kk-asam">Pilih Asam Lemah Pembanding (Kiri: HCl Kuat)</label>
+                <select id="kk-asam" class="field">
+                  <option value="hf">Asam Fluorida — HF (Ka = 6,6 × 10⁻⁴)</option>
+                  <option value="hcooh">Asam Format — HCOOH (Ka = 1,8 × 10⁻⁴)</option>
+                  <option value="ch3cooh" selected>Asam Asetat — CH₃COOH (Ka = 1,8 × 10⁻⁵)</option>
+                  <option value="hcn">Asam Sianida — HCN (Ka = 6,2 × 10⁻¹⁰)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="kk-mol">Konsentrasi Awal (M) <output id="o-kkmol">0,100 M</output></label>
+                <input type="range" id="kk-mol" min="-3" max="0" step="0.05" value="-1">
+              </div>
+              <div class="read">
+                <div class="r"><span>pH Asam Kuat (HCl)</span><b id="rkk-phkuat">1,00 (α = 100%)</b></div>
+                <div class="r hl"><span>pH Asam Lemah (HA)</span><b id="rkk-phlemah">2,87</b></div>
+                <div class="r"><span>Derajat Ionisasi (α)</span><b id="rkk-alpha">1,33%</b></div>
+                <div class="r"><span>[H₃O⁺] Asam Lemah</span><b id="rkk-h">1,33 × 10⁻³ M</b></div>
+              </div>
+              <div class="formula">
+                <small>Persamaan Kesetimbangan Ionisasi Asam Lemah</small>
+                HA(aq) + H₂O(l) ⇌ H₃O⁺(aq) + A⁻(aq)<br>
+                [H⁺] = (−Ka + √(Ka² + 4·Ka·M)) / 2 ··· α = [H⁺] / M
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Kekuatan Asam &amp; Pengenceran</h3></div><div class="body">
+            <p><b>Asam kuat</b> (HCl, HNO<sub>3</sub>, H<sub>2</sub>SO<sub>4</sub>) terionisasi sempurna (α ≈ 100%), sedangkan <b>asam lemah</b> hanya terionisasi sebagian sehingga dalam larutan didominasi molekul netral HA.</p>
+            <p>Menurut <b>Hukum Pengenceran Ostwald</b>, apabila larutan asam lemah diencerkan (konsentrasi <i>M</i> diturunkan), derajat ionisasi α justru <b>meningkat</b> agar kesetimbangan bergeser ke arah jumlah partikel lebih banyak.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Pada <b>CH₃COOH 0,10 M</b>, bandingkan jumlah bola ion terpisah di gelas kiri (HCl) vs molekul utuh di gelas kanan.</li>
+            <li><span class="tag">Menyimpulkan</span>Geser konsentrasi dari <b>1,0 M</b> ke <b>0,001 M</b>. Bagaimana perubahan nilai <b>pH</b> dan <b>derajat ionisasi (α)</b> pada asam lemah?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Larutan Asam–Basa &amp; Titrasi</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Membandingkan konsep asam–basa menurut teori Arrhenius, Brønsted–Lowry (pasangan konjugasi), dan Lewis (donor–akseptor PEB).</li>
+      <li>Mengukur serta memperkirakan pH larutan menggunakan indikator asam–basa berdasarkan trayek perubahan warna dan hubungan [H<sup>+</sup>]–[OH<sup>−</sup>].</li>
+      <li>Merancang dan menganalisis kurva titrasi asam kuat/lemah dengan basa kuat/lemah serta menentukan titik ekuivalen dan indikator yang tepat.</li>
+      <li>Menghitung pH dan derajat ionisasi (α) asam–basa kuat dan lemah berdasarkan tetapan kesetimbangan K<sub>a</sub> dan K<sub>b</sub>.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=3"></script>
+<script type="module" src="../../assets/scenes3d/asam-basa.js?v=3"></script>
+<script>
+initChemTabs({
+  'teori-ab':    { title: 'Teori Asam–Basa 3D (Arrhenius, Brønsted–Lowry & Lewis)', tp: 'Membandingkan definisi asam–basa menurut Arrhenius (ion H⁺/OH⁻), Brønsted–Lowry (transfer proton H⁺), dan Lewis (donor–akseptor PEB).' },
+  indikator:     { title: 'Spektrum Indikator & Skala pH 3D', tp: 'Menganalisis trayek perubahan warna indikator sintetis dan alami serta menghitung hubungan pH, pOH, [H⁺], dan [OH⁻].' },
+  titrasi:       { title: 'Titrasi Asam–Basa 3D & Kurva pH Real-Time', tp: 'Menentukan titik ekuivalen, daerah penyangga, serta memilih indikator titrasi yang tepat dari kurva titrasi asam kuat/lemah.' },
+  'kekuatan-ab': { title: 'Kekuatan Asam–Basa (Ka, Kb & Derajat Ionisasi)', tp: 'Membedakan ionisasi sempurna asam kuat dengan kesetimbangan parsial asam lemah serta membuktikan Hukum Pengenceran Ostwald.' },
+  kuis:          { title: 'Uji Pemahaman Larutan Asam–Basa & Titrasi', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) mengenai teori asam–basa, indikator pH, kurva titrasi, dan tetapan Ka/Kb.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Larutan Asam–Basa & Titrasi',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Reaksi Asam–Basa dalam Pelarut Berbeda',
+      title: 'Identifikasi Pasangan Konjugasi & Donor PEB',
+      text: 'Perhatikan dua persamaan reaksi kimia berikut:<br>(1) CH₃COOH(aq) + H₂O(l) ⇌ CH₃COO⁻(aq) + H₃O⁺(aq)<br>(2) AlCl₃ + :NH₃ → Cl₃Al←NH₃',
+      html: ''
+    },
+    s2: {
+      badge: 'Stimulus 2 · Uji Trayek Indikator Air Limbah Industri',
+      title: 'Penentuan Rentang pH Sampel X dan Sampel Y',
+      text: 'Dua sampel air limbah diuji menggunakan tiga indikator laboratorium dengan trayek pH dan hasil pengamatan sebagai berikut:',
+      html: '<table><tr><th>Indikator</th><th>Trayek pH (Warna)</th><th>Hasil Sampel X</th><th>Hasil Sampel Y</th></tr>' +
+            '<tr><td>Metil Merah</td><td>4,2 – 6,2 (Merah – Kuning)</td><td>Kuning</td><td>Jingga</td></tr>' +
+            '<tr><td>Bromtimol Biru</td><td>6,0 – 7,6 (Kuning – Biru)</td><td>Biru</td><td>Kuning</td></tr>' +
+            '<tr><td>Fenolftalein</td><td>8,3 – 10,0 (Tak berwarna – Merah)</td><td>Tak berwarna</td><td>Tak berwarna</td></tr></table>'
+    },
+    s3: {
+      badge: 'Stimulus 3 · Data Titrasi Cuka Komersial',
+      title: 'Titrasi 25,0 mL CH₃COOH 0,10 M dengan NaOH 0,10 M',
+      text: 'Sebanyak 25,0 mL larutan asam asetat (Ka = 1,8 × 10⁻⁵, pKa = 4,74) dititrasi dengan NaOH 0,10 M. Kurva pH menunjukkan: V = 0 mL → pH 2,87; V = 12,5 mL → pH 4,74; V = 25,0 mL → pH 8,72; V = 30,0 mL → pH 11,96.',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Perbandingan Dua Asam Monoprotik',
+      title: 'Uji HCl 0,01 M vs Asam Format (HCOOH) 0,10 M',
+      text: 'Diketahui larutan Asam A adalah HCl 0,01 M dan larutan Asam B adalah HCOOH 0,10 M (Ka = 1,8 × 10⁻⁴). Keduanya diukur daya hantar listrik serta nilai pH-nya pada suhu 25 °C.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Pada reaksi (1) Stimulus 1, spesies yang bertindak sebagai basa dan asam konjugasinya berturut-turut adalah …',
+      opts: [
+        'CH₃COOH dan CH₃COO⁻',
+        'H₂O dan H₃O⁺',
+        'H₂O dan CH₃COO⁻',
+        'CH₃COOH dan H₃O⁺'
+      ],
+      ans: 1,
+      exp: 'H₂O menerima proton H⁺ dari CH₃COOH sehingga berperan sebagai basa Brønsted–Lowry, dan setelah menerima H⁺ berubah menjadi asam konjugasinya yaitu H₃O⁺.'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada reaksi (2) Stimulus 1, mengapa AlCl₃ digolongkan sebagai asam menurut teori Lewis?',
+      opts: [
+        'Karena AlCl₃ melepaskan ion H⁺ ke udara',
+        'Karena atom Al pada AlCl₃ memiliki orbital kosong sehingga bertindak sebagai akseptor pasangan elektron bebas dari :NH₃',
+        'Karena AlCl₃ menghasilkan ion OH⁻ di dalam air',
+        'Karena NH₃ menarik elektron dari atom Cl'
+      ],
+      ans: 1,
+      exp: 'Menurut Lewis, asam adalah akseptor PEB. AlCl₃ tidak memiliki hidrogen, tetapi atom Al yang belum oktet menerima PEB dari atom N pada NH₃.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan tabel Stimulus 2, perkiraan rentang pH yang paling tepat untuk Sampel X dan Sampel Y adalah …',
+      opts: [
+        'Sampel X: 7,6 ≤ pH ≤ 8,3 · Sampel Y: 4,2 < pH < 6,0',
+        'Sampel X: pH < 4,2 · Sampel Y: pH > 10,0',
+        'Sampel X: 6,0 < pH < 7,6 · Sampel Y: pH = 7,0',
+        'Sampel X: pH ≥ 10,0 · Sampel Y: pH ≤ 4,2'
+      ],
+      ans: 0,
+      exp: 'Sampel X kuning di MM (≥6,2), biru di BTB (≥7,6), dan tak berwarna di PP (≤8,3) → irisan 7,6 ≤ pH ≤ 8,3. Sampel Y jingga di MM (4,2 < pH < 6,2) dan kuning di BTB (≤6,0) → 4,2 < pH < 6,0.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai uji indikator pada Stimulus 2.',
+      items: [
+        ['Sampel X bersifat sedikit basa (pH antara 7,6 sampai 8,3).', true],
+        ['Jika Sampel Y ditetesi ekstrak kubis ungu (antosianin), warnanya cenderung kemerahan/ungu asam.', true],
+        ['Konsentrasi ion [H⁺] pada Sampel X lebih besar daripada konsentrasi ion [OH⁻]-nya.', false]
+      ],
+      exp: 'Karena Sampel X memiliki pH > 7 (7,6–8,3), larutan bersifat basa sehingga [OH⁻] > [H⁺].'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu pada Stimulus 3, indikator apa yang paling tepat untuk titrasi CH₃COOH + NaOH dan mengapa?',
+      opts: [
+        'Metil Jingga (3,1–4,4), karena berubah warna di awal titrasi',
+        'Fenolftalein (8,3–10,0), karena titik ekuivalen berada pada pH 8,72 yang tepat memotong trayek perubahan warnanya',
+        'Metil Merah (4,2–6,2), karena titik ekuivalen asam lemah selalu netral',
+        'Indikator apa saja bisa dipakai tanpa galat'
+      ],
+      ans: 1,
+      exp: 'Titik ekuivalen CH₃COOH + NaOH berada di pH 8,72 (>7 akibat hidrolisis ion CH₃COO⁻). Fenolftalein (8,3–10,0) berada tepat pada lonjakan curam kurva sekitar pH 8,72.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa pada volume NaOH 12,5 mL dalam Stimulus 3 nilai pH tepat sama dengan pKa (4,74)?',
+      opts: [
+        'Karena seluruh CH₃COOH sudah habis menjadi NaOH',
+        'Karena pada setengah ekuivalen terbentuk larutan penyangga dengan [CH₃COOH] = [CH₃COO⁻], sehingga pH = pKa − log(1) = pKa',
+        'Karena NaOH belum mulai bereaksi dengan CH₃COOH',
+        'Karena air murni mulai mendidih'
+      ],
+      ans: 1,
+      exp: 'Penambahan 12,5 mL NaOH menetralkan tepat separuh CH₃COOH menjadi CH₃COO⁻, sehingga rasio [asam]/[basa konjugasi] = 1 dan pH = pKa = 4,74.'
+    },
+    {
+      s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah pernyataan tentang titik ekuivalen berbagai jenis titrasi asam–basa.',
+      items: [
+        ['Titrasi 25 mL HCl 0,10 M oleh NaOH 0,10 M mencapai titik ekuivalen pada volume 25,0 mL dan pH = 7,00.', true],
+        ['Titrasi 25 mL NH₃ 0,10 M oleh HCl 0,10 M memiliki pH titik ekuivalen < 7 karena ion NH₄⁺ terhidrolisis menghasilkan H₃O⁺.', true],
+        ['Jika pada titrasi CH₃COOH + NaOH digunakan indikator Metil Merah, warna berubah terlalu lambat setelah titik ekuivalen terlampaui.', false]
+      ],
+      exp: 'Metil Merah (trayek 4,2–6,2) berubah warna terlalu CEPAT (sekitar 10–22 mL, di daerah buffer) jauh sebelum titik ekuivalen 25,0 mL tercapai.'
+    },
+    {
+      s: 's4', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan data Stimulus 4, hitunglah pH Larutan Asam A (HCl 0,01 M) dan pendekatan pH Larutan Asam B (HCOOH 0,10 M, Ka = 1,8 × 10⁻⁴)!',
+      opts: [
+        'Asam A: pH = 2,0 · Asam B: [H⁺] ≈ √(1,8 × 10⁻⁵) ≈ 4,24 × 10⁻³ M → pH ≈ 2,37',
+        'Asam A: pH = 1,0 · Asam B: pH = 1,0',
+        'Asam A: pH = 2,0 · Asam B: pH = 4,74',
+        'Asam A: pH = 3,0 · Asam B: pH = 2,0'
+      ],
+      ans: 0,
+      exp: 'HCl 0,01 M = 10⁻² M terion sempurna sehingga pH = 2,0. Untuk HCOOH 0,10 M, [H⁺] ≈ √(Ka·M) = √(1,8×10⁻⁴ × 0,1) = √(1,8×10⁻⁵) ≈ 4,24×10⁻³ M → pH ≈ 2,37.'
+    },
+    {
+      s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg',
+      q: 'Jika kedua larutan asam pada Stimulus 4 masing-masing diencerkan dengan akuades hingga volumenya menjadi 10 kali lipat, apa yang terjadi pada derajat ionisasi (α) kedua asam?',
+      opts: [
+        'α kedua asam turun menjadi sepersepuluhnya',
+        'α HCl tetap 100% (sudah terion sempurna), sedangkan α HCOOH justru MENINGKAT sesuai Hukum Pengenceran Ostwald',
+        'α HCl meningkat menjadi 1000%, sedangkan α HCOOH tetap',
+        'pH kedua larutan turun menjadi lebih asam'
+      ],
+      ans: 1,
+      exp: 'HCl sudah terion 100% sehingga α tetap 1. Pada asam lemah HCOOH, α ≈ √(Ka/M); saat M mengecil 10× karena pengenceran, nilai α meningkat √10 ≈ 3,16×.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai kekuatan asam dan konsep pH.',
+      items: [
+        ['Larutan dengan pH = 3 memiliki konsentrasi ion [H⁺] sepuluh kali lebih besar daripada larutan dengan pH = 4.', true],
+        ['Meskipun molaritas HCOOH (0,10 M) sepuluh kali lebih pekat daripada HCl (0,01 M), pH HCl tetap lebih rendah karena terionisasi sempurna.', true],
+        ['Nilai Ka suatu asam lemah berubah drastis apabila larutannya diencerkan pada suhu tetap.', false]
+      ],
+      exp: 'Tetapan kesetimbangan asam (Ka) hanya bergantung pada suhu, tidak berubah oleh pengenceran.'
+    }
+  ]
+});
+</script>
+</body>
+</html>

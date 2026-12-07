@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XI — Kesetimbangan Kimia &amp; Le Chatelier (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">⚖️</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XI</h1>
+        <p>Kesetimbangan · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Konsep &amp; Pergeseran</div>
+      <button class="nav-item active" data-tab="dinamis" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Kesetimbangan Dinamis 3D</b><span>Bejana N₂O₄ ⇌ 2 NO₂ &amp; kurva laju</span></span>
+      </button>
+      <button class="nav-item" data-tab="le-chatelier" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Asas Le Chatelier 3D</b><span>Piston tekanan, suhu &amp; konsentrasi</span></span>
+      </button>
+      <div class="nav-title">Tetapan &amp; Industri</div>
+      <button class="nav-item" data-tab="kc-kp" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Kalkulator Kc &amp; Kp</b><span>Komposisi molekul &amp; tabel MRS</span></span>
+      </button>
+      <button class="nav-item" data-tab="haber-bosch" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Proses Haber–Bosch 3D</b><span>5 unit pabrik amonia lepas-pasang</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Kesetimbangan Dinamis 3D (N₂O₄ ⇌ 2 NO₂)</h2>
+          <span class="pill">Kimia SMA/MA Kelas XI · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Menjelaskan keadaan kesetimbangan dinamis di dalam sistem tertutup ketika laju reaksi maju sama dengan laju reaksi balik.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. KESETIMBANGAN DINAMIS ================= -->
+      <section class="panel active" id="panel-dinamis">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Bejana Kaca Tertutup N₂O₄(g) ⇌ 2 NO₂(g) 3D</h3>
+              <span class="hint">Partikel terus bereaksi dua arah pada laju yang sama (kesetimbangan dinamis)</span>
+            </div>
+            <div class="chem3d-stage" id="stage-dinamis"></div>
+            <canvas class="c-graph" id="g-dinamis" aria-label="Kurva konsentrasi terhadap waktu menuju kesetimbangan"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Pengamatan Kesetimbangan</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="dn-suhu">Suhu Bejana Reaksi (ΔH = +57 kJ) <output id="o-dnsuhu">298 K (25 °C)</output></label>
+                <input type="range" id="dn-suhu" min="260" max="360" step="5" value="298">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="dn-reset">↺ Mulai dari N₂O₄ Murni</button>
+              </div>
+              <div class="chem-eq">N₂O₄(g) [Tak Berwarna] ⇌ 2 NO₂(g) [Coklat Merah]</div>
+              <div class="read">
+                <div class="r"><span>Laju Reaksi Maju (v₁)</span><b id="rdn-v1">0,24 M/s</b></div>
+                <div class="r"><span>Laju Reaksi Balik (v₂)</span><b id="rdn-v2">0,24 M/s</b></div>
+                <div class="r hl"><span>Status Sistem Tertutup</span><b id="rdn-stat">Setimbang Dinamis (v₁ = v₂)</b></div>
+                <div class="r"><span>Warna Gas Campuran</span><b id="rdn-warna">Coklat muda stabil</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Ciri Kesetimbangan Dinamis</h3></div><div class="body">
+            <p>Pada keadaan setimbang, <b>reaksi tidak berhenti secara mikroskopik</b>. Molekul N₂O₄ terus terurai menjadi NO₂ dan pada saat bersamaan pasangan NO₂ bergabung kembali menjadi N₂O₄ dengan laju yang tepat sama (<b>v<sub>maju</sub> = v<sub>balik</sub></b>), sehingga secara makroskopik warna dan konsentrasi tampak tetap.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Tekan <b>Mulai dari N₂O₄ Murni</b> dan perhatikan kurva di bawah viewport saat [N₂O₄] turun dan [NO₂] naik hingga garisnya mendatar sejajar.</li>
+            <li><span class="tag">Menganalisis</span>Apakah pada garis mendatar itu konsentrasi N₂O₄ harus selalu sama persis dengan konsentrasi NO₂?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. ASAS LE CHATELIER ================= -->
+      <section class="panel" id="panel-le-chatelier">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Reaktor Piston Kaca 3D · Uji Pergeseran Le Chatelier</h3>
+              <span class="hint">Ubah volume piston, suhu, atau konsentrasi untuk menguji arah pergeseran</span>
+            </div>
+            <div class="chem3d-stage" id="stage-lechat"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Gangguan pada Sistem Setimbang</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="lc-sys">Sistem Kesetimbangan</label>
+                <select id="lc-sys" class="field">
+                  <option value="n2o4">Gas: N₂O₄(g) ⇌ 2 NO₂(g) &nbsp;(ΔH = +57 kJ)</option>
+                  <option value="cobalt">Ion Kompleks: [Co(H₂O)₆]²⁺ (Pink) + 4Cl⁻ ⇌ [CoCl₄]²⁻ (Biru) + 6H₂O (ΔH &gt; 0)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="lc-vol">Volume Piston (Mempengaruhi Tekanan) <output id="o-lcvol">1,0 L (1,0 atm)</output></label>
+                <input type="range" id="lc-vol" min="0.5" max="2.0" step="0.1" value="1.0">
+              </div>
+              <div class="ctrl">
+                <label for="lc-temp">Suhu Lingkungan <output id="o-lctemp">298 K (25 °C)</output></label>
+                <input type="range" id="lc-temp" min="273" max="373" step="5" value="298">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="lc-addR">+ Tambah Reaktan</button>
+                <button type="button" class="btn" id="lc-addP">+ Tambah Produk</button>
+                <button type="button" class="btn warn" id="lc-norm">↺ Normal</button>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Arah Pergeseran Kesetimbangan</span><b id="rlc-arah">Setimbang Awal</b></div>
+                <div class="r"><span>Alasan Asas Le Chatelier</span><b id="rlc-alasan" style="font-size:.82rem">Tidak ada gangguan aktif</b></div>
+                <div class="r"><span>Perubahan Nilai Tetapan K</span><b id="rlc-k">Tetap (hanya berubah jika suhu berubah)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Aturan Pergeseran Kesetimbangan</h3></div><div class="body">
+            <p>Menurut <b>Henri Le Chatelier</b>, bila sistem setimbang diganggu, ia akan bergeser mengurangi gangguan tersebut: <b>penambahan konsentrasi</b> menggeser menjauhi zat ditambah; <b>pengecilan volume / penaikan tekanan</b> menggeser ke jumlah koefisien gas terkecil; <b>kenaikan suhu</b> menggeser ke arah reaksi endoterm (ΔH &gt; 0).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Pada sistem <b>N₂O₄ ⇌ 2 NO₂</b>, perkecil volume piston menjadi <b>0,5 L</b> (tekanan naik). Ke arah mana kesetimbangan bergeser (jumlah koefisien gas 1 vs 2)?</li>
+            <li><span class="tag">Mengamati</span>Beralih ke <b>Ion Kompleks Kobalt</b> dan naikkan suhu ke <b>360 K</b>. Bagaimana perubahan warna larutan dan arah pergeserannya?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. KALKULATOR KC & KP ================= -->
+      <section class="panel" id="panel-kc-kp">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Komposisi Molekul Setimbang 3D · Kc, Kp &amp; Kuosien Qc</h3>
+              <span class="hint">Atur mol awal, derajat disosiasi α, volume, dan suhu untuk menghitung Kc &amp; Kp</span>
+            </div>
+            <div class="chem3d-stage" id="stage-kckp"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kalkulator Tetapan Kesetimbangan</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="kc-rx">Reaksi Kesetimbangan Homogen Gas</label>
+                <select id="kc-rx" class="field">
+                  <option value="nh3">N₂(g) + 3 H₂(g) ⇌ 2 NH₃(g) &nbsp;[Δn = −2]</option>
+                  <option value="hi">H₂(g) + I₂(g) ⇌ 2 HI(g) &nbsp;[Δn = 0]</option>
+                  <option value="so3">2 SO₂(g) + O₂(g) ⇌ 2 SO₃(g) &nbsp;[Δn = −1]</option>
+                  <option value="pcl5">PCl₅(g) ⇌ PCl₃(g) + Cl₂(g) &nbsp;[Δn = +1]</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="kc-mol">Mol Reaktan Awal <output id="o-kcmol">2,0 mol</output></label>
+                <input type="range" id="kc-mol" min="1.0" max="4.0" step="0.5" value="2.0">
+              </div>
+              <div class="ctrl">
+                <label for="kc-alpha">Fraksi Bereaksi / α <output id="o-kcalpha">50%</output></label>
+                <input type="range" id="kc-alpha" min="0.1" max="0.9" step="0.05" value="0.5">
+              </div>
+              <div class="ctrl">
+                <label for="kc-v">Volume Wadah (V) <output id="o-kcv">2,0 L</output></label>
+                <input type="range" id="kc-v" min="1" max="5" step="0.5" value="2.0">
+              </div>
+              <div class="ctrl">
+                <label for="kc-t">Suhu (T Kelvin) <output id="o-kct">500 K</output></label>
+                <input type="range" id="kc-t" min="300" max="800" step="25" value="500">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Nilai Tetapan Kc</span><b id="rkc-kc">0,50</b></div>
+                <div class="r hl"><span>Nilai Kp = Kc·(R·T)^Δn</span><b id="rkc-kp">2,97 × 10⁻⁴</b></div>
+                <div class="r"><span>Selisih Koefisien Gas (Δn)</span><b id="rkc-dn">Δn = −2</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Hubungan Tetapan Kc dan Kp</h3></div><div class="body">
+            <p><b>Kc</b> dihitung dari konsentrasi molar gas atau zat terlarut <b>(satuan M)</b>, sedangkan <b>Kp</b> hanya memakai tekanan parsial fase <b>gas (atm)</b>. Keduanya dihubungkan oleh persamaan: <b>Kp = Kc · (R · T)<sup>Δn</sup></b> dengan R = 0,0821 L·atm/(mol·K) dan Δn = Σkoefisien gas produk − Σkoefisien gas reaktan.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menganalisis</span>Pilih reaksi <b>H₂ + I₂ ⇌ 2 HI</b> lalu ubah volume wadah dari 1 L ke 5 L. Mengapa nilai Kc dan Kp untuk reaksi ini selalu identik (Δn = 0)?</li>
+            <li><span class="tag">Menghitung</span>Bandingkan Δn positif pada disosiasi PCl₅ vs Δn negatif pada sintesis NH₃ terhadap rasio Kp dibanding Kc.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. PROSES HABER-BOSCH 3D ================= -->
+      <section class="panel" id="panel-haber-bosch">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Pabrik Sintesis Amonia Haber–Bosch 3D (5 Unit Lepas-Pasang)</h3>
+              <span class="hint">Klik unit pabrik untuk memeriksa peran &amp; optimasi suhu–tekanan</span>
+            </div>
+            <div class="chem3d-stage" id="stage-haber"></div>
+            <div class="chem-challenge" id="chal-haber"></div>
+            <div class="toolbar" id="tb-haber"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Optimasi Kondisi Pabrik &amp; Inspektor Unit</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="hb-p">Tekanan Operasi Kompresor <output id="o-hbp">200 atm</output></label>
+                <input type="range" id="hb-p" min="50" max="300" step="25" value="200">
+              </div>
+              <div class="ctrl">
+                <label for="hb-t">Suhu Reaktor Katalis Fe <output id="o-hbt">450 °C</output></label>
+                <input type="range" id="hb-t" min="300" max="600" step="25" value="450">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Perkiraan Rendemen NH₃</span><b id="rhb-yield">28,5% (Optimal Ekonomis)</b></div>
+                <div class="r"><span>Laju Reaksi Katalitik</span><b id="rhb-rate">Cepat (Katalis Fe + Promotor K₂O)</b></div>
+              </div>
+              <div id="insp-haber"></div>
+              <div>
+                <div style="font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">5 Unit Utama Proses Haber–Bosch</div>
+                <div class="part-list" id="parts-haber"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Kompromi Termodinamika vs Kinetika Haber–Bosch</h3></div><div class="body">
+            <p>Sintesis amonia <b>N₂(g) + 3 H₂(g) ⇌ 2 NH₃(g)</b> bersifat eksoterm (ΔH = −92 kJ) dan menyusutkan jumlah mol gas (4 → 2). Secara teoritis rendemen maksimum tercapai pada suhu sangat rendah dan tekanan amat tinggi, tetapi pada suhu rendah laju sangat lambat; industri memakai kondisi optimum <b>~450 °C, 200 atm, dan katalis besi (Fe)</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Lepas komponen <b>Kondensor Pendingin</b> dan jelaskan bagaimana pencairan NH₃ ikut menggeser kesetimbangan ke kanan secara kontinu!</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa pabrik tidak menurunkan suhu reaktor hingga 100 °C meski rendemen kesetimbangannya lebih tinggi?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Kesetimbangan Kimia</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menjelaskan konsep reaksi reversibel dan ciri kesetimbangan dinamis pada tingkat molekuler maupun makroskopik.</li>
+      <li>Memprediksi arah pergeseran kesetimbangan berdasarkan Asas Le Chatelier (perubahan konsentrasi, volume/tekanan, suhu, dan katalis).</li>
+      <li>Menghitung tetapan kesetimbangan Kc, Kp, serta kuosien reaksi Qc menggunakan data kesetimbangan zat.</li>
+      <li>Menganalisis penerapan kondisi optimum kesetimbangan dalam industri proses Haber–Bosch dan proses Kontak.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/kesetimbangan.js?v=5"></script>
+<script>
+initChemTabs({
+  dinamis:        { title: 'Kesetimbangan Dinamis 3D (N₂O₄ ⇌ 2 NO₂)', tp: 'Menjelaskan keadaan kesetimbangan dinamis di dalam sistem tertutup ketika laju reaksi maju sama dengan laju reaksi balik.' },
+  'le-chatelier': { title: 'Pergeseran Kesetimbangan — Asas Le Chatelier 3D', tp: 'Menganalisis respons sistem setimbang terhadap gangguan konsentrasi, tekanan/volume piston, serta perubahan suhu.' },
+  'kc-kp':        { title: 'Tetapan Kesetimbangan Kc, Kp & Hubungannya', tp: 'Menghitung Kc dari konsentrasi molar, Kp dari tekanan parsial gas, serta mengonversinya lewat Kp = Kc(RT)^Δn.' },
+  'haber-bosch':  { title: 'Optimasi Kesetimbangan Industri — Proses Haber–Bosch 3D', tp: 'Mengevaluasi pemilihan suhu 450 °C, tekanan 200 atm, katalis Fe, dan kondensor daur ulang dalam produksi amonia.' },
+  kuis:           { title: 'Uji Pemahaman Kesetimbangan Kimia & Le Chatelier', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) tentang kesetimbangan dinamis, Le Chatelier, Kc–Kp, dan proses Haber–Bosch.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Kesetimbangan Kimia & Le Chatelier',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Reaksi Kesetimbangan Gas Coklat NO₂',
+      title: 'Pengamatan Bejana Tertutup N₂O₄(g) ⇌ 2 NO₂(g)',
+      text: 'Sebuah labu tertutup berisi gas N₂O₄ (tak berwarna) dan gas NO₂ (coklat merah) menurut persamaan: <b>N₂O₄(g) ⇌ 2 NO₂(g) &nbsp; ΔH = +57,2 kJ</b>. Pada suhu 25 °C warna labu menjadi coklat muda stabil dan tidak lagi berubah meski dibiarkan berjam-jam.',
+      html: ''
+    },
+    s2: {
+      badge: 'Stimulus 2 · Sistem Piston Tekanan & Kesetimbangan Warna',
+      title: 'Percobaan Kompresi Gas & Pemanasan Ion Kobalt',
+      text: 'Dalam silinder piston tertutup berlangsung kesetimbangan gas <b>2 NO(g) + O₂(g) ⇌ 2 NO₂(g) &nbsp; ΔH = −114 kJ</b>. Selain itu di laboratorium diuji kesetimbangan ion kompleks: <b>[Co(H₂O)₆]²⁺(merah muda) + 4Cl⁻ ⇌ [CoCl₄]²⁻(biru) + 6H₂O(l) &nbsp; ΔH &gt; 0</b>.',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Data Percobaan Penguraian HI dalam Wadah 2 Liter',
+      title: 'Perhitungan Tetapan Kc dan Kp pada Suhu 700 K',
+      text: 'Ke dalam wadah tertutup bervolume 2,0 L dimasukkan 1,0 mol gas HI pada suhu 700 K hingga mencapai kesetimbangan: <b>2 HI(g) ⇌ H₂(g) + I₂(g)</b>. Saat setimbang tersisa 0,60 mol gas HI.',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Data Rendemen Sintesis Amonia Haber–Bosch',
+      title: 'Pengaruh Suhu dan Tekanan pada N₂(g) + 3 H₂(g) ⇌ 2 NH₃(g) (ΔH = −92 kJ)',
+      text: 'Tabel persentase rendemen NH₃ pada kesetimbangan industri sebagai fungsi suhu dan tekanan:',
+      html: '<table><tr><th>Suhu (°C)</th><th>50 atm</th><th>200 atm</th><th>400 atm</th></tr>' +
+            '<tr><td>300</td><td>39%</td><td>64%</td><td>77%</td></tr>' +
+            '<tr><td>450</td><td>10%</td><td>28%</td><td>43%</td></tr>' +
+            '<tr><td>550</td><td>4%</td><td>14%</td><td>25%</td></tr></table>'
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Mengacu Stimulus 1, mengapa warna coklat muda pada labu tampak konstan dan tidak berubah lagi pada suhu tetap?',
+      opts: [
+        'Karena laju penguraian N₂O₄ menjadi NO₂ tepat sama dengan laju penggabungan NO₂ menjadi N₂O₄ (v_maju = v_balik)',
+        'Karena seluruh gas N₂O₄ dan NO₂ telah berhenti bereaksi total',
+        'Karena jumlah mol N₂O₄ selalu sama persis dengan jumlah mol NO₂',
+        'Karena kaca labu menyerap seluruh warna coklat'
+      ],
+      ans: 0,
+      exp: 'Pada kesetimbangan dinamis, reaksi terus berlangsung ke kedua arah pada kecepatan identik sehingga konsentrasi makroskopik (dan intensitas warna) tampak tetap.'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Apa yang tampak jika labu pada Stimulus 1 dicelupkan ke dalam air es bersuhu 0 °C?',
+      opts: [
+        'Warna memudar (lebih bening) karena penurunan suhu menggeser kesetimbangan ke arah eksoterm (ke kiri membentuk N₂O₄)',
+        'Warna menjadi jauh lebih coklat pekat',
+        'Gas meledak menjadi oksigen murni',
+        'Tidak ada perubahan warna sama sekali karena labu tertutup'
+      ],
+      ans: 0,
+      exp: 'Reaksi ke kanan endoterm (ΔH = +57,2 kJ), maka pendinginan (0 °C) menggeser kesetimbangan ke kiri (eksoterm) membentuk lebih banyak N₂O₄ tak berwarna.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada reaksi gas 2 NO + O₂ ⇌ 2 NO₂ (Stimulus 2), jika piston ditekan agar volume wadah menjadi setengahnya pada suhu tetap, kesetimbangan akan …',
+      opts: [
+        'Bergeser ke kanan (ke arah jumlah koefisien gas terkecil: 3 mol gas → 2 mol gas)',
+        'Bergeser ke kiri (ke arah NO dan O₂)',
+        'Tidak bergeser karena suhu dijaga tetap',
+        'Memperbesar nilai Kc menjadi dua kali lipat'
+      ],
+      ans: 0,
+      exp: 'Volume mengecil = tekanan membesar → kesetimbangan bergeser ke pihak dengan total koefisien gas paling kecil (kiri 2+1 = 3 vs kanan 2), yaitu ke kanan.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai uji ion kompleks kobalt pada Stimulus 2.',
+      items: [
+        ['Jika larutan kobalt dipanaskan dalam penangas air panas, warna larutan bergeser dari merah muda menjadi biru pekat.', true],
+        ['Jika ditambahkan kristal NaCl (sumber ion Cl⁻) ke dalam larutan, kesetimbangan bergeser ke kanan membentuk lebih banyak [CoCl₄]²⁻ biru.', true],
+        ['Penambahan air murni (pengenceran) justru menggeser kesetimbangan ke kanan menuju ion biru.', false]
+      ],
+      exp: 'Air berada di ruas kanan (+ 6H₂O), sehingga penambahan air atau pengenceran menggeser kesetimbangan ke kiri (merah muda).'
+    },
+    {
+      s: 's3', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan Stimulus 3 (awal 1,0 mol HI, sisa setimbang 0,60 mol HI dalam 2 L), berapakah jumlah mol H₂ dan I₂ saat setimbang serta nilai Kc?',
+      opts: [
+        'n(H₂) = 0,20 mol; n(I₂) = 0,20 mol; dan Kc = (0,10 × 0,10) / (0,30)² = 1/9 ≈ 0,111',
+        'n(H₂) = 0,40 mol; n(I₂) = 0,40 mol; dan Kc = 0,444',
+        'n(H₂) = 0,20 mol; n(I₂) = 0,20 mol; dan Kc = 9,0',
+        'n(H₂) = 0,60 mol; n(I₂) = 0,60 mol; dan Kc = 1,0'
+      ],
+      ans: 0,
+      exp: 'HI bereaksi = 1,0 − 0,60 = 0,40 mol. Dari koefisien 2 : 1 : 1 terbentuk H₂ = 0,20 mol dan I₂ = 0,20 mol. Dalam V = 2 L: [HI]=0,30 M, [H₂]=[I₂]=0,10 M → Kc = 0,01 / 0,09 = 1/9.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada reaksi 2 HI(g) ⇌ H₂(g) + I₂(g) pada suhu 700 K (Stimulus 3), bagaimanakah perbandingan nilai Kp terhadap nilai Kc?',
+      opts: [
+        'Kp = Kc (sama persis karena Δn = (1 + 1) − 2 = 0)',
+        'Kp lebih besar dari Kc sebesar (RT)²',
+        'Kp lebih kecil dari Kc',
+        'Kp bernilai nol karena tidak ada zat cair'
+      ],
+      ans: 0,
+      exp: 'Karena Δn = Σkoefisien gas produk − Σkoefisien gas reaktan = 2 − 2 = 0, maka Kp = Kc · (RT)⁰ = Kc.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai tetapan kesetimbangan dan kuosien reaksi (Qc).',
+      items: [
+        ['Dalam menuliskan rumus Kc atau Kp, spesi berwujud padat murni (s) dan cair murni (l) tidak dimasukkan.', true],
+        ['Apabila nilai kuosien reaksi sesaat Qc < Kc, reaksi akan berjalan spontan ke arah kanan membentuk lebih banyak produk.', true],
+        ['Penambahan katalis besi atau platina memperbesar nilai tetapan Kc.', false]
+      ],
+      exp: 'Katalis hanya mempercepat tercapainya kesetimbangan tanpa mengubah posisi kesetimbangan maupun nilai Kc.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu tabel Stimulus 4, mengapa pabrik Haber–Bosch umumnya memilih suhu kompromi sekitar 450 °C daripada 300 °C meski rendemen pada 300 °C lebih tinggi (64%)?',
+      opts: [
+        'Karena pada 300 °C laju reaksi terlalu lambat secara kinetika sehingga produksi harian amonia tidak ekonomis',
+        'Karena amonia membeku pada suhu 300 °C',
+        'Karena pada suhu 450 °C gas hidrogen tidak memerlukan tekanan tinggi',
+        'Karena reaksi Haber–Bosch berubah menjadi endoterm di atas 400 °C'
+      ],
+      ans: 0,
+      exp: 'Sintesis NH₃ melibatkan pemutusan ikatan rangkap tiga N≡N yang sangat kuat. Pada suhu terlalu rendah reaksi amat lambat, sehingga dipilih suhu kompromi 400–450 °C + katalis Fe.'
+    },
+    {
+      s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg',
+      q: 'Dalam industri Haber–Bosch, gas keluaran reaktor dialirkan melalui kondensor pendingin untuk mencairkan NH₃(l), lalu sisa N₂ dan H₂ didaur ulang kembali. Apa dampak strategi ini?',
+      opts: [
+        'Mengurangi konsentrasi produk NH₃ di fase gas sehingga terus menarik kesetimbangan bergeser ke kanan dan memaksimalkan efisiensi bahan baku',
+        'Menaikkan suhu reaktor hingga 1000 °C secara otomatis',
+        'Mengubah reaksi menjadi tak dapat balik',
+        'Menghilangkan kebutuhan katalis besi'
+      ],
+      ans: 0,
+      exp: 'Sesuai Asas Le Chatelier, pengambilan produk NH₃ (dengan mencairkannya di kondensor) secara kontinu menggeser kesetimbangan ke kanan agar terbentuk NH₃ baru.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai strategi optimasi proses Haber–Bosch pada Stimulus 4.',
+      items: [
+        ['Pada suhu tetap, menaikkan tekanan dari 50 atm ke 200 atm selalu meningkatkan % rendemen NH₃.', true],
+        ['Promotor K₂O dan Al₂O₃ ditambahkan ke katalis besi untuk memperpanjang umur dan keaktifan katalis.', true],
+        ['Berdasarkan tabel, menaikkan suhu dari 300 °C ke 550 °C pada 200 atm menaikkan rendemen NH₃.', false]
+      ],
+      exp: 'Karena reaksi eksoterm (ΔH = −92 kJ), menaikkan suhu justru menggeser kesetimbangan ke kiri dan menurunkan rendemen (64% → 14%).'
+    }
+  ]
+});
+</script>
+</body>
+</html>

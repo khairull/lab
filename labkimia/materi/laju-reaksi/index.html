@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XI — Laju Reaksi &amp; Teori Tumbukan (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">⚡</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XI</h1>
+        <p>Laju Reaksi · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Mekanisme &amp; Faktor Laju</div>
+      <button class="nav-item active" data-tab="tumbukan" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Tumbukan Efektif 3D</b><span>Energi kinetik, orientasi &amp; Ea</span></span>
+      </button>
+      <button class="nav-item" data-tab="faktor-laju" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>4 Faktor Laju Reaksi</b><span>Balapan 2 labu 3D &amp; gas CO₂</span></span>
+      </button>
+      <div class="nav-title">Kinetika Kuantitatif</div>
+      <button class="nav-item" data-tab="katalis" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Energi Aktivasi &amp; Katalis</b><span>Bukit energi 3D &amp; jalur alternatif</span></span>
+      </button>
+      <button class="nav-item" data-tab="orde-reaksi" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Orde &amp; Hukum Laju</b><span>Kolom laju 3D &amp; grafik v vs [A]</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Teori Tumbukan &amp; Energi Aktivasi 3D</h2>
+          <span class="pill">Kimia SMA/MA Kelas XI · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Menjelaskan syarat terjadinya reaksi kimia menurut teori tumbukan: energi kinetik cukup (≥ Eₐ) dan orientasi tumbukan yang tepat.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. TUMBUKAN EFEKTIF 3D ================= -->
+      <section class="panel active" id="panel-tumbukan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Ruang Tumbukan Molekul A₂ + B₂ → 2 AB 3D</h3>
+              <span class="hint">Kilatan cahaya menandai tumbukan efektif yang melampaui energi aktivasi (Eₐ)</span>
+            </div>
+            <div class="chem3d-stage" id="stage-tumbukan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Suhu, Konsentrasi &amp; Energi Aktivasi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="tb-suhu">Suhu Sistem (T) <output id="o-tbsuhu">350 K (77 °C)</output></label>
+                <input type="range" id="tb-suhu" min="273" max="600" step="5" value="350">
+              </div>
+              <div class="ctrl">
+                <label for="tb-kons">Konsentrasi Partikel ([A₂], [B₂]) <output id="o-tbkons">1,5 M</output></label>
+                <input type="range" id="tb-kons" min="0.5" max="3.0" step="0.25" value="1.5">
+              </div>
+              <div class="ctrl">
+                <label for="tb-ea">Energi Aktivasi (Eₐ) <output id="o-tbea">45 kJ/mol</output></label>
+                <input type="range" id="tb-ea" min="20" max="80" step="5" value="45">
+              </div>
+              <div class="read">
+                <div class="r"><span>Frekuensi Tumbukan Total</span><b id="rtb-tot">24 tumbukan/s</b></div>
+                <div class="r hl"><span>Tumbukan Efektif (≥ Eₐ)</span><b id="rtb-eff">6,2 /s</b></div>
+                <div class="r"><span>Peluang Orientasi &amp; Energi</span><b id="rtb-pct">25,8%</b></div>
+                <div class="r"><span>Laju Pembentukan Produk AB</span><b id="rtb-laju">Sedang</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Teori Tumbukan</h3></div><div class="body">
+            <p>Tidak semua tumbukan menghasilkan reaksi kimia. Agar terjadi reaksi, tumbukan antarpartikel reaktan harus merupakan <b>tumbukan efektif</b> yang memenuhi dua syarat: memiliki <b>energi kinetik minimal sebesar energi aktivasi (Eₐ)</b> serta memiliki <b>arah/orientasi tumbukan yang tepat</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Naikkan suhu dari <b>300 K</b> ke <b>550 K</b>. Bagaimana perubahan kecepatan gerak molekul dan jumlah kilatan tumbukan efektif?</li>
+            <li><span class="tag">Menganalisis</span>Bandingkan kenaikan konsentrasi vs penurunan energi aktivasi terhadap persentase tumbukan efektif.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. 4 FAKTOR LAJU REAKSI ================= -->
+      <section class="panel" id="panel-faktor-laju">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Balapan 2 Labu Erlenmeyer 3D · 4 Faktor Laju Reaksi</h3>
+              <span class="hint">Pilih faktor pembeda Bejana B terhadap Bejana A (Standar) lalu jalankan reaksi</span>
+            </div>
+            <div class="chem3d-stage" id="stage-faktor"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pengaturan Variabel Balapan Reaksi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="fl-faktor">Faktor Pembeda pada Bejana B (Kanan)</label>
+                <select id="fl-faktor" class="field">
+                  <option value="luas">1. Luas Permukaan: Serbuk CaCO₃ vs Kepingan (A)</option>
+                  <option value="kons">2. Konsentrasi: HCl 2,0 M vs HCl 0,5 M (A)</option>
+                  <option value="suhu">3. Suhu: Pemanasan Bunsen 55 °C vs 25 °C (A)</option>
+                  <option value="katalis">4. Katalis: H₂O₂ + MnO₂ vs Tanpa Katalis (A)</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="fl-run">▶ Mulai Balapan Reaksi</button>
+                <button type="button" class="btn warn" id="fl-reset">↺ Reset Labu</button>
+              </div>
+              <div class="read">
+                <div class="r"><span>Bejana A (Standar) — Gas</span><b id="rfl-a">0% (t = 0,0 s)</b></div>
+                <div class="r hl"><span>Bejana B (Perlakuan) — Gas</span><b id="rfl-b">0% (t = 0,0 s)</b></div>
+                <div class="r"><span>Rasio Kelajuan B / A</span><b id="rfl-rasio">≈ 3,5× lebih cepat</b></div>
+                <div class="r"><span>Penjelasan Mekanisme</span><b id="rfl-info" style="font-size:.82rem">Serbuk memperluas bidang sentuh CaCO₃–HCl</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Empat Faktor Pengendali Laju Reaksi</h3></div><div class="body">
+            <p><b>Luas permukaan</b> (makin halus serbuk, makin banyak bidang sentuh tumbukan), <b>konsentrasi</b> (makin pekat, tumbukan makin sering), <b>suhu</b> (menaikkan energi kinetik sehingga jauh lebih banyak partikel melampaui Eₐ), dan <b>katalis</b> (membuka jalur baru dengan Eₐ lebih rendah) mempercepat laju reaksi.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Jalankan mode <b>Luas Permukaan</b> vs <b>Suhu</b> dan amati selisih laju pengisian balon pada Bejana A vs B.</li>
+            <li><span class="tag">Menyimpulkan</span>Pada akhir reaksi, apakah volume total gas yang terbentuk antara Bejana A dan B berbeda atau sama jika jumlah mol pereaksi pembatasnya sama?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. ENERGI AKTIVASI & KATALIS ================= -->
+      <section class="panel" id="panel-katalis">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Kurva Bukit Energi Potensial 3D · Tanpa vs Dengan Katalis</h3>
+              <span class="hint">Katalis menurunkan energi aktivasi Eₐ tanpa mengubah nilai ΔH reaksi</span>
+            </div>
+            <div class="chem3d-stage" id="stage-katalis"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Parameter Energi Aktivasi &amp; Suhu</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="kt-ea">Energi Aktivasi Tanpa Katalis (Eₐ) <output id="o-ktea">70 kJ/mol</output></label>
+                <input type="range" id="kt-ea" min="30" max="100" step="5" value="70">
+              </div>
+              <div class="ctrl">
+                <label for="kt-dea">Penurunan Eₐ oleh Katalis (ΔEₐ) <output id="o-ktdea">25 kJ/mol</output></label>
+                <input type="range" id="kt-dea" min="10" max="45" step="5" value="25">
+              </div>
+              <div class="ctrl">
+                <label for="kt-suhu">Suhu Sistem (T) <output id="o-ktsuhu">300 K</output></label>
+                <input type="range" id="kt-suhu" min="273" max="500" step="5" value="300">
+              </div>
+              <div class="read">
+                <div class="r"><span>Eₐ Tanpa Katalis vs Berkatalis</span><b id="rkt-ea">70 vs 45 kJ/mol</b></div>
+                <div class="r hl"><span>Percepatan Faktor Laju (k_kat / k₀)</span><b id="rkt-f">2,2 × 10⁴ kali</b></div>
+                <div class="r"><span>Perubahan Entalpi Reaksi (ΔH)</span><b id="rkt-dh">Tetap konstan (−40 kJ/mol)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Cara Kerja Katalis Homogen &amp; Heterogen</h3></div><div class="body">
+            <p>Katalis ikut terlibat dalam mekanisme reaksi sementara dan terbentuk kembali di akhir tanpa berkurang massanya. Secara grafis, katalis menyediakan <b>jalur reaksi alternatif dengan Eₐ lebih rendah</b> sehingga fraksi molekul Boltzmann yang berhasil melewati puncak meningkat eksponensial.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Bandingkan aliran partikel hijau (jalur berkatalis) dengan partikel ungu (tanpa katalis) saat melewati kedua bukit energi 3D.</li>
+            <li><span class="tag">Menganalisis</span>Apakah posisi ketinggian awal reaktan dan posisi akhir produk berubah ketika ΔEₐ diperbesar?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. ORDE & HUKUM LAJU ================= -->
+      <section class="panel" id="panel-orde-reaksi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Kolom Perbandingan Laju 3D &amp; Kurva Orde Reaksi (0, 1, 2)</h3>
+              <span class="hint">Ubah orde reaksi dan konsentrasi [A], [B] untuk membandingkan kelipatan laju v</span>
+            </div>
+            <div class="chem3d-stage" id="stage-orde"></div>
+            <canvas class="c-graph" id="g-orde" aria-label="Grafik laju reaksi v terhadap konsentrasi [A]"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Penentu Orde &amp; Konsentrasi Reaktan</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="or-jenis">Pilih Persamaan Hukum Laju</label>
+                <select id="or-jenis" class="field">
+                  <option value="orde0">Orde 0 — v = k[A]⁰ = k (Tetap)</option>
+                  <option value="orde1" selected>Orde 1 — v = k[A]¹ (Linear)</option>
+                  <option value="orde2">Orde 2 — v = k[A]² (Kuadratik)</option>
+                  <option value="orde3">Orde Total 3 — v = k[A]²[B]¹</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="or-a">Konsentrasi [A] <output id="o-ora">2,0 M</output></label>
+                <input type="range" id="or-a" min="0.5" max="3.0" step="0.5" value="2.0">
+              </div>
+              <div class="ctrl">
+                <label for="or-b">Konsentrasi [B] <output id="o-orb">1,0 M</output></label>
+                <input type="range" id="or-b" min="0.5" max="3.0" step="0.5" value="1.0">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Laju Reaksi Relatif (v)</span><b id="ror-v">2,00 satuan</b></div>
+                <div class="r"><span>Kelipatan jika [A] 2× lipat</span><b id="ror-x2">2× lebih cepat</b></div>
+                <div class="r"><span>Waktu Paruh (t₁/₂ · k = 0,2)</span><b id="ror-t12">3,47 detik (konstan)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Menentukan Orde dari Data Percobaan</h3></div><div class="body">
+            <p>Orde reaksi <b>hanya ditentukan melalui eksperimen</b>, bukan langsung dari koefisien stoikiometri (kecuali reaksi elementer). Pada <b>orde 0</b> laju tidak bergantung [A]; pada <b>orde 1</b> penggandaan [A] menggandakan laju 2×; dan pada <b>orde 2</b> penggandaan [A] meningkatkan laju 2² = 4× lipat.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Ubah orde ke <b>Orde 2</b> dan perhatikan ketinggian tiga kolom 3D ([A] = 1, 2, 3 M) dibanding <b>Orde 1</b>.</li>
+            <li><span class="tag">Menghitung</span>Pada <b>Orde Total 3 (v = k[A]²[B])</b>, berapa kali lipat laju berubah jika [A] dinaikkan 2× dan [B] dinaikkan 3×?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Laju Reaksi &amp; Teori Tumbukan</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menjelaskan mekanisme reaksi kimia melalui teori tumbukan efektif dan peran energi aktivasi (Eₐ).</li>
+      <li>Menganalisis pengaruh luas permukaan, konsentrasi, suhu, dan katalis terhadap laju reaksi secara mikroskopik maupun makroskopik.</li>
+      <li>Menentukan orde reaksi, tetapan laju (k), dan persamaan hukum laju dari data laju awal percobaan.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=4"></script>
+<script type="module" src="../../assets/scenes3d/laju-reaksi.js?v=4"></script>
+<script>
+initChemTabs({
+  tumbukan:      { title: 'Teori Tumbukan & Energi Aktivasi 3D', tp: 'Menjelaskan syarat terjadinya reaksi kimia menurut teori tumbukan: energi kinetik cukup (≥ Eₐ) dan orientasi tumbukan yang tepat.' },
+  'faktor-laju': { title: 'Empat Faktor Laju Reaksi (Luas, Konsentrasi, Suhu, Katalis)', tp: 'Merancang dan menganalisis perbedaan kecepatan pembentukan gas pada variabel luas permukaan, konsentrasi, suhu, serta katalis.' },
+  katalis:       { title: 'Energi Aktivasi & Mekanisme Katalis 3D', tp: 'Menjelaskan bagaimana katalis menurunkan energi aktivasi melalui jalur reaksi alternatif tanpa mengubah perubahan entalpi ΔH.' },
+  'orde-reaksi': { title: 'Orde Reaksi, Tetapan k & Hukum Laju', tp: 'Menentukan orde reaksi (0, 1, 2) dan menghitung persamaan hukum laju v = k[A]ˣ[B]ʸ dari data percobaan.' },
+  kuis:          { title: 'Uji Pemahaman Laju Reaksi & Teori Tumbukan', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) terkait teori tumbukan, 4 faktor laju, katalis, dan penentuan orde reaksi.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Laju Reaksi & Teori Tumbukan',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Percobaan Pualam (CaCO₃) + Asam Klorida (HCl)',
+      title: 'Variasi Bentuk Padatan, Konsentrasi & Suhu',
+      text: 'Lima percobaan mereaksikan 2 gram pualam CaCO₃ dengan 50 mL larutan HCl menghasilkan gas CO₂:',
+      html: '<table><tr><th>Percobaan</th><th>Bentuk CaCO₃</th><th>[HCl] (M)</th><th>Suhu (°C)</th><th>Waktu Habis (s)</th></tr>' +
+            '<tr><td>1</td><td>Kepingan besar</td><td>1,0</td><td>25</td><td>60</td></tr>' +
+            '<tr><td>2</td><td>Serbuk halus</td><td>1,0</td><td>25</td><td>18</td></tr>' +
+            '<tr><td>3</td><td>Kepingan besar</td><td>2,0</td><td>25</td><td>30</td></tr>' +
+            '<tr><td>4</td><td>Serbuk halus</td><td>2,0</td><td>45</td><td>6</td></tr></table>'
+    },
+    s2: {
+      badge: 'Stimulus 2 · Diagram Energi Potensial Reaksi Berkatalis',
+      title: 'Penguraian H₂O₂ dengan Katalis MnO₂',
+      text: 'Reaksi 2 H₂O₂(aq) → 2 H₂O(l) + O₂(g) mempunyai Eₐ tanpa katalis = 75 kJ/mol dan ΔH = −98 kJ/mol. Setelah ditambah sedikit MnO₂, Eₐ turun menjadi 49 kJ/mol.',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Data Laju Awal Reaksi 2 NO(g) + Br₂(g) → 2 NOBr(g)',
+      title: 'Penentuan Orde & Tetapan Laju dari 3 Percobaan',
+      text: 'Pada suhu tetap diperoleh data laju awal pembentukan gas NOBr sebagai berikut:',
+      html: '<table><tr><th>No</th><th>[NO] Awal (M)</th><th>[Br₂] Awal (M)</th><th>Laju Awal v (M/s)</th></tr>' +
+            '<tr><td>1</td><td>0,10</td><td>0,10</td><td>0,012</td></tr>' +
+            '<tr><td>2</td><td>0,10</td><td>0,20</td><td>0,024</td></tr>' +
+            '<tr><td>3</td><td>0,20</td><td>0,10</td><td>0,048</td></tr></table>'
+    },
+    s4: {
+      badge: 'Stimulus 4 · Aturan Kenaikan Suhu & Penyimpanan Makanan',
+      title: 'Pengaruh Perubahan Suhu terhadap Laju Reaksi',
+      text: 'Suatu reaksi oksidasi memiliki karakteristik laju menjadi 2 kali lebih cepat setiap kenaikan suhu 10 °C. Pada suhu 20 °C reaksi berlangsung selesai dalam waktu 80 menit.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu pada Stimulus 1, pasangan percobaan yang paling tepat untuk menyelidiki pengaruh LUAS PERMUKAAN terhadap laju reaksi adalah …',
+      opts: [
+        'Percobaan 1 dan 2 (variabel bebas: kepingan vs serbuk; [HCl] dan suhu dijaga tetap)',
+        'Percobaan 1 dan 3',
+        'Percobaan 2 dan 4',
+        'Percobaan 1 dan 4'
+      ],
+      ans: 0,
+      exp: 'Untuk menguji luas permukaan, hanya bentuk CaCO₃ yang diubah sementara [HCl] (1,0 M) dan suhu (25 °C) harus menjadi variabel kontrol yang sama (Percobaan 1 vs 2).'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa Percobaan 4 (serbuk halus, 2,0 M, 45 °C) berlangsung 10 kali lebih cepat daripada Percobaan 1?',
+      opts: [
+        'Gabungan peningkatan bidang sentuh, kerapatan partikel HCl, dan energi kinetik partikel melampaui Eₐ meningkatkan frekuensi tumbukan efektif drastis',
+        'Karena katalis HCl berubah menjadi padatan CaCO₃',
+        'Karena serbuk CaCO₃ menurunkan ΔH reaksi menjadi nol',
+        'Karena pada 45 °C air membeku'
+      ],
+      ans: 0,
+      exp: 'Ketiga faktor (luas permukaan serbuk, konsentrasi 2 M, dan suhu 45 °C) secara sinergis meningkatkan frekuensi tumbukan maupun fraksi partikel berenergi ≥ Eₐ.'
+    },
+    {
+      s: 's1', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah pernyataan tentang data percobaan Stimulus 1.',
+      items: [
+        ['Variabel kontrol ketika membandingkan Percobaan 1 dan 3 adalah bentuk CaCO₃ (kepingan besar) dan suhu (25 °C).', true],
+        ['Gas CO₂ total yang dihasilkan Percobaan 2 dan Percobaan 1 jika memakai 2 g CaCO₃ dengan HCl berlebih akan berbeda jauh.', false],
+        ['Penggunaan serbuk memperbanyak tumbukan di permukaan antarmuka padat–cair.', true]
+      ],
+      exp: 'Karena jumlah mol CaCO₃ sama (2 gram) dan HCl berlebih, volume total gas CO₂ akhir sama — serbuk hanya mempercepat waktu tercapainya volume akhir.'
+    },
+    {
+      s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan Stimulus 2, nilai ΔH reaksi penguraian H₂O₂ setelah ditambah katalis MnO₂ menjadi …',
+      opts: [
+        'Tetap −98 kJ/mol, karena katalis hanya menurunkan Eₐ tanpa mengubah entalpi awal dan akhir',
+        'Turun menjadi −72 kJ/mol',
+        'Berubah menjadi −124 kJ/mol',
+        'Menjadi 0 kJ/mol karena MnO₂ menyerap seluruh energi'
+      ],
+      ans: 0,
+      exp: 'Katalis menurunkan energi keadaan transisi (Eₐ turun 75 → 49 kJ/mol), tetapi tingkat energi reaktan dan produk tetap sehingga ΔH tetap −98 kJ/mol.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai peran katalis pada Stimulus 2.',
+      items: [
+        ['MnO₂ meningkatkan persentase molekul H₂O₂ yang memiliki energi cukup untuk melewati puncak aktivasi baru (49 kJ/mol).', true],
+        ['Di akhir penguraian H₂O₂, massa katalis MnO₂ yang tertinggal tetap sama seperti saat ditambahkan.', true],
+        ['Katalis MnO₂ mempercepat reaksi dengan menaikkan suhu awal larutan secara spontan.', false]
+      ],
+      exp: 'Katalis bekerja dengan membuka jalur mekanisme baru ber-Eₐ rendah, bukan dengan memanaskan reaktan.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Dari data Stimulus 3, orde reaksi terhadap [NO] dan orde terhadap [Br₂] berturut-turut adalah …',
+      opts: [
+        'Orde NO = 2 dan Orde Br₂ = 1 (Hukum laju: v = k[NO]²[Br₂])',
+        'Orde NO = 1 dan Orde Br₂ = 2',
+        'Orde NO = 1 dan Orde Br₂ = 1',
+        'Orde NO = 2 dan Orde Br₂ = 2'
+      ],
+      ans: 0,
+      exp: 'Data 1 & 2 ([NO] tetap, [Br₂] 2× → v 2×) maka orde Br₂ = 1. Data 1 & 3 ([Br₂] tetap, [NO] 2× → v 4×) maka orde NO = 2.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu hukum laju Stimulus 3 (v = k[NO]²[Br₂]), berapa laju reaksi jika konsentrasi diubah menjadi [NO] = 0,30 M dan [Br₂] = 0,20 M?',
+      opts: [
+        '0,216 M/s',
+        '0,072 M/s',
+        '0,108 M/s',
+        '0,432 M/s'
+      ],
+      ans: 0,
+      exp: 'Dari data 1: k = 0,012 / (0,1² × 0,1) = 12 M⁻²s⁻¹. Maka v = 12 × (0,3)² × 0,2 = 12 × 0,09 × 0,2 = 0,216 M/s.'
+    },
+    {
+      s: 's3', lv: 'C3 · Menerapkan', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai persamaan laju reaksi.',
+      items: [
+        ['Orde total reaksi pada Stimulus 3 adalah 3 (2 + 1).', true],
+        ['Jika [NO] dibuat tetap dan [Br₂] dinaikkan 3 kali lipat, laju reaksi meningkat 9 kali lipat.', false],
+        ['Nilai tetapan laju k bergantung pada suhu dan keberadaan katalis.', true]
+      ],
+      exp: 'Karena orde terhadap Br₂ adalah 1, kenaikan [Br₂] 3× hanya mempercepat laju 3× (bukan 9×).'
+    },
+    {
+      s: 's4', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan Stimulus 4, apabila suhu reaksi dinaikkan dari 20 °C menjadi 50 °C, berapa lama waktu yang diperlukan reaksi hingga selesai?',
+      opts: [
+        '10 menit (karena naik 30 °C → laju menjadi 2³ = 8× lebih cepat)',
+        '20 menit',
+        '5 menit',
+        '40 menit'
+      ],
+      ans: 0,
+      exp: 'ΔT = 50 − 20 = 30 °C = 3 kali kenaikan 10 °C. Laju meningkat 2³ = 8× sehingga waktu = 80 menit / 8 = 10 menit.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa penyimpanan sayuran dan susu di dalam kulkas bersuhu 4 °C memperlambat proses pembusukan secara signifikan?',
+      opts: [
+        'Suhu rendah mengurangi energi kinetik rata-rata molekul enzim dan mikroba sehingga tumbukan efektif melampaui Eₐ sangat berkurang',
+        'Suhu kulkas menghilangkan oksigen dari udara kulkas',
+        'Suhu 4 °C mengubah semua enzim menjadi es kristal permanen yang tak pernah bereaksi lagi',
+        'Suhu dingin membalik arah reaksi oksidasi'
+      ],
+      ans: 0,
+      exp: 'Pendinginan menurunkan energi kinetik partikel sehingga sangat sedikit tumbukan yang cukup kuat untuk melampaui Eₐ reaksi biokimia pembusukan.'
+    }
+  ]
+});
+</script>
+</body>
+</html>

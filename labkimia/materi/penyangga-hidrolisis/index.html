@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XI — Hidrolisis Garam &amp; Larutan Penyangga (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🩸</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XI</h1>
+        <p>Hidrolisis &amp; Buffer</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Hidrolisis Garam</div>
+      <button class="nav-item active" data-tab="uji-garam" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Uji 4 Jenis Garam 3D</b><span>NaCl, NH₄Cl, CH₃COONa &amp; NH₄CN</span></span>
+      </button>
+      <button class="nav-item" data-tab="mekanisme-hidrolisis" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Mekanisme Hidrolisis</b><span>Reaksi kation/anion dengan H₂O</span></span>
+      </button>
+      <div class="nav-title">Larutan Penyangga</div>
+      <button class="nav-item" data-tab="kerja-buffer" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Kerja Buffer Asam/Basa</b><span>Air murni vs buffer ditetesi HCl/NaOH</span></span>
+      </button>
+      <button class="nav-item" data-tab="buffer-darah" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Buffer Darah H₂CO₃/HCO₃⁻</b><span>Pembuluh darah 3D &amp; pH fisiologis</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Uji pH 4 Jenis Larutan Garam 3D (Indikator Universal)</h2>
+          <span class="pill">Kimia SMA/MA Kelas XI · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Mengidentifikasi sifat asam, basa, atau netral larutan garam serta mengaitkannya dengan reaksi hidrolisis kation dan anion.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. UJI 4 JENIS GARAM 3D ================= -->
+      <section class="panel active" id="panel-uji-garam">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>4 Gelas Kimia Garam &amp; Pita Indikator Universal 3D</h3>
+              <span class="hint">Pilih garam dan konsentrasi untuk melihat perubahan warna indikator dan pH terhitung</span>
+            </div>
+            <div class="chem3d-stage" id="stage-garam"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pengaturan Larutan Garam</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="hg-garam">Sorot Gelas Larutan Garam</label>
+                <select id="hg-garam" class="field">
+                  <option value="nacl">NaCl — Asam Kuat (HCl) + Basa Kuat (NaOH)</option>
+                  <option value="nh4cl">NH₄Cl — Asam Kuat (HCl) + Basa Lemah (NH₃)</option>
+                  <option value="ch3coona">CH₃COONa — Asam Lemah (CH₃COOH) + Basa Kuat (NaOH)</option>
+                  <option value="nh4cn">NH₄CN — Asam Lemah (HCN) + Basa Lemah (NH₃)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="hg-mol">Konsentrasi Garam (M) <output id="o-hgmol">0,10 M</output></label>
+                <input type="range" id="hg-mol" min="-2" max="0" step="0.1" value="-1">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>pH Terukur &amp; Sifat</span><b id="rhg-ph">pH 7,00 · Netral</b></div>
+                <div class="r"><span>Jenis Hidrolisis</span><b id="rhg-jenis">Tidak Terhidrolisis</b></div>
+                <div class="r"><span>Ion yang Bereaksi dgn H₂O</span><b id="rhg-ion">Tidak ada (Na⁺ &amp; Cl⁻ hanya terhidrasi)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Aturan Sifat Asam–Basa Garam</h3></div><div class="body">
+            <p>Kation dari basa lemah (misal <b>NH₄⁺</b>) terhidrolisis menghasilkan <b>H₃O⁺</b> sehingga garam bersifat asam; anion dari asam lemah (misal <b>CH₃COO⁻</b>) terhidrolisis menghasilkan <b>OH⁻</b> sehingga garam bersifat basa; sedangkan garam dari asam lemah + basa lemah (misal <b>NH₄CN</b>) mengalami hidrolisis total dan pH-nya ditentukan oleh perbandingan <b>K<sub>a</sub> vs K<sub>b</sub></b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Ubah konsentrasi dari <b>0,01 M</b> ke <b>1,0 M</b> pada <b>NH₄Cl</b> vs <b>NH₄CN</b>. Mengapa pH NH₄CN tidak berubah terhadap konsentrasi M?</li>
+            <li><span class="tag">Mengamati</span>Amati warna pita indikator di keempat gelas secara bersamaan dan urutkan dari pH terendah ke tertinggi!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. MEKANISME HIDROLISIS ================= -->
+      <section class="panel" id="panel-mekanisme-hidrolisis">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Animasi Molekul Reaksi Ion Garam + H₂O 3D</h3>
+              <span class="hint">Geser slider reaksi untuk mengamati transfer proton atau hidrasi ion</span>
+            </div>
+            <div class="chem3d-stage" id="stage-mekanisme"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Jenis Ion Garam</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="mh-mode">Mekanisme Interaksi dengan Air (H₂O)</label>
+                <select id="mh-mode" class="field">
+                  <option value="kation">Hidrolisis Kation: NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺</option>
+                  <option value="anion">Hidrolisis Anion: CH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻</option>
+                  <option value="tidak">Tanpa Hidrolisis: Na⁺/Cl⁻ + H₂O (Hidrasi Saja)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="mh-prog">Tahap Interaksi Molekul <output id="o-mhprog">0%</output></label>
+                <input type="range" id="mh-prog" min="0" max="100" step="1" value="0">
+              </div>
+              <div class="chem-eq" id="rmh-eq">NH₄⁺(aq) + H₂O(l) ⇌ NH₃(aq) + H₃O⁺(aq)</div>
+              <div class="read">
+                <div class="r hl"><span>Ion yang Dihasilkan</span><b id="rmh-hasil">Ion H₃O⁺ (Menurunkan pH &lt; 7)</b></div>
+                <div class="r"><span>Peran Molekul H₂O</span><b id="rmh-h2o">Akseptor proton (Basa Brønsted)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Mengapa Ion Lemah Bereaksi dengan Air?</h3></div><div class="body">
+            <p>Kation <b>NH₄⁺</b> adalah asam konjugasi cukup kuat dari basa lemah NH₃ sehingga mampu mendonorkan proton H⁺ ke H₂O menghasilkan H₃O⁺. Sebaliknya, ion <b>Na⁺</b> dan <b>Cl⁻</b> merupakan konjugasi yang amat lemah dari basa/asam kuat sehingga tidak mampu memecah molekul air.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Geser tahap ke 100% pada <b>Hidrolisis Anion</b> dan catat asal atom hidrogen yang berpindah membentuk CH₃COOH.</li>
+            <li><span class="tag">Menjelaskan</span>Pada mode <b>Tanpa Hidrolisis</b>, mengapa ikatan O–H pada molekul H₂O di sekitar ion Na⁺ tetap utuh?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. KERJA BUFFER ASAM/BASA ================= -->
+      <section class="panel" id="panel-kerja-buffer">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Uji Ketahanan pH 3D · Air Murni vs Larutan Penyangga (Buffer)</h3>
+              <span class="hint">Teteskan asam kuat HCl atau basa kuat NaOH ke kedua gelas bersamaan</span>
+            </div>
+            <div class="chem3d-stage" id="stage-buffer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Penetesan Asam/Basa Kuat pada Sistem Buffer</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="bf-jenis">Jenis Larutan Penyangga (Gelas Kanan, 100 mL)</label>
+                <select id="bf-jenis" class="field">
+                  <option value="asam">Buffer Asam: CH₃COOH 0,20 M / CH₃COONa 0,20 M (pH awal 4,74)</option>
+                  <option value="basa">Buffer Basa: NH₃ 0,20 M / NH₄Cl 0,20 M (pH awal 9,26)</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="bf-hcl">+ 2 mL HCl 0,1 M</button>
+                <button type="button" class="btn" id="bf-naoh">+ 2 mL NaOH 0,1 M</button>
+                <button type="button" class="btn warn" id="bf-reset">↺ Reset Gelas</button>
+              </div>
+              <div class="read">
+                <div class="r"><span>Total Penambahan ke Tiap Gelas</span><b id="rbf-add">0 mL (Kondisi Awal)</b></div>
+                <div class="r"><span>pH Gelas Kiri (Air Murni)</span><b id="rbf-air">pH 7,00 (Berubah Drastis!)</b></div>
+                <div class="r hl"><span>pH Gelas Kanan (Buffer)</span><b id="rbf-buf">pH 4,74 (Stabil)</b></div>
+                <div class="r"><span>Komponen Penetral Aktif</span><b id="rbf-komp" style="font-size:.82rem">Menunggu penambahan H⁺ atau OH⁻</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Mekanisme Menjaga pH Larutan Penyangga</h3></div><div class="body">
+            <p>Larutan penyangga terdiri dari pasangan <b>asam lemah &amp; basa konjugasinya</b> (atau <b>basa lemah &amp; asam konjugasinya</b>). Bila ditambah sedikit asam (H⁺), komponen basa konjugasi (CH₃COO⁻) menangkapnya menjadi CH₃COOH; bila ditambah basa (OH⁻), komponen asam lemah (CH₃COOH) menetralkannya menjadi CH₃COO⁻ + H₂O.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Klik <b>+ 2 mL HCl</b> sebanyak 3 kali berturut-turut dan bandingkan lonjakan ΔpH pada Air Murni vs Larutan Buffer!</li>
+            <li><span class="tag">Menganalisis</span>Kapan kapasitas buffer akan habis atau jebol apabila asam kuat terus ditambahkan berlebih?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. BUFFER DARAH H2CO3 / HCO3- ================= -->
+      <section class="panel" id="panel-buffer-darah">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Penampang Pembuluh Darah 3D · Penyangga H₂CO₃ / HCO₃⁻</h3>
+              <span class="hint">Atur rasio bikarbonat–asam karbonat untuk menjaga pH darah 7,35–7,45</span>
+            </div>
+            <div class="chem3d-stage" id="stage-darah"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Simulasi Kondisi Homeostasis Darah</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="bd-kondisi">Kondisi Fisiologis Tubuh</label>
+                <select id="bd-kondisi" class="field">
+                  <option value="normal">Normal Seimbang (Rasio HCO₃⁻ : H₂CO₃ = 20 : 1)</option>
+                  <option value="asidosis">Asidosis (Kelebihan CO₂ / Asam Laktat — Rasio 12 : 1)</option>
+                  <option value="alkalosis">Alkalosis (Hiperventilasi Kurang CO₂ — Rasio 29 : 1)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="bd-rasio">Rasio [HCO₃⁻] / [H₂CO₃] (pKₐ₁ = 6,10) <output id="o-bdrasio">20 : 1</output></label>
+                <input type="range" id="bd-rasio" min="5" max="35" step="1" value="20">
+              </div>
+              <div class="chem-eq">CO₂(g) + H₂O(l) ⇌ H₂CO₃(aq) ⇌ H⁺(aq) + HCO₃⁻(aq)</div>
+              <div class="read">
+                <div class="r hl"><span>pH Plasma Darah Arteri</span><b id="rbd-ph">7,40 (Normal · Sehat)</b></div>
+                <div class="r"><span>Status Homeostasis</span><b id="rbd-stat">Rentang Aman (7,35 – 7,45)</b></div>
+                <div class="r"><span>Respons Pernapasan &amp; Ginjal</span><b id="rbd-resp" style="font-size:.82rem">Laju napas normal menjaga CO₂ stabil</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Peran Krusial Sistem Penyangga Darah</h3></div><div class="body">
+            <p>Enzim metabolisme manusia hanya bekerja optimal pada rentang pH darah amat sempit <b>7,35–7,45</b>. Penyangga utama plasma adalah pasangan <b>H₂CO₃ / HCO₃⁻</b> pada rasio normal <b>1 : 20</b> (sehingga pH = 6,1 + log 20 = 7,40), didukung buffer fosfat intraselular (H₂PO₄⁻/HPO₄²⁻) dan hemoglobin.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menganalisis</span>Pilih kondisi <b>Asidosis</b> lalu jelaskan bagaimana tubuh membuang kelebihan CO₂ melalui peningkatan frekuensi napas agar rasio kembali 20:1!</li>
+            <li><span class="tag">Menghitung</span>Pada pKₐ₁ = 6,10, berapakah rasio [HCO₃⁻]/[H₂CO₃] minimum agar pH darah tidak turun di bawah 7,35?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Hidrolisis &amp; Larutan Penyangga</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis sifat asam–basa dan menuliskan reaksi hidrolisis berbagai jenis garam dalam air.</li>
+      <li>Menghitung pH larutan garam yang mengalami hidrolisis sebagian maupun hidrolisis total.</li>
+      <li>Menjelaskan prinsip kerja larutan penyangga asam dan basa dalam mempertahankan pH saat ditambah sedikit asam, basa, atau air.</li>
+      <li>Menghitung pH larutan penyangga (Henderson–Hasselbalch) serta menjelaskan peran buffer darah dalam tubuh makhluk hidup.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/penyangga-hidrolisis.js?v=5"></script>
+<script>
+initChemTabs({
+  'uji-garam':            { title: 'Uji pH 4 Jenis Larutan Garam 3D (Indikator Universal)', tp: 'Mengidentifikasi sifat asam, basa, atau netral larutan garam serta mengaitkannya dengan reaksi hidrolisis kation dan anion.' },
+  'mekanisme-hidrolisis': { title: 'Mekanisme Hidrolisis Kation vs Anion 3D', tp: 'Memvisualisasikan transfer proton antara ion berasal dari asam/basa lemah dengan molekul air (H₂O).' },
+  'kerja-buffer':         { title: 'Prinsip Kerja Larutan Penyangga (Asam & Basa)', tp: 'Membuktikan kestabilan pH larutan penyangga dibanding air murni saat ditetesi asam kuat maupun basa kuat.' },
+  'buffer-darah':         { title: 'Sistem Penyangga Darah (H₂CO₃ / HCO₃⁻)', tp: 'Menghubungkan rasio pasangan penyangga bikarbonat dengan kestabilan pH darah 7,35–7,45 serta gejala asidosis dan alkalosis.' },
+  kuis:                   { title: 'Uji Pemahaman Hidrolisis Garam & Larutan Penyangga', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) terkait perhitungan pH garam terhidrolisis, kapasitas buffer, dan buffer biologis.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Hidrolisis Garam & Larutan Penyangga',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Pengujian Lakmus & pH Meter Empat Larutan Garam',
+      title: 'Identifikasi Sifat Garam 0,10 M pada Suhu 25 °C',
+      text: 'Empat larutan garam 0,10 M diuji dengan kertas lakmus merah dan biru serta pH meter di meja praktikum:',
+      html: '<table><tr><th>Garam</th><th>Lakmus Merah</th><th>Lakmus Biru</th><th>pH Terukur</th></tr>' +
+            '<tr><td>Larutan K (KCl)</td><td>Tetap Merah</td><td>Tetap Biru</td><td>7,00</td></tr>' +
+            '<tr><td>Larutan L (NH₄Cl)</td><td>Tetap Merah</td><td>Menjadi Merah</td><td>5,13</td></tr>' +
+            '<tr><td>Larutan M (CH₃COONa)</td><td>Menjadi Biru</td><td>Tetap Biru</td><td>8,87</td></tr>' +
+            '<tr><td>Larutan N (NH₄CN)</td><td>Menjadi Biru</td><td>Tetap Biru</td><td>9,23</td></tr></table>'
+    },
+    s2: {
+      badge: 'Stimulus 2 · Reaksi Pencampuran Asam–Basa untuk Membuat Garam vs Buffer',
+      title: 'Dua Skenario Pencampuran CH₃COOH + NaOH',
+      text: 'Diketahui larutan CH₃COOH 0,10 M (Ka = 1,0 × 10⁻⁵) dan larutan NaOH 0,10 M dicampurkan dalam dua gelas:<br>• <b>Campuran 1</b>: 50 mL CH₃COOH 0,10 M + 50 mL NaOH 0,10 M<br>• <b>Campuran 2</b>: 100 mL CH₃COOH 0,10 M + 50 mL NaOH 0,10 M',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Uji Tetes HCl pada Air Murni vs Larutan Penyangga Asetat',
+      title: 'Ketahanan pH Terhadap Penambahan Asam Kuat',
+      text: 'Kedalam 100 mL air murni (pH 7,00) dan 100 mL larutan penyangga yang berisi 0,02 mol CH₃COOH serta 0,02 mol CH₃COONa (Ka = 1,8 × 10⁻⁵; pKa = 4,74) masing-masing ditambahkan 0,002 mol HCl.',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Sistem Penyangga Darah Manusia',
+      title: 'Kesetimbangan H₂CO₃ / HCO₃⁻ pada Pasien Asidosis',
+      text: 'Darah arteri manusia mempertahankan pH 7,35–7,45 melalui sistem penyangga H₂CO₃ / HCO₃⁻ (pKa₁ = 6,10) dan pengaturan CO₂ oleh paru-paru serta ekskresi H⁺/HCO₃⁻ oleh ginjal.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu Stimulus 1, mengapa Larutan L (NH₄Cl) memerahkan lakmus biru sementara Larutan M (CH₃COONa) membirukan lakmus merah?',
+      opts: [
+        'Ion NH₄⁺ terhidrolisis melepas H₃O⁺ (asam), sedangkan ion CH₃COO⁻ terhidrolisis melepas OH⁻ (basa)',
+        'Ion Cl⁻ melepas H⁺ sedangkan ion Na⁺ melepas OH⁻',
+        'Keduanya mengalami hidrolisis total dengan Ka = Kb',
+        'KCl tidak larut dalam air murni'
+      ],
+      ans: 0,
+      exp: 'NH₄⁺ berasal dari basa lemah NH₃ sehingga terhidrolisis menghasilkan H₃O⁺. CH₃COO⁻ berasal dari asam lemah CH₃COOH sehingga terhidrolisis menghasilkan OH⁻.'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan data Stimulus 1 untuk Larutan N (NH₄CN, pH = 9,23), kesimpulan yang tepat mengenai kekuatan relatif Ka HCN terhadap Kb NH₃ adalah …',
+      opts: [
+        'Kb NH₃ lebih besar daripada Ka HCN sehingga ion CN⁻ terhidrolisis lebih kuat menghasilkan kelebihan OH⁻',
+        'Ka HCN lebih besar daripada Kb NH₃',
+        'Ka HCN tepat sama dengan Kb NH₃',
+        'NH₄CN tidak terhidrolisis sama sekali'
+      ],
+      ans: 0,
+      exp: 'Garam dari asam lemah + basa lemah bersifat basa (pH = 9,23 > 7) apabila nilai Kb (1,8×10⁻⁵) > Ka (6,2×10⁻¹⁰).'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan Stimulus 2, jenis sistem yang terbentuk dan rumus penentuan pH untuk Campuran 1 vs Campuran 2 adalah …',
+      opts: [
+        'Campuran 1: Garam Terhidrolisis (asam & basa tepat habis) · Campuran 2: Larutan Penyangga Asam (asam lemah bersisa)',
+        'Campuran 1: Larutan Penyangga · Campuran 2: Garam Terhidrolisis',
+        'Keduanya membentuk larutan penyangga basa',
+        'Campuran 1 bersifat netral pH 7,00'
+      ],
+      ans: 0,
+      exp: 'Campuran 1: 5 mmol CH₃COOH + 5 mmol NaOH habis membentuk 5 mmol CH₃COONa (hidrolisis). Campuran 2: 10 mmol CH₃COOH + 5 mmol NaOH menyisakan 5 mmol CH₃COOH dan 5 mmol CH₃COO⁻ (penyangga).'
+    },
+    {
+      s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Dengan Kw = 10⁻¹⁴ dan Ka = 1,0 × 10⁻⁵ pada Stimulus 2, berapakah pH Campuran 1 (total volume 100 mL, [CH₃COO⁻] = 0,05 M)?',
+      opts: [
+        '[OH⁻] = √((10⁻¹⁴ / 10⁻⁵) × 0,05) = 7,07 × 10⁻⁶ M → pH ≈ 8,85',
+        'pH = 5,00',
+        'pH = 7,00',
+        'pH = 11,15'
+      ],
+      ans: 0,
+      exp: 'Konsentrasi garam = 5 mmol / 100 mL = 0,05 M. [OH⁻] = √(Kw/Ka × M) = √(10⁻⁹ × 0,05) = √(5×10⁻¹¹) ≈ 7,07×10⁻⁶ M → pOH ≈ 5,15 → pH ≈ 8,85.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai Campuran 2 (100 mL CH₃COOH 0,10 M + 50 mL NaOH 0,10 M, Ka = 10⁻⁵).',
+      items: [
+        ['Nilai pH Campuran 2 tepat sama dengan pKa = 5,00 karena mol CH₃COOH sisa sama dengan mol CH₃COO⁻ terbentuk (masing-masing 5 mmol).', true],
+        ['Apabila Campuran 2 diencerkan dengan sedikit air murni, pH larutannya relatif tidak berubah.', true],
+        ['Komponen utama di Campuran 2 adalah asam kuat HCl dan NaCl.', false]
+      ],
+      exp: 'Karena rasio mol asam lemah / basa konjugasi tidak berubah saat pengenceran sedikit air, pH penyangga relatif tetap.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada Stimulus 3 setelah ditambah 0,002 mol HCl ke dalam 100 mL larutan penyangga (awal 0,02 mol asam + 0,02 mol garam, pKa = 4,74), berapakah pH baru penyangga?',
+      opts: [
+        'pH = 4,74 + log(0,018 / 0,022) ≈ 4,65 (turun hanya 0,09 satuan!)',
+        'pH turun drastis menjadi 1,70',
+        'pH naik menjadi 9,26',
+        'pH menjadi tepat 7,00'
+      ],
+      ans: 0,
+      exp: 'H⁺ bereaksi dengan CH₃COO⁻ → CH₃COOH sisa 0,02 + 0,002 = 0,022 mol dan CH₃COO⁻ menjadi 0,02 − 0,002 = 0,018 mol → pH = 4,74 + log(0,018/0,022) = 4,65.'
+    },
+    {
+      s: 's3', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Bandingkan dengan 100 mL air murni pada Stimulus 3 yang juga ditambah 0,002 mol HCl; berapakah pH barunya?',
+      opts: [
+        '[H⁺] = 0,002 mol / 0,1 L = 0,02 M → pH ≈ 1,70 (turun 5,3 satuan)',
+        'pH tetap 7,00',
+        'pH menjadi 4,65',
+        'pH menjadi 12,30'
+      ],
+      ans: 0,
+      exp: 'Air murni tidak punya pasangan penyangga sehingga 0,002 mol HCl dalam 0,1 L langsung memberi [H⁺] = 0,02 M (pH 1,70).'
+    },
+    {
+      s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah pernyataan tentang cara pembuatan dan kapasitas larutan penyangga.',
+      items: [
+        ['Larutan penyangga basa dapat dibuat langsung dengan mencampurkan NH₃(aq) dan garam NH₄Cl(aq).', true],
+        ['Kapasitas buffer untuk menahan perubahan pH akan maksimal apabila rasio [asam lemah] / [basa konjugasi] ≈ 1 (yaitu pH ≈ pKa).', true],
+        ['Mencampurkan HCl 0,1 M berlebih dengan NaOH 0,1 M juga dapat membentuk larutan penyangga yang baik.', false]
+      ],
+      exp: 'Asam kuat + basa kuat tidak pernah menghasilkan sistem penyangga (tidak ada spesi asam/basa lemah).'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu Stimulus 4, saat seseorang berolahraga berat sehingga asam laktat berlebih masuk ke darah, komponen penyangga manakah yang langsung menetralkan kelebihan ion H⁺ tersebut?',
+      opts: [
+        'Ion bikarbonat (HCO₃⁻) bereaksi dengan H⁺ membentuk H₂CO₃ yang kemudian terurai menjadi CO₂(g) untuk dihembuskan paru-paru',
+        'Ion H⁺ diubah langsung menjadi gas N₂ oleh ginjal',
+        'Asam karbonat H₂CO₃ melepaskan lebih banyak ion H⁺',
+        'Ion Na⁺ mengikat elektron dari hemoglobin'
+      ],
+      ans: 0,
+      exp: 'Penambahan H⁺ dinetralkan basa konjugasi HCO₃⁻ → H₂CO₃ → H₂O + CO₂(g) lalu napas menjadi lebih cepat untuk membuang CO₂.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai kesetimbangan buffer darah (pKa₁ = 6,10).',
+      items: [
+        ['Pada rasio normal [HCO₃⁻] : [H₂CO₃] = 20 : 1, pH darah berada pada 6,10 + log(20) = 7,40.', true],
+        ['Jika seseorang bernapas terlalu cepat berlebihan (hiperventilasi) sehingga terlalu banyak CO₂ keluar, darah cenderung mengalami alkalosis (pH naik > 7,45).', true],
+        ['Darah sehat manusia tetap aman berfungsi pada pH 5,0 maupun pH 9,0.', false]
+      ],
+      exp: 'Penurunan pH darah di bawah ~6,8 atau kenaikan di atas ~7,8 dapat berakibat fatal bagi fungsi enzim dan sistem saraf.'
+    }
+  ]
+});
+</script>
+</body>
+</html>

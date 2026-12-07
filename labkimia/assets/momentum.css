@@ -1,0 +1,89 @@
+/* Momentum Kimia — design system Lab Kimia (selaras dengan Lab Fisika & Lab Biologi)
+   Responsif: HP (<=600px), tablet (601-1199px), laptop, TV kelas (>=1600px skala naik) */
+:root {
+  --tinta: #0B1B33;
+  --tinta-2: #11223D;
+  --kertas: #F6F8FB;
+  --permukaan: #FFFFFF;
+  --garis: #DCE3EC;
+  --grafit: #51607A;
+  --biru: #6D28D9;
+  --biru-tua: #5B21B6;
+  --biru-muda: #EDE9FE;
+  --aksen: #6D28D9;
+  --aksen-tua: #5B21B6;
+  --aksen-muda: #EDE9FE;
+  --oranye: #F26B1D;
+  --oranye-teks: #A4420C;
+  --oranye-muda: #FDEDE3;
+  --benar: #1F8A5B;
+  --salah: #C8322B;
+
+  /* kode warna kelompok topik Kimia: [warna, latar muda, teks] */
+  --das: #0D9488; --das-bg: #CCFBF1; --das-tx: #115E59;
+  --str: #6D28D9; --str-bg: #EDE9FE; --str-tx: #4C1D95;
+  --fis: #EA580C; --fis-bg: #FFEDD5; --fis-tx: #9A3412;
+  --lar: #2563EB; --lar-bg: #DBEAFE; --lar-tx: #1E40AF;
+  --ele: #CA8A04; --ele-bg: #FEF9C3; --ele-tx: #854D0E;
+  --org: #15803D; --org-bg: #DCFCE7; --org-tx: #166534;
+  --mod: #0B1B33; --mod-bg: #E6E9EF; --mod-tx: #0B1B33;
+
+  --f-judul: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --f-teks: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --f-rumus: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+
+  --r-input: 6px;
+  --r-tombol: 12px;
+  --r-kartu: 20px;
+}
+
+/* Skala: semua ukuran memakai rem, jadi di TV cukup naikkan font dasar */
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+@media (min-width: 1600px) { html { font-size: 19px; } }
+@media (min-width: 2200px) { html { font-size: 24px; } }
+@media (min-width: 3200px) { html { font-size: 32px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--kertas); color: var(--tinta); font-family: var(--f-teks); line-height: 1.55; }
+a { color: var(--aksen); }
+a:hover { color: var(--aksen-tua); }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--oranye); outline-offset: 2px; }
+
+.wadah { max-width: 90rem; margin: 0 auto; padding: 0 1.5rem; }
+@media (max-width: 600px) { .wadah { padding: 0 1rem; } }
+
+.grid-bg {
+  background-color: var(--tinta);
+  background-image:
+    linear-gradient(rgba(139, 92, 246, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.12) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+}
+
+/* Tombol */
+.tombol {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 3rem; padding: 0 1.4rem; border-radius: var(--r-tombol); border: 1.5px solid transparent;
+  font-weight: 600; font-size: 1rem; text-decoration: none; white-space: nowrap;
+}
+.tombol-utama { background: var(--aksen); color: #fff; }
+.tombol-utama:hover { background: var(--aksen-tua); color: #fff; }
+.tombol-garis { background: var(--permukaan); border-color: var(--tinta); color: var(--tinta); }
+.tombol-garis:hover { background: var(--kertas); color: var(--tinta); }
+.tombol-gelap { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); color: #fff; }
+.tombol-gelap:hover { background: rgba(255,255,255,.18); color: #fff; }
+
+/* Lencana */
+.lencana {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .65rem; border-radius: var(--r-input);
+  font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .75rem; border-radius: 999px;
+  font-size: .8rem; font-weight: 600;
+}
+.chip i { width: .55rem; height: .55rem; border-radius: 50%; display: inline-block; }
+
+.mono { font-family: var(--f-rumus); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

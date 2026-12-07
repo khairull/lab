@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia X — Hukum Dasar Kimia &amp; Stoikiometri (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">⚖️</div>
+      <div class="brand-text">
+        <h1>Lab Kimia X</h1>
+        <p>Stoikiometri · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Hukum Dasar &amp; Persamaan</div>
+      <button class="nav-item active" data-tab="lavoisier" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Hukum Lavoisier &amp; Proust</b><span>Neraca 3D tertutup vs terbuka</span></span>
+      </button>
+      <button class="nav-item" data-tab="penyetaraan" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Penyetaraan Reaksi 3D</b><span>Neraca atom kiri vs kanan</span></span>
+      </button>
+      <div class="nav-title">Konsep Mol &amp; Rumus Kimia</div>
+      <button class="nav-item" data-tab="mol" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Mol &amp; Pereaksi Pembatas</b><span>Produk, sisa reaksi &amp; volume STP</span></span>
+      </button>
+      <button class="nav-item" data-tab="rumus-empiris" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Rumus Empiris &amp; Molekul</b><span>Komposisi % massa &amp; faktor n</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Hukum Lavoisier &amp; Hukum Proust 3D</h2>
+          <span class="pill">Kimia SMA/MA Kelas X · Fase E</span>
+        </div>
+        <div class="tp" id="top-tp">Membuktikan Hukum Kekekalan Massa pada neraca sistem tertutup vs terbuka dan menghitung perbandingan massa tetap (Proust).</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. LAVOISIER & PROUST ================= -->
+      <section class="panel active" id="panel-lavoisier">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Neraca Digital 3D: CaCO₃(s) + 2HCl(aq) → CaCl₂ + H₂O + CO₂(g)</h3>
+              <span class="hint">Uji beda sistem tertutup (balon terpasang) vs sistem terbuka</span>
+            </div>
+            <div class="chem3d-stage" id="stage-lavoisier"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Uji Lavoisier &amp; Kalkulator Proust</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="lv-sistem">Konfigurasi Labu Reaksi</label>
+                <select id="lv-sistem" class="field">
+                  <option value="tertutup">Sistem Tertutup (Mulut Labu Ditutup Balon)</option>
+                  <option value="terbuka">Sistem Terbuka (Gas CO₂ Bebas Keluar)</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="lv-run">▶ Jalankan Reaksi CaCO₃ + HCl</button>
+                <button type="button" class="btn warn" id="lv-reset">↺ Reset Neraca</button>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Pembacaan Neraca 3D</span><b id="rlv-massa">142,0 g</b></div>
+                <div class="r"><span>Status Gas CO₂ (4,4 g)</span><b id="rlv-gas" style="font-size:.84rem">Belum Bereaksi</b></div>
+              </div>
+              <div class="ctrl">
+                <label for="pr-fe">Hukum Proust Fe : S = 7 : 4 · Massa Fe <output id="o-prfe">14 g</output></label>
+                <input type="range" id="pr-fe" min="7" max="35" step="1" value="14">
+              </div>
+              <div class="ctrl">
+                <label for="pr-s">Massa Belerang (S) <output id="o-prs">10 g</output></label>
+                <input type="range" id="pr-s" min="4" max="24" step="1" value="10">
+              </div>
+              <div class="chem-eq" id="rpr-hasil">FeS terbentuk = 22,0 g · Sisa Belerang (S) = 2,0 g</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Hukum Dasar Kimia</h3></div><div class="body">
+            <p><b>Hukum Lavoisier</b> (Kekekalan Massa): massa total zat sebelum dan sesudah reaksi selalu sama dalam sistem tertutup. <b>Hukum Proust</b> (Perbandingan Tetap): perbandingan massa unsur penyusun suatu senyawa selalu tetap (mis. Fe : S = 7 : 4 dalam FeS).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Jalankan reaksi pada <b>Sistem Tertutup</b> lalu ulangi pada <b>Sistem Terbuka</b>. Mengapa angka neraca hanya berkurang pada sistem terbuka?</li>
+            <li><span class="tag">Menghitung</span>Pada kalkulator Proust, atur Fe = 21 g dan S = 10 g. Unsur mana yang habis lebih dulu dan berapa sisa unsur pasangannya?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. PENYETARAAN REAKSI 3D ================= -->
+      <section class="panel" id="panel-penyetaraan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Neraca Atom Penyetaraan Persamaan Reaksi 3D</h3>
+              <span class="hint">Atur koefisien reaksi hingga jumlah atom kiri = kanan dan neraca sejajar</span>
+            </div>
+            <div class="chem3d-stage" id="stage-setara"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Koefisien Reaksi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="st-rx">Pilih Persamaan Reaksi</label>
+                <select id="st-rx" class="field">
+                  <option value="h2o">Pembentukan Air: H₂ + O₂ → H₂O</option>
+                  <option value="nh3">Sintesis Amonia: N₂ + H₂ → NH₃</option>
+                  <option value="ch4">Pembakaran Metana: CH₄ + O₂ → CO₂ + H₂O</option>
+                  <option value="c2h6">Pembakaran Etana: C₂H₆ + O₂ → CO₂ + H₂O</option>
+                </select>
+              </div>
+              <div class="chem-eq" id="rst-eq">1 H₂ + 1 O₂ → 1 H₂O</div>
+              <div id="st-controls" style="display:flex;flex-direction:column;gap:8px"></div>
+              <div class="read">
+                <div class="r hl" style="grid-column:span 2"><span>Status Neraca Atom</span><b id="rst-status">Belum Setara (Kiri ≠ Kanan)</b></div>
+              </div>
+              <div id="rst-table" style="font-size:.86rem"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Penyetaraan Reaksi</h3></div><div class="body">
+            <p>Menyetarakan persamaan reaksi dilakukan dengan mengubah <b>koefisien reaksi</b> (angka di depan rumus kimia), <b>bukan mengubah angka indeks</b> rumus senyawa. Persamaan setara memenuhi kekekalan jumlah atom setiap unsur sebelum dan sesudah reaksi.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Setarakan reaksi pembakaran <b>Etana (C₂H₆ + O₂ → CO₂ + H₂O)</b> menggunakan koefisien bilangan bulat terkecil!</li>
+            <li><span class="tag">Menganalisis</span>Mengapa dalam penyetaraan reaksi kimia kita dilarang mengubah H₂O menjadi H₂O₂ agar atom O setara?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. MOL & PEREAKSI PEMBATAS ================= -->
+      <section class="panel" id="panel-mol">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulator 3D Konsep Mol &amp; Pereaksi Pembatas</h3>
+              <span class="hint">Ubah jumlah mol awal reaktan untuk melihat produk &amp; molekul sisa reaksi</span>
+            </div>
+            <div class="chem3d-stage" id="stage-mol"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Parameter Stoikiometri Awal</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="mol-rx">Reaksi Gas Stoikiometrik</label>
+                <select id="mol-rx" class="field">
+                  <option value="nh3">N₂(g) + 3 H₂(g) → 2 NH₃(g)</option>
+                  <option value="h2o">2 H₂(g) + O₂(g) → 2 H₂O(g)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="mol-a" id="l-mola">Mol Awal N₂ <output id="o-mola">2,0 mol</output></label>
+                <input type="range" id="mol-a" min="1" max="6" step="0.5" value="2">
+              </div>
+              <div class="ctrl">
+                <label for="mol-b" id="l-molb">Mol Awal H₂ <output id="o-molb">3,0 mol</output></label>
+                <input type="range" id="mol-b" min="1" max="9" step="0.5" value="3">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Pereaksi Pembatas</span><b id="rmol-batas">H₂ (habis)</b></div>
+                <div class="r"><span>Produk Terbentuk</span><b id="rmol-prod">2,0 mol NH₃</b></div>
+                <div class="r"><span>Massa Produk</span><b id="rmol-massa">34,0 g</b></div>
+                <div class="r"><span>Volume Gas (STP)</span><b id="rmol-stp">44,8 L</b></div>
+                <div class="r" style="grid-column:span 2"><span>Pereaksi Bersisa</span><b id="rmol-sisa">1,0 mol N₂</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Mol &amp; Pereaksi Pembatas</h3></div><div class="body">
+            <p><b>1 mol</b> mengandung 6,022 × 10<sup>23</sup> partikel (tetapan Avogadro) dan pada keadaan standar <b>STP (0 °C, 1 atm)</b> menempati volume <b>22,4 liter</b> untuk gas ideal. <b>Pereaksi pembatas</b> adalah reaktan dengan nilai (mol mula-mula / koefisien) terkecil sehingga habis terlebih dahulu dan membatasi jumlah produk.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Memprediksi</span>Pada reaksi N<sub>2</sub> + 3 H<sub>2</sub> → 2 NH<sub>3</sub>, atur N<sub>2</sub> = 2 mol dan H<sub>2</sub> = 3 mol. Mengapa H<sub>2</sub> habis duluan meski jumlah mol awalnya lebih besar dari N<sub>2</sub>?</li>
+            <li><span class="tag">Menghitung</span>Uji kondisi saat tidak ada pereaksi tersisa sama sekali pada kedua reaksi!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. RUMUS EMPIRIS & MOLEKUL ================= -->
+      <section class="panel" id="panel-rumus-empiris">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Perbandingan 3D Unit Rumus Empiris vs Rumus Molekul</h3>
+              <span class="hint">Kiri: unit perbandingan terkecil (Empiris) · Kanan: molekul sebenarnya</span>
+            </div>
+            <div class="chem3d-stage" id="stage-empiris"></div>
+            <canvas class="c-graph" id="g-empiris" aria-label="Grafik komposisi persen massa unsur"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Analisis Komposisi &amp; Faktor Pengali (n)</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="re-senyawa">Pilih Senyawa Organik / Biokimia</label>
+                <select id="re-senyawa" class="field">
+                  <option value="glukosa">Glukosa — C₆H₁₂O₆ (RE: CH₂O)</option>
+                  <option value="asetat">Asam Asetat — C₂H₄O₂ (RE: CH₂O)</option>
+                  <option value="benzena">Benzena — C₆H₆ (RE: CH)</option>
+                  <option value="etanol">Etanol — C₂H₆O (RE: C₂H₆O)</option>
+                  <option value="urea">Urea — CH₄N₂O (RE: CH₄N₂O)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Rumus Empiris (RE)</span><b id="rre-re">CH₂O (Mr = 30)</b></div>
+                <div class="r hl"><span>Rumus Molekul (RM)</span><b id="rre-rm">C₆H₁₂O₆ (Mr = 180)</b></div>
+                <div class="r"><span>Faktor Pengali (n)</span><b id="rre-n">n = 180 / 30 = 6</b></div>
+                <div class="r"><span>Komposisi Unsur</span><b id="rre-pct" style="font-size:.82rem">40,0% C · 6,7% H · 53,3% O</b></div>
+              </div>
+              <div class="formula">
+                <small>Hubungan Rumus Empiris &amp; Molekul</small>
+                RM = (RE)ₙ  di mana  n = Mr senyawa / Mr rumus empiris<br>
+                Perbandingan mol unsur = (%massa / Ar) : (%massa / Ar)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Rumus Empiris &amp; Molekul</h3></div><div class="body">
+            <p><b>Rumus empiris</b> menyatakan perbandingan bilangan bulat paling sederhana dari atom-atom penyusun senyawa, sedangkan <b>rumus molekul</b> menyatakan jumlah atom sesungguhnya dalam satu molekul. Senyawa berbeda seperti <b>Glukosa (C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>)</b> dan <b>Asam Asetat (C<sub>2</sub>H<sub>4</sub>O<sub>2</sub>)</b> dapat memiliki rumus empiris dan persentase massa yang sama persis (CH<sub>2</sub>O).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Bandingkan grafik komposisi % massa <b>Glukosa</b> dengan <b>Asam Asetat</b>. Mengapa keduanya memiliki persentase massa C, H, dan O yang identik?</li>
+            <li><span class="tag">Menghitung</span>Tentukan rumus molekul suatu hidrokarbon berumus empiris CH jika diketahui massa molarnya M<sub>r</sub> = 78 g/mol!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Hukum Dasar &amp; Stoikiometri</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase E (Kelas X).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Membuktikan Hukum Kekekalan Massa (Lavoisier), Hukum Perbandingan Tetap (Proust), Dalton, Gay-Lussac, dan Hipotesis Avogadro.</li>
+      <li>Menyetarakan persamaan reaksi kimia secara tepat sesuai prinsip kekekalan jumlah atom.</li>
+      <li>Menghitung massa zat, jumlah partikel, volume gas (STP), serta menentukan pereaksi pembatas dan sisa reaksi melalui konsep mol.</li>
+      <li>Menentukan rumus empiris dan rumus molekul suatu senyawa dari data komposisi persentase massa unsur serta massa molarnya.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=2"></script>
+<script type="module" src="../../assets/scenes3d/stoikiometri.js?v=2"></script>
+<script>
+initChemTabs({
+  lavoisier:       { title: 'Hukum Lavoisier & Hukum Proust 3D', tp: 'Membuktikan Hukum Kekekalan Massa pada neraca sistem tertutup vs terbuka dan menghitung perbandingan massa tetap (Proust).' },
+  penyetaraan:     { title: 'Neraca Atom Penyetaraan Reaksi 3D', tp: 'Menyetarakan persamaan reaksi kimia dengan menyesuaikan koefisien reaksi agar jumlah tiap atom di ruas kiri dan kanan sama.' },
+  mol:             { title: 'Konsep Mol & Pereaksi Pembatas 3D', tp: 'Menentukan pereaksi pembatas, jumlah mol & massa produk, pereaksi tersisa, serta volume gas pada keadaan STP (22,4 L/mol).' },
+  'rumus-empiris': { title: 'Rumus Empiris, Rumus Molekul & % Massa', tp: 'Membedakan unit rumus empiris dan rumus molekul serta menentukan faktor pengali n dari data Mr dan persentase massa.' },
+  kuis:            { title: 'Uji Pemahaman Hukum Dasar & Stoikiometri', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) mengenai hukum dasar kimia, penyetaraan reaksi, pereaksi pembatas, dan rumus empiris.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Hukum Dasar & Stoikiometri',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Percobaan Pemanasan Pita Magnesium & Pengukuran Proust',
+      title: 'Kekekalan Massa dan Perbandingan Tetap Fe : S',
+      text: 'Pita magnesium (2,4 g) dibakar di cawan terbuka menghasilkan abu putih MgO bermassa 4,0 g (terlihat seolah bertambah berat). Sementara pada percobaan lain, diketahui perbandingan massa Fe : S dalam senyawa FeS adalah tepat 7 : 4.',
+      html: ''
+    },
+    s2: {
+      badge: 'Stimulus 2 · Reaksi Pembakaran & Sintesis Industri',
+      title: 'Persamaan Reaksi Belum Setara & Hukum Gay-Lussac',
+      text: 'Diketahui reaksi pembakaran gas propana pada kompor portabel: C₃H₈(g) + a O₂(g) → b CO₂(g) + c H₂O(g). Diukur pada suhu dan tekanan yang sama (T, P tetap), sebanyak 4 liter gas propana dibakar sempurna.',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Sintesis Amonia di Reaktor Tertutup',
+      title: 'N₂(g) + 3 H₂(g) → 2 NH₃(g)',
+      text: 'Sebanyak 28 gram gas N₂ (Ar N = 14) direaksikan dengan 8 gram gas H₂ (Ar H = 1) di dalam reaktor bertekanan tinggi hingga salah satu pereaksi habis seluruhnya.',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Analisis Kandungan Pupuk & Senyawa Organik',
+      title: 'Penentuan Rumus Empiris & Molekul dari % Massa',
+      text: 'Analisis laboratorium terhadap suatu senyawa cair tak berwarna (Mr = 60 g/mol) menghasilkan komposisi massa: 40,0% Karbon (Ar = 12), 6,7% Hidrogen (Ar = 1), dan 53,3% Oksigen (Ar = 16).',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa pada Stimulus 1 massa padatan Mg (2,4 g) meningkat menjadi 4,0 g MgO, dan apakah hal ini melanggar Hukum Lavoisier?',
+      opts: [
+        'Melanggar Hukum Lavoisier karena energi panas berubah menjadi atom Mg baru',
+        'Tidak melanggar; tambahan massa 1,6 g berasal dari gas oksigen (O₂) di udara yang ikut bereaksi membentuk MgO',
+        'Karena cawan keramik ikut meleleh ke dalam MgO',
+        'Karena massa atom relatif Mg berubah saat dipanaskan'
+      ],
+      ans: 1,
+      exp: 'Total massa pereaksi adalah 2,4 g Mg + 1,6 g O₂ = 4,0 g, sama persis dengan 4,0 g MgO yang dihasilkan sehingga Hukum Kekekalan Massa tetap berlaku.'
+    },
+    {
+      s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Jika 21 gram serbuk besi (Fe) direaksikan dengan 15 gram belerang (S) membentuk FeS (perbandingan Fe : S = 7 : 4), massa FeS maksimal yang terbentuk dan sisa pereaksinya adalah …',
+      opts: [
+        '36 gram FeS tanpa sisa',
+        '33 gram FeS dan sisa 3 gram belerang (S)',
+        '28 gram FeS dan sisa 8 gram besi (Fe)',
+        '33 gram FeS dan sisa 3 gram besi (Fe)'
+      ],
+      ans: 1,
+      exp: 'Untuk 21 g Fe (3 × 7 g), dibutuhkan S sebanyak 3 × 4 g = 12 g S. Belerang tersedia 15 g (berlebih 3 g). Massa FeS = 21 + 12 = 33 g.'
+    },
+    {
+      s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Pada reaksi pembakaran propana Stimulus 2: C₃H₈ + a O₂ → b CO₂ + c H₂O, nilai koefisien setara (a, b, c) berturut-turut adalah …',
+      opts: ['a = 3, b = 3, c = 4', 'a = 5, b = 3, c = 4', 'a = 4, b = 3, c = 4', 'a = 5, b = 4, c = 3'],
+      ans: 1,
+      exp: 'C kiri 3 → b = 3; H kiri 8 → c = 4; total O kanan = (3×2) + (4×1) = 10 → a = 5.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai reaksi 4 liter gas C₃H₈ pada Stimulus 2 (T, P tetap).',
+      items: [
+        ['Volume gas O₂ minimal yang diperlukan untuk pembakaran sempurna adalah 20 liter.', true],
+        ['Volume gas CO₂ yang dihasilkan adalah 12 liter pada suhu dan tekanan yang sama.', true],
+        ['Menurut Hukum Gay-Lussac, perbandingan volume gas sama dengan perbandingan massa molekul relatif (Mr)-nya.', false]
+      ],
+      exp: 'Hukum Gay-Lussac menyatakan perbandingan volume gas pada T, P sama sebanding dengan perbandingan KOEFISIEN reaksinya (1 : 5 : 3 : 4), bukan Mr.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan Stimulus 3 (28 g N₂ + 8 g H₂), pereaksi pembatas dan volume gas NH₃ (diukur pada STP, 22,4 L/mol) yang dihasilkan adalah …',
+      opts: [
+        'N₂ sebagai pembatas · dihasilkan 44,8 L NH₃',
+        'H₂ sebagai pembatas · dihasilkan 22,4 L NH₃',
+        'Keduanya habis bersama · dihasilkan 89,6 L NH₃',
+        'N₂ sebagai pembatas · dihasilkan 22,4 L NH₃'
+      ],
+      ans: 0,
+      exp: 'mol N₂ = 28/28 = 1 mol; mol H₂ = 8/2 = 4 mol. Rasio mol/koefisien: N₂ = 1/1 = 1; H₂ = 4/3 = 1,33. Maka N₂ pembatas (habis 1 mol), menghasilkan 2 mol NH₃ = 2 × 22,4 L = 44,8 L (sisa 1 mol H₂).'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada akhir reaksi Stimulus 3, berapakah massa pereaksi yang tersisa dan total massa seluruh gas di dalam reaktor tertutup?',
+      opts: [
+        'Sisa 2 g H₂ · total massa dalam reaktor 36 g',
+        'Sisa 4 g H₂ · total massa dalam reaktor 32 g',
+        'Sisa 14 g N₂ · total massa dalam reaktor 36 g',
+        'Tidak ada sisa · total massa 34 g'
+      ],
+      ans: 0,
+      exp: 'H₂ yang bereaksi = 3 × 1 mol = 3 mol (6 g), sehingga sisa H₂ = 8 − 6 = 2 g. Produk NH₃ = 2 mol × 17 g/mol = 34 g. Total massa tetap 34 + 2 = 36 g (= 28 + 8 g).'
+    },
+    {
+      s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah pernyataan tentang konsep mol dan bilangan Avogadro.',
+      items: [
+        ['1 mol gas O₂ dan 1 mol gas H₂ pada suhu dan tekanan STP memiliki jumlah molekul yang sama (6,02 × 10²³) dan volume yang sama (22,4 L).', true],
+        ['Massa 1 mol gas O₂ (32 g) sama dengan massa 1 mol gas H₂ (2 g).', false],
+        ['Jumlah atom total dalam 1 mol molekul CH₄ adalah 5 × 6,02 × 10²³ atom.', true]
+      ],
+      exp: '1 mol zat berbeda memiliki jumlah partikel dan volume STP gas yang sama, tetapi massanya berbeda bergantung pada Ar/Mr masing-masing.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan data komposisi pada Stimulus 4 (40,0% C; 6,7% H; 53,3% O; Mr = 60), tentukan Rumus Empiris dan Rumus Molekul senyawa tersebut!',
+      opts: [
+        'RE = CHO · RM = C₂H₂O₂',
+        'RE = CH₂O · RM = C₂H₄O₂',
+        'RE = CH₂O · RM = C₆H₁₂O₆',
+        'RE = C₂H₄O · RM = C₂H₄O'
+      ],
+      ans: 1,
+      exp: 'Perbandingan mol C : H : O = (40/12) : (6,7/1) : (53,3/16) = 3,33 : 6,7 : 3,33 = 1 : 2 : 1 → RE = CH₂O (Mr RE = 30). Faktor n = 60/30 = 2 → RM = C₂H₄O₂ (asam asetat).'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa Glukosa (C₆H₁₂O₆) dan Asam Asetat (C₂H₄O₂) memiliki grafik persentase massa C, H, dan O yang persis sama?',
+      opts: [
+        'Karena keduanya berwujud cair pada suhu kamar',
+        'Karena kedua senyawa memiliki rumus empiris identik (CH₂O), sehingga perbandingan massa tiap unsur di dalamnya sama',
+        'Karena massa molekul relatif (Mr) kedua senyawa sama',
+        'Karena keduanya tidak mengandung atom karbon'
+      ],
+      ans: 1,
+      exp: 'Persentase massa unsur hanya bergantung pada rasio atom paling sederhana (rumus empiris), bukan pada faktor pengali n.'
+    },
+    {
+      s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai rumus kimia dan penyetaraan.',
+      items: [
+        ['Benzena (C₆H₆) memiliki rumus empiris CH dengan faktor pengali n = 6.', true],
+        ['Jika suatu senyawa memiliki rumus empiris CH₂O dan Mr = 180 g/mol, rumus molekulnya adalah C₆H₁₂O₆.', true],
+        ['Untuk menyetarakan O₂ pada reaksi pembakaran, kita boleh mengubah rumus CO₂ menjadi CO₃.', false]
+      ],
+      exp: 'Mengubah angka indeks rumus kimia (CO₂ menjadi CO₃) mengubah identitas zat secara kimia dan tidak diperbolehkan saat menyetarakan reaksi.'
+    }
+  ]
+});
+</script>
+</body>
+</html>

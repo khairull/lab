@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XII — Kimia Unsur &amp; Senyawa Kompleks (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🎆</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XII</h1>
+        <p>Kimia Unsur · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Golongan Utama</div>
+      <button class="nav-item active" data-tab="uji-nyala" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Uji Nyala Alkali 3D</b><span>Bunsen, kawat nikrom &amp; spektrum nyala</span></span>
+      </button>
+      <button class="nav-item" data-tab="halogen-mulia" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Halogen &amp; Gas Mulia</b><span>Wujud F₂–I₂ &amp; tabung pendar He–Kr</span></span>
+      </button>
+      <div class="nav-title">Periode 3 &amp; Transisi</div>
+      <button class="nav-item" data-tab="periode-transisi" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Periode 3 &amp; Transisi 4</b><span>Grafik tren 3D &amp; warna ion transisi</span></span>
+      </button>
+      <button class="nav-item" data-tab="ion-kompleks" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Geometri Ion Kompleks 3D</b><span>Koordinasi ligan &amp; tata nama IUPAC</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Uji Nyala Logam Alkali &amp; Alkali Tanah 3D</h2>
+          <span class="pill">Kimia SMA/MA Kelas XII · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Mengidentifikasi kation logam golongan IA, IIA, dan Cu berdasarkan panjang gelombang emisi warna nyala khas pada pembakar Bunsen.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. UJI NYALA ALKALI 3D ================= -->
+      <section class="panel active" id="panel-uji-nyala">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Pembakar Bunsen, Kawat Nikrom &amp; Spektrum Nyala 3D</h3>
+              <span class="hint">Pilih garam klorida logam untuk melihat warna eksitasi elektron pada nyala api</span>
+            </div>
+            <div class="chem3d-stage" id="stage-nyala"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pemilih Garam Logam Uji Nyala</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="un-logam">Pilih Sampel Garam (Kation Logam)</label>
+                <select id="un-logam" class="field">
+                  <option value="Li">Litium (LiCl) — Merah Karmin</option>
+                  <option value="Na" selected>Natrium (NaCl) — Kuning Keemasan</option>
+                  <option value="K">Kalium (KCl) — Ungu Lilac</option>
+                  <option value="Ca">Kalsium (CaCl₂) — Merah Bata / Jingga</option>
+                  <option value="Sr">Stronsium (SrCl₂) — Merah Tua</option>
+                  <option value="Ba">Barium (BaCl₂) — Hijau Apel</option>
+                  <option value="Cu">Tembaga(II) (CuCl₂) — Hijau-Biru</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Warna Nyala Khas</span><b id="run-warna">Kuning Keemasan (λ ≈ 589 nm)</b></div>
+                <div class="r"><span>Golongan &amp; Konfigurasi</span><b id="run-gol">Alkali (IA) · [Ne] 3s¹</b></div>
+                <div class="r"><span>Reaksi dengan Air</span><b id="run-air">Bereaksi cepat: 2Na + 2H₂O → 2NaOH + H₂↑</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Asal Warna Nyala &amp; Kereaktifan Alkali</h3></div><div class="body">
+            <p>Panas nyala Bunsen mengeksitasi elektron valensi logam ke kulit energi lebih tinggi. Ketika kembali ke keadaan dasar, elektron memancarkan foton cahaya tampak berpanjang gelombang khas. Dalam satu golongan dari atas ke bawah, jari-jari atom membesar sehingga <b>energi ionisasi menurun dan logam alkali makin reaktif</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Uji berurutan <b>NaCl</b>, <b>KCl</b>, dan <b>BaCl₂</b> untuk membedakan warna nyala masing-masing pada kembang api dan identifikasi kation.</li>
+            <li><span class="tag">Menganalisis</span>Mengapa kawat platina atau nikrom harus dicelupkan ke HCl pekat dan dibakar bersih sebelum menguji sampel berikutnya?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. HALOGEN & GAS MULIA ================= -->
+      <section class="panel" id="panel-halogen-mulia">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Wujud Fisis Halogen (F₂–I₂) &amp; Tabung Pendar Gas Mulia (He–Kr)</h3>
+              <span class="hint">Bandingkan perubahan warna–wujud halogen serta pendar lampu gas mulia</span>
+            </div>
+            <div class="chem3d-stage" id="stage-halogen"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Golongan VIIA &amp; VIIIA</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Golongan Unsur yang Ditampilkan</label>
+                <div class="seg" id="hm-seg">
+                  <button type="button" class="active" data-hm="halogen">Halogen (VIIA: F₂–I₂)</button>
+                  <button type="button" data-hm="mulia">Gas Mulia (VIIIA: He–Kr)</button>
+                </div>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Tren Wujud &amp; Warna (25 °C)</span><b id="rhm-tren">F₂(g) → Cl₂(g) → Br₂(l) → I₂(s) makin pekat &amp; titik didih naik</b></div>
+                <div class="r"><span>Kereaktifan / Oksidator</span><b id="rhm-reak">F₂ &gt; Cl₂ &gt; Br₂ &gt; I₂ (F₂ oksidator terkuat)</b></div>
+                <div class="r"><span>Kegunaan Utama</span><b id="rhm-guna" style="font-size:.82rem">Cl₂ disinfektan, Br₂ obat/film, I₂ antiseptik &amp; garam beryodium</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Halogen &amp; Gas Mulia</h3></div><div class="body">
+            <p>Pada <b>Halogen (VIIA)</b>, meningkatnya massa molekul (Mr) dari F₂ ke I₂ memperkuat gaya dispersi London sehingga wujud berubah bertahap: gas (F₂, Cl₂) → cair (Br₂) → padat menyublim (I₂). Sedangkan <b>Gas Mulia (VIIIA)</b> memiliki kulit valensi oktet/duplet penuh sehingga amat stabil dan monoatomik.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Memprediksi</span>Dapatkah gas Cl₂ mendesak ion I⁻ dalam larutan KI (Cl₂ + 2KI → 2KCl + I₂)? Jelaskan dengan tren daya pengoksidasi!</li>
+            <li><span class="tag">Mengamati</span>Aktifkan mode <b>Gas Mulia</b> dan identifikasi warna lampu neon (merah-jingga) serta kripton/argon.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. PERIODE 3 & TRANSISI 4 ================= -->
+      <section class="panel" id="panel-periode-transisi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Grafik Tren Periode 3 (Na → Ar) &amp; Warna Ion Transisi Periode 4</h3>
+              <span class="hint">Bandingkan pola energi ionisasi, titik leleh, atau spektrum warna senyawa transisi</span>
+            </div>
+            <div class="chem3d-stage" id="stage-periode"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Sifat Periodik atau Ion Transisi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="pt-mode">Data Tampilan 3D</label>
+                <select id="pt-mode" class="field">
+                  <option value="jari">Periode 3: Jari-Jari Atom (Na terbesar → Cl mengecil)</option>
+                  <option value="ei">Periode 3: Energi Ionisasi I (Na naik tidak mulus ke Ar)</option>
+                  <option value="leleh">Periode 3: Titik Leleh (Puncak tajam pada Si kovalen raksasa)</option>
+                  <option value="transisi">Periode 4: Warna Khas 7 Ion Logam Transisi (Ti³⁺–Cu²⁺)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Pola Tren Teramati</span><b id="rpt-tren">Jari-jari menyusut dari Na (186 pm) ke Cl (99 pm)</b></div>
+                <div class="r"><span>Sifat Oksida &amp; Ikatan</span><b id="rpt-ok">Na₂O/MgO (Basa) → Al₂O₃ (Amfoter) → SiO₂–Cl₂O₇ (Asam)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Keunikan Unsur Periode 3 &amp; Logam Transisi</h3></div><div class="body">
+            <p>Melintasi Periode 3 (Na–Ar), sifat berubah dari logam (Na, Mg, Al) → semilogam jaringan kovalen raksasa (Si, titik leleh 1414 °C) → nonlogam molekuler (P₄, S₈, Cl₂) → gas mulia (Ar). Unsur <b>transisi Periode 4</b> berciri khas memiliki orbital <b>3d belum penuh</b> sehingga ionnya berwarna dan memiliki banyak bilangan oksidasi.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menganalisis</span>Pilih tren <b>Titik Leleh</b> dan jelaskan mengapa batang <b>Si</b> menjulang jauh tertinggi di antara unsur Periode 3!</li>
+            <li><span class="tag">Mengamati</span>Pilih <b>Warna Khas Ion Transisi</b> — mengapa ion Zn²⁺ (3d¹⁰ penuh) atau Sc³⁺ (3d⁰ kosong) tidak berwarna?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. GEOMETRI ION KOMPLEKS 3D ================= -->
+      <section class="panel" id="panel-ion-kompleks">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Model 3D Ion Kompleks (Atom Pusat + Ligan Ikatan Koordinasi)</h3>
+              <span class="hint">Putar model untuk mengamati bilangan koordinasi &amp; geometri ion kompleks</span>
+            </div>
+            <div class="chem3d-stage" id="stage-kompleks"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Senyawa / Ion Kompleks</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ik-sel">Ion Kompleks Logam Transisi</label>
+                <select id="ik-sel" class="field">
+                  <option value="linear">[Ag(NH₃)₂]⁺ — Linear (BK = 2 · sp)</option>
+                  <option value="tetra">[CoCl₄]²⁻ — Tetrahedral (BK = 4 · sp³)</option>
+                  <option value="planar">[Pt(NH₃)₂Cl₂] — Segi Empat Planar (BK = 4 · dsp²)</option>
+                  <option value="okta" selected>[Fe(CN)₆]⁴⁻ — Oktahedral (BK = 6 · d²sp³)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Nama IUPAC Kompleks</span><b id="rik-nama">Ion heksasianoferat(II)</b></div>
+                <div class="r"><span>Atom Pusat &amp; Biloks</span><b id="rik-pusat">Fe²⁺ (biloks +2 · d⁶)</b></div>
+                <div class="r"><span>Ligan &amp; Bilangan Koordinasi</span><b id="rik-ligan">6 ligan CN⁻ (monodentat) · BK = 6</b></div>
+                <div class="r"><span>Geometri &amp; Hibridisasi</span><b id="rik-geo">Oktahedral (90°) · d²sp³</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Struktur &amp; Tata Nama Ion Kompleks</h3></div><div class="body">
+            <p>Ion kompleks tersusun atas <b>atom/ion pusat</b> (asam Lewis akseptor PEB) yang mengikat <b>ligan</b> (basa Lewis donor PEB seperti H₂O, NH₃, Cl⁻, CN⁻) melalui <b>ikatan kovalen koordinasi</b>. Penamaan IUPAC menyebut jumlah &amp; nama ligan dahulu, baru nama logam pusat (akhiran <i>-at</i> bila anion kompleks) beserta biloks Romawi.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Bandingkan <b>Tetrahedral [CoCl₄]²⁻</b> vs <b>Segi Empat Planar [Pt(NH₃)₂Cl₂]</b>. Keduanya berbilangan koordinasi 4 tetapi bentuk 3D-nya berbeda!</li>
+            <li><span class="tag">Menghitung</span>Tentukan bilangan oksidasi atom pusat Co pada ion [Co(NH₃)₄Cl₂]⁺!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Kimia Unsur &amp; Kompleks</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XII).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis sifat fisis, warna nyala, kereaktifan, dan kegunaan logam alkali, alkali tanah, halogen, serta gas mulia.</li>
+      <li>Menjelaskan kecenderungan sifat periodik unsur Periode 3 (jari-jari, energi ionisasi, titik leleh, dan sifat asam–basa oksida).</li>
+      <li>Mengidentifikasi sifat khas unsur transisi Periode 4 (warna ion, biloks beragam, dan katalis) serta tata nama &amp; geometri ion kompleks.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=6"></script>
+<script type="module" src="../../assets/scenes3d/kimia-unsur.js?v=6"></script>
+<script>
+initChemTabs({
+  'uji-nyala':        { title: 'Uji Nyala Logam Alkali & Alkali Tanah 3D', tp: 'Mengidentifikasi kation logam golongan IA, IIA, dan Cu berdasarkan panjang gelombang emisi warna nyala khas pada pembakar Bunsen.' },
+  'halogen-mulia':    { title: 'Wujud Halogen (VIIA) & Kestabilan Gas Mulia (VIIIA)', tp: 'Menjelaskan perubahan warna dan wujud halogen dari F₂ hingga I₂, reaksi pendesakan halogen, serta kestabilan gas mulia.' },
+  'periode-transisi': { title: 'Tren Periodik Periode 3 & Logam Transisi Periode 4', tp: 'Menganalisis anomali energi ionisasi, puncak titik leleh silikon, oksida amfoter Al₂O₃, dan sifat khas unsur transisi.' },
+  'ion-kompleks':     { title: 'Struktur Geometri & Tata Nama Ion Kompleks 3D', tp: 'Menentukan atom pusat, bilangan koordinasi, bilangan oksidasi, geometri ruang, dan nama IUPAC ion kompleks.' },
+  kuis:               { title: 'Uji Pemahaman Kimia Unsur & Senyawa Kompleks', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) terkait uji nyala, halogen, unsur periode 3, dan senyawa kompleks.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Kimia Unsur & Senyawa Kompleks',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Identifikasi Sampel Garam Uji Nyala & Kesadahan',
+      title: 'Pengamatan Nyala Api & Reaksi Air di Laboratorium',
+      text: 'Empat garam klorida logam X, Y, Z, W diuji di pembakar Bunsen:<br>• Garam X menghasilkan nyala <b>kuning keemasan</b>.<br>• Garam Y menghasilkan nyala <b>hijau apel</b> dan bereaksi dengan Na₂SO₄ membentuk endapan putih tak larut.<br>• Garam Z menghasilkan nyala <b>ungu lilac</b>.',
+      html: ''
+    },
+    s2: {
+      badge: 'Stimulus 2 · Reaksi Pendesakan Halogen (VIIA)',
+      title: 'Uji Daya Pengoksidasi F₂, Cl₂, Br₂, dan I₂',
+      text: 'Diketahui data potensial reduksi halogen: E°(F₂|F⁻) = +2,87 V; E°(Cl₂|Cl⁻) = +1,36 V; E°(Br₂|Br⁻) = +1,07 V; E°(I₂|I⁻) = +0,54 V. Gas Cl₂ dialirkan ke dalam larutan NaBr dan larutan NaF dalam dua tabung terpisah.',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Data Sifat Fisis Unsur-Unsur Periode 3',
+      title: 'Titik Leleh & Sifat Oksida dari Na sampai Ar',
+      text: 'Perhatikan data titik leleh dan sifat oksida unsur Periode 3:',
+      html: '<table><tr><th>Unsur</th><th>Na</th><th>Mg</th><th>Al</th><th>Si</th><th>P</th><th>S</th><th>Cl</th></tr>' +
+            '<tr><td>Titik Leleh (°C)</td><td>98</td><td>650</td><td>660</td><td>1414</td><td>44</td><td>115</td><td>−101</td></tr>' +
+            '<tr><td>Sifat Oksida</td><td>Basa</td><td>Basa</td><td>Amfoter</td><td>Asam</td><td>Asam</td><td>Asam</td><td>Asam kuat</td></tr></table>'
+    },
+    s4: {
+      badge: 'Stimulus 4 · Analisis Dua Ion Kompleks Logam Transisi',
+      title: 'Penentuan Bilangan Koordinasi, Biloks & Nama IUPAC',
+      text: 'Diketahui dua senyawa kompleks berikut: (1) <b>K₄[Fe(CN)₆]</b> yang berwarna kuning pucat dan (2) <b>[Co(NH₃)₅Cl]Cl₂</b> yang memiliki muatan ion kompleks +2.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Mengacu Stimulus 1, kation logam penyusun Garam X, Y, dan Z berturut-turut adalah …',
+      opts: [
+        'X = Na⁺, Y = Ba²⁺, dan Z = K⁺',
+        'X = Li⁺, Y = Ca²⁺, dan Z = Cu²⁺',
+        'X = K⁺, Y = Sr²⁺, dan Z = Na⁺',
+        'X = Ba²⁺, Y = Na⁺, dan Z = Li⁺'
+      ],
+      ans: 0,
+      exp: 'Kuning keemasan = Na⁺, hijau apel = Ba²⁺ (dan BaSO₄ mengendap putih sukar larut), ungu lilac = K⁺.'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Air sadah tetap mengandung garam terlarut CaCl₂ atau MgSO₄ yang sukar dihilangkan hanya dengan merebus. Bagaimana cara melunakkan kesadahan tetap tersebut?',
+      opts: [
+        'Menambahkan soda kue/soda cuci Na₂CO₃ agar ion Ca²⁺/Mg²⁺ mengendap sebagai CaCO₃↓ dan MgCO₃↓ (atau memakai resin penukar ion)',
+        'Mendinginkan air hingga 0 °C',
+        'Menambahkan gas oksigen murni',
+        'Menyaring dengan kertas saring biasa tanpa pereaksi'
+      ],
+      ans: 0,
+      exp: 'Kesadahan tetap (kation Ca²⁺/Mg²⁺ dengan Cl⁻/SO₄²⁻) dihilangkan dengan mengendapkannya memakai Na₂CO₃ atau resin penukar ion (zeolit).'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan Stimulus 2, apa hasil reaksi apabila gas Cl₂ dialirkan ke dalam tabung NaBr(aq) vs tabung NaF(aq)?',
+      opts: [
+        'Dalam NaBr bereaksi menghasilkan Br₂ coklat kemerahan (Cl₂ + 2Br⁻ → 2Cl⁻ + Br₂), sedangkan dalam NaF tidak bereaksi',
+        'Dalam NaF menghasilkan gas F₂ sedangkan dalam NaBr tidak bereaksi',
+        'Keduanya tidak bereaksi sama sekali',
+        'Keduanya menghasilkan endapan logam natrium'
+      ],
+      ans: 0,
+      exp: 'Halogen di atas (E° lebih besar) dapat mengoksidasi ion halida di bawahnya. Cl₂ (+1,36 V) > Br₂ (+1,07 V) sehingga bereaksi, namun Cl₂ < F₂ (+2,87 V) sehingga gagal mendesak F⁻.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai sifat halogen dan gas mulia.',
+      items: [
+        ['Pada suhu ruang 25 °C dan 1 atm, Br₂ berwujud cair berwarna coklat kemerahan sedangkan I₂ berwujud padat ungu kehitaman.', true],
+        ['Gas mulia sukar bereaksi karena konfigurasi elektron valensinya telah penuh stabil (ns² np⁶, kecuali He 1s²).', true],
+        ['Titik didih F₂ lebih tinggi daripada I₂ karena keelektronegatifan fluor paling besar.', false]
+      ],
+      exp: 'Titik didih F₂ (−188 °C) jauh lebih rendah dari I₂ (+184 °C) karena massa molekul relatif I₂ jauh lebih besar sehingga gaya Londonnya paling kuat.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu tabel Stimulus 3, mengapa unsur Silikon (Si) memiliki titik leleh melonjak ekstrem hingga 1414 °C dibandingkan Na, Mg, maupun P dan S?',
+      opts: [
+        'Karena Si membentuk struktur jaringan kovalen raksasa tiga dimensi (mirip intan) dengan ikatan kovalen Si–Si amat kuat',
+        'Karena Si berwujud gas pada suhu ruang',
+        'Karena Si hanya memiliki gaya tarik London lemah antar molekul',
+        'Karena Si merupakan logam alkali paling reaktif'
+      ],
+      ans: 0,
+      exp: 'Silikon adalah metaloid golongan IVA yang setiap atomnya berikatan kovalen dengan 4 atom Si lain membentuk kisi jaringan kovalen raksasa yang butuh energi kalor sangat besar untuk dilebur.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada Stimulus 3, aluminium oksida (Al₂O₃) digolongkan sebagai oksida AMFOTER, artinya Al₂O₃ …',
+      opts: [
+        'Dapat bereaksi baik dengan asam kuat (seperti HCl) maupun dengan basa kuat (seperti NaOH)',
+        'Tidak dapat bereaksi dengan asam maupun basa',
+        'Selalu menghasilkan gas oksigen bila dilarutkan ke air',
+        'Hanya bereaksi dengan gas mulia'
+      ],
+      ans: 0,
+      exp: 'Oksida amfoter mampu bertindak sebagai basa saat bertemu asam (membentuk Al³⁺) maupun sebagai asam saat bertemu basa kuat (membentuk ion aluminat [Al(OH)₄]⁻).'
+    },
+    {
+      s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah pernyataan tentang anomali energi ionisasi dan sifat Periode 3.',
+      items: [
+        ['Secara umum dari Na ke Ar energi ionisasi pertama meningkat karena muatan inti efektif bertambah sementara kulit elektron tetap 3.', true],
+        ['Energi ionisasi Al sedikit lebih rendah daripada Mg karena elektron terluar Al berada di subkulit 3p yang lebih tinggi energinya daripada 3s penuh pada Mg.', true],
+        ['Senyawa P₄O₁₀ dan SO₃ bersifat oksida basa kuat apabila dilarutkan dalam air.', false]
+      ],
+      exp: 'P₄O₁₀ dan SO₃ adalah oksida nonlogam sehingga dalam air membentuk larutan asam (H₃PO₄ dan H₂SO₄).'
+    },
+    {
+      s: 's4', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Mengacu Stimulus 4, bilangan oksidasi dan bilangan koordinasi atom pusat Fe pada kompleks K₄[Fe(CN)₆] adalah …',
+      opts: [
+        'Biloks Fe = +2 dan bilangan koordinasi = 6',
+        'Biloks Fe = +3 dan bilangan koordinasi = 6',
+        'Biloks Fe = +4 dan bilangan koordinasi = 4',
+        'Biloks Fe = −2 dan bilangan koordinasi = 6'
+      ],
+      ans: 0,
+      exp: 'Ion kompleksnya [Fe(CN)₆]⁴⁻. Dengan muatan CN⁻ = −1: biloks Fe + 6(−1) = −4 → biloks Fe = +2. Karena mengikat 6 ligan monodentat CN⁻, BK = 6.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu Stimulus 4, nama IUPAC yang tepat untuk ion kompleks kation [Co(NH₃)₅Cl]²⁺ (pada garam [Co(NH₃)₅Cl]Cl₂) adalah …',
+      opts: [
+        'Ion pentaaminklorokobalt(III)',
+        'Ion kloropentaaminkobaltat(III)',
+        'Ion pentaamindiklorokobalt(II)',
+        'Ion kobalt(III) pentaaminklorida'
+      ],
+      ans: 0,
+      exp: 'Ligan diurutkan alfabetis: amin (NH₃, penta-) sebelum kloro (Cl⁻). Biloks Co + 5(0) + (−1) = +2 → Co(III). Karena ion kompleks bermuatan positif, nama logam tetap kobalt(III).'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan tentang sifat logam transisi Periode 4 dan senyawa kompleks.',
+      items: [
+        ['Sebagian besar ion logam transisi memiliki warna khas (misal Cu²⁺ biru, Fe³⁺ kuning-jingga) akibat transisi elektron di orbital 3d.', true],
+        ['Dalam pembentukan ion kompleks, atom logam transisi menyediakan orbital kosong sebagai akseptor pasangan elektron (asam Lewis).', true],
+        ['Pada senyawa [Co(NH₃)₅Cl]Cl₂, ketiga atom klorin semuanya terikat langsung sebagai ligan pada Co.', false]
+      ],
+      exp: 'Hanya 1 Cl⁻ di dalam kurung siku yang menjadi ligan pada Co; 2 Cl⁻ di luar kurung siku merupakan ion lawan (counter ion) yang dapat diendapkan langsung oleh AgNO₃.'
+    }
+  ]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia X — Struktur Atom &amp; Sistem Periodik (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">⚛️</div>
+      <div class="brand-text">
+        <h1>Lab Kimia X</h1>
+        <p>Struktur Atom · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Model &amp; Mekanika Kuantum</div>
+      <button class="nav-item active" data-tab="model-atom" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Model Atom 3D</b><span>Dalton, Thomson, Rutherford, Bohr &amp; Kuantum</span></span>
+      </button>
+      <button class="nav-item" data-tab="orbital" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Orbital s, p, d 3D</b><span>Bentuk 3D &amp; bilangan kuantum</span></span>
+      </button>
+      <div class="nav-title">Konfigurasi &amp; Keperiodikan</div>
+      <button class="nav-item" data-tab="konfigurasi" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Konfigurasi &amp; Kuantum</b><span>Aufbau, Hund &amp; pengecualian Cr/Cu</span></span>
+      </button>
+      <button class="nav-item" data-tab="spu" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Tabel Periodik 3D</b><span>Tren jari-jari, IE &amp; keelektronegatifan</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Perkembangan Model Atom 3D</h2>
+          <span class="pill">Kimia SMA/MA Kelas X · Fase E</span>
+        </div>
+        <div class="tp" id="top-tp">Menganalisis evolusi teori atom dari Dalton hingga Mekanika Kuantum beserta eksperimen pendukung dan spektrum emisi Bohr.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. MODEL ATOM 3D ================= -->
+      <section class="panel active" id="panel-model-atom">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Evolusi Model Atom 3D (1803–1926)</h3>
+              <span class="hint">Bandingkan model atom &amp; uji transisi emisi foton pada model Bohr</span>
+            </div>
+            <div class="chem3d-stage" id="stage-model"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pemilih Era Model Atom</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ma-sel">Teori &amp; Penemu</label>
+                <select id="ma-sel" class="field">
+                  <option value="dalton">1. John Dalton (1803) — Bola Pejal</option>
+                  <option value="thomson">2. J.J. Thomson (1897) — Roti Kismis</option>
+                  <option value="rutherford">3. Ernest Rutherford (1911) — Inti &amp; Lempeng Emas</option>
+                  <option value="bohr" selected>4. Niels Bohr (1913) — Kulit Kuantisasi</option>
+                  <option value="kuantum">5. Schrödinger (1926) — Awan Orbital Kuantum</option>
+                </select>
+              </div>
+              <div id="ma-bohr-ctrl" style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="ma-emisi">⚡ Eksitasi &amp; Emisi Foton (n=3 → n=2)</button>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Postulat Utama</span><b id="rma-inti" style="font-size:.84rem">Elektron mengorbit tingkat energi diskret</b></div>
+                <div class="r"><span>Eksperimen Kunci</span><b id="rma-exp" style="font-size:.84rem">Spektrum garis atom Hidrogen</b></div>
+                <div class="r" style="grid-column:span 2"><span>Kelemahan yang Disempurnakan</span><b id="rma-lemah" style="font-size:.82rem">Hanya akurat untuk atom berelektron tunggal (H)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Evolusi Teori Atom</h3></div><div class="body">
+            <p>Model atom berkembang seiring temuan eksperimen baru: <b>Thomson</b> menemukan elektron lewat sinar katode; <b>Rutherford</b> menemukan inti bermuatan positif pejal lewat hamburan partikel α pada lempeng emas; <b>Bohr</b> menjelaskan spektrum garis lewat lintasan energi terkuantisasi; dan <b>Mekanika Kuantum</b> mengganti lintasan pasti dengan daerah kebolehjadian (<b>orbital</b>).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Pilih model <b>Rutherford</b> dan amati mengapa hampir semua partikel α diteruskan lurus, sedangkan hanya sedikit sekali yang terpantul balik!</li>
+            <li><span class="tag">Menguji</span>Pada model <b>Bohr</b>, tekan tombol <b>Eksitasi &amp; Emisi Foton</b> untuk melihat pelepasan foton cahaya merah (656 nm) saat elektron turun dari kulit ke-3 ke kulit ke-2.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. ORBITAL s, p, d 3D ================= -->
+      <section class="panel" id="panel-orbital">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Visualisasi Bentuk Orbital Atom 3D (s, p, d)</h3>
+              <span class="hint">Warna ungu &amp; amber menunjukkan fasa gelombang (+ / −) fungsi orbital</span>
+            </div>
+            <div class="chem3d-stage" id="stage-orbital"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pemilih Orbital &amp; Bilangan Kuantum</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="orb-sel">Pilih Jenis Orbital 3D</label>
+                <select id="orb-sel" class="field">
+                  <option value="1s">1s (n=1, l=0, m=0) — Bola Simetris</option>
+                  <option value="2s">2s (n=2, l=0, m=0) — Bola + 1 Simpul Radial</option>
+                  <option value="2px">2pₓ (n=2, l=1, m=−1) — Cuping Sumbu X</option>
+                  <option value="2py">2pᵧ (n=2, l=1, m=0) — Cuping Sumbu Y</option>
+                  <option value="2pz" selected>2p_z (n=2, l=1, m=+1) — Cuping Sumbu Z</option>
+                  <option value="3dxy">3d_xy (n=3, l=2, m=−2) — 4 Cuping Bidang XY</option>
+                  <option value="3dxz">3d_xz (n=3, l=2, m=−1) — 4 Cuping Bidang XZ</option>
+                  <option value="3dyz">3d_yz (n=3, l=2, m=+1) — 4 Cuping Bidang YZ</option>
+                  <option value="3dx2y2">3d_x²−y² (n=3, l=2, m=+2) — Sepanjang Sumbu X &amp; Y</option>
+                  <option value="3dz2">3d_z² (n=3, l=2, m=0) — Cuping Z + Cincin Torus</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Bilangan Kuantum</span><b id="rorb-nl">n = 2, l = 1, m = +1</b></div>
+                <div class="r"><span>Bentuk Geometri</span><b id="rorb-bentuk" style="font-size:.84rem">Bola Terpilin / Dumbbell</b></div>
+                <div class="r"><span>Bidang Simpul (Nodal)</span><b id="rorb-node">1 bidang simpul</b></div>
+                <div class="r"><span>Kapasitas Subkulit</span><b id="rorb-kap">3 orbital (maks. 6 e⁻)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Bilangan Kuantum &amp; Orbital</h3></div><div class="body">
+            <p>Orbital ditentukan oleh tiga bilangan kuantum ruang: <b>utama (<i>n</i>)</b> menentukan tingkat energi/ukuran; <b>azimut (<i>l</i>)</b> menentukan bentuk subkulit (<i>l</i> = 0 → s, 1 → p, 2 → d, 3 → f); dan <b>magnetik (<i>m<sub>l</sub></i>)</b> menentukan orientasi ruang (−<i>l</i> … +<i>l</i>). Ditambah bilangan kuantum <b>spin (<i>m<sub>s</sub></i> = ±½)</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Bandingkan orientasi orbital <b>3d_xy</b> (cuping di antara sumbu X–Y) dengan <b>3d_x²−y²</b> (cuping tepat di atas sumbu X–Y).</li>
+            <li><span class="tag">Mengamati</span>Pilih <b>3d_z²</b> dan amati cincin torus kuning-oranye di bidang XY yang melingkari dua cuping sumbu Z!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. KONFIGURASI ELEKTRON & KUANTUM ================= -->
+      <section class="panel" id="panel-konfigurasi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Model Kulit &amp; Elektron Valensi 3D (Z = 1–36)</h3>
+              <span class="hint">Elektron kulit terluar disorot warna amber · Cek anomali Cr &amp; Cu</span>
+            </div>
+            <div class="chem3d-stage" id="stage-konfig"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kalkulator Konfigurasi Elektron</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="kf-z">Nomor Atom (Z) <output id="o-kfz">24 — Cr (Kromium)</output></label>
+                <input type="range" id="kf-z" min="1" max="36" step="1" value="24">
+              </div>
+              <div class="chem-eq" id="rkf-sub">[Ar] 4s¹ 3d⁵</div>
+              <div class="read">
+                <div class="r hl"><span>Konfigurasi Kulit (K L M N)</span><b id="rkf-kulit">2 · 8 · 13 · 1</b></div>
+                <div class="r"><span>Elektron Valensi</span><b id="rkf-val">6 (Blok d)</b></div>
+                <div class="r"><span>Letak di SPU</span><b id="rkf-spu" style="font-size:.84rem">Gol. VIB (6) · Periode 4</b></div>
+                <div class="r"><span>Kuantum e⁻ Terakhir</span><b id="rkf-kuantum" style="font-size:.82rem">n=3, l=2, m=+2, s=+½</b></div>
+              </div>
+              <div class="formula" id="rkf-note" style="font-size:.84rem">
+                <small>Catatan Aturan Aufbau &amp; Kestabilan</small>
+                Pengecualian kestabilan subkulit setengah penuh: 3d⁵ lebih stabil daripada 4s² 3d⁴.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Aufbau, Hund, Pauli &amp; Anomali Cr/Cu</h3></div><div class="body">
+            <p>Pengisian elektron mengikuti tiga kaidah: <b>Asas Aufbau</b> (energi terendah dulu: 1s → 2s → 2p → 3s → 3p → 4s → 3d), <b>Kaidah Hund</b> (mengisi orbital setingkat secara sendiri-sendiri dengan spin sejajar sebelum berpasangan), dan <b>Larangan Pauli</b> (tidak ada 2 elektron berempat bilangan kuantum identik).</p>
+            <p>Khusus <b>Kromium (Z = 24)</b> dan <b>Tembaga (Z = 29)</b>, 1 elektron berpindah dari 4s ke 3d membentuk konfigurasi setengah penuh ([Ar] 4s<sup>1</sup> 3d<sup>5</sup>) dan penuh ([Ar] 4s<sup>1</sup> 3d<sup>10</sup>) yang lebih stabil.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Geser nomor atom ke <b>Z = 24 (Cr)</b> dan <b>Z = 29 (Cu)</b>, lalu bandingkan jumlah elektron kulit N (terluar) dengan tetangganya Z = 23 dan Z = 28!</li>
+            <li><span class="tag">Menghitung</span>Tentukan keempat bilangan kuantum elektron terakhir unsur <b>Z = 17 (Cl)</b> dan cocokkan hasilnya di simulator.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. TABEL PERIODIK 3D ================= -->
+      <section class="panel" id="panel-spu">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Peta Batang 3D Tren Sifat Periodik Unsur (Z = 1–36)</h3>
+              <span class="hint">Tinggi dan warna batang menunjukkan besarnya sifat keperiodikan</span>
+            </div>
+            <div class="chem3d-stage" id="stage-spu"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Analisis Tren Keperiodikan</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="spu-sifat">Pilih Sifat Periodik</label>
+                <select id="spu-sifat" class="field">
+                  <option value="radius">Jari-Jari Atom (pm)</option>
+                  <option value="ie">Energi Ionisasi Pertama (kJ/mol)</option>
+                  <option value="en">Keelektronegatifan (Skala Pauling)</option>
+                  <option value="metal">Karakter Kelogaman</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="spu-el">Sorot Unsur Tertentu</label>
+                <select id="spu-el" class="field"></select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Unsur Terpilih</span><b id="rspu-nama">11 · Natrium (Na)</b></div>
+                <div class="r"><span>Nilai Sifat</span><b id="rspu-val">186 pm</b></div>
+                <div class="r"><span>Golongan &amp; Periode</span><b id="rspu-gp">IA (1) · Periode 3</b></div>
+                <div class="r"><span>Kategori</span><b id="rspu-kat">Logam Alkali</b></div>
+              </div>
+              <div class="formula" id="rspu-tren" style="font-size:.84rem">
+                <small>Penjelasan Tren</small>
+                Dalam 1 periode (kiri→kanan), muatan inti efektif (Z_eff) naik menarik kulit elektron lebih kuat sehingga jari-jari mengecil. Dalam 1 golongan (atas→bawah), jumlah kulit bertambah sehingga jari-jari membesar.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Keperiodikan Unsur</h3></div><div class="body">
+            <p>Sifat periodik unsur ditentukan oleh dua faktor utama: <b>jumlah kulit elektron</b> (meningkat ke bawah dalam satu golongan) dan <b>muatan inti efektif (Z<sub>eff</sub>)</b> (meningkat dari kiri ke kanan dalam satu periode). Akibatnya, energi ionisasi dan keelektronegatifan cenderung berbanding terbalik dengan jari-jari atom.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Ubah mode dari <b>Jari-Jari Atom</b> ke <b>Energi Ionisasi</b>. Mengapa puncak tertinggi pada Energi Ionisasi selalu berada di kolom paling kanan (Gas Mulia)?</li>
+            <li><span class="tag">Menganalisis</span>Pada mode <b>Keelektronegatifan</b>, mengapa kolom 18 (He, Ne, Ar) bernilai nol / paling rendah dibanding F (3,98)?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Struktur Atom &amp; SPU</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase E (Kelas X).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menjelaskan perkembangan model atom dari Dalton, Thomson, Rutherford, Bohr, hingga Mekanika Kuantum berdasarkan bukti eksperimen.</li>
+      <li>Menggambarkan bentuk orbital s, p, d serta menentukan empat bilangan kuantum elektron dalam suatu atom.</li>
+      <li>Menuliskan konfigurasi elektron menurut asas Aufbau, kaidah Hund, dan larangan Pauli (termasuk kestabilan penuh/setengah penuh Cr dan Cu) serta menentukan letaknya pada SPU.</li>
+      <li>Menganalisis kecenderungan sifat keperiodikan unsur (jari-jari atom, energi ionisasi, keelektronegatifan) berdasarkan Z<sub>eff</sub> dan jumlah kulit.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/struktur-atom.js"></script>
+<script>
+initChemTabs({
+  'model-atom': { title: 'Perkembangan Model Atom 3D', tp: 'Menganalisis evolusi teori atom dari Dalton hingga Mekanika Kuantum beserta eksperimen pendukung dan spektrum emisi Bohr.' },
+  orbital:      { title: 'Bentuk Orbital Atom s, p, d 3D', tp: 'Mengidentifikasi bentuk ruang orbital s, p, dan d beserta bilangan kuantum (n, l, m) dan bidang simpulnya.' },
+  konfigurasi:  { title: 'Konfigurasi Elektron & Bilangan Kuantum (Z = 1–36)', tp: 'Menentukan konfigurasi elektron sesuai Aufbau–Hund–Pauli, anomali Cr/Cu, letak di SPU, dan 4 bilangan kuantum elektron valensi.' },
+  spu:          { title: 'Peta 3D Tren Sifat Periodik Unsur', tp: 'Menganalisis variasi jari-jari atom, energi ionisasi, dan keelektronegatifan pada Sistem Periodik Unsur.' },
+  kuis:         { title: 'Uji Pemahaman Struktur Atom & SPU', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) mengenai model atom, orbital, konfigurasi elektron, dan tren SPU.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Struktur Atom & Sistem Periodik',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Eksperimen Hamburan Sinar Alfa & Spektrum H',
+      title: 'Penemuan Inti Atom dan Kuantisasi Energi',
+      text: 'Pada percobaan Rutherford, sebagian besar partikel α menembus lempeng emas tipis tanpa dibelokkan, sekitar 1 dari 20.000 partikel terpantul balik >90°. Selanjutnya Niels Bohr menjelaskan garis spektrum warna diskret hidrogen (656 nm merah, 486 nm biru-hijau) melalui transisi elektron antar-kulit.',
+      html: ''
+    },
+    s2: {
+      badge: 'Stimulus 2 · Data Empat Unsur Periode 4 & Periode 3',
+      title: 'Konfigurasi Elektron & Bilangan Kuantum',
+      text: 'Diketahui empat atom netral dengan nomor atom sebagai berikut:<br>• P (Z = 17)<br>• Q (Z = 20)<br>• R (Z = 24)<br>• T (Z = 29)',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Tabel Energi Ionisasi Pertama & Jari-Jari',
+      title: 'Perbandingan Unsur Periode 3 (Na hingga Ar)',
+      text: 'Perhatikan data energi ionisasi pertama (kJ/mol) beberapa unsur Periode 3: Na (496), Mg (738), Al (578), Si (786), P (1012), S (1000), Cl (1251), Ar (1521).',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Analisis Diagram Orbital & Keempat Bilangan Kuantum',
+      title: 'Identifikasi Unsur dari Elektron Terakhir',
+      text: 'Suatu unsur X dalam keadaan dasar memiliki elektron terakhir dengan bilangan kuantum n = 3, l = 2, m = −1, s = −½. Diketahui pengisian orbital d mengikuti urutan m = −2, −1, 0, +1, +2 dengan spin +½ terlebih dahulu.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu pada Stimulus 1, kesimpulan utama dari fakta bahwa 1 dari 20.000 partikel α terpantul balik pada lempeng emas adalah …',
+      opts: [
+        'Atom berbentuk bola pejal seragam yang padat seluruhnya',
+        'Sebagian besar ruang atom berupa ruang hampa, dengan muatan positif dan massa atom terpusat pada inti berukuran sangat kecil',
+        'Elektron berada di dalam inti bersama proton',
+        'Partikel alfa bermuatan negatif sehingga tertarik elektron'
+      ],
+      ans: 1,
+      exp: 'Sebagian besar partikel α lewat lurus menandakan ruang hampa; pantulan balik hanya terjadi bila partikel α bermuatan positif menumbuk/mendekati inti bermuatan positif yang sangat kecil tetapi sangat masif.'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa spektrum emisi atom hidrogen berupa garis-garis warna diskret (bukan spektrum pelangi kontinu)?',
+      opts: [
+        'Karena elektron bergerak acak tanpa batas energi',
+        'Karena energi kulit elektron terkuantisasi sehingga foton yang dipancarkan saat elektron turun kulit memiliki selisih energi ΔE tertentu',
+        'Karena proton memancarkan cahaya putih',
+        'Karena atom hidrogen tidak memiliki elektron'
+      ],
+      ans: 1,
+      exp: 'Transisi dari kulit berenergi lebih tinggi (n_awal) ke kulit lebih rendah (n_akhir) melepas foton hν = ΔE yang bernilai spesifik sesuai tingkat energi Bohr.'
+    },
+    {
+      s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Konfigurasi elektron keadaan dasar yang TEPAT untuk atom R (Z = 24) dan atom T (Z = 29) adalah …',
+      opts: [
+        'R: [Ar] 4s² 3d⁴ dan T: [Ar] 4s² 3d⁹',
+        'R: [Ar] 4s¹ 3d⁵ dan T: [Ar] 4s¹ 3d¹⁰',
+        'R: [Ar] 4s² 3p⁶ 3d⁴ dan T: [Ar] 4s² 4p⁹',
+        'R: [Ne] 3s² 3p⁶ 4s² 3d⁴ dan T: [Ar] 4s⁰ 3d¹⁰'
+      ],
+      ans: 1,
+      exp: 'Kromium (Z=24) dan Tembaga (Z=29) mengalami promosi 1 elektron dari 4s ke 3d untuk mencapai kestabilan subkulit 3d⁵ (setengah penuh) dan 3d¹⁰ (penuh).'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai letak unsur P (Z=17) dan Q (Z=20) dalam SPU.',
+      items: [
+        ['Unsur P memiliki 7 elektron valensi dan terletak pada Golongan VIIA (17) Periode 3.', true],
+        ['Unsur Q terletak pada Golongan IIA (2) Periode 4 dengan konfigurasi kulit 2 · 8 · 8 · 2.', true],
+        ['Jika P dan Q berikatan, Q cenderung menarik elektron dari P membentuk ion Q²⁻.', false]
+      ],
+      exp: 'Q adalah logam alkali tanah (Ca) yang cenderung melepas 2 elektron membentuk kation Q²⁺, sedangkan nonlogam P (Cl) menangkap elektron membentuk P⁻.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Secara umum dari Na ke Ar energi ionisasi naik karena bertambahnya muatan inti efektif (Z_eff), namun mengapa energi ionisasi Al (578) lebih rendah dari Mg (738)?',
+      opts: [
+        'Karena atom Al memiliki jumlah kulit lebih banyak daripada Mg',
+        'Karena elektron terluar Mg berada di subkulit 3s² yang penuh & lebih dekat ke inti, sedangkan elektron terluar Al masuk ke subkulit 3p¹ yang energinya lebih tinggi dan lebih mudah dilepas',
+        'Karena Al adalah gas mulia',
+        'Karena jari-jari atom Al jauh lebih besar daripada Na'
+      ],
+      ans: 1,
+      exp: 'Pada Al ([Ne] 3s² 3p¹), elektron 3p¹ terlindungi (shielded) oleh pasangan elektron 3s² dan berada pada energi lebih tinggi sehingga lebih mudah terionisasi daripada elektron 3s² pada Mg.'
+    },
+    {
+      s: 's3', lv: 'C5 · Mengevaluasi', type: 'pg',
+      q: 'Mengapa unsur Gas Mulia (Ar, Ne, He) memiliki energi ionisasi sangat tinggi tetapi nilai keelektronegatifan Pauling-nya tidak dicantumkan / nol pada tren reaktivitas ikatan?',
+      opts: [
+        'Karena gas mulia sangat mudah melepas elektron valensi',
+        'Karena kulit valensinya sudah oktet/duplet stabil sehingga sangat sukar melepas elektron (IE tinggi) sekaligus tidak cenderung menarik elektron baru membentuk ikatan',
+        'Karena gas mulia tidak mempunyai proton di intinya',
+        'Karena jari-jari atom gas mulia paling besar di periodenya'
+      ],
+      ans: 1,
+      exp: 'Konfigurasi s²p⁶ yang stabil membuat gas mulia sulit diionisasi (IE puncak tertinggi) dan tidak memiliki kecenderungan menarik elektron ikatan (keelektronegatifan efektif nol).'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Evaluasilah tren sifat periodik unsur berikut.',
+      items: [
+        ['Dalam satu periode dari kiri ke kanan, jari-jari atom cenderung mengecil karena tarikan inti efektif terhadap kulit elektron yang sama semakin kuat.', true],
+        ['Dalam satu golongan dari atas ke bawah, energi ionisasi berkurang karena elektron terluar semakin jauh dari inti akibat bertambahnya jumlah kulit.', true],
+        ['Fluorin (F) memiliki keelektronegatifan paling kecil di antara seluruh unsur nonlogam.', false]
+      ],
+      exp: 'Fluorin (F, EN = 3,98) justru merupakan unsur dengan keelektronegatifan TERTINGGI dalam Sistem Periodik Unsur.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan Stimulus 4, konfigurasi subkulit dan nomor atom unsur X (n = 3, l = 2, m = −1, s = −½) adalah …',
+      opts: [
+        '[Ar] 4s² 3d² · Z = 22 (Ti)',
+        '[Ar] 4s² 3d⁷ · Z = 27 (Co)',
+        '[Ar] 4s² 3d⁵ · Z = 25 (Mn)',
+        '[Ar] 4s² 3d⁶ · Z = 26 (Fe)'
+      ],
+      ans: 1,
+      exp: 'n=3, l=2 berarti subkulit 3d (5 kotak: −2, −1, 0, +1, +2). 5 elektron pertama mengisi spin +½ (−2 s.d. +2). Elektron ke-6 (m=−2, s=−½) dan elektron ke-7 (m=−1, s=−½) → 3d⁷, sehingga [Ar] 4s² 3d⁷ (Z = 27).'
+    },
+    {
+      s: 's4', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berapakah jumlah orbital dan jumlah bidang simpul (l) yang dimiliki oleh subkulit d (l = 2)?',
+      opts: ['3 orbital · 1 bidang simpul', '5 orbital · 2 bidang simpul', '7 orbital · 3 bidang simpul', '1 orbital · 0 bidang simpul'],
+      ans: 1,
+      exp: 'Untuk l = 2, nilai m ada 2l + 1 = 5 orbital (d_xy, d_xz, d_yz, d_x²−y², d_z²) dengan jumlah bidang simpul sudut sama dengan nilai l = 2.'
+    },
+    {
+      s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai aturan bilangan kuantum.',
+      items: [
+        ['Kombinasi bilangan kuantum (n = 2, l = 2, m = 0, s = +½) TIDAK mungkin terjadi karena nilai maksimum l adalah n − 1.', true],
+        ['Orbital 3d_z² memiliki dua cuping sepanjang sumbu Z yang dikelilingi satu cincin torus pada bidang XY.', true],
+        ['Menurut Larangan Pauli, satu orbital maksimal dapat menampung 3 elektron apabila spinnya sama.', false]
+      ],
+      exp: 'Satu orbital hanya dapat menampung maksimal 2 elektron dan wajib memiliki bilangan kuantum spin berlawanan (+½ dan −½).'
+    }
+  ]
+});
+</script>
+</body>
+</html>

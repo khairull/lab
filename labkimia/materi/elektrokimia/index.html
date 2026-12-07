@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XII — Elektrokimia: Sel Volta, Elektrolisis &amp; Korosi (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🔋</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XII</h1>
+        <p>Elektrokimia · 3D</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Sel Volta &amp; Potensial</div>
+      <button class="nav-item active" data-tab="sel-volta" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Sel Volta Daniell 3D</b><span>5 komponen lepas-pasang &amp; elektron</span></span>
+      </button>
+      <button class="nav-item" data-tab="deret-volta" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Deret Volta &amp; E° Sel</b><span>Pasangan elektroda &amp; spontanitas</span></span>
+      </button>
+      <div class="nav-title">Elektrolisis &amp; Korosi</div>
+      <button class="nav-item" data-tab="elektrolisis" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Elektrolisis &amp; Faraday</b><span>Penyepuhan logam &amp; massa endapan</span></span>
+      </button>
+      <button class="nav-item" data-tab="korosi" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Korosi &amp; Proteksi Katodik</b><span>Uji 4 paku besi &amp; anoda korban Mg</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Bedah Sel Volta Daniell 3D (Lepas-Pasang 5 Komponen)</h2>
+          <span class="pill">Kimia SMA/MA Kelas XII · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Mengidentifikasi fungsi anoda, katoda, voltmeter, larutan elektrolit, dan jembatan garam dalam menghasilkan arus listrik spontan dari reaksi redoks.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. SEL VOLTA DANIELL 3D ================= -->
+      <section class="panel active" id="panel-sel-volta">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Rangkaian Sel Volta Daniell 3D (Zn | Zn²⁺ || Cu²⁺ | Cu)</h3>
+              <span class="hint">Klik komponen untuk inspeksi, atau uji lepas jembatan garam</span>
+            </div>
+            <div class="chem3d-stage" id="stage-volta"></div>
+            <div class="chem-challenge" id="chal-volta"></div>
+            <div class="toolbar" id="tb-volta"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Status Rangkaian &amp; Inspektor Komponen</h3></div>
+            <div class="body">
+              <label class="ctrl" style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                <input type="checkbox" id="vl-bridge" checked style="width:18px;height:18px;accent-color:#6d28d9">
+                <span>Pasang Jembatan Garam (KNO₃ Agar)</span>
+              </label>
+              <div class="read">
+                <div class="r hl"><span>Pembacaan Voltmeter Sel</span><b id="rvl-v">1,10 V (Arus Mengalir Zn → Cu)</b></div>
+                <div class="r"><span>Notasi Sel Standar</span><b id="rvl-not">Zn(s) | Zn²⁺(aq) || Cu²⁺(aq) | Cu(s)</b></div>
+              </div>
+              <div id="insp-volta"></div>
+              <div>
+                <div style="font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">5 Komponen Sel Volta</div>
+                <div class="part-list" id="parts-volta"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Prinsip Kerja Sel Volta / Galvani</h3></div><div class="body">
+            <p>Pada Sel Volta berlangsung <b>reaksi redoks spontan</b> yang mengubah energi kimia menjadi energi listrik. Ingat jembatan keledai <b>KPAN</b>: <b>Katoda Positif (Reduksi)</b> dan <b>Anoda Negatif (Oksidasi)</b>. Elektron mengalir lewat kawat luar dari anoda menuju katoda, sementara jembatan garam menyuplai ion penyeimbang muatan.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Lepas tanda centang <b>Jembatan Garam</b>. Mengapa pembacaan voltmeter langsung jatuh menjadi 0,00 V?</li>
+            <li><span class="tag">Mengamati</span>Amati arah gerak bola elektron kuning pada kawat atas dan jelaskan mana elektroda yang massanya bertambah!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. DERET VOLTA & E° SEL ================= -->
+      <section class="panel" id="panel-deret-volta">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Lab Uji Potensial Sel Standar (E°<sub>sel</sub>) 3D</h3>
+              <span class="hint">Pasangkan dua elektroda logam berbeda untuk menentukan anoda, katoda &amp; E°sel</span>
+            </div>
+            <div class="chem3d-stage" id="stage-deret"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Pasangan Elektroda</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="dv-l">Logam Setengah Sel Kiri</label>
+                <select id="dv-l" class="field">
+                  <option value="Mg">Mg (E° = −2,37 V)</option>
+                  <option value="Al">Al (E° = −1,66 V)</option>
+                  <option value="Zn" selected>Zn (E° = −0,76 V)</option>
+                  <option value="Fe">Fe (E° = −0,44 V)</option>
+                  <option value="Pb">Pb (E° = −0,13 V)</option>
+                  <option value="Cu">Cu (E° = +0,34 V)</option>
+                  <option value="Ag">Ag (E° = +0,80 V)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="dv-r">Logam Setengah Sel Kanan</label>
+                <select id="dv-r" class="field">
+                  <option value="Mg">Mg (E° = −2,37 V)</option>
+                  <option value="Al">Al (E° = −1,66 V)</option>
+                  <option value="Zn">Zn (E° = −0,76 V)</option>
+                  <option value="Fe">Fe (E° = −0,44 V)</option>
+                  <option value="Pb">Pb (E° = −0,13 V)</option>
+                  <option value="Cu" selected>Cu (E° = +0,34 V)</option>
+                  <option value="Ag">Ag (E° = +0,80 V)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Potensial Sel Standar (E°<sub>sel</sub>)</span><b id="rdv-e0">+1,10 V (Spontan)</b></div>
+                <div class="r"><span>Anoda (− · Oksidasi) vs Katoda (+)</span><b id="rdv-ak">Anoda: Zn · Katoda: Cu</b></div>
+                <div class="r"><span>Notasi Sel Volta</span><b id="rdv-not">Zn | Zn²⁺ || Cu²⁺ | Cu</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Membaca Deret Volta &amp; Menghitung E°<sub>sel</sub></h3></div><div class="body">
+            <p>Urutan reduktor dari paling kuat (E° kecil) ke paling lemah (E° besar): <b>Li–K–Ba–Ca–Na–Mg–Al–Mn–Zn–Cr–Fe–Cd–Co–Ni–Sn–Pb–(H)–Sb–Bi–Cu–Hg–Ag–Pt–Au</b>. Logam di sebelah kiri mampu mereduksi ion logam di sebelah kanan, dan potensial sel dihitung lewat <b>E°<sub>sel</sub> = E°<sub>katoda</sub> − E°<sub>anoda</sub></b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Pasangkan <b>Mg</b> dan <b>Ag</b>. Berapakah E°<sub>sel</sub> maksimum yang diperoleh dari daftar elektroda tersebut?</li>
+            <li><span class="tag">Menganalisis</span>Tukar posisi Mg dan Ag (kiri vs kanan) lalu amati ke arah mana elektron selalu mengalir secara spontan!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. ELEKTROLISIS & HUKUM FARADAY ================= -->
+      <section class="panel" id="panel-elektrolisis">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Sel Elektrolisis Penyepuhan Logam 3D (Hukum Faraday)</h3>
+              <span class="hint">Atur arus listrik dan waktu untuk menumbuhkan lapisan penyepuhan pada katoda</span>
+            </div>
+            <div class="chem3d-stage" id="stage-elektro"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Parameter Penyepuhan Hukum Faraday</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="el-logam">Larutan Garam Pelapis (Elektroda Katoda Besi)</label>
+                <select id="el-logam" class="field">
+                  <option value="cu" selected>CuSO₄(aq) — Pelapisan Tembaga (Cu²⁺, Ar 63,5)</option>
+                  <option value="ag">AgNO₃(aq) — Pelapisan Perak (Ag⁺, Ar 108)</option>
+                  <option value="ni">NiSO₄(aq) — Pelapisan Nikel (Ni²⁺, Ar 58,7)</option>
+                  <option value="cr">CrCl₃(aq) — Pelapisan Krom (Cr³⁺, Ar 52)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="el-arus">Kuat Arus DC (I) <output id="o-elarus">5,0 A</output></label>
+                <input type="range" id="el-arus" min="1" max="10" step="0.5" value="5.0">
+              </div>
+              <div class="ctrl">
+                <label for="el-waktu">Lama Penyepuhan (t) <output id="o-elwaktu">30 menit (1.800 s)</output></label>
+                <input type="range" id="el-waktu" min="5" max="60" step="5" value="30">
+              </div>
+              <div class="formula">
+                <small>Hukum Faraday I: w = (Ar / valensi) · (I · t) / 96.500</small>
+                KNAP: Katoda Negatif (Reduksi kation logam) · Anoda Positif (Oksidasi)
+              </div>
+              <div class="read">
+                <div class="r"><span>Muatan Listrik (Q = I × t)</span><b id="rel-q">9.000 C (0,0933 F)</b></div>
+                <div class="r hl"><span>Massa Endapan Logam (w)</span><b id="rel-w">2,96 gram Cu</b></div>
+                <div class="r"><span>Reaksi di Katoda (−)</span><b id="rel-kat">Cu²⁺(aq) + 2e⁻ → Cu(s)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Perbedaan Sel Elektrolisis vs Sel Volta</h3></div><div class="body">
+            <p>Sel elektrolisis memakai sumber arus DC eksternal untuk memaksa reaksi redoks non-spontan terjadi. Tanda kutub berkebalikan dari Sel Volta (<b>KNAP: Katoda Negatif, Anoda Positif</b>), namun proses kimianya tetap sama: reduksi selalu di katoda dan oksidasi selalu di anoda. Massa logam terendap sebanding dengan muatan listrik Q = I × t.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Naikkan arus I dari <b>2 A</b> ke <b>10 A</b> pada larutan CuSO₄ dan amati menipisnya anoda tembaga vs menebalnya lapisan di katoda kanan!</li>
+            <li><span class="tag">Membandingkan</span>Pada arus dan waktu sama, mengapa massa perak (Ag⁺, valensi 1, Ar 108) yang mengendap jauh lebih besar dari krom (Cr³⁺, valensi 3, Ar 52)?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. KOROSI & PROTEKSI KATODIK ================= -->
+      <section class="panel" id="panel-korosi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Korosi 4 Paku Besi 3D &amp; Proteksi Katodik Anoda Korban</h3>
+              <span class="hint">Geser hari paparan untuk melihat perbandingan perkaratan di 4 kondisi lingkungan</span>
+            </div>
+            <div class="chem3d-stage" id="stage-korosi"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Waktu Paparan &amp; Analisis Proteksi Besi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="kr-hari">Lama Paparan Lingkungan <output id="o-krhari">20 Hari</output></label>
+                <input type="range" id="kr-hari" min="0" max="30" step="1" value="20">
+              </div>
+              <div class="chem-eq">Anoda: Fe(s) → Fe²⁺ + 2e⁻ · Katoda: O₂ + 2H₂O + 4e⁻ → 4OH⁻</div>
+              <div class="read">
+                <div class="r"><span>1. Udara Lembap (O₂ + H₂O)</span><b id="rkr-1">Berkarat sedang (Fe₂O₃·nH₂O)</b></div>
+                <div class="r hl"><span>2. Air Garam NaCl (Elektrolit)</span><b id="rkr-2">Korosi sangat cepat &amp; parah!</b></div>
+                <div class="r"><span>3. Dilapisi Cat / Oli</span><b id="rkr-3">Terlindung (Kontak O₂–H₂O terputus)</b></div>
+                <div class="r"><span>4. Anoda Korban Pita Mg</span><b id="rkr-4">Besi utuh (Mg teroksidasi lebih dulu)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Mekanisme Korosi &amp; Cara Pencegahannya</h3></div><div class="body">
+            <p>Perkaratan besi adalah proses elektrokimia sel volta mikro ketika ada <b>O₂ dan air</b>; ion garam NaCl mempercepat hantaran listrik sehingga karat makin parah. Cara pencegahannya antara lain mengecat/melumuri oli, pelapisan timah/krom, dan <b>proteksi katodik</b> menghubungkan pipa/lambung kapal dengan logam ber-E° lebih rendah seperti <b>Mg atau Zn</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Geser ke hari ke-30 dan bandingkan paku ke-2 (air garam) dengan paku ke-4 (dililit pita Mg).</li>
+            <li><span class="tag">Menganalisis</span>Mengapa logam tembaga (E° = +0,34 V) tidak boleh digunakan sebagai anoda korban untuk melindungi besi (E° = −0,44 V)?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Elektrokimia</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XII).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menjelaskan komponen, notasi sel, dan prinsip kerja Sel Volta dari potensial elektroda standar (E°).</li>
+      <li>Memprediksi kespontanan reaksi redoks menggunakan Deret Volta dan menghitung E°<sub>sel</sub>.</li>
+      <li>Menuliskan reaksi elektrolisis leburan maupun larutan serta menghitung massa hasil elektrolisis dengan Hukum Faraday I &amp; II.</li>
+      <li>Menganalisis mekanisme korosi besi serta merancang metode pencegahannya (pengecatan dan proteksi katodik anoda korban).</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=7"></script>
+<script type="module" src="../../assets/scenes3d/elektrokimia.js?v=7"></script>
+<script>
+initChemTabs({
+  'sel-volta':    { title: 'Bedah Sel Volta Daniell 3D (Lepas-Pasang 5 Komponen)', tp: 'Mengidentifikasi fungsi anoda, katoda, voltmeter, larutan elektrolit, dan jembatan garam dalam menghasilkan arus listrik spontan dari reaksi redoks.' },
+  'deret-volta':  { title: 'Deret Volta & Perhitungan Potensial Sel Standar (E°sel)', tp: 'Menentukan elektroda anoda–katoda, arah elektron, notasi sel, serta kespontanan reaksi berdasarkan daftar E°.' },
+  elektrolisis:   { title: 'Sel Elektrolisis, Penyepuhan & Hukum Faraday', tp: 'Menerapkan Hukum Faraday I dan II untuk menghitung massa logam yang mengendap pada penyepuhan elektrolisis.' },
+  korosi:         { title: 'Korosi Besi & Metode Proteksi Katodik', tp: 'Menganalisis faktor pemicu perkaratan besi serta menjelaskan cara kerja anoda korban (Mg/Zn) dalam proteksi katodik.' },
+  kuis:           { title: 'Uji Pemahaman Elektrokimia', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) terkait Sel Volta, E°sel, Hukum Faraday, dan pencegahan korosi.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Elektrokimia',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Data Potensial Reduksi Standar (E°)',
+      title: 'Tabel Potensial Elektroda Empat Logam pada 25 °C',
+      text: 'Diketahui data potensial reduksi standar E° beberapa setengah sel logam sebagai berikut:',
+      html: '<table><tr><th>Setengah Reaksi Reduksi</th><th>E° (Volt)</th></tr>' +
+            '<tr><td>Mg²⁺(aq) + 2e⁻ → Mg(s)</td><td>−2,37 V</td></tr>' +
+            '<tr><td>Fe²⁺(aq) + 2e⁻ → Fe(s)</td><td>−0,44 V</td></tr>' +
+            '<tr><td>Cu²⁺(aq) + 2e⁻ → Cu(s)</td><td>+0,34 V</td></tr>' +
+            '<tr><td>Ag⁺(aq) + e⁻ → Ag(s)</td><td>+0,80 V</td></tr></table>'
+    },
+    s2: {
+      badge: 'Stimulus 2 · Rangkaian Sel Volta Cu–Ag di Laboratorium',
+      title: 'Pengamatan Aliran Elektron & Perubahan Massa Elektroda',
+      text: 'Sebuah sel Volta dirangkai dari elektroda tembaga dalam CuSO₄ 1 M dan elektroda perak dalam AgNO₃ 1 M yang dihubungkan oleh voltmeter serta jembatan garam KNO₃.',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Bengkel Penyepuhan Sendok Besi (Elektrolisis)',
+      title: 'Pelapisan Perak dari Larutan AgNO₃(aq)',
+      text: 'Sebuah sendok besi disepuh dengan perak dalam bak elektrolisis berisi larutan AgNO₃(aq) dengan elektroda Ag sebagai anoda. Arus listrik DC sebesar 5,0 Ampere dialirkan selama 1930 detik (Ar Ag = 108; 1 F = 96.500 C/mol).',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Studi Kasus Pipa Baja Bawah Tanah & Lambung Kapal',
+      title: 'Perlindungan Korosi Metode Proteksi Katodik',
+      text: 'Sebuah perusahaan memasang pipa baja (Fe, E° = −0,44 V) di tanah lembap bergaram dan menempelkan blok logam pelindung yang dihubungkan kabel konduktor ke pipa tersebut.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Mengacu tabel Stimulus 1, kombinasi pasangan elektroda yang menghasilkan potensial sel (E°sel) PALING BESAR adalah …',
+      opts: [
+        'Anoda Mg dan Katoda Ag dengan E°sel = +0,80 − (−2,37) = +3,17 V',
+        'Anoda Ag dan Katoda Mg dengan E°sel = −3,17 V',
+        'Anoda Fe dan Katoda Cu dengan E°sel = +0,78 V',
+        'Anoda Cu dan Katoda Ag dengan E°sel = +0,46 V'
+      ],
+      ans: 0,
+      exp: 'E°sel terbesar diperoleh dengan memasangkan E° paling negatif (Mg, −2,37 V) sebagai anoda dan E° paling positif (Ag, +0,80 V) sebagai katoda → +0,80 − (−2,37) = +3,17 V.'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan Stimulus 1, reaksi redoks manakah yang berlangsung SPONTAN pada kondisi standar?',
+      opts: [
+        'Fe(s) + Cu²⁺(aq) → Fe²⁺(aq) + Cu(s)',
+        'Cu(s) + Fe²⁺(aq) → Cu²⁺(aq) + Fe(s)',
+        'Ag(s) + Cu²⁺(aq) → Ag⁺(aq) + Cu(s)',
+        'Fe(s) + Mg²⁺(aq) → Fe²⁺(aq) + Mg(s)'
+      ],
+      ans: 0,
+      exp: 'Reaksi Fe + Cu²⁺ memiliki E°sel = +0,34 − (−0,44) = +0,78 V > 0 (spontan), sedangkan reaksi lainnya menghasilkan E°sel negatif.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada Sel Volta Cu–Ag dalam Stimulus 2, elektroda manakah yang bertindak sebagai ANODA, ke mana arah elektron, dan bagaimana perubahan massa kedua elektroda?',
+      opts: [
+        'Anoda: Cu; Elektron mengalir Cu → Ag; Massa Cu berkurang sedangkan massa Ag bertambah',
+        'Anoda: Ag; Elektron mengalir Ag → Cu; Massa Ag berkurang',
+        'Anoda: Cu; Elektron mengalir Ag → Cu; Massa kedua elektroda tetap',
+        'Katoda: Cu; Massa Cu bertambah'
+      ],
+      ans: 0,
+      exp: 'Karena E° Cu (+0,34 V) < E° Ag (+0,80 V), Cu teroksidasi di anoda (larut menjadi Cu²⁺ sehingga massanya berkurang) dan melepas elektron menuju katoda Ag tempat Ag⁺ tereduksi mengendap.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan tentang fungsi komponen Sel Volta Stimulus 2.',
+      items: [
+        ['Notasi sel standar yang benar untuk rangkaian tersebut adalah Cu(s) | Cu²⁺(aq) || Ag⁺(aq) | Ag(s).', true],
+        ['Jembatan garam mengalirkan ion K⁺ ke ruang katoda dan NO₃⁻ ke ruang anoda agar kedua larutan tetap netral secara listrik.', true],
+        ['Pada Sel Volta, katoda bertanda kutub negatif (−) dan mengalami oksidasi.', false]
+      ],
+      exp: 'Pada Sel Volta (KPAN), Katoda bertanda Positif dan mengalami Reduksi; Anoda bertanda Negatif.'
+    },
+    {
+      s: 's3', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan data Stimulus 3 (I = 5,0 A; t = 1930 s; Ar Ag = 108), berapa gram logam perak yang berhasil melapisi sendok besi?',
+      opts: [
+        '10,8 gram',
+        '5,4 gram',
+        '21,6 gram',
+        '1,08 gram'
+      ],
+      ans: 0,
+      exp: 'e = Ar/valensi = 108/1 = 108. w = (108 × 5,0 × 1930) / 96.500 = 108 × (9.650 / 96.500) = 108 × 0,1 = 10,8 gram.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada rangkaian penyepuhan Stimulus 3, di kutub baterai manakah sendok besi harus dipasang dan apa reaksi yang terjadi pada sendok tersebut?',
+      opts: [
+        'Sendok besi dipasang sebagai katoda (−), tempat ion Ag⁺(aq) + e⁻ → Ag(s) tereduksi menempel pada sendok',
+        'Sendok besi dipasang sebagai anoda (+) agar besi larut',
+        'Sendok diletakkan di luar bak elektrolisis',
+        'Ion NO₃⁻ tereduksi menempel pada sendok'
+      ],
+      ans: 0,
+      exp: 'Dalam elektrolisis, benda yang akan disepuh selalu dijadikan katoda (kutub negatif) agar kation logam dari larutan tereduksi melapisi permukaannya.'
+    },
+    {
+      s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah pernyataan tentang Hukum Faraday pada elektrolisis.',
+      items: [
+        ['Bila dua sel elektrolisis AgNO₃ dan CuSO₄ dirangkai seri (muatan Q sama), perbandingan massa endapan Ag : Cu sama dengan perbandingan berat ekuivalennya (108 : 31,75).', true],
+        ['Pada elektrolisis larutan NaCl menggunakan elektroda inert karbon, di katoda terbentuk gas H₂ (reduksi air) dan larutan menjadi basa.', true],
+        ['Menggandakan waktu elektrolisis dari 30 menit menjadi 60 menit pada arus tetap tidak mengubah massa endapan.', false]
+      ],
+      exp: 'Sesuai Hukum Faraday I, massa endapan berbanding lurus dengan arus (I) dan waktu (t).'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu Stimulus 1 & 4, logam manakah yang paling tepat dipilih sebagai blok anoda korban untuk melindungi pipa baja (Fe, E° = −0,44 V)?',
+      opts: [
+        'Magnesium (Mg, E° = −2,37 V), karena jauh lebih mudah teroksidasi dibanding besi sehingga Mg berkorban larut sementara besi terlindungi sebagai katoda',
+        'Tembaga (Cu, E° = +0,34 V)',
+        'Perak (Ag, E° = +0,80 V)',
+        'Timbal (Pb, E° = −0,13 V)'
+      ],
+      ans: 0,
+      exp: 'Anoda korban harus memiliki E° lebih negatif (lebih mudah teroksidasi) daripada besi (−0,44 V), yaitu Mg (−2,37 V) atau Zn (−0,76 V).'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa pipa baja yang tertanam di tanah bergaram atau di pantai berkarat jauh lebih cepat daripada di daerah kering?',
+      opts: [
+        'Ion garam (Na⁺ dan Cl⁻) meningkatkan daya hantar listrik air sehingga aliran elektron dan ion sel korosi berlangsung sangat cepat',
+        'Garam NaCl mengubah besi langsung menjadi magnesium',
+        'Garam menurunkan suhu tanah menjadi −50 °C',
+        'Ion Cl⁻ menghilangkan seluruh gas oksigen di pantai'
+      ],
+      ans: 0,
+      exp: 'Korosi adalah sel elektrokimia; air bergaram berperan sebagai elektrolit kuat yang mempercepat perpindahan muatan dan melarutkan lapisan oksida pelindung.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai metode pencegahan korosi.',
+      items: [
+        ['Pelapisan seng (galvanisasi) tetap melindungi besi meskipun lapisannya tergores karena E° Zn (−0,76 V) < E° Fe (−0,44 V).', true],
+        ['Jika pelapisan timah (Sn, E° = −0,14 V) pada kaleng tergores, besi justru berkarat lebih cepat karena E° Fe lebih negatif daripada Sn.', true],
+        ['Minyak atau cat mencegah karat dengan cara langsung memberikan elektron ke molekul O₂.', false]
+      ],
+      exp: 'Cat dan oli bekerja dengan cara mengisolasi permukaan besi secara fisik agar tidak bersentuhan dengan O₂ dan air.'
+    }
+  ]
+});
+</script>
+</body>
+</html>

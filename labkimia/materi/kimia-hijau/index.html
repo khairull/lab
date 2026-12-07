@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia X — Hakikat Kimia, K3 Lab &amp; Kimia Hijau (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🌿</div>
+      <div class="brand-text">
+        <h1>Lab Kimia X</h1>
+        <p>K3 &amp; Kimia Hijau · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Keselamatan Laboratorium</div>
+      <button class="nav-item active" data-tab="alat-k3" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Alat Gelas &amp; K3 Lab 3D</b><span>6 aparatus lepas-pasang</span></span>
+      </button>
+      <button class="nav-item" data-tab="ghs" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Simbol Bahaya GHS 3D</b><span>Label botol reagen &amp; APD</span></span>
+      </button>
+      <div class="nav-title">Kimia Berkelanjutan</div>
+      <button class="nav-item" data-tab="prinsip-hijau" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>12 Prinsip Kimia Hijau</b><span>Efisiensi proses &amp; Ekonomi Atom</span></span>
+      </button>
+      <button class="nav-item" data-tab="siklus-karbon" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Siklus Karbon &amp; Energi Bersih</b><span>Diorama emisi CO₂ &amp; reboisasi</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Alat Gelas &amp; Aparatus K3 Laboratorium 3D</h2>
+          <span class="pill">Kimia SMA/MA Kelas X · Fase E</span>
+        </div>
+        <div class="tp" id="top-tp">Mengidentifikasi fungsi, ketelitian pengukuran, dan prosedur keselamatan penggunaan alat gelas serta perlengkapan K3 laboratorium kimia.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. ALAT GELAS & K3 LAB 3D ================= -->
+      <section class="panel active" id="panel-alat-k3">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Meja Kerja Lab Kimia 3D (6 Aparatus Lepas-Pasang)</h3>
+              <span class="hint">Klik alat untuk melepas, mengisolasi, atau uji Mode Rakit</span>
+            </div>
+            <div class="chem3d-stage" id="stage-alat"></div>
+            <div class="chem-challenge" id="chal-alat"></div>
+            <div class="toolbar" id="tb-alat"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Alat &amp; Keselamatan (K3)</h3></div>
+            <div class="body">
+              <div id="insp-alat"></div>
+              <div>
+                <div style="font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">Daftar Aparatus (6 Komponen)</div>
+                <div class="part-list" id="parts-alat"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Alat &amp; K3 Lab</h3></div><div class="body">
+            <p>Pemilihan alat gelas bergantung pada tingkat ketelitian: <b>gelas kimia</b> &amp; <b>labu Erlenmeyer</b> hanya untuk menampung atau mereaksikan dengan skala perkiraan, sedangkan <b>buret</b>, <b>pipet volume</b>, dan <b>labu ukur</b> dipakai untuk pengukuran volume kuantitatif berketelitian tinggi.</p>
+            <p>Keselamatan kerja (K3) mewajibkan pemakaian jas lab, kacamata pelindung, sepatu tertutup, serta mengetahui lokasi APAR, pencuci mata (<i>eyewash</i>), dan lemari asam.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Lepas dan isolasi <b>Buret &amp; Statif</b> vs <b>Gelas Kimia</b>, lalu bandingkan fungsi skala dan ketelitiannya.</li>
+            <li><span class="tag">Menganalisis</span>Aktifkan <b>Mode Rakit</b> untuk menguji penguasaanmu terhadap 6 perlengkapan utama meja praktikum.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. SIMBOL BAHAYA GHS 3D ================= -->
+      <section class="panel" id="panel-ghs">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Inspeksi Botol Reagen &amp; Piktogram GHS 3D</h3>
+              <span class="hint">Putar botol reagen untuk memeriksa label bahaya standar internasional</span>
+            </div>
+            <div class="chem3d-stage" id="stage-ghs"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pemilih Piktogram Bahaya (GHS)</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ghs-sel">Kategori Bahaya Bahan Kimia</label>
+                <select id="ghs-sel" class="field">
+                  <option value="flammable">Mudah Terbakar (Flammable)</option>
+                  <option value="corrosive">Korosif (Corrosive)</option>
+                  <option value="toxic">Beracun Akut (Acute Toxicity)</option>
+                  <option value="oxidizer">Pengoksidasi (Oxidizer)</option>
+                  <option value="env">Berbahaya bagi Lingkungan (Aquatic Hazard)</option>
+                  <option value="irritant">Iritasi / Bahaya Kesehatan Ringan (Exclamation)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Kode Piktogram</span><b id="rghs-kode">GHS02 · Api</b></div>
+                <div class="r"><span>Contoh Bahan Lab</span><b id="rghs-contoh" style="font-size:.84rem">Etanol, Aseton, Heksana</b></div>
+                <div class="r"><span>APD &amp; Penyimpanan</span><b id="rghs-apd" style="font-size:.82rem">Jauhkan dari nyala api</b></div>
+                <div class="r"><span>Tindakan Darurat</span><b id="rghs-tindakan" style="font-size:.82rem">Gunakan APAR CO₂/serbuk</b></div>
+              </div>
+              <div class="formula">
+                <small>Aturan Dasar Penanganan Bahan Berbahaya</small>
+                1. Selalu baca Lembar Data Keselamatan (MSDS/SDS).<br>
+                2. Tuang asam pekat ke dalam air (AA: Acid into Water), jangan terbalik!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Piktogram GHS</h3></div><div class="body">
+            <p><b>GHS</b> (<i>Globally Harmonized System</i>) menyeragamkan simbol bahaya kimia berupa belah ketupat putih berbingkai merah dengan ikon hitam. Tujuannya agar setiap pengguna laboratorium di seluruh dunia langsung mengenali risiko bahan sejak melihat kemasan.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Bandingkan simbol <b>Mudah Terbakar (api)</b> dengan <b>Pengoksidasi (api di atas huruf O)</b>. Mengapa bahan pengoksidasi seperti KMnO₄ tetap berbahaya meski tidak terbakar sendiri?</li>
+            <li><span class="tag">Menerapkan</span>Pilih simbol <b>Korosif</b> dan jelaskan cara mengencerkan H<sub>2</sub>SO<sub>4</sub> pekat dengan aman.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. 12 PRINSIP KIMIA HIJAU & EKONOMI ATOM ================= -->
+      <section class="panel" id="panel-prinsip-hijau">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Perbandingan Proses Konvensional vs Kimia Hijau 3D</h3>
+              <span class="hint">Bandingkan produk utama vs produk samping (limbah) &amp; hitung Ekonomi Atom</span>
+            </div>
+            <div class="chem3d-stage" id="stage-hijau"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Studi Kasus &amp; Kalkulator Ekonomi Atom</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="hj-kasus">Pilih Studi Kasus Kimia Hijau</label>
+                <select id="hj-kasus" class="field">
+                  <option value="ibuprofen">Sintesis Ibuprofen (BHC Katalitik vs Rute Lama)</option>
+                  <option value="bleach">Pemutihan Kertas (H₂O₂ + Katalis vs Gas Cl₂)</option>
+                  <option value="solvent">Ekstraksi Kafein (CO₂ Superkritis vs Diklorometana)</option>
+                </select>
+              </div>
+              <div class="chem-eq" id="rhj-eq">Ekonomi Atom: 77% (Katalis HF + Pd) vs 40% (Rute Konvensional)</div>
+              <div class="ctrl">
+                <label for="hj-mrprod">Simulasi Mr Produk Utama <output id="o-hjprod">206 g/mol</output></label>
+                <input type="range" id="hj-mrprod" min="40" max="300" step="2" value="206">
+              </div>
+              <div class="ctrl">
+                <label for="hj-mrreak">Total Mr Semua Reaktan <output id="o-hjreak">268 g/mol</output></label>
+                <input type="range" id="hj-mrreak" min="80" max="500" step="2" value="268">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Ekonomi Atom (%AE)</span><b id="rhj-ae">76,9%</b></div>
+                <div class="r"><span>Fraksi Limbah Samping</span><b id="rhj-limbah">23,1%</b></div>
+                <div class="r" style="grid-column:span 2"><span>Prinsip Hijau Dominan</span><b id="rhj-prinsip" style="font-size:.84rem">Pencegahan Limbah, Ekonomi Atom &amp; Katalisis</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci 12 Prinsip Kimia Hijau</h3></div><div class="body">
+            <p><b>Kimia Hijau</b> (<i>Green Chemistry</i>, Anastas &amp; Warner) merancang produk dan proses kimia yang mengurangi atau menghilangkan penggunaan serta pembentukan zat berbahaya. Prinsip intinya meliputi pencegahan limbah, <b>ekonomi atom tinggi</b>, penggunaan katalis selektif, pelarut aman, bahan baku terbarukan, dan efisiensi energi.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menghitung</span>Menggunakan kalkulator di atas, jika sebuah reaksi adisi menggabungkan seluruh reaktan menjadi 1 produk (M<sub>r,produk</sub> = Σ M<sub>r,reaktan</sub>), berapa Ekonomi Atomnya?</li>
+            <li><span class="tag">Mengevaluasi</span>Mengapa penggunaan katalis (Prinsip #9) lebih hijau dibanding pereaksi stoikiometrik?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. SIKLUS KARBON & ENERGI BERSIH 3D ================= -->
+      <section class="panel" id="panel-siklus-karbon">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Diorama Siklus Karbon &amp; Transisi Energi Bersih 3D</h3>
+              <span class="hint">Atur transisi energi terbarukan dan reboisasi untuk menekan emisi CO₂</span>
+            </div>
+            <div class="chem3d-stage" id="stage-karbon"></div>
+            <canvas class="c-graph" id="g-karbon" aria-label="Grafik proyeksi emisi karbon dan suhu global"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Skenario Mitigasi Karbon</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ck-energi">Transisi Energi Bersih (Surya/Angin) <output id="o-ckenergi">35%</output></label>
+                <input type="range" id="ck-energi" min="0" max="100" step="5" value="35">
+              </div>
+              <div class="ctrl">
+                <label for="ck-hutan">Program Reboisasi &amp; Penyerap Karbon <output id="o-ckhutan">40%</output></label>
+                <input type="range" id="ck-hutan" min="0" max="100" step="5" value="40">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Emisi CO₂ Bersih</span><b id="rck-emisi">24,5 Gt/thn</b></div>
+                <div class="r"><span>Kadar CO₂ Atmosfer (2050)</span><b id="rck-ppm">448 ppm</b></div>
+                <div class="r"><span>Proyeksi Kenaikan Suhu</span><b id="rck-dt">+1,9 °C</b></div>
+                <div class="r"><span>Status Iklim</span><b id="rck-status" style="font-size:.82rem">Perlu Percepatan Transisi</b></div>
+              </div>
+              <div class="formula">
+                <small>Reaksi Kunci Siklus Karbon</small>
+                Pembakaran Fosil: CₙH₂ₙ₊₂ + O₂ → CO₂ + H₂O + Kalor<br>
+                Fotosintesis (Penyerap): 6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Siklus Karbon &amp; Net Zero</h3></div><div class="body">
+            <p>Pembakaran bahan bakar fosil melepas karbon purba sebagai CO<sub>2</sub> yang memerangkap radiasi inframerah (efek rumah kaca). Untuk mencapai <b>Net Zero Emission</b>, pelepasan karbon harus ditekan lewat energi bersih sekaligus diserap kembali melalui fotosintesis hutan, fitoplankton laut, dan teknologi penangkap karbon.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Memprediksi</span>Tentukan kombinasi minimal persentase <b>Transisi Energi</b> dan <b>Reboisasi</b> agar proyeksi kenaikan suhu global terjaga di bawah <b>+1,5 °C</b>!</li>
+            <li><span class="tag">Menghubungkan</span>Apa keterkaitan antara naiknya kadar CO<sub>2</sub> atmosfer dengan pengasaman air laut (CO<sub>2</sub> + H<sub>2</sub>O ⇌ H<sub>2</sub>CO<sub>3</sub>)?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — K3 Lab &amp; Kimia Hijau</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase E (Kelas X).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Mengidentifikasi fungsi, ketelitian pengukuran, dan prosedur keselamatan penggunaan alat gelas serta perlengkapan K3 laboratorium kimia.</li>
+      <li>Menafsirkan simbol bahaya bahan kimia standar GHS serta merancang langkah penyimpanan dan penanganan darurat yang aman.</li>
+      <li>Menerapkan 12 Prinsip Kimia Hijau dan perhitungan Ekonomi Atom untuk mengevaluasi efisiensi proses kimia berkelanjutan.</li>
+      <li>Menganalisis keterkaitan siklus karbon, pembakaran bahan bakar fosil, dan solusi kimia hijau dalam mitigasi pemanasan global.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/kimia-hijau.js"></script>
+<script>
+initChemTabs({
+  'alat-k3':       { title: 'Alat Gelas & Aparatus K3 Laboratorium 3D', tp: 'Mengidentifikasi fungsi, ketelitian pengukuran, dan prosedur keselamatan penggunaan alat gelas serta perlengkapan K3 laboratorium kimia.' },
+  ghs:             { title: 'Simbol Bahaya Bahan Kimia (GHS) 3D', tp: 'Menafsirkan piktogram bahaya standar internasional GHS serta menentukan APD dan prosedur penanganan bahan kimia yang aman.' },
+  'prinsip-hijau': { title: '12 Prinsip Kimia Hijau & Ekonomi Atom', tp: 'Membandingkan proses kimia konvensional vs kimia hijau serta menghitung persentase Ekonomi Atom untuk meminimalkan limbah.' },
+  'siklus-karbon': { title: 'Siklus Karbon & Transisi Energi Bersih 3D', tp: 'Menganalisis keseimbangan emisi dan penyerapan CO₂ dalam upaya mencapai Net Zero Emission dan mitigasi perubahan iklim.' },
+  kuis:            { title: 'Uji Pemahaman K3 Lab & Kimia Hijau', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) mengenai alat ukur lab, simbol GHS, ekonomi atom, dan kimia berkelanjutan.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman K3 Lab & Kimia Hijau',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Praktikum Pengenceran Asam Sulfat',
+      title: 'Prosedur Keselamatan & Pemilihan Alat Ukur',
+      text: 'Seorang peserta didik diminta membuat 250 mL larutan H₂SO₄ 0,1 M dari larutan induk H₂SO₄ pekat (98%). Pada botol reagen H₂SO₄ pekat tertempel simbol GHS berupa gambar tetesan cairan yang mengikis permukaan logam dan tangan.',
+      html: ''
+    },
+    s2: {
+      badge: 'Stimulus 2 · Penyimpanan Botol Reagen di Gudang Lab',
+      title: 'Audit Label Bahaya GHS & Kompatibilitas Bahan',
+      text: 'Di rak penyimpanan laboratorium terdapat empat botol bahan kimia: Botol A (Aseton, piktogram Api), Botol B (Kalium Permanganat/KMnO₄, piktogram Api di atas Huruf O), Botol C (Kloroform/NaCN, piktogram Tengkorak), dan Botol D (CuSO₄, piktogram Pohon & Ikan Mati).',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Perbandingan Dua Rute Sintesis Industri',
+      title: 'Analisis Ekonomi Atom & Limbah Reaksi',
+      text: 'Dua jalur reaksi berbeda menghasilkan produk utama P (Mr = 100 g/mol):<br>• Rute I (Substitusi): A + B → P + Limbah Samping (total Mr reaktan = 250 g/mol)<br>• Rute II (Adisi Berkatalis): C + D → P (total Mr reaktan = 100 g/mol, katalis 100% dapat didaur ulang).',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Laporan Emisi Energi dan Bioetanol',
+      title: 'Transisi Bahan Bakar & Penyerapan Karbon',
+      text: 'Sebuah pabrik mengganti sebagian batu bara dengan panel surya dan memanfaatkan limbah singkong untuk memproduksi bioetanol. Sementara itu, hutan di sekitar kawasan industri direboisasi.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan Stimulus 1, arti simbol GHS pada botol H₂SO₄ pekat dan prosedur pengenceran yang PALING aman adalah …',
+      opts: [
+        'Simbol Mudah Terbakar; tuang akuades ke dalam H₂SO₄ pekat dengan cepat',
+        'Simbol Korosif; tuang H₂SO₄ pekat perlahan melalui dinding wadah ke dalam akuades dingin (Acid into Water) di lemari asam',
+        'Simbol Pengoksidasi; panaskan langsung di atas pembakar spiritus',
+        'Simbol Iritasi; campur tanpa jas lab dan kacamata'
+      ],
+      ans: 1,
+      exp: 'Piktogram mengikis logam/tangan adalah Korosif (GHS05). Pengenceran asam pekat sangat eksotermis sehingga asam harus dituangkan sedikit demi sedikit ke dalam air agar panas diserap air dan tidak memercik.'
+    },
+    {
+      s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Untuk membuat tepat 250,0 mL larutan H₂SO₄ 0,10 M yang terstandar akurat, alat gelas mana yang paling tepat dipakai sebagai wadah akhir penanda batas volume?',
+      opts: ['Gelas kimia 250 mL', 'Labu Erlenmeyer 250 mL', 'Labu ukur 250 mL', 'Tabung reaksi besar'],
+      ans: 2,
+      exp: 'Labu ukur memiliki leher sempit dengan garis tera akurat untuk membuat larutan standar pada volume tertentu; gelas kimia dan Erlenmeyer hanya berskala kasar.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa Botol A (Aseton, Mudah Terbakar) dan Botol B (KMnO₄, Pengoksidasi) TIDAK boleh disimpan bersebelahan dalam satu lemari?',
+      opts: [
+        'Karena keduanya sama-sama membeku pada suhu kamar',
+        'Karena zat pengoksidasi menyuplai oksigen yang mempercepat dan memperhebat kebakaran bahan mudah terbakar',
+        'Karena aseton bersifat korosif terhadap kaca',
+        'Karena KMnO₄ hanya berbahaya bagi ikan'
+      ],
+      ans: 1,
+      exp: 'Oksidator kuat (GHS03) melepaskan oksigen atau memicu oksidasi hebat bila berkontak dengan pelarut organik mudah terbakar (GHS02), sehingga harus dipisahkan.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai simbol GHS pada Stimulus 2.',
+      items: [
+        ['Botol C berpiktogram tengkorak menandakan racun akut yang sangat berbahaya jika tertelan, terhirup, atau terserap kulit.', true],
+        ['Limbah Botol D (simbol pohon & ikan mati) boleh langsung dibuang ke saluran air selokan sekolah.', false],
+        ['Saat bekerja dengan pelarut mudah menguap dan beracun seperti Botol A dan C, pekerjaan sebaiknya dilakukan di dalam lemari asam (fume hood).', true]
+      ],
+      exp: 'Simbol pohon dan ikan mati (GHS09) menandakan bahan berbahaya bagi ekosistem perairan sehingga limbahnya wajib ditampung di jeriken limbah B3, bukan dibuang ke selokan.'
+    },
+    {
+      s: 's3', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan data Stimulus 3, berapakah persentase Ekonomi Atom (%AE) untuk Rute I dan Rute II secara berturut-turut?',
+      opts: ['40% dan 100%', '250% dan 100%', '60% dan 50%', '100% dan 40%'],
+      ans: 0,
+      exp: '%AE Rute I = (100 / 250) × 100% = 40% (60% massa reaktan menjadi limbah). %AE Rute II = (100 / 100) × 100% = 100% (seluruh atom reaktan masuk ke produk).'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa penggunaan katalis selektif pada Rute II lebih selaras dengan Kimia Hijau dibandingkan penggunaan pereaksi berlebih?',
+      opts: [
+        'Katalis menaikkan energi aktivasi sehingga reaksi butuh suhu lebih tinggi',
+        'Katalis menurunkan energi aktivasi (hemat energi) dan tidak habis bereaksi sehingga dapat dipakai ulang tanpa menambah massa limbah',
+        'Katalis ikut menjadi bagian dari produk limbah',
+        'Katalis menggantikan fungsi kacamata pelindung'
+      ],
+      ans: 1,
+      exp: 'Prinsip #9 Kimia Hijau menekankan katalis karena mempercepat reaksi pada suhu/tekanan lebih rendah (Prinsip #6 Efisiensi Energi) dan tidak terbuang sebagai limbah stoikiometrik.'
+    },
+    {
+      s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah penerapan prinsip Kimia Hijau pada dua kasus industri.',
+      items: [
+        ['Mengganti gas klorin (Cl₂) beracun dengan hidrogen peroksida (H₂O₂) pada pemutihan kertas mencerminkan prinsip sintesis kimia yang lebih aman.', true],
+        ['Penggunaan CO₂ superkritis sebagai pelarut menggantikan diklorometana yang karsinogenik mendukung prinsip pelarut dan bahan pembantu yang lebih aman.', true],
+        ['Reaksi dengan nilai Ekonomi Atom 25% dianggap jauh lebih ramah lingkungan daripada reaksi bernilai Ekonomi Atom 95%.', false]
+      ],
+      exp: 'Semakin mendekati 100% nilai Ekonomi Atomnya, semakin sedikit atom yang terbuang sebagai limbah sehingga semakin ramah lingkungan.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu pada Stimulus 4, pemanfaatan limbah singkong menjadi bioetanol menerapkan prinsip Kimia Hijau nomor 7, yaitu …',
+      opts: [
+        'Penggunaan bahan baku yang dapat diperbarui (renewable feedstocks)',
+        'Pencegahan kecelakaan kerja di laut',
+        'Peningkatan kadar gas klorofluorokarbon',
+        'Penggunaan pelarut logam berat'
+      ],
+      ans: 0,
+      exp: 'Biomassa/limbah pertanian (singkong) adalah bahan baku terbarukan yang siklus karbonnya lebih seimbang dibanding bahan bakar fosil.'
+    },
+    {
+      s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg',
+      q: 'Mengapa reboisasi membantu menekan laju pemanasan global secara kimiawi?',
+      opts: [
+        'Karena pohon melepaskan gas metana untuk mendinginkan udara',
+        'Karena tumbuhan menyerap gas rumah kaca CO₂ melalui reaksi fotosintesis dan mengikat karbonnya menjadi biomassa karbohidrat/selulosa',
+        'Karena daun mengubah nitrogen menjadi batu bara secara instan',
+        'Karena akar pohon memantulkan seluruh cahaya matahari ke luar angkasa'
+      ],
+      ans: 1,
+      exp: 'Fotosintesis (6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂) berperan sebagai penyerap karbon alami (carbon sink) yang mengurangi konsentrasi CO₂ di atmosfer.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai K3 laboratorium dan Kimia Hijau.',
+      items: [
+        ['Prinsip pertama Kimia Hijau menegaskan bahwa mencegah terbentuknya limbah lebih baik daripada mengolah limbah setelah terbentuk.', true],
+        ['Jika bahan kimia korosif mengenai mata di lab, pertolongan pertama yang benar adalah membilas mata terus-menerus di eyewash minimal 15 menit sambil melapor kepada guru/laboran.', true],
+        ['Membau gas hasil reaksi kimia secara langsung dengan mendekatkan hidung ke mulut tabung reaksi adalah prosedur K3 yang dianjurkan.', false]
+      ],
+      exp: 'Cara mencium uap bahan kimia yang benar adalah mengibaskan uap perlahan ke arah hidung (wafting) dari jarak aman, bukan menghirup langsung di mulut tabung.'
+    }
+  ]
+});
+</script>
+</body>
+</html>

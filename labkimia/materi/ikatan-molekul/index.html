@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia X — Ikatan Kimia, VSEPR &amp; Gaya Antarmolekul (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🧬</div>
+      <div class="brand-text">
+        <h1>Lab Kimia X</h1>
+        <p>Ikatan &amp; VSEPR · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Ikatan Intramolekul</div>
+      <button class="nav-item active" data-tab="kristal" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Kisi Kristal NaCl 3D</b><span>Ikatan ionik &amp; unit oktahedral</span></span>
+      </button>
+      <button class="nav-item" data-tab="ikatan" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Kovalen &amp; Ikatan Logam</b><span>Tunggal, rangkap, koordinasi &amp; e⁻</span></span>
+      </button>
+      <div class="nav-title">Bentuk &amp; Interaksi Molekul</div>
+      <button class="nav-item" data-tab="vsepr" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Geometri VSEPR 3D</b><span>9 molekul baku, PEI/PEB &amp; dipol</span></span>
+      </button>
+      <button class="nav-item" data-tab="antar-molekul" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Gaya Antarmolekul</b><span>Ikatan H, dipol &amp; dispersi London</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Kisi Kristal Ionik NaCl 3D (Lepas-Pasang)</h2>
+          <span class="pill">Kimia SMA/MA Kelas X · Fase E</span>
+        </div>
+        <div class="tp" id="top-tp">Menganalisis pembentukan ikatan ionik, bilangan koordinasi 6:6 pada kisi NaCl, dan sifat fisik kristal ionik yang rapuh saat digeser.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. KISI KRISTAL NaCl 3D ================= -->
+      <section class="panel active" id="panel-kristal">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Bedah Kisi Kristal Ionik NaCl 3D (3×3×3)</h3>
+              <span class="hint">Klik lapisan atau unit oktahedral untuk melepas, mengisolasi, atau uji geser</span>
+            </div>
+            <div class="chem3d-stage" id="stage-kristal"></div>
+            <div class="chem-challenge" id="chal-kristal"></div>
+            <div class="toolbar" id="tb-kristal"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Kisi Kristal &amp; Uji Kerapuhan</h3></div>
+            <div class="body">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <button type="button" class="btn warn" id="btn-geser-kisi">⚡ Uji Geser Lapisan Kristal</button>
+                <span class="hint" id="rkristal-status">Kisi Stabil (Tarik-menarik)</span>
+              </div>
+              <div id="insp-kristal"></div>
+              <div>
+                <div style="font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">Komponen Kisi NaCl (6 Bagian)</div>
+                <div class="part-list" id="parts-kristal"></div>
+              </div>
+              <div class="formula">
+                <small>Pembentukan Ikatan Ionik NaCl</small>
+                Na ([Ne] 3s¹) → Na⁺ + e⁻<br>
+                Cl ([Ne] 3s² 3p⁵) + e⁻ → Cl⁻<br>
+                Bilangan Koordinasi = 6 : 6 (Oktahedral)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Ikatan Ionik</h3></div><div class="body">
+            <p><b>Ikatan ion</b> terbentuk akibat serah-terima elektron antara atom logam (energi ionisasi rendah) dengan nonlogam (afinitas elektron tinggi), menghasilkan gaya elektrostatis kuat ke segala arah dalam <b>kisi kristal 3D</b>.</p>
+            <p>Setiap kation <b>Na⁺</b> dikelilingi <b>6 anion Cl⁻</b> secara oktahedral, begitu pula sebaliknya. Karena ikatan elektrostatis sangat kuat, NaCl bertitik leleh tinggi (801 °C), tetapi <b>rapuh</b> bila digeser karena ion sejenis berhadapan dan saling tolak.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Gunakan slider <b>Eksplosi</b> atau lepas <b>Lapisan Atas</b>, lalu fokus pada <b>Unit Oktahedral Pusat</b> untuk menghitung 6 tetangga Cl⁻ di sekitar Na⁺.</li>
+            <li><span class="tag">Mengevaluasi</span>Tekan <b>Uji Geser Lapisan Kristal</b> dan jelaskan mengapa pergeseran sejauh 1 posisi ion langsung mematahkan kristal!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. KOVALEN & IKATAN LOGAM ================= -->
+      <section class="panel" id="panel-ikatan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Ikatan Kovalen &amp; Lautan Elektron Logam 3D</h3>
+              <span class="hint">Bandingkan pemakaian bersama elektron dan mobilitas elektron logam</span>
+            </div>
+            <div class="chem3d-stage" id="stage-ikatan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pemilih Model Ikatan</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ik-mode">Jenis Ikatan &amp; Contoh Spesies</label>
+                <select id="ik-mode" class="field">
+                  <option value="h2">Kovalen Tunggal — H₂ (1 pasang e⁻ bersama)</option>
+                  <option value="o2">Kovalen Rangkap 2 — O₂ (2 pasang e⁻ bersama)</option>
+                  <option value="n2">Kovalen Rangkap 3 — N₂ (3 pasang e⁻ bersama)</option>
+                  <option value="nh4">Kovalen Koordinasi — NH₄⁺ (Donor PEB dari N ke H⁺)</option>
+                  <option value="logam">Ikatan Logam — Kisi Cu⁺ + Lautan Elektron Bebas</option>
+                </select>
+              </div>
+              <div class="ctrl" id="ik-geser-wrap">
+                <label for="ik-geser">Gaya Geser / Tempa Lapisan Logam <output id="o-ikgeser">0%</output></label>
+                <input type="range" id="ik-geser" min="0" max="100" step="1" value="0">
+              </div>
+              <div class="chem-eq" id="rik-eq">H· + ·H → H : H (H–H)</div>
+              <div class="read">
+                <div class="r hl"><span>Jenis Ikatan</span><b id="rik-jenis" style="font-size:.86rem">Kovalen Tunggal</b></div>
+                <div class="r"><span>Orde / Pasangan e⁻</span><b id="rik-orde">Orde 1 (2 e⁻)</b></div>
+                <div class="r"><span>Energi / Kekuatan</span><b id="rik-pasangan">436 kJ/mol</b></div>
+                <div class="r"><span>Sifat Mekanik / Hantar</span><b id="rik-sifat" style="font-size:.82rem">Molekul diskret, isolator</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Kovalen &amp; Logam</h3></div><div class="body">
+            <p><b>Ikatan kovalen</b> terjadi melalui pemakaian bersama pasangan elektron antaratom nonlogam untuk mencapai konfigurasi oktet/duplet. Pada <b>kovalen koordinasi</b> (mis. ion amonium NH<sub>4</sub><sup>+</sup>), seluruh pasangan elektron ikatan disumbangkan oleh satu atom donor.</p>
+            <p>Pada <b>ikatan logam</b>, elektron valensi terdelokalisasi bebas sebagai "lautan elektron" di antara kisi kation logam sehingga logam menghantarkan listrik/panas dan <b>dapat ditempa (maleabel)</b> tanpa pecah saat digeser.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Amati perubahan jumlah silinder ikatan dan panjang ikatan antara <b>H₂</b>, <b>O₂</b>, dan <b>N₂</b>. Mengapa N₂ sangat inert di udara?</li>
+            <li><span class="tag">Menghubungkan</span>Pilih <b>Ikatan Logam</b> lalu geser slider <b>Gaya Geser</b>. Perhatikan bagaimana lautan elektron tetap menyelimuti kation yang bergeser!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. GEOMETRI VSEPR 3D ================= -->
+      <section class="panel" id="panel-vsepr">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulator Geometri Molekul VSEPR 3D</h3>
+              <span class="hint">Amati tolakan PEI &amp; PEB serta arah vektor dipol molekul</span>
+            </div>
+            <div class="chem3d-stage" id="stage-vsepr"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Parameter VSEPR &amp; Kepolaran</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="vs-mol">Pilih Molekul Baku</label>
+                <select id="vs-mol" class="field">
+                  <option value="becl2">BeCl₂ — Linear (AX₂)</option>
+                  <option value="bf3">BF₃ — Segitiga Planar (AX₃)</option>
+                  <option value="ch4" selected>CH₄ — Tetrahedral (AX₄)</option>
+                  <option value="nh3">NH₃ — Piramida Trigonal (AX₃E)</option>
+                  <option value="h2o">H₂O — Bentuk V / Bengkok (AX₂E₂)</option>
+                  <option value="pcl5">PCl₅ — Bipiramida Trigonal (AX₅)</option>
+                  <option value="sf4">SF₄ — Jungkat-Jungkit / Seesaw (AX₄E)</option>
+                  <option value="sf6">SF₆ — Oktahedral (AX₆)</option>
+                  <option value="xef4">XeF₄ — Segiempat Planar (AX₄E₂)</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button type="button" class="btn active" id="vs-peb">🟣 Tampilkan PEB</button>
+                <button type="button" class="btn active" id="vs-dipol">🧭 Vektor Dipol</button>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Notasi VSEPR (PEI/PEB)</span><b id="rvs-tipe">AX₄ (4 PEI, 0 PEB)</b></div>
+                <div class="r"><span>Bentuk Molekul</span><b id="rvs-geometri">Tetrahedral</b></div>
+                <div class="r"><span>Sudut Ikatan</span><b id="rvs-sudut">109,5°</b></div>
+                <div class="r"><span>Hibridisasi</span><b id="rvs-hibrid">sp³</b></div>
+              </div>
+              <div class="chem-eq" id="rvs-polar">Nonpolar (Σμ = 0, simetris sempurna)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Teori VSEPR</h3></div><div class="body">
+            <p>Teori <b>VSEPR</b> (<i>Valence Shell Electron Pair Repulsion</i>) menyatakan bahwa pasangan elektron ikatan (PEI) dan pasangan elektron bebas (PEB) di kulit valensi atom pusat saling tolak hingga menempati posisi sejauh mungkin.</p>
+            <p>Urutan kekuatan tolakan: <b>PEB–PEB &gt; PEB–PEI &gt; PEI–PEI</b>. Akibatnya, sudut ikatan menyempit dari 109,5° (CH₄) menjadi 107° (NH₃, 1 PEB) dan 104,5° (H₂O, 2 PEB).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Bandingkan <b>CH₄</b>, <b>NH₃</b>, dan <b>H₂O</b> dengan tombol <b>Tampilkan PEB</b> aktif. Amati bagaimana 1 dan 2 lobus PEB menekan ikatan ke bawah!</li>
+            <li><span class="tag">Menganalisis</span>Buka <b>XeF₄</b> (AX₄E₂) dan <b>BF₃</b> (AX₃): mengapa meskipun ikatannya polar, molekulnya tetap <b>nonpolar</b>?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. GAYA ANTARMOLEKUL ================= -->
+      <section class="panel" id="panel-antar-molekul">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Gaya Antarmolekul &amp; Pengaruh Suhu 3D</h3>
+              <span class="hint">Amati ikatan hidrogen air–es, gaya dipol–dipol, dan dispersi London</span>
+            </div>
+            <div class="chem3d-stage" id="stage-antar"></div>
+            <canvas class="c-graph" id="g-antar" aria-label="Grafik titik didih hidrida golongan 16"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Interaksi &amp; Suhu</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="am-mode">Sistem Molekul</label>
+                <select id="am-mode" class="field">
+                  <option value="h2o-cair">H₂O Cair — Ikatan Hidrogen Dinamis</option>
+                  <option value="h2o-es">H₂O Es — Kisi Heksagonal Berongga (ρ lebih kecil)</option>
+                  <option value="hcl">HCl — Gaya Dipol–Dipol Permanen</option>
+                  <option value="ch4">CH₄ — Gaya Dispersi London (Dipol Sesaat)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="am-suhu">Suhu Sistem <output id="o-amsuhu">298 K (25 °C)</output></label>
+                <input type="range" id="am-suhu" min="80" max="420" step="2" value="298">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Gaya Dominan</span><b id="ram-gaya" style="font-size:.86rem">Ikatan Hidrogen</b></div>
+                <div class="r"><span>Wujud pada Suhu Ini</span><b id="ram-fase">Cair</b></div>
+                <div class="r"><span>Titik Didih Normal</span><b id="ram-td">100 °C (373 K)</b></div>
+                <div class="r"><span>Energi Interaksi</span><b id="ram-ket">~20 kJ/mol</b></div>
+              </div>
+              <div class="formula">
+                <small>Anomali Titik Didih Air</small>
+                H₂O (100 °C) &gt;&gt; H₂Te (−2 °C) &gt; H₂Se (−41 °C) &gt; H₂S (−60 °C)<br>
+                Ikatan hidrogen O–H···O membuat massa jenis es (0,92 g/cm³) &lt; air cair!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Gaya Antarmolekul</h3></div><div class="body">
+            <p><b>Gaya antarmolekul</b> jauh lebih lemah daripada ikatan kovalen di dalam molekul, namun menentukan titik didih, titik leleh, dan kelarutan zat. Urutan kekuatannya umumnya: <b>Ikatan Hidrogen &gt; Dipol–Dipol &gt; Gaya Dispersi London</b> (untuk Mr sebanding).</p>
+            <p><b>Ikatan hidrogen</b> terjadi saat atom H yang terikat pada atom sangat elektronegatif (<b>F, O, atau N</b>) tertarik oleh pasangan elektron bebas F/O/N molekul tetangga.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Ubah pilihan antara <b>H₂O Cair</b> dan <b>H₂O Es</b>. Mengapa es mengapung di atas air? Perhatikan rongga heksagonal pada struktur es!</li>
+            <li><span class="tag">Menguji</span>Naikkan slider <b>Suhu Sistem</b> melewati 373 K pada H₂O lalu bandingkan dengan CH₄ pada 120 K.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Ikatan Kimia &amp; VSEPR</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase E (Kelas X).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menganalisis pembentukan ikatan ionik dan susunan kisi kristal NaCl serta mengaitkannya dengan sifat titik leleh tinggi dan kerapuhan kristal.</li>
+      <li>Membandingkan ikatan kovalen (tunggal, rangkap, koordinasi) dengan ikatan logam model lautan elektron untuk menjelaskan sifat konduktivitas dan kelenturan logam.</li>
+      <li>Meramalkan bentuk molekul menggunakan teori VSEPR dan hibridisasi serta menentukan kepolaran molekul berdasarkan kesimetrian vektor dipol.</li>
+      <li>Menganalisis pengaruh gaya antarmolekul (ikatan hidrogen, dipol–dipol, gaya London) terhadap titik didih dan anomali massa jenis es.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/ikatan-molekul.js"></script>
+<script>
+initChemTabs({
+  kristal:         { title: 'Kisi Kristal Ionik NaCl 3D (Lepas-Pasang)', tp: 'Menganalisis pembentukan ikatan ionik, bilangan koordinasi 6:6 pada kisi NaCl, dan sifat fisik kristal ionik yang rapuh saat digeser.' },
+  ikatan:          { title: 'Ikatan Kovalen & Lautan Elektron Logam 3D', tp: 'Membandingkan pemakaian bersama elektron pada ikatan kovalen tunggal, rangkap, koordinasi dengan model lautan elektron ikatan logam.' },
+  vsepr:           { title: 'Simulator Geometri Molekul VSEPR 3D', tp: 'Meramalkan geometri molekul (AX₂–AX₆) dari jumlah PEI dan PEB, sudut ikatan, hibridisasi, serta kepolaran molekul.' },
+  'antar-molekul': { title: 'Kepolaran & Gaya Antarmolekul 3D', tp: 'Menganalisis hubungan kekuatan ikatan hidrogen, interaksi dipol–dipol, dan gaya London terhadap titik didih serta struktur es.' },
+  kuis:            { title: 'Uji Pemahaman Ikatan Kimia & VSEPR', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) mengenai kisi ionik, kovalen–logam, geometri VSEPR, dan gaya antarmolekul.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Ikatan Kimia & VSEPR',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Data Sifat Fisik Senyawa X, Y, Z',
+      title: 'Uji Titik Leleh, Kelenturan & Daya Hantar Listrik',
+      text: 'Seorang siswa menguji tiga padatan murni di laboratorium dengan hasil sebagai berikut:',
+      html: '<table><tr><th>Zat</th><th>Titik Leleh</th><th>Daya Hantar Padatan</th><th>Daya Hantar Lelehan</th><th>Sifat Saat Dipukul</th></tr>' +
+            '<tr><td><b>X</b></td><td>801 °C</td><td>Isolator</td><td>Konduktor</td><td>Rapuh / Pecah</td></tr>' +
+            '<tr><td><b>Y</b></td><td>1085 °C</td><td>Konduktor</td><td>Konduktor</td><td>Dapat ditempa</td></tr>' +
+            '<tr><td><b>Z</b></td><td>−78 °C</td><td>Isolator</td><td>Isolator</td><td>Menyublim</td></tr></table>'
+    },
+    s2: {
+      badge: 'Stimulus 2 · Reaksi Amonia dan Boron Trifluorida',
+      title: 'Pembentukan Adisi NH₃BF₃ dan Ion Amonium',
+      text: 'Gas amonia (NH₃, atom pusat N memiliki 1 PEB) bereaksi dengan BF₃ (atom pusat B hanya memiliki 6 elektron valensi di sekitar B) membentuk kompleks H₃N→BF₃. Di dalam air asam, NH₃ juga mengikat ion H⁺ membentuk NH₄⁺.',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Data Molekul Periode 2 & 3',
+      title: 'Perbandingan Sudut Ikatan & Kepolaran',
+      text: 'Diketahui empat molekul kovalen: CH₄ (sudut 109,5°), NH₃ (107°), H₂O (104,5°), dan XeF₄ (90°, segiempat planar). Keelektronegatifan: F = 4,0; O = 3,5; N = 3,0; Xe = 2,6; C = 2,5; H = 2,1.',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Grafik Titik Didih Hidrida Golongan 16',
+      title: 'Anomali Titik Didih Air (H₂O)',
+      text: 'Secara teoretis semakin besar massa molekul relatif (Mr), gaya London makin kuat sehingga titik didih naik. Namun data eksperimen menunjukkan titik didih H₂O (Mr = 18) adalah +100 °C, jauh di atas H₂S (−60 °C, Mr = 34), H₂Se (−41 °C), dan H₂Te (−2 °C).',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan tabel Stimulus 1, jenis ikatan yang menyusun Zat X, Zat Y, dan Zat Z secara berturut-turut adalah …',
+      opts: [
+        'Kovalen nonpolar, ion, dan logam',
+        'Ion, logam, dan kovalen molekuler nonpolar',
+        'Logam, ion, dan kovalen koordinasi',
+        'Hidrogen, kovalen raksasa, dan ion'
+      ],
+      ans: 1,
+      exp: 'Zat X (rapuh, menghantar saat leleh saja) adalah kristal ionik; Zat Y (konduktor padat & dapat ditempa) adalah logam; Zat Z (titik leleh sangat rendah, isolator) adalah molekul kovalen nonpolar.'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa Zat X rapuh saat dipukul, sedangkan Zat Y dapat ditempa menjadi lembaran tipis tanpa patah?',
+      opts: [
+        'Pada Zat X pergeseran kisi mempertemukan ion bermuatan sejenis sehingga saling tolak; pada Zat Y lautan elektron bergerak bebas tetap mengikat kation yang bergeser',
+        'Karena ikatan ion lebih lemah dari gaya London',
+        'Karena Zat X tersusun atas molekul netral tanpa muatan',
+        'Karena atom-atom pada Zat Y tidak saling berikatan'
+      ],
+      ans: 0,
+      exp: 'Pergeseran satu lapis kisi ionik membuat kation bertemu kation dan anion bertemu anion (gaya tolak memecah kristal). Pada logam, elektron terdelokalisasi menstabilkan pergeseran kisi kation.'
+    },
+    {
+      s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Ikatan baru yang terbentuk antara atom N pada NH₃ dengan atom B pada BF₃ dalam molekul H₃N→BF₃ adalah …',
+      opts: ['Ikatan ionik', 'Ikatan kovalen rangkap dua', 'Ikatan kovalen koordinasi', 'Ikatan hidrogen'],
+      ans: 2,
+      exp: 'Pasangan elektron ikatan N–B seluruhnya disumbangkan oleh PEB atom N (donor) kepada orbital kosong atom B (akseptor), yang merupakan ciri ikatan kovalen koordinasi.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai NH₃, BF₃, dan ion NH₄⁺ pada Stimulus 2.',
+      items: [
+        ['Setelah berikatan membentuk NH₄⁺, keempat ikatan N–H memiliki kekuatan dan panjang yang identik serta berbentuk tetrahedral.', true],
+        ['Molekul BF₃ sebelum bereaksi berbentuk segitiga planar dengan sudut ikatan F–B–F sebesar 120°.', true],
+        ['Pada pembentukan H₃N→BF₃, atom B menyumbangkan 1 pasang elektron ke atom N.', false]
+      ],
+      exp: 'Pada H₃N→BF₃, atom N-lah yang menyumbangkan PEB ke atom B yang kekurangan elektron. Setelah terbentuk NH₄⁺, keempat ikatan N–H menjadi ekuivalen dalam geometri tetrahedral.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan Stimulus 3, urutan penurunan sudut ikatan CH₄ (109,5°) → NH₃ (107°) → H₂O (104,5°) disebabkan oleh …',
+      opts: [
+        'Bertambahnya massa atom pusat dari C ke O',
+        'Bertambahnya jumlah pasangan elektron bebas (PEB) yang gaya tolakannya lebih besar daripada PEI',
+        'Berkurangnya jumlah proton pada inti atom pusat',
+        'Terjadinya ikatan rangkap pada molekul H₂O'
+      ],
+      ans: 1,
+      exp: 'CH₄ (0 PEB), NH₃ (1 PEB), dan H₂O (2 PEB) sama-sama memiliki 4 domain elektron (tetrahedral), namun tolakan PEB–PEB > PEB–PEI > PEI–PEI menekan sudut ikatan semakin kecil.'
+    },
+    {
+      s: 's3', lv: 'C5 · Mengevaluasi', type: 'pg',
+      q: 'Ikatan Xe–F memiliki selisih keelektronegatifan besar (1,4), namun molekul XeF₄ bersifat nonpolar. Mengapa demikian?',
+      opts: [
+        'Karena Xe adalah gas mulia yang tidak punya elektron valensi',
+        'Karena 4 vektor dipol ikatan Xe–F mengarah simetris pada bidang segiempat planar dan 2 PEB berada berlawanan (aksial) sehingga resultan momen dipolnya nol',
+        'Karena XeF₄ hanya memiliki ikatan hidrogen',
+        'Karena atom F bermuatan positif'
+      ],
+      ans: 1,
+      exp: 'Pada geometri segiempat planar (AX₄E₂), keempat ikatan Xe–F saling meniadakan secara berpasangan dan dua PEB berada di posisi atas–bawah yang saling berlawanan, sehingga Σμ = 0 (nonpolar).'
+    },
+    {
+      s: 's3', lv: 'C3 · Menerapkan', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai bentuk molekul dan hibridisasi.',
+      items: [
+        ['Molekul NH₃ memiliki notasi VSEPR AX₃E dengan bentuk piramida trigonal.', true],
+        ['Molekul SF₆ memiliki 6 domain ikatan (AX₆) dan berbentuk oktahedral dengan sudut ikatan 90°.', true],
+        ['Molekul H₂O bersifat nonpolar karena bentuknya simetris linear.', false]
+      ],
+      exp: 'H₂O bertipe AX₂E₂ (bengkok/bentuk V, 104,5°) sehingga dua dipol ikatan O–H tidak saling meniadakan dan H₂O sangat polar.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu pada Stimulus 4, penyebab utama titik didih H₂O (+100 °C) jauh lebih tinggi daripada H₂S (−60 °C) meskipun Mr H₂O lebih kecil adalah …',
+      opts: [
+        'Gaya dispersi London pada H₂O lebih kuat daripada H₂S',
+        'Molekul H₂O membentuk ikatan hidrogen antar-molekul yang kuat akibat tingginya keelektronegatifan O',
+        'Ikatan kovalen H–O mudah putus saat dipanaskan',
+        'H₂S membentuk kisi kristal ionik'
+      ],
+      ans: 1,
+      exp: 'Oksigen sangat elektronegatif sehingga antarmolekul H₂O terbentuk ikatan hidrogen yang membutuhkan energi kalor jauh lebih besar untuk diputuskan saat mendidih.'
+    },
+    {
+      s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg',
+      q: 'Mengapa es (H₂O padat) mengapung di atas air cair, padahal umumnya padatan lebih rapat daripada cairannya?',
+      opts: [
+        'Karena ikatan kovalen O–H memanjang saat dingin',
+        'Karena dalam fase es, tiap molekul H₂O membentuk 4 ikatan hidrogen tetap membentuk struktur kisi heksagonal berongga yang volumenya lebih besar',
+        'Karena es mengandung gelembung gas hidrogen murni',
+        'Karena gaya London mendorong es ke atas'
+      ],
+      ans: 1,
+      exp: 'Kisi kristal heksagonal es memiliki ruang kosong (rongga) teratur akibat arah tetap ikatan hidrogen, sehingga volumenya memuai (~9%) dan massa jenis es lebih kecil dari air cair.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Evaluasilah pernyataan tentang gaya antarmolekul berikut.',
+      items: [
+        ['Semakin besar massa molekul relatif (Mr) suatu alkana nonpolar, semakin kuat gaya dispersi London dan semakin tinggi titik didihnya.', true],
+        ['Molekul HCl dalam fase cair berinteraksi dominan melalui gaya tarik dipol–dipol permanen.', true],
+        ['Saat air mendidih menjadi uap pada 100 °C, ikatan kovalen O–H di dalam molekul air terputus menjadi gas H₂ dan O₂.', false]
+      ],
+      exp: 'Mendidihkan air hanya memutus gaya antarmolekul (ikatan hidrogen) antar molekul H₂O, bukan memecah ikatan kovalen intramolekul O–H.'
+    }
+  ]
+});
+</script>
+</body>
+</html>

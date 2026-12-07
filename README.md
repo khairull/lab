@@ -1,6 +1,6 @@
-# Lab Sains Virtual Interaktif — Fisika & Biologi 3D
+# Lab Sains Virtual Interaktif — Fisika, Biologi & Kimia 3D
 
-Koleksi laboratorium virtual interaktif berbasis web dan **WebGL 3D (Three.js)** untuk jenjang **SMA/MA Kelas X, XI, dan XII**, disusun selaras dengan **Kurikulum Merdeka (Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025 · Fase E & Fase F)**. Dirancang agar nyaman digunakan di **TV kelas (mode layar penuh)**, laptop, tablet, maupun ponsel tanpa memerlukan proses build atau server backend.
+Koleksi laboratorium virtual interaktif berbasis web dan **WebGL 3D (Three.js)** untuk jenjang **SMA/MA Kelas X, XI, dan XII**, disusun selaras dengan **Kurikulum Merdeka (Permendikdasmen No. 13 Tahun 2025 & Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025 · Fase E & Fase F)**. Dirancang agar nyaman digunakan di **TV kelas (mode layar penuh)**, laptop, tablet, maupun ponsel tanpa memerlukan proses build atau server backend.
 
 ---
 
@@ -59,6 +59,29 @@ Koleksi laboratorium virtual interaktif berbasis web dan **WebGL 3D (Three.js)**
 | **XII** | Pola Pewarisan Sifat | Hukum Mendel I & II, Penyimpangan Semu (Atavisme/Kriptomeri/Epistasis/Polimeri/Komplementer), Pautan Seks & NPS, Pedigree Manusia | [`labbiologi/materi/hereditas/`](labbiologi/materi/hereditas/) |
 | **XII** | Mutasi, Evolusi & Bioteknologi | Mutasi Gen & Kromosom, Homologi Vertebrata & *Biston betularia*, Rekayasa Plasmid 3D, PCR & Elektroforesis | [`labbiologi/materi/evolusi-biotek/`](labbiologi/materi/evolusi-biotek/) |
 
+### 3. Lab Kimia 3D (`labkimia/` — 18 Topik · 72 Adegan 3D Aktif)
+
+| Kelas | Topik | Sub-Lab Interaktif | Direktori |
+| :---: | --- | --- | --- |
+| **X** | Hakikat Kimia, K3 Lab & Kimia Hijau | Alat Gelas & K3 Lab 3D, Simbol Bahaya GHS, 12 Prinsip Kimia Hijau, Siklus Karbon Bersih | [`labkimia/materi/kimia-hijau/`](labkimia/materi/kimia-hijau/) |
+| **X** | Struktur Atom & Sistem Periodik | Model Atom 3D, Orbital s–p–d 3D, Konfigurasi & Kuantum, Tabel Periodik 3D | [`labkimia/materi/struktur-atom/`](labkimia/materi/struktur-atom/) |
+| **X** | Ikatan Kimia, VSEPR & Gaya Antarmolekul | Kisi Kristal NaCl 3D, Kovalen & Logam 3D, Geometri VSEPR 3D, Gaya Antarmolekul | [`labkimia/materi/ikatan-molekul/`](labkimia/materi/ikatan-molekul/) |
+| **X** | Hukum Dasar Kimia & Stoikiometri | Hukum Lavoisier & Proust, Penyetaraan Reaksi 3D, Mol & Pereaksi Pembatas, Rumus Empiris & Molekul | [`labkimia/materi/stoikiometri/`](labkimia/materi/stoikiometri/) |
+| **X** | Larutan Elektrolit & Konsep Redoks | Uji Daya Hantar 3D, Ionisasi Larutan 3D, Biloks & Transfer e⁻, Penyetaraan Redoks | [`labkimia/materi/redoks-elektrolit/`](labkimia/materi/redoks-elektrolit/) |
+| **XI** | Hidrokarbon & Minyak Bumi | Hibridisasi Karbon 3D, Alkana–Alkena–Alkuna, Distilasi Minyak Bumi 3D, Bilangan Oktan & Emisi | [`labkimia/materi/hidrokarbon/`](labkimia/materi/hidrokarbon/) |
+| **XI** | Termokimia & Perubahan Entalpi | Eksoterm vs Endoterm, Kalorimeter 3D, Diagram Hukum Hess, Energi Ikatan & Kalor | [`labkimia/materi/termokimia/`](labkimia/materi/termokimia/) |
+| **XI** | Laju Reaksi & Teori Tumbukan | Tumbukan Efektif 3D, 4 Faktor Laju Reaksi, Energi Aktivasi & Katalis, Orde & Hukum Laju | [`labkimia/materi/laju-reaksi/`](labkimia/materi/laju-reaksi/) |
+| **XI** | Kesetimbangan Kimia & Le Chatelier | Kesetimbangan Dinamis 3D, Asas Le Chatelier, Kalkulator Kc & Kp, Proses Haber–Bosch | [`labkimia/materi/kesetimbangan/`](labkimia/materi/kesetimbangan/) |
+| **XI** | Larutan Asam–Basa & Titrasi | Teori Asam–Basa 3D, Indikator & Skala pH 3D, Titrasi Asam–Basa 3D, Kekuatan Asam (Ka/Kb) | [`labkimia/materi/asam-basa/`](labkimia/materi/asam-basa/) |
+| **XI** | Hidrolisis Garam & Larutan Penyangga | Uji 4 Jenis Garam 3D, Mekanisme Hidrolisis, Kerja Buffer Asam/Basa, Buffer Darah H₂CO₃/HCO₃⁻ | [`labkimia/materi/penyangga-hidrolisis/`](labkimia/materi/penyangga-hidrolisis/) |
+| **XI** | Kelarutan & Hasil Kali Kelarutan (Ksp) | Pelarutan Jenuh 3D, Prediksi Qsp vs Ksp, Efek Ion Senama & pH, Pengendapan Bertingkat | [`labkimia/materi/kelarutan-ksp/`](labkimia/materi/kelarutan-ksp/) |
+| **XII** | Sifat Koligatif Larutan | Tekanan Uap Jenuh 3D, Titik Didih & Titik Beku, Osmosis Membran 3D, Diagram Fase & Faktor i | [`labkimia/materi/sifat-koligatif/`](labkimia/materi/sifat-koligatif/) |
+| **XII** | Elektrokimia: Sel Volta, Elektrolisis & Korosi | Sel Volta Daniell 3D, Deret Volta & E° Sel, Elektrolisis & Faraday, Korosi & Proteksi Katodik | [`labkimia/materi/elektrokimia/`](labkimia/materi/elektrokimia/) |
+| **XII** | Kimia Unsur & Senyawa Kompleks | Uji Nyala Alkali 3D, Halogen & Gas Mulia, Periode 3 & Transisi 4, Geometri Ion Kompleks 3D | [`labkimia/materi/kimia-unsur/`](labkimia/materi/kimia-unsur/) |
+| **XII** | Senyawa Karbon & Gugus Fungsi | Atlas 7 Gugus Fungsi 3D, Isomer Struktur & Optis, Uji Tollens & Esterifikasi, Aplikasi Senyawa Organik | [`labkimia/materi/senyawa-karbon/`](labkimia/materi/senyawa-karbon/) |
+| **XII** | Benzena & Turunannya | Resonansi Elektron π 3D, Tata Nama o–m–p 3D, Substitusi Elektrofilik, Turunan Benzena Penting | [`labkimia/materi/benzena/`](labkimia/materi/benzena/) |
+| **XII** | Polimer & Biomolekul | Polimerisasi 3D, Plastik & Daur Ulang, Karbohidrat–Protein–Lipid, Uji Benedict & Biuret | [`labkimia/materi/makromolekul/`](labkimia/materi/makromolekul/) |
+
 ---
 
 ## Cara Menjalankan Secara Lokal
@@ -75,11 +98,14 @@ python -m http.server 8765 --directory labbiologi
 
 # Menjalankan Lab Fisika
 python -m http.server 8766 --directory labfisika
+
+# Menjalankan Lab Kimia
+python -m http.server 8767 --directory labkimia
 ```
-Kemudian buka `http://localhost:8765` atau `http://localhost:8766` di browser modern (Chrome, Edge, Firefox, Safari).
+Kemudian buka `http://localhost:8765`, `http://localhost:8766`, atau `http://localhost:8767` di browser modern (Chrome, Edge, Firefox, Safari).
 
 ### Deployment Statis
-Karena seluruh aplikasi bersifat statis (HTML/CSS/JS + aset `.glb`/`.gltf`/tekstur), kedua folder `labfisika/` dan `labbiologi/` dapat langsung di-host di **GitHub Pages**, **Netlify**, **Cloudflare Pages**, **Nginx/Apache**, atau **cPanel** tanpa langkah kompilasi.
+Karena seluruh aplikasi bersifat statis (HTML/CSS/JS + aset `.glb`/`.gltf`/tekstur), folder `labfisika/`, `labbiologi/`, dan `labkimia/` dapat langsung di-host di **GitHub Pages**, **Netlify**, **Cloudflare Pages**, **Nginx/Apache**, atau **cPanel** tanpa langkah kompilasi.
 
 ---
 
@@ -110,9 +136,12 @@ Seluruh model 3D nyata, tekstur planet, dan data geospasial disimpan secara loka
 4. **Model Fauna 3D Animasi & Rigged (`labbiologi/assets/models3d/fauna/`)**
    - **Sumber**: **Khronos Group glTF Sample Assets** — https://github.com/KhronosGroup/glTF-Sample-Assets
    - **Model**: `BarramundiFish.glb` (ikan air tawar/ekosistem akuatik) & `Fox.glb` (*SkinnedMesh* berkerangka 26 tulang untuk simulasi koridor satwa/piramida trofik).
-5. **Tekstur Planet Bumi 2K (`labbiologi/assets/models3d/earth/`)**
+5. **Tekstur Planet Bumi 2K (`labbiologi/assets/models3d/earth/` & `labkimia/assets/models3d/earth/`)**
    - **Sumber**: **NASA Visible Earth — Blue Marble Next Generation** (didistribusikan bersama contoh Three.js, Public Domain)
    - **Berkas**: `earth_atmos_2048.jpg`, `earth_normal_2048.jpg`, `earth_specular_2048.jpg`, `earth_clouds_1024.png`.
+6. **HDRI Studio, Tekstur PBR & Model Lab Kimia (`labkimia/assets/textures/` & `labkimia/assets/models3d/polyhaven/`)**
+   - **Sumber**: **Poly Haven** — https://polyhaven.com (**CC0 1.0 Universal**)
+   - **Aset**: HDRI studio `studio_small_09` (`studio_lab.hdr`), tekstur PBR 1K `granite_tile` (`bench/`), `wood_table_001` (`wood/`), `metal_plate` (`metal/`), serta model fotogrametri glTF 1K `lightbulb_01` dan `plastic_thermos`.
 6. **Data Vektor Kepulauan Nusantara (`labbiologi/assets/scenes3d/indonesia-geo.js`)**
    - **Sumber**: **Natural Earth 1:50m Cultural/Physical Vectors** — https://www.naturalearthdata.com/ (**Public Domain**) untuk relief 3D Paparan Sunda, Zona Peralihan (Wallacea), dan Paparan Sahul lengkap dengan garis Wallace & Weber.
 7. **Model & Tekstur Prosedural Three.js**

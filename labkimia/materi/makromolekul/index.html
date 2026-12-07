@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XII — Polimer &amp; Biomolekul (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🧶</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XII</h1>
+        <p>Makromolekul · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Polimer Sintetis</div>
+      <button class="nav-item active" data-tab="polimerisasi" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Polimerisasi Adisi &amp; Kondensasi</b><span>Etena → PE vs Nilon-6,6 + H₂O</span></span>
+      </button>
+      <button class="nav-item" data-tab="plastik-daur" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Plastik &amp; Daur Ulang</b><span>Kode resin #1–#6 &amp; termoset</span></span>
+      </button>
+      <div class="nav-title">Biomolekul</div>
+      <button class="nav-item" data-tab="biomolekul" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Karbohidrat, Protein, Lipid</b><span>Struktur 3D makromolekul biologis</span></span>
+      </button>
+      <button class="nav-item" data-tab="uji-biomolekul" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Uji Benedict &amp; Biuret 3D</b><span>4 tabung uji kualitatif biomolekul</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Polimerisasi Adisi vs Polimerisasi Kondensasi 3D</h2>
+          <span class="pill">Kimia SMA/MA Kelas XII · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Membandingkan pembentukan rantai polimer adisi melalui pembukaan ikatan rangkap monomer dengan kondensasi yang melepaskan molekul kecil (H₂O).</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. POLIMERISASI ADISI VS KONDENSASI ================= -->
+      <section class="panel active" id="panel-polimerisasi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Animasi Penggabungan Monomer Menjadi Polimer 3D</h3>
+              <span class="hint">Geser tahap polimerisasi untuk menyaksikan monomer saling bertautan membentuk rantai panjang</span>
+            </div>
+            <div class="chem3d-stage" id="stage-polimer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Mekanisme Polimerisasi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Jenis Reaksi Polimerisasi</label>
+                <div class="seg" id="pm-seg">
+                  <button type="button" class="active" data-pm="adisi">Adisi (Polietilena PE)</button>
+                  <button type="button" data-pm="kondensasi">Kondensasi (Nilon-6,6)</button>
+                </div>
+              </div>
+              <div class="ctrl">
+                <label for="pm-prog">Tahap Penggabungan Rantai <output id="o-pmprog">100%</output></label>
+                <input type="range" id="pm-prog" min="0" max="100" step="2" value="100">
+              </div>
+              <div class="chem-eq" id="rpm-eq">n CH₂=CH₂ → −[−CH₂−CH₂−]ₙ− (Tanpa Produk Samping)</div>
+              <div class="read">
+                <div class="r hl"><span>Monomer Penyusun</span><b id="rpm-mono">Etena (CH₂=CH₂, ikatan rangkap π)</b></div>
+                <div class="r"><span>Produk Samping Kecil</span><b id="rpm-samping">Tidak ada (100% atom tergabung)</b></div>
+                <div class="r"><span>Contoh Produk Polimer</span><b id="rpm-prod">Polietilena (kantong &amp; botol HDPE/LDPE)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Perbedaan Polimerisasi Adisi &amp; Kondensasi</h3></div><div class="body">
+            <p><b>Polimerisasi adisi</b> terjadi pada monomer berikatan rangkap (alkena/vinil seperti etena, propena, vinil klorida, stirena) tanpa melepas molekul samping. Sebaliknya, <b>polimerisasi kondensasi</b> menggabungkan monomer berdua gugus fungsi reaktif (–COOH, –OH, –NH₂) sambil melepaskan molekul kecil seperti <b>H₂O</b> (contoh: nilon, poliester PET, dan protein).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Beralih ke <b>Kondensasi (Nilon-6,6)</b> dan geser progres dari 0% ke 100%. Perhatikan molekul biru kecil H₂O yang terlepas setiap dua monomer menyambung!</li>
+            <li><span class="tag">Mengelompokkan</span>Kelompokkan PVC, Polistirena, Nilon, dan Dakron ke dalam jenis polimer adisi atau kondensasi!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. PLASTIK & DAUR ULANG ================= -->
+      <section class="panel" id="panel-plastik-daur">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Unit Monomer 3D &amp; Kode Resin Plastik #1–#6</h3>
+              <span class="hint">Bandingkan struktur unit berulang polimer serta sifat termoplas vs termoset</span>
+            </div>
+            <div class="chem3d-stage" id="stage-plastik"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pemilih Kode Resin Daur Ulang Plastik</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="pl-sel">Kode Daur Ulang Plastik (SPI 1–6 &amp; Termoset)</label>
+                <select id="pl-sel" class="field">
+                  <option value="pet">#1 PET — Polietilena Tereftalat (Botol Mineral Sekali Pakai)</option>
+                  <option value="hdpe" selected>#2 HDPE — Polietilena Kerapatan Tinggi (Galon / Botol Susu)</option>
+                  <option value="pvc">#3 PVC — Polivinil Klorida (Pipa Air · Jangan untuk Pangan Panas)</option>
+                  <option value="pp">#5 PP — Polipropilena (Kotak Makan Tahan Panas &amp; Sedotan)</option>
+                  <option value="ps">#6 PS — Polistirena / Styrofoam (Rentan Larut di Makanan Panas)</option>
+                  <option value="bakelit">Termoset: Bakelit (Ikatan Silang 3D · Stop Kontak Tahan Panas)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Jenis Termoplas / Termoset</span><b id="rpl-jenis">Termoplas (Melunak saat dipanaskan; dapat didaur ulang)</b></div>
+                <div class="r"><span>Monomer Asal &amp; Reaksi</span><b id="rpl-mono">Etena (CH₂=CH₂) · Adisi</b></div>
+                <div class="r"><span>Panduan Pemakaian &amp; K3</span><b id="rpl-k3" style="font-size:.82rem">Aman untuk kemasan pangan dingin berulang; mudah didaur ulang</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Termoplas vs Termoset &amp; Pengelolaan Sampah Plastik</h3></div><div class="body">
+            <p>Polimer berantai lurus/sedikit bercabang disebut <b>termoplas</b> (PET, HDPE, PP, PS) karena rantai mudah bergeser saat dipanaskan sehingga dapat dilelehkan dan dicetak ulang. Polimer dengan <b>ikatan silang kovalen 3D (cross-link)</b> seperti Bakelit &amp; Melamin disebut <b>termoset</b>: kaku tahan panas namun hangus bila dibakar dan tak bisa dilelehkan ulang.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Bandingkan kode plastik <b>#1 PET</b> vs <b>#5 PP</b>. Mengapa kotak makan hangat lebih disarankan memakai kode #5 PP daripada #6 PS (styrofoam)?</li>
+            <li><span class="tag">Menganalisis</span>Lihat struktur ikatan silang (cross-link) pada <b>Bakelit</b> yang menjelaskan kekakuan dan ketahanan panasnya.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. KARBOHIDRAT, PROTEIN & LIPID ================= -->
+      <section class="panel" id="panel-biomolekul">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Model 3D Biomolekul: Karbohidrat, Protein &amp; Lipid</h3>
+              <span class="hint">Putar model 3D untuk mengamati cincin glukosa, heliks peptida, dan rantai trigliserida</span>
+            </div>
+            <div class="chem3d-stage" id="stage-bio"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Kelas Biomolekul</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Tiga Kelas Makromolekul Hayati</label>
+                <div class="seg" id="bm-seg">
+                  <button type="button" class="active" data-bm="karbo">Karbohidrat</button>
+                  <button type="button" data-bm="protein">Protein</button>
+                  <button type="button" data-bm="lipid">Lipid (Lemak)</button>
+                </div>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Monomer Penyusun</span><b id="rbm-mono">Monosakarida (Glukosa C₆H₁₂O₆ · cincin piranosa)</b></div>
+                <div class="r"><span>Ikatan Penghubung Khas</span><b id="rbm-ikat">Ikatan Glikosidik (–C–O–C–)</b></div>
+                <div class="r"><span>Contoh &amp; Fungsi Biologis</span><b id="rbm-fung" style="font-size:.82rem">Amilum &amp; glikogen (cadangan energi); selulosa (dinding sel)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Ringkasan Struktur Karbohidrat, Protein &amp; Lipid</h3></div><div class="body">
+            <p><b>Karbohidrat</b> disusun oleh monosakarida (glukosa, fruktosa) melalui ikatan glikosidik. <b>Protein</b> merupakan polimer kondensasi asam α-amino melalui <b>ikatan peptida (–CO–NH–)</b> membentuk heliks-α &amp; struktur tersier. <b>Lipid/lemak</b> adalah ester triasilgliserol dari gliserol + 3 asam lemak (asam lemak tak jenuh berikatan rangkap C=C berbentuk cair pada suhu ruang).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Lihat bengkokan (tekukan <i>cis</i>) pada salah satu rantai <b>Lipid</b>! Mengapa minyak nabati tak jenuh berwujud cair sedangkan lemak hewani jenuh padat?</li>
+            <li><span class="tag">Menganalisis</span>Jelaskan penyebab denaturasi protein ketika putih telur dipanaskan atau ditetesi asam cuka!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. UJI BENEDICT, IODIN, BIURET & XANTOPROTEAT ================= -->
+      <section class="panel" id="panel-uji-biomolekul">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Meja Praktikum 4 Uji Kualitatif Biomolekul 3D</h3>
+              <span class="hint">Klik teteskan pereaksi &amp; panaskan untuk melihat warna spesifik tiap uji</span>
+            </div>
+            <div class="chem3d-stage" id="stage-ujibio"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Uji Reagen Biokimia</h3></div>
+            <div class="body">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="ub-run">▶ Teteskan Pereaksi &amp; Panaskan</button>
+                <button type="button" class="btn warn" id="ub-reset">↺ Reset Sampel</button>
+              </div>
+              <div class="read">
+                <div class="r"><span>1. Uji Benedict (Glukosa / Pereduksi)</span><b id="rub-1">Siap uji (pereaksi biru Cu²⁺)</b></div>
+                <div class="r"><span>2. Uji Iodin (Amilum / Pati)</span><b id="rub-2">Siap uji (suspensi putih bening)</b></div>
+                <div class="r hl"><span>3. Uji Biuret (Ikatan Peptida Protein)</span><b id="rub-3">Siap uji (larutan CuSO₄ + NaOH)</b></div>
+                <div class="r"><span>4. Uji Xantoproteat (Protein Aromatik)</span><b id="rub-4">Siap uji (larutan putih telur + HNO₃)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Reaksi Khas Uji Gizi di Laboratorium</h3></div><div class="body">
+            <p><b>Benedict</b> mengidentifikasi gula pereduksi (glukosa, maltosa, laktosa) lewat terbentuknya endapan <b>merah bata Cu₂O</b> setelah dipanaskan. <b>Iodin</b> memberi warna <b>biru kehitaman</b> spesifik dengan amilum. <b>Biuret</b> mendeteksi ikatan peptida (minimal tripeptida) berwarna <b>ungu</b>, sedangkan <b>Xantoproteat</b> mewarnai protein bercincin benzena menjadi <b>kuning-jingga</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menganalisis</span>Mengapa disakarida <b>sukrosa</b> (gula pasir) memberikan hasil negatif pada uji Benedict kecuali dihidrolisis dahulu dengan HCl?</li>
+            <li><span class="tag">Membandingkan</span>Apakah asam amino bebas tunggal (monomer glisin) memberi hasil positif ungu pada uji Biuret?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Polimer &amp; Biomolekul</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XII).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Membedakan pembentukan polimer melalui reaksi polimerisasi adisi dan polimerisasi kondensasi.</li>
+      <li>Mengklasifikasikan polimer berdasarkan asal, sifat termal (termoplas vs termoset), serta kode daur ulang plastik yang aman.</li>
+      <li>Menganalisis struktur monomer, ikatan khas (glikosidik, peptida, ester trigliserida), dan fungsi karbohidrat, protein, serta lipid.</li>
+      <li>Menafsirkan hasil uji kualitatif bahan pangan menggunakan pereaksi Benedict, Iodin, Biuret, dan Xantoproteat.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=6"></script>
+<script type="module" src="../../assets/scenes3d/makromolekul.js?v=6"></script>
+<script>
+initChemTabs({
+  polimerisasi:     { title: 'Polimerisasi Adisi vs Polimerisasi Kondensasi 3D', tp: 'Membandingkan pembentukan rantai polimer adisi melalui pembukaan ikatan rangkap monomer dengan kondensasi yang melepaskan molekul kecil (H₂O).' },
+  'plastik-daur':   { title: 'Plastik Termoplas vs Termoset & Kode Daur Ulang', tp: 'Menghubungkan struktur rantai polimer linier/cross-link dengan ketahanan panas serta keamanan kemasan plastik #1–#6.' },
+  biomolekul:       { title: 'Struktur & Fungsi Karbohidrat, Protein, dan Lipid', tp: 'Mengidentifikasi monomer, ikatan glikosidik, ikatan peptida, serta kejenuhan rantai asam lemak pada lipid.' },
+  'uji-biomolekul': { title: 'Uji Kualitatif Benedict, Iodin, Biuret & Xantoproteat 3D', tp: 'Menentukan kandungan gula pereduksi, amilum, dan protein dalam sampel pangan dari perubahan warna pereaksi spesifik.' },
+  kuis:             { title: 'Uji Pemahaman Polimer & Biomolekul', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) terkait polimerisasi adisi–kondensasi, daur ulang plastik, dan uji biomolekul.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Polimer & Biomolekul',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Dua Jalur Pembentukan Polimer Industri',
+      title: 'Perbandingan Monomer Polistirena vs Poliester (PET/Dakron)',
+      text: 'Pabrik memproduksi dua polimer berbeda:<br>• <b>Polimer A (Polistirena)</b>: disintesis dari monomer stirena (C₆H₅–CH=CH₂) tanpa menghasilkan produk samping.<br>• <b>Polimer B (Dakron/PET)</b>: disintesis dari asam tereftalat (HOOC–C₆H₄–COOH) + etilena glikol (HO–CH₂CH₂–OH) sambil melepaskan molekul H₂O.',
+      html: ''
+    },
+    s2: {
+      badge: 'Stimulus 2 · Sifat Termal Wadah PP vs Stop Kontak Bakelit',
+      title: 'Perbedaan Struktur Rantai Termoplas dan Termoset',
+      text: 'Botol minum polipropilena (#5 PP) jika dipanaskan di atas titik lunaknya dapat dicairkan dan dicetak kembali menjadi ember daur ulang. Sebaliknya, gagang panci dan steker listrik dari Bakelit tetap keras kaku saat panas namun akan retak hangus bila dipanaskan ekstrem.',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Data Uji Laboratorium Empat Bahan Pangan',
+      title: 'Identifikasi Makromolekul Pangan K, L, M, dan N',
+      text: 'Empat ekstrak bahan pangan diuji dengan tiga pereaksi laboratorium dengan hasil pengamatan berikut:',
+      html: '<table><tr><th>Sampel</th><th>Uji Benedict (Dipanaskan)</th><th>Uji Iodin</th><th>Uji Biuret</th></tr>' +
+            '<tr><td>Bahan K</td><td>Endapan Merah Bata</td><td>Tetap Kuning-Coklat</td><td>Tetap Biru</td></tr>' +
+            '<tr><td>Bahan L</td><td>Tetap Biru</td><td>Biru Kehitaman</td><td>Tetap Biru</td></tr>' +
+            '<tr><td>Bahan M</td><td>Tetap Biru</td><td>Tetap Kuning-Coklat</td><td>Ungu Pekat</td></tr>' +
+            '<tr><td>Bahan N</td><td>Tetap Biru (sebelum hidrolisis)</td><td>Tetap Kuning-Coklat</td><td>Tetap Biru</td></tr></table>'
+    },
+    s4: {
+      badge: 'Stimulus 4 · Hidrolisis Minyak Nabati vs Lemak Hewani',
+      title: 'Struktur Asam Lemak Jenuh, Tak Jenuh & Pembuatan Sabun',
+      text: 'Minyak zaitun cair kaya akan trigliserida asam oleat (memiliki 1 ikatan rangkap C=C cis), sedangkan lemak sapi padat didominasi asam stearat (seluruh ikatan C–C jenuh). Pemanasan keduanya bersama larutan NaOH pekat menghasilkan sabun dan gliserol.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Mengacu Stimulus 1, jenis reaksi polimerisasi yang membentuk Polimer A (Polistirena) dan Polimer B (Dakron/PET) berturut-turut adalah …',
+      opts: [
+        'Polimer A: Polimerisasi Adisi · Polimer B: Polimerisasi Kondensasi',
+        'Polimer A: Polimerisasi Kondensasi · Polimer B: Polimerisasi Adisi',
+        'Keduanya merupakan polimerisasi adisi',
+        'Keduanya merupakan polimer alami'
+      ],
+      ans: 0,
+      exp: 'Stirena memiliki ikatan rangkap C=C dan bergabung tanpa melepaskan molekul kecil (adisi), sedangkan pembentukan PET melepas H₂O dari gugus –COOH dan –OH (kondensasi).'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Polimer manakah di bawah ini yang JUGA terbentuk melalui polimerisasi kondensasi sama seperti Polimer B serta protein alami?',
+      opts: [
+        'Nilon-6,6 (poliamida) dan selulosa/amilum',
+        'PVC (polivinil klorida)',
+        'Teflon (PTFE dari CF₂=CF₂)',
+        'Polipropilena (PP)'
+      ],
+      ans: 0,
+      exp: 'Nilon-6,6, dakron/PET, protein, dan amilum semuanya terbentuk lewat kondensasi dengan pelepasan molekul H₂O; sedangkan PVC, Teflon, dan PP adalah polimer adisi.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan Stimulus 2, mengapa Bakelit tidak dapat dilelehkan ulang seperti plastik #5 PP?',
+      opts: [
+        'Karena rantai polimer Bakelit (termoset) dihubungkan oleh ikatan kovalen silang (cross-link) tiga dimensi yang amat kaku',
+        'Karena PP terbuat dari logam aluminium',
+        'Karena Bakelit larut sempurna di dalam air dingin',
+        'Karena rantai Bakelit hanya terikat gaya London yang lemah'
+      ],
+      ans: 0,
+      exp: 'Plastik termoset mempunyai struktur jaringan ikatan silang (cross-link) antar-rantai yang tidak bergeser saat dipanaskan sehingga tidak meleleh melainkan langsung mengarang bila terlalu panas.'
+    },
+    {
+      s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai kode plastik dan pengelolaan limbah polimer.',
+      items: [
+        ['Botol minum #1 PET sebaiknya tidak diisi air panas berulang kali dan dirancang untuk pemakaian sekali pakai.', true],
+        ['Plastik berkode #5 PP (polipropilena) lebih tahan panas sehingga relatif aman untuk kotak bekal makanan hangat.', true],
+        ['Pembakaran terbuka plastik PVC (#3) ramah lingkungan karena hanya menghasilkan uap air murni.', false]
+      ],
+      exp: 'PVC mengandung klorin; pembakarannya pada suhu tak terkendali melepaskan gas beracun HCl serta senyawa dioksin karsinogenik.'
+    },
+    {
+      s: 's3', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Mengacu tabel Stimulus 3, kandungan nutrisi utama yang terdapat pada Bahan K, Bahan L, dan Bahan M berturut-turut adalah …',
+      opts: [
+        'K = Gula pereduksi (Glukosa) · L = Amilum (Pati) · M = Protein',
+        'K = Protein · L = Glukosa · M = Amilum',
+        'K = Amilum · L = Protein · M = Lemak',
+        'K = Sukrosa · L = Glukosa · M = Selulosa'
+      ],
+      ans: 0,
+      exp: 'Benedict merah bata = gula pereduksi (K); Iodin biru kehitaman = amilum (L); Biuret ungu = ikatan peptida pada protein (M).'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada Stimulus 3, Bahan N memberi hasil negatif dengan Benedict, namun setelah direbus dengan sedikit HCl lalu dinetralkan, Bahan N memberi endapan merah bata saat diuji Benedict kembali. Bahan N kemungkinan besar adalah …',
+      opts: [
+        'Sukrosa (gula non-pereduksi yang terhidrolisis oleh asam menjadi glukosa + fruktosa)',
+        'Asam amino glisin',
+        'Minyak kelapa sawit',
+        'Plastik polietilena'
+      ],
+      ans: 0,
+      exp: 'Sukrosa bukan gula pereduksi karena kedua karbon anomeriknya terikat pada ikatan glikosidik; hidrolisis asam memecahnya menjadi glukosa & fruktosa yang positif terhadap Benedict.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai reaksi uji kualitatif biomolekul.',
+      items: [
+        ['Uji Biuret mendeteksi keberadaan ikatan peptida (–CO–NH–) pada protein dan polipeptida.', true],
+        ['Uji Xantoproteat memakai HNO₃ pekat menghasilkan warna kuning–jingga pada protein yang memiliki asam amino bercincin aromatik (benzena).', true],
+        ['Selulosa (serat tumbuhan) dapat langsung dicerna oleh enzim amilase air liur manusia menjadi glukosa.', false]
+      ],
+      exp: 'Manusia memiliki enzim amilase untuk memutus ikatan α-glikosidik pada amilum, tetapi tidak memiliki enzim selulase untuk memutus ikatan β-glikosidik pada selulosa.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan Stimulus 4, mengapa minyak zaitun (asam oleat tak jenuh) berwujud CAIR pada suhu ruang, sedangkan lemak sapi (asam stearat jenuh) berwujud PADAT?',
+      opts: [
+        'Ikatan rangkap cis pada rantai asam oleat membentuk lekukan sehingga molekul trigliserida sulit tersusun rapat dan gaya tarik antarmolekulnya melemah',
+        'Karena lemak sapi tidak mengandung gugus ester',
+        'Karena minyak zaitun tersusun dari asam amino',
+        'Karena lemak sapi berwujud gas pada 30 °C'
+      ],
+      ans: 0,
+      exp: 'Rantai jenuh lurus tersusun rapat (titik leleh tinggi → padat), sementara ikatan rangkap cis menyebabkan bengkokan ruang sehingga titik lelehnya turun (cair).'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Reaksi pemanasan trigliserida minyak/lemak dengan larutan NaOH pekat pada Stimulus 4 dikenal sebagai reaksi …',
+      opts: [
+        'Saponifikasi (penyabunan) menghasilkan garam natrium asam lemak (sabun) dan gliserol',
+        'Esterifikasi Fischer menghasilkan plastik PET',
+        'Nitrasi menghasilkan nitrogliserin',
+        'Polimerisasi adisi'
+      ],
+      ans: 0,
+      exp: 'Hidrolisis basa kuat terhadap ester trigliserida disebut penyabunan (saponifikasi), menghasilkan sabun (R–COONa) dan alkohol trihidroksi gliserol.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai struktur zwitter ion protein dan sifat asam lemak.',
+      items: [
+        ['Asam α-amino di dalam larutan netral membentuk ion dipolar (zwitter ion) ⁺H₃N–CHR–COO⁻ sehingga bersifat amfoter.', true],
+        ['Hidrogenasi katalitik minyak nabati cair dengan gas H₂ (katalis Ni) menjenuhkan ikatan rangkapnya menjadi mentega padat (margarin).', true],
+        ['Semua protein manusia tersusun dari monomer asam lemak jenuh berantai panjang.', false]
+      ],
+      exp: 'Monomer penyusun protein adalah 20 jenis asam α-amino, bukan asam lemak.'
+    }
+  ]
+});
+</script>
+</body>
+</html>

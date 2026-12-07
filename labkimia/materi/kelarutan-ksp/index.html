@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XI — Kelarutan &amp; Hasil Kali Kelarutan Ksp (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">💎</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XI</h1>
+        <p>Kelarutan Ksp · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Kesetimbangan Kelarutan</div>
+      <button class="nav-item active" data-tab="pelarutan-jenuh" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Pelarutan Jenuh 3D</b><span>Tak jenuh, jenuh &amp; endapan garam</span></span>
+      </button>
+      <button class="nav-item" data-tab="qsp-ksp" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Prediksi Qsp vs Ksp</b><span>Pencampuran dua larutan &amp; endapan</span></span>
+      </button>
+      <div class="nav-title">Pengendapan Selektif</div>
+      <button class="nav-item" data-tab="ion-senama" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Efek Ion Senama &amp; pH</b><span>Penurunan kelarutan s di air vs ion sejenis</span></span>
+      </button>
+      <button class="nav-item" data-tab="pengendapan-bertingkat" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Pengendapan Bertingkat</b><span>Urutan endapan AgI, AgBr, AgCl</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Kesetimbangan Pelarutan Jenuh &amp; Tetapan Ksp 3D</h2>
+          <span class="pill">Kimia SMA/MA Kelas XI · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Menghubungkan kelarutan molar (s) garam sukar larut dengan hasil kali kelarutan Ksp dan mengamati kesetimbangan dinamis pelarutan–pengendapan.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. PELARUTAN JENUH 3D ================= -->
+      <section class="panel active" id="panel-pelarutan-jenuh">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Gelas Kimia Pelarutan Jenuh &amp; Kristal Garam 3D</h3>
+              <span class="hint">Tambahkan garam melewati batas kelarutan s untuk mengamati endapan kesetimbangan</span>
+            </div>
+            <div class="chem3d-stage" id="stage-jenuh"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Garam Sukar Larut &amp; Dosis</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="pj-garam">Garam Sukar Larut (25 °C)</label>
+                <select id="pj-garam" class="field">
+                  <option value="agcl">AgCl(s) ⇌ Ag⁺ + Cl⁻ &nbsp;(Ksp = 1,8 × 10⁻¹⁰)</option>
+                  <option value="pbi2">PbI₂(s) ⇌ Pb²⁺ + 2 I⁻ &nbsp;(Ksp = 7,1 × 10⁻⁹)</option>
+                  <option value="baso4">BaSO₄(s) ⇌ Ba²⁺ + SO₄²⁻ &nbsp;(Ksp = 1,1 × 10⁻¹⁰)</option>
+                  <option value="ag2cro4">Ag₂CrO₄(s) ⇌ 2 Ag⁺ + CrO₄²⁻ &nbsp;(Ksp = 1,1 × 10⁻¹²)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="pj-persen">Jumlah Garam Ditambahkan (% dari s) <output id="o-pj">140%</output></label>
+                <input type="range" id="pj-persen" min="20" max="200" step="5" value="140">
+              </div>
+              <div class="read">
+                <div class="r"><span>Kelarutan Molar (s) dalam Air</span><b id="rpj-s">1,34 × 10⁻⁵ M</b></div>
+                <div class="r"><span>Rumus Ksp &amp; Nilai</span><b id="rpj-ksp">Ksp = s² = 1,8 × 10⁻¹⁰</b></div>
+                <div class="r hl"><span>Keadaan Larutan Sekarang</span><b id="rpj-stat">Lewat Jenuh (Ada Endapan)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Kelarutan (s) dan Ksp</h3></div><div class="body">
+            <p>Untuk garam <b>A<sub>m</sub>B<sub>n</sub>(s) ⇌ m A<sup>n+</sup>(aq) + n B<sup>m−</sup>(aq)</b>, hasil kali kelarutan pada kondisi tepat jenuh adalah <b>K<sub>sp</sub> = [A<sup>n+</sup>]<sup>m</sup> [B<sup>m−</sup>]<sup>n</sup> = m<sup>m</sup> n<sup>n</sup> s<sup>(m+n)</sup></b>. Pada garam biner seperti AgCl berlaku K<sub>sp</sub> = s², sedangkan pada PbI₂ atau Ag₂CrO₄ (3 ion) berlaku K<sub>sp</sub> = 4s³.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Geser dosis dari <b>60%</b> (tak jenuh) ke <b>160%</b>. Apakah jumlah ion terlarut tetap bertambah setelah melewati batas jenuh 100%?</li>
+            <li><span class="tag">Membandingkan</span>Bandingkan kelarutan molar <b>AgCl</b> (Ksp 1,8×10⁻¹⁰) vs <b>Ag₂CrO₄</b> (Ksp 1,1×10⁻¹²). Mengapa s Ag₂CrO₄ justru lebih besar dari s AgCl?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. PREDIKSI Qsp vs Ksp ================= -->
+      <section class="panel" id="panel-qsp-ksp">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Pencampuran Dua Reagen 3D · Pengujian Qsp vs Ksp</h3>
+              <span class="hint">Atur konsentrasi kedua ion pencampur untuk melihat batas terbentuknya endapan</span>
+            </div>
+            <div class="chem3d-stage" id="stage-qsp"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Konsentrasi Campuran</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="qp-garam">Reaksi Pembentukan Endapan</label>
+                <select id="qp-garam" class="field">
+                  <option value="agcl">Ag⁺ + Cl⁻ → AgCl↓ (Putih · Ksp = 1,8 × 10⁻¹⁰)</option>
+                  <option value="pbi2">Pb²⁺ + 2 I⁻ → PbI₂↓ (Kuning Emas · Ksp = 7,1 × 10⁻⁹)</option>
+                  <option value="baso4">Ba²⁺ + SO₄²⁻ → BaSO₄↓ (Putih · Ksp = 1,1 × 10⁻¹⁰)</option>
+                  <option value="caco3">Ca²⁺ + CO₃²⁻ → CaCO₃↓ (Putih · Ksp = 3,3 × 10⁻⁹)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="qp-c1">[Kation] Setelah Dicampur <output id="o-qpc1">1,0 × 10⁻⁴ M</output></label>
+                <input type="range" id="qp-c1" min="-7" max="-1" step="0.5" value="-4">
+              </div>
+              <div class="ctrl">
+                <label for="qp-c2">[Anion] Setelah Dicampur <output id="o-qpc2">1,0 × 10⁻⁴ M</output></label>
+                <input type="range" id="qp-c2" min="-7" max="-1" step="0.5" value="-4">
+              </div>
+              <div class="read">
+                <div class="r"><span>Hasil Kali Ion Sesaat (Qsp)</span><b id="rqp-qsp">1,0 × 10⁻⁸</b></div>
+                <div class="r"><span>Bandingkan terhadap Ksp</span><b id="rqp-cmp">Qsp &gt; Ksp</b></div>
+                <div class="r hl"><span>Prediksi Pengamatan Gelas</span><b id="rqp-pred">TERBENTUK ENDAPAN ↓</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Kriteria Pengendapan Qsp vs Ksp</h3></div><div class="body">
+            <p>Untuk meramalkan terbentuk tidaknya endapan saat dua larutan dicampur, hitung terlebih dahulu kuosien hasil kali ion <b>Q<sub>sp</sub></b> menggunakan konsentrasi setelah pencampuran: jika <b>Q<sub>sp</sub> &lt; K<sub>sp</sub></b> (larut tak jenuh), <b>Q<sub>sp</sub> = K<sub>sp</sub></b> (tepat jenuh), dan jika <b>Q<sub>sp</sub> &gt; K<sub>sp</sub></b> (terbentuk endapan).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Pada reaksi <b>AgCl</b>, turunkan [Ag⁺] dan [Cl⁻] ke <b>10⁻⁶ M</b>, lalu amati apakah gelas menjadi jernih tanpa endapan.</li>
+            <li><span class="tag">Menganalisis</span>Mengapa saat mencampur volume sama dua larutan, konsentrasi tiap ion harus dibagi 2 sebelum menghitung Qsp?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. EFEK ION SENAMA & PH ================= -->
+      <section class="panel" id="panel-ion-senama">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Perbandingan Kelarutan 3D · Air Murni vs Larutan Ion Senama / pH</h3>
+              <span class="hint">Naikkan konsentrasi ion sejenis (atau pH) untuk menekan kelarutan garam</span>
+            </div>
+            <div class="chem3d-stage" id="stage-senama"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pengaturan Sistem &amp; Ion Senama</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="is-mode">Sistem Uji Efek Ion Senama / pH</label>
+                <select id="is-mode" class="field">
+                  <option value="agcl">AgCl(s) dalam Larutan NaCl (Ion Senama Cl⁻)</option>
+                  <option value="mgoh2">Mg(OH)₂(s) pada Berbagai pH (Ion Senama OH⁻)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="is-val" id="l-isval">Konsentrasi [NaCl] (Ion Senama Cl⁻) <output id="o-isval">0,10 M</output></label>
+                <input type="range" id="is-val" min="0.01" max="1.0" step="0.01" value="0.10">
+              </div>
+              <div class="read">
+                <div class="r"><span>Kelarutan di Air Murni (s₀)</span><b id="ris-s0">1,34 × 10⁻⁵ M</b></div>
+                <div class="r hl"><span>Kelarutan dgn Ion Senama (s')</span><b id="ris-s1">1,80 × 10⁻⁹ M</b></div>
+                <div class="r"><span>Faktor Penurunan Kelarutan</span><b id="ris-drop">Turun ~7.400× lebih kecil!</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Pengaruh Ion Senama (Asas Le Chatelier)</h3></div><div class="body">
+            <p>Penambahan ion sejenis (misal Cl⁻ dari NaCl ke dalam kesetimbangan <b>AgCl(s) ⇌ Ag⁺ + Cl⁻</b>) menggeser kesetimbangan pelarutan <b>ke kiri</b>, sehingga banyak ion mengendap kembali dan kelarutan <b>s'</b> menyusut tajam dibanding di air murni. Hal serupa terjadi saat pH basa (OH⁻ tinggi) menurunkan kelarutan hidroksida logam seperti Mg(OH)₂.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Bandingkan ketebalan endapan kristal di gelas kanan vs gelas kiri saat [NaCl] dinaikkan ke <b>1,0 M</b>.</li>
+            <li><span class="tag">Menerapkan</span>Ubah ke mode <b>Mg(OH)₂</b>. Bagaimana kelarutan endapan Mg(OH)₂ apabila dilarutkan dalam larutan asam (pH rendah)?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. PENGENDAPAN BERTINGKAT ================= -->
+      <section class="panel" id="panel-pengendapan-bertingkat">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Buret AgNO₃ &amp; 3 Lapisan Endapan Bertingkat (AgI, AgBr, AgCl)</h3>
+              <span class="hint">Tingkatkan konsentrasi Ag⁺ untuk mengendapkan halida secara selektif</span>
+            </div>
+            <div class="chem3d-stage" id="stage-bertingkat"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Penambahan Ion Pengendap Ag⁺</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="pb-logag">Konsentrasi Ion [Ag⁺] dari Buret <output id="o-pbag">1,0 × 10⁻¹¹ M</output></label>
+                <input type="range" id="pb-logag" min="-16.5" max="-7.5" step="0.25" value="-11.0">
+              </div>
+              <div class="formula">
+                <small>Campuran Awal: [I⁻] = 0,10 M · [Br⁻] = 0,10 M · [Cl⁻] = 0,10 M</small>
+                1. AgI mengendap jika [Ag⁺] &gt; 8,3 × 10⁻¹⁶ M<br>
+                2. AgBr mengendap jika [Ag⁺] &gt; 5,0 × 10⁻¹² M<br>
+                3. AgCl mengendap jika [Ag⁺] &gt; 1,8 × 10⁻⁹ M
+              </div>
+              <div class="read">
+                <div class="r"><span>Lapisan 1 · AgI (Ksp 8,3×10⁻¹⁷)</span><b id="rpb-agi">Mengendap (Kuning Pucat)</b></div>
+                <div class="r"><span>Lapisan 2 · AgBr (Ksp 5,0×10⁻¹³)</span><b id="rpb-agbr">Mengendap (Krem)</b></div>
+                <div class="r hl"><span>Lapisan 3 · AgCl (Ksp 1,8×10⁻¹⁰)</span><b id="rpb-agcl">Belum Mengendap (Cl⁻ Larut)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Prinsip Pemisahan Ion Pengendapan Selektif</h3></div><div class="body">
+            <p>Pada campuran beberapa ion dengan konsentrasi awal setara, senyawa dengan <b>nilai K<sub>sp</sub> paling kecil</b> (atau kebutuhan ion pengendap minimum paling rendah) akan <b>mengendap terlebih dahulu</b>. Metode ini dipakai dalam analisis kimia untuk memisahkan campuran ion sebelum ion berikutnya ikut mengendap.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Geser perlahan [Ag⁺] dari <b>10⁻¹⁶ M</b> sampai <b>10⁻⁸ M</b>. Urutan warna endapan apa yang muncul berturut-turut di dasar gelas?</li>
+            <li><span class="tag">Menghitung</span>Pada jendela konsentrasi [Ag⁺] berapakah ion I⁻ sudah terendapkan hampir tuntas sementara ion Br⁻ belum mulai mengendap?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Kelarutan &amp; Ksp</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menghubungkan kelarutan molar (s) berbagai tipe garam sukar larut dengan tetapan hasil kali kelarutan Ksp.</li>
+      <li>Memprediksi terbentuknya endapan dari pencampuran dua larutan elektrolit dengan membandingkan Qsp dan Ksp.</li>
+      <li>Menghitung serta menjelaskan penurunan kelarutan akibat efek ion senama dan pengaruh pH larutan.</li>
+      <li>Menganalisis urutan pengendapan bertingkat dalam campuran beberapa ion untuk pemisahan selektif.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/kelarutan-ksp.js?v=5"></script>
+<script>
+initChemTabs({
+  'pelarutan-jenuh':        { title: 'Kesetimbangan Pelarutan Jenuh & Tetapan Ksp 3D', tp: 'Menghubungkan kelarutan molar (s) garam sukar larut dengan hasil kali kelarutan Ksp dan mengamati kesetimbangan dinamis pelarutan–pengendapan.' },
+  'qsp-ksp':                { title: 'Prediksi Endapan Melalui Perbandingan Qsp vs Ksp', tp: 'Menghitung hasil kali ion sesaat Qsp setelah pencampuran larutan dan membandingkannya dengan nilai Ksp.' },
+  'ion-senama':             { title: 'Pengaruh Ion Senama & pH terhadap Kelarutan Garam', tp: 'Membuktikan penurunan kelarutan garam sukar larut akibat penambahan ion sejenis dan perubahan pH.' },
+  'pengendapan-bertingkat': { title: 'Pengendapan Bertingkat & Pemisahan Selektif Ion Halida', tp: 'Menentukan urutan pengendapan garam berdasarkan perbandingan harga Ksp dan ambang batas ion pengendap.' },
+  kuis:                     { title: 'Uji Pemahaman Kelarutan & Hasil Kali Kelarutan (Ksp)', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) tentang hubungan s–Ksp, Qsp vs Ksp, efek ion senama, dan pengendapan selektif.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Kelarutan & Hasil Kali Kelarutan (Ksp)',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Tabel Ksp Garam Perak pada Suhu 25 °C',
+      title: 'Perbandingan Rumus Ksp Berbagai Stoikiometri Ion',
+      text: 'Perhatikan data nilai Ksp tiga garam perak sukar larut berikut pada suhu 25 °C:',
+      html: '<table><tr><th>Garam</th><th>Persamaan Kesetimbangan</th><th>Nilai Ksp</th></tr>' +
+            '<tr><td>AgCl</td><td>AgCl(s) ⇌ Ag⁺ + Cl⁻</td><td>1,8 × 10⁻¹⁰</td></tr>' +
+            '<tr><td>Ag₂CrO₄</td><td>Ag₂CrO₄(s) ⇌ 2 Ag⁺ + CrO₄²⁻</td><td>1,1 × 10⁻¹²</td></tr>' +
+            '<tr><td>Ag₃PO₄</td><td>Ag₃PO₄(s) ⇌ 3 Ag⁺ + PO₄³⁻</td><td>1,0 × 10⁻¹⁶</td></tr></table>'
+    },
+    s2: {
+      badge: 'Stimulus 2 · Pencampuran Larutan Pb(NO₃)₂ dan NaI',
+      title: 'Pengujian Endapan Kuning Timbal(II) Iodida',
+      text: 'Sebanyak 100 mL larutan Pb(NO₃)₂ 2,0 × 10⁻³ M dicampurkan dengan 100 mL larutan NaI 4,0 × 10⁻³ M pada suhu 25 °C. Diketahui Ksp PbI₂ = 7,1 × 10⁻⁹.',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Penekanan Kelarutan AgCl oleh Larutan NaCl',
+      title: 'Uji Efek Ion Senama Klorida',
+      text: 'Kelarutan molar garam AgCl dalam air murni (Ksp = 1,8 × 10⁻¹⁰) adalah 1,34 × 10⁻⁵ M. Siswa kemudian memasukkan kristal AgCl berlebih ke dalam larutan NaCl 0,10 M.',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Pemisahan Campuran Ion Halida dengan AgNO₃',
+      title: 'Titrasi Pengendapan Campuran I⁻, Br⁻, dan Cl⁻',
+      text: 'Suatu wadah berisi larutan campuran dengan konsentrasi awal sama: [I⁻] = 0,01 M; [Br⁻] = 0,01 M; dan [Cl⁻] = 0,01 M. Larutan AgNO₃ diteteskan perlahan ke dalamnya. Diketahui Ksp AgI = 8,3 × 10⁻¹⁷, Ksp AgBr = 5,0 × 10⁻¹³, Ksp AgCl = 1,8 × 10⁻¹⁰.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Mengacu tabel Stimulus 1, pernyataan kelarutan molar (s) yang tepat membandingkan AgCl dan Ag₂CrO₄ dalam air murni adalah …',
+      opts: [
+        'Kelarutan molar Ag₂CrO₄ (s = ∛(Ksp/4) ≈ 6,5 × 10⁻⁵ M) justru lebih besar daripada AgCl (s = √Ksp ≈ 1,3 × 10⁻⁵ M)',
+        'AgCl pasti lebih mudah larut karena nilai Ksp-nya paling besar',
+        'Keduanya mempunyai kelarutan molar tepat sama',
+        'Rumus Ksp Ag₂CrO₄ juga sama dengan s²'
+      ],
+      ans: 0,
+      exp: 'Nilai Ksp hanya bisa dibandingkan langsung jika jumlah ionnya sama. AgCl (2 ion): s = √(1,8×10⁻¹⁰) = 1,34×10⁻⁵ M; Ag₂CrO₄ (3 ion): s = ∛(1,1×10⁻¹² / 4) ≈ 6,5×10⁻⁵ M.'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Hubungan antara hasil kali kelarutan Ksp dan kelarutan molar s untuk garam Ag₃PO₄ (4 ion) adalah …',
+      opts: [
+        'Ksp = 27 s⁴',
+        'Ksp = 4 s³',
+        'Ksp = s²',
+        'Ksp = 108 s⁵'
+      ],
+      ans: 0,
+      exp: 'Ag₃PO₄ ⇌ 3 Ag⁺ + PO₄³⁻ → Ksp = [3s]³ [s] = 27s³ × s = 27 s⁴.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan Stimulus 2, setelah kedua larutan 100 mL + 100 mL dicampur (V total = 200 mL), berapakah nilai Qsp PbI₂ dan prediksinya?',
+      opts: [
+        '[Pb²⁺] = 1,0 × 10⁻³ M dan [I⁻] = 2,0 × 10⁻³ M → Qsp = 4,0 × 10⁻⁹ < Ksp (7,1 × 10⁻⁹), BELUM mengendap',
+        'Qsp = 3,2 × 10⁻⁸ > Ksp, terbentuk endapan kuning',
+        'Qsp = 8,0 × 10⁻⁹ > Ksp, terbentuk endapan',
+        'Qsp = 1,0 × 10⁻⁶ > Ksp'
+      ],
+      ans: 0,
+      exp: 'Karena volume menjadi 2× lipat (200 mL), konsentrasi terbagi 2: [Pb²⁺] = 1,0×10⁻³ M, [I⁻] = 2,0×10⁻³ M. Qsp = (10⁻³)(2×10⁻³)² = 4,0×10⁻⁹ < Ksp (7,1×10⁻⁹) → belum mengendap.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah mengenai kriteria pembentukan endapan Qsp vs Ksp.',
+      items: [
+        ['Endapan mulai terbentuk tepat setelah nilai hasil kali ion Qsp melampaui nilai Ksp.', true],
+        ['Apabila Qsp = Ksp, larutan berada pada kondisi tepat jenuh dan seimbang dengan endapan.', true],
+        ['Mengubah volume pencampuran menjadi dua kali lipat tidak memengaruhi konsentrasi ion saat menghitung Qsp.', false]
+      ],
+      exp: 'Pengenceran saat pencampuran selalu mengubah konsentrasi molar ion (M = mmol / V_total) sebelum Qsp dihitung.'
+    },
+    {
+      s: 's3', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Mengacu Stimulus 3, berapakah kelarutan garam AgCl di dalam larutan NaCl 0,10 M?',
+      opts: [
+        '1,8 × 10⁻⁹ M (menurun drastis akibat ion senama Cl⁻)',
+        '1,34 × 10⁻⁵ M (tetap sama seperti di air)',
+        '1,8 × 10⁻¹¹ M',
+        '0,10 M'
+      ],
+      ans: 0,
+      exp: '[Cl⁻] total ≈ 0,10 M. Dari Ksp = [Ag⁺][Cl⁻] → s = [Ag⁺] = 1,8×10⁻¹⁰ / 0,10 = 1,8×10⁻⁹ M.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa kelarutan Mg(OH)₂ justru MENINGKAT drastis apabila dimasukkan ke dalam larutan HCl (asam) dibanding dalam air murni?',
+      opts: [
+        'Ion H⁺ dari HCl menetralkan ion OH⁻ hasil pelarutan Mg(OH)₂ sehingga kesetimbangan bergeser ke kanan melarutkan lebih banyak padatan',
+        'Karena HCl berperan sebagai ion senama dengan Mg²⁺',
+        'Karena MgCl₂ adalah endapan tak larut',
+        'Karena pH rendah menaikkan konsentrasi ion OH⁻'
+      ],
+      ans: 0,
+      exp: 'H⁺ mengikat OH⁻ menjadi H₂O sehingga [OH⁻] turun dan sesuai Le Chatelier kesetimbangan Mg(OH)₂(s) ⇌ Mg²⁺ + 2OH⁻ bergeser ke kanan.'
+    },
+    {
+      s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah pernyataan tentang efek ion senama dan nilai Ksp.',
+      items: [
+        ['Penambahan NaCl 0,10 M ke dalam larutan jenuh AgCl menggeser kesetimbangan pelarutan ke kiri membentuk endapan AgCl tambahan.', true],
+        ['Walaupun kelarutan s berubah karena ada ion senama NaCl, nilai tetapan Ksp AgCl pada suhu 25 °C tetap 1,8 × 10⁻¹⁰.', true],
+        ['Efek ion senama memperbesar kelarutan garam sukar larut.', false]
+      ],
+      exp: 'Ion senama selalu memperkecil kelarutan (s), sementara Ksp hanya berubah apabila suhu berubah.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan data Stimulus 4, urutan garam perak yang akan mengendap dari YANG PALING AWAL hingga TERAKHIR ketika AgNO₃ diteteskan adalah …',
+      opts: [
+        'AgI lebih dahulu, lalu AgBr, kemudian AgCl paling akhir',
+        'AgCl lebih dahulu, lalu AgBr, kemudian AgI',
+        'Ketiganya mengendap serentak bersamaan',
+        'Hanya AgCl yang dapat mengendap'
+      ],
+      ans: 0,
+      exp: 'Karena semua bermolekul tipe 1:1 dan konsentrasi anion awal sama (0,01 M), garam dengan Ksp terkecil membutuhkan [Ag⁺] terkecil: AgI (8,3×10⁻¹⁵ M) → AgBr (5,0×10⁻¹¹ M) → AgCl (1,8×10⁻⁸ M).'
+    },
+    {
+      s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg',
+      q: 'Pada Stimulus 4, berapa konsentrasi minimum [Ag⁺] tepat saat endapan kedua (AgBr) baru mulai terbentuk?',
+      opts: [
+        '5,0 × 10⁻¹¹ M',
+        '5,0 × 10⁻¹³ M',
+        '1,8 × 10⁻⁸ M',
+        '8,3 × 10⁻¹⁵ M'
+      ],
+      ans: 0,
+      exp: 'AgBr mulai mengendap saat [Ag⁺][Br⁻] = Ksp(AgBr) → [Ag⁺] = 5,0×10⁻¹³ / 0,01 = 5,0×10⁻¹¹ M.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai pengendapan bertingkat pada Stimulus 4.',
+      items: [
+        ['Ketika [Ag⁺] mencapai 1,0 × 10⁻¹² M, endapan AgI sudah terbentuk sementara ion Br⁻ dan Cl⁻ masih tetap terlarut.', true],
+        ['Metode pengendapan bertingkat dapat dipakai untuk memisahkan ion I⁻ hampir sempurna dari ion Cl⁻ sebelum AgCl ikut mengendap.', true],
+        ['Saat AgCl mulai mengendap, konsentrasi ion I⁻ sisa dalam larutan jauh lebih besar daripada [Cl⁻].', false]
+      ],
+      exp: 'Saat [Ag⁺] = 1,8×10⁻⁸ M, [I⁻] sisa = Ksp(AgI)/[Ag⁺] ≈ 4,6×10⁻⁹ M, jauh lebih kecil dari [Cl⁻] = 0,01 M (sudah >99,99% terendap).'
+    }
+  ]
+});
+</script>
+</body>
+</html>

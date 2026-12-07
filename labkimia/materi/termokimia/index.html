@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XI — Termokimia &amp; Perubahan Entalpi (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">🔥</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XI</h1>
+        <p>Termokimia · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Aliran Kalor &amp; Pengukuran</div>
+      <button class="nav-item active" data-tab="eksoterm-endoterm" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Eksoterm vs Endoterm</b><span>Arah kalor, suhu &amp; diagram ΔH</span></span>
+      </button>
+      <button class="nav-item" data-tab="kalorimeter" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Kalorimeter 3D</b><span>Termos nyata &amp; kalkulator ΔH</span></span>
+      </button>
+      <div class="nav-title">Penentuan ΔH Reaksi</div>
+      <button class="nav-item" data-tab="hukum-hess" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Diagram Hukum Hess</b><span>Jalur langsung vs bertahap 3D</span></span>
+      </button>
+      <button class="nav-item" data-tab="energi-ikatan" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Energi Ikatan &amp; Kalor</b><span>Pemutusan &amp; pembentukan ikatan 3D</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Reaksi Eksoterm vs Endoterm &amp; Diagram Tingkat Energi</h2>
+          <span class="pill">Kimia SMA/MA Kelas XI · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Membedakan aliran kalor antara sistem dan lingkungan pada reaksi eksoterm (ΔH &lt; 0) serta endoterm (ΔH &gt; 0) melalui pengamatan suhu.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. EKSOTERM VS ENDOTERM ================= -->
+      <section class="panel active" id="panel-eksoterm-endoterm">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Gelas Reaksi BORO 3.3, Termometer &amp; Aliran Kalor 3D</h3>
+              <span class="hint">Pilih reaksi kimia lalu jalankan untuk melihat arah kalor dan perubahan suhu</span>
+            </div>
+            <div class="chem3d-stage" id="stage-ekso"></div>
+            <canvas class="c-graph" id="g-ekso" aria-label="Diagram tingkat energi entalpi eksoterm dan endoterm"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Reaksi Termokimia</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ek-rx">Sistem Reaksi di Dalam Gelas Kimia</label>
+                <select id="ek-rx" class="field">
+                  <option value="naoh">Netralisasi NaOH(aq) + HCl(aq) → NaCl + H₂O</option>
+                  <option value="cao">Hidrasi Kapur Tohor CaO(s) + H₂O(l) → Ca(OH)₂</option>
+                  <option value="nh4no3">Pelarutan NH₄NO₃(s) + H₂O(l) → NH₄⁺ + NO₃⁻</option>
+                  <option value="bah2o">Ba(OH)₂·8H₂O(s) + 2NH₄Cl(s) → BaCl₂ + 2NH₃ + 10H₂O</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="ek-run">▶ Mulai Reaksi</button>
+                <button type="button" class="btn warn" id="ek-reset">↺ Reset Suhu</button>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Jenis &amp; Tanda ΔH</span><b id="rek-jenis">Eksoterm (ΔH = −57,3 kJ/mol)</b></div>
+                <div class="r"><span>Arah Aliran Kalor</span><b id="rek-arah">Sistem → Lingkungan (Melepas kalor)</b></div>
+                <div class="r"><span>Suhu Termometer</span><b id="rek-suhu">25,0 °C</b></div>
+                <div class="r"><span>Sensasi Dinding Gelas</span><b id="rek-rasa">Terasa hangat / panas</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Sistem, Lingkungan &amp; Entalpi</h3></div><div class="body">
+            <p><b>Sistem</b> adalah zat-zat yang bereaksi di dalam wadah, sedangkan pelarut, wadah gelas, termometer, dan udara sekitar adalah <b>lingkungan</b>. Pada reaksi <b>eksoterm</b> (ΔH &lt; 0), kalor dilepas ke lingkungan sehingga suhu terukur naik. Pada reaksi <b>endoterm</b> (ΔH &gt; 0), sistem menyerap kalor dari lingkungan sehingga suhu larutan turun.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Jalankan reaksi <b>NaOH + HCl</b> lalu bandingkan dengan <b>Ba(OH)₂·8H₂O + NH₄Cl</b>. Mengapa arah panah kalor dan ketinggian air raksa termometer berbalik?</li>
+            <li><span class="tag">Menafsirkan</span>Pada diagram tingkat energi di bawah viewport 3D, posisi mana yang lebih stabil: reaktan atau produk pada reaksi eksoterm?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. KALORIMETER 3D ================= -->
+      <section class="panel" id="panel-kalorimeter">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Kalorimeter Termos Nyata &amp; Bejana Potong-Silang 3D</h3>
+              <span class="hint">Ubah volume &amp; molaritas reaktan lalu campurkan untuk mengukur ΔH reaksi</span>
+            </div>
+            <div class="chem3d-stage" id="stage-kalor"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Parameter Percobaan Kalorimetri</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="kl-rx">Jenis Percobaan Kalorimeter</label>
+                <select id="kl-rx" class="field">
+                  <option value="netral">HCl + NaOH → NaCl + H₂O (ΔH° = −57,3 kJ/mol)</option>
+                  <option value="koh">HNO₃ + KOH → KNO₃ + H₂O (ΔH° = −55,8 kJ/mol)</option>
+                  <option value="nh4">Pelarutan NH₄Cl dalam Air (ΔH° = +14,8 kJ/mol)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="kl-vol">Volume Total Larutan (V) <output id="o-klvol">100 mL</output></label>
+                <input type="range" id="kl-vol" min="50" max="200" step="10" value="100">
+              </div>
+              <div class="ctrl">
+                <label for="kl-mol">Molaritas Reaktan (M) <output id="o-klmol">1,00 M</output></label>
+                <input type="range" id="kl-mol" min="0.5" max="2.0" step="0.1" value="1.0">
+              </div>
+              <div class="ctrl">
+                <label for="kl-t1">Suhu Awal (T₁) <output id="o-klt1">25,0 °C</output></label>
+                <input type="range" id="kl-t1" min="20" max="30" step="0.5" value="25.0">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="kl-run">▶ Campurkan &amp; Aduk</button>
+                <button type="button" class="btn warn" id="kl-reset">↺ Reset</button>
+              </div>
+              <div class="read">
+                <div class="r"><span>Suhu Akhir Tercapai (T₂)</span><b id="rkl-t2">31,8 °C (ΔT = +6,8 °C)</b></div>
+                <div class="r"><span>Kalor Larutan (q = m·c·ΔT)</span><b id="rkl-q">2,86 kJ</b></div>
+                <div class="r hl"><span>Perubahan Entalpi (ΔH)</span><b id="rkl-dh">−57,3 kJ/mol</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Persamaan Kalorimeter Sederhana</h3></div><div class="body">
+            <p>Dengan anggapan bejana kalorimeter terisolasi baik sehingga kalor alat dapat diabaikan, seluruh kalor reaksi diserap atau dilepas oleh larutan: <b>q<sub>larutan</sub> = m × c × ΔT</b> (dengan c<sub>air</sub> = 4,18 J/g·°C dan ρ ≈ 1 g/mL) dan <b>q<sub>reaksi</sub> = −q<sub>larutan</sub></b>, lalu <b>ΔH = q<sub>reaksi</sub> / n</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Ubah volume larutan dari <b>100 mL</b> ke <b>200 mL</b> pada molaritas tetap (campuran 100 mL + 100 mL). Mengapa ΔT tetap sama tetapi q menjadi dua kali lipat?</li>
+            <li><span class="tag">Menghitung</span>Buktikan bahwa ΔH dalam kJ/mol merupakan sifat intensif yang nilainya tetap meski mol reaktan diubah!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. HUKUM HESS 3D ================= -->
+      <section class="panel" id="panel-hukum-hess">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Tangga Entalpi Hukum Hess 3D (Jalur Langsung vs Bertahap)</h3>
+              <span class="hint">Geser progres siklus untuk melacak kesetaraan perubahan entalpi</span>
+            </div>
+            <div class="chem3d-stage" id="stage-hess"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Siklus Reaksi Hukum Hess</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="hs-sel">Pilih Sistem Siklus Hess</label>
+                <select id="hs-sel" class="field">
+                  <option value="co2">Pembakaran Karbon: C(s) + O₂(g) → CO₂(g)</option>
+                  <option value="so3">Oksidasi Belerang: S(s) + 1½ O₂(g) → SO₃(g)</option>
+                  <option value="naoh">Pembentukan NaCl(aq) dari NaOH(s) + HCl(aq)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="hs-step">Penelusuran Jalur Entalpi <output id="o-hsstep">100%</output></label>
+                <input type="range" id="hs-step" min="0" max="100" step="1" value="100">
+              </div>
+              <div class="read">
+                <div class="r"><span>Jalur 1 (Langsung ΔH₁)</span><b id="rhs-h1">−393,5 kJ</b></div>
+                <div class="r"><span>Tahap A (Jalur 2, ΔH₂)</span><b id="rhs-h2">−110,5 kJ (ke CO)</b></div>
+                <div class="r"><span>Tahap B (Jalur 2, ΔH₃)</span><b id="rhs-h3">−283,0 kJ (CO → CO₂)</b></div>
+                <div class="r hl"><span>Verifikasi ΔH₁ = ΔH₂ + ΔH₃</span><b id="rhs-sum">−393,5 kJ = −393,5 kJ</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Hukum Hess</h3></div><div class="body">
+            <p>Menurut <b>Germain Hess (1840)</b>, perubahan entalpi (ΔH) suatu reaksi hanya bergantung pada <b>keadaan awal dan keadaan akhir</b>, tidak bergantung pada jumlah atau lintasan tahap reaksinya. Karena itu reaksi dapat dijumlahkan secara aljabar atau digambarkan lewat diagram siklus.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Telusuri dua anak tangga biru (ΔH₂ + ΔH₃) vs jalur hijau langsung (ΔH₁) pada model 3D. Apakah ketinggian energi akhir keduanya sama?</li>
+            <li><span class="tag">Menghitung</span>Jika reaksi tahap B dibalik arahnya, bagaimana pengaruhnya terhadap tanda nilai ΔH₃?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. ENERGI IKATAN & KALOR ================= -->
+      <section class="panel" id="panel-energi-ikatan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Animasi Pemutusan &amp; Pembentukan Ikatan 3D</h3>
+              <span class="hint">Geser tahap reaksi untuk melihat ikatan reaktan putus lalu membentuk produk</span>
+            </div>
+            <div class="chem3d-stage" id="stage-ikatan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kalkulator ΔH dari Energi Ikatan Rata-rata</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ei-sel">Pilih Persamaan Reaksi Gas</label>
+                <select id="ei-sel" class="field">
+                  <option value="ch4">CH₄ + 2 O₂ → CO₂ + 2 H₂O (Pembakaran Metana)</option>
+                  <option value="hcl">H₂ + Cl₂ → 2 HCl (Sintesis Hidrogen Klorida)</option>
+                  <option value="c2h4">C₂H₄ + H₂ → C₂H₆ (Hidrogenasi Etena)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="ei-prog">Tahap Pemutusan → Pembentukan Ikatan <output id="o-eiprog">0%</output></label>
+                <input type="range" id="ei-prog" min="0" max="100" step="1" value="0">
+              </div>
+              <div class="read">
+                <div class="r"><span>Σ Energi Putus (Reaktan, +)</span><b id="rei-putus">2.648 kJ</b></div>
+                <div class="r"><span>Σ Energi Bentuk (Produk, −)</span><b id="rei-bentuk">3.456 kJ</b></div>
+                <div class="r hl"><span>ΔH Reaksi (ΣPutus − ΣBentuk)</span><b id="rei-dh">−808 kJ/mol</b></div>
+                <div class="r"><span>Fase Mekanisme Sekarang</span><b id="rei-fase">Ikatan reaktan masih utuh</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Mengapa Pemutusan Butuh Kalor &amp; Pembentukan Melepas Kalor?</h3></div><div class="body">
+            <p>Untuk memutuskan ikatan kovalen diperlukan energi (proses endoterm, bertanda +), sedangkan ketika atom-atom bebas membentuk ikatan baru akan dilepaskan energi (proses eksoterm, bertanda −). Selisihnya menghasilkan kalor reaksi: <b>ΔH = ΣD(ikatan putus) − ΣD(ikatan terbentuk)</b>.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Geser tahap ke <b>50%</b> pada pembakaran metana. Kondisi apakah yang digambarkan ketika seluruh atom terpisah bebas sebelum membentuk CO₂ dan H₂O?</li>
+            <li><span class="tag">Menganalisis</span>Mengapa pembakaran CH₄ bersifat sangat eksoterm (−808 kJ/mol) jika dilihat dari kekuatan ikatan C=O dan O–H yang terbentuk?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Termokimia &amp; Perubahan Entalpi</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XI).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Membedakan reaksi eksoterm dan endoterm berdasarkan perubahan suhu lingkungan dan diagram tingkat entalpi.</li>
+      <li>Menghitung kalor reaksi dan perubahan entalpi molar (ΔH) dari data percobaan kalorimeter sederhana.</li>
+      <li>Menentukan ΔH suatu reaksi menggunakan Hukum Hess dari diagram siklus atau penjumlahan tahapan reaksi.</li>
+      <li>Menentukan ΔH reaksi gas berdasarkan selisih energi pemutusan ikatan reaktan dan pembentukan ikatan produk.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/termokimia.js?v=5"></script>
+<script>
+initChemTabs({
+  'eksoterm-endoterm': { title: 'Reaksi Eksoterm vs Endoterm & Diagram Tingkat Energi', tp: 'Membedakan aliran kalor antara sistem dan lingkungan pada reaksi eksoterm (ΔH < 0) serta endoterm (ΔH > 0) melalui pengamatan suhu.' },
+  kalorimeter:         { title: 'Kalorimeter 3D & Penentuan ΔH Reaksi', tp: 'Mengukur perubahan suhu di dalam kalorimeter terisolasi serta menghitung kalor larutan q = m·c·ΔT dan entalpi molar ΔH.' },
+  'hukum-hess':        { title: 'Diagram Siklus & Penjumlahan Hukum Hess 3D', tp: 'Membuktikan bahwa ΔH reaksi tidak bergantung pada lintasan tahapan melalui diagram tingkat energi dan manipulasi persamaan termokimia.' },
+  'energi-ikatan':     { title: 'Energi Ikatan Rata-Rata & Simulasi Pemutusan Ikatan', tp: 'Menghitung ΔH reaksi fasa gas dengan membandingkan total energi pemutusan ikatan reaktan dan pembentukan ikatan produk.' },
+  kuis:                { title: 'Uji Pemahaman Termokimia & Perubahan Entalpi', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) mengenai eksoterm-endoterm, kalorimetri, Hukum Hess, dan energi ikatan.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Termokimia & Perubahan Entalpi',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Pengamatan Dua Tabung Reaksi',
+      title: 'Perubahan Suhu Saat Pencampuran Zat di Laboratorium',
+      text: 'Siswa mereaksikan dua pasangan zat di dua gelas kimia terpisah dari suhu awal 26,0 °C:<br>• <b>Gelas 1</b>: Pita Mg + larutan HCl → suhu naik menjadi 43,5 °C.<br>• <b>Gelas 2</b>: Kristal Ba(OH)₂·8H₂O + NH₄Cl → suhu turun hingga 8,0 °C, gelas berembun dingin.',
+      html: ''
+    },
+    s2: {
+      badge: 'Stimulus 2 · Data Percobaan Kalorimeter Sederhana',
+      title: 'Netralisasi Asam Kuat dengan Basa Kuat',
+      text: 'Sebanyak 50 mL HCl 1,0 M dicampurkan dengan 50 mL NaOH 1,0 M di dalam kalorimeter termos plastik (kapasitas kalor kalorimeter diabaikan). Suhu awal kedua larutan sama 25,0 °C dan setelah diaduk suhu maksimum mencapai 31,8 °C. Diketahui ρ larutan = 1,0 g/mL dan kalor jenis larutan c = 4,18 J/g·°C.',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Siklus Termokimia Oksida Karbon',
+      title: 'Data Entalpi Pembentukan Karbon Dioksida',
+      text: 'Perhatikan dua persamaan termokimia berikut pada keadaan standar:<br>(1) C(s) + O₂(g) → CO₂(g) &nbsp;&nbsp; ΔH = −393,5 kJ<br>(2) CO(g) + ½ O₂(g) → CO₂(g) &nbsp;&nbsp; ΔH = −283,0 kJ',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Tabel Energi Ikatan Rata-Rata',
+      title: 'Pembakaran Etuna / Gas Karbit (C₂H₂)',
+      text: 'Diketahui data energi ikatan rata-rata (kJ/mol) dan reaksi: H–H = 436; Cl–Cl = 242; H–Cl = 431; C≡C = 839; C–H = 413; O=O = 495; C=O = 799; O–H = 463.',
+      html: '<table><tr><th>Ikatan</th><th>Energi (kJ/mol)</th><th>Ikatan</th><th>Energi (kJ/mol)</th></tr>' +
+            '<tr><td>H–H</td><td>436</td><td>C–H</td><td>413</td></tr>' +
+            '<tr><td>Cl–Cl</td><td>242</td><td>C=O (CO₂)</td><td>799</td></tr>' +
+            '<tr><td>H–Cl</td><td>431</td><td>O–H</td><td>463</td></tr></table>'
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan Stimulus 1, klasifikasi reaksi dan tanda ΔH untuk Gelas 1 dan Gelas 2 berturut-turut adalah …',
+      opts: [
+        'Gelas 1: Eksoterm (ΔH < 0) · Gelas 2: Endoterm (ΔH > 0)',
+        'Gelas 1: Endoterm (ΔH > 0) · Gelas 2: Eksoterm (ΔH < 0)',
+        'Keduanya Eksoterm karena kedua wadah berisi zat kimia aktif',
+        'Keduanya Endoterm karena suhu awal sama 26,0 °C'
+      ],
+      ans: 0,
+      exp: 'Gelas 1 suhunya naik (melepas kalor ke lingkungan) = eksoterm (ΔH < 0). Gelas 2 suhunya turun (menyerap kalor dari lingkungan) = endoterm (ΔH > 0).'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada reaksi di Gelas 2 (Stimulus 1), manakah pernyataan yang paling tepat menjelaskan perubahan tingkat energi entalpi?',
+      opts: [
+        'Entalpi produk lebih besar daripada entalpi reaktan (H_produk > H_reaktan) sehingga sistem menyerap kalor sebesar ΔH dari lingkungan',
+        'Entalpi produk lebih kecil daripada entalpi reaktan',
+        'Sistem melepaskan energi panas keluar ke udara ruangan',
+        'Termometer mengalami kerusakan akibat reaksi redoks'
+      ],
+      ans: 0,
+      exp: 'Pada reaksi endoterm, ΔH = H_produk − H_reaktan > 0, artinya kandungan entalpi produk lebih tinggi dan energi ekstra diserap dari lingkungan sehingga suhu turun.'
+    },
+    {
+      s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan data Stimulus 2, besarnya kalor yang diserap oleh larutan campuran (q_larutan) adalah sekitar …',
+      opts: [
+        '1,42 kJ',
+        '2,84 kJ',
+        '5,68 kJ',
+        '28,4 kJ'
+      ],
+      ans: 1,
+      exp: 'Massa total m = 50 + 50 = 100 g; ΔT = 31,8 − 25,0 = 6,8 °C. Maka q_larutan = 100 × 4,18 × 6,8 = 2.842,4 J ≈ 2,84 kJ.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Masih dari Stimulus 2, berapakah perubahan entalpi netralisasi molar (ΔH) untuk reaksi HCl + NaOH tersebut?',
+      opts: [
+        '−56,8 kJ/mol (karena mol bereaksi = 0,05 mol)',
+        '+56,8 kJ/mol',
+        '−2,84 kJ/mol',
+        '−113,7 kJ/mol'
+      ],
+      ans: 0,
+      exp: 'Mol HCl = 0,05 L × 1,0 M = 0,05 mol dan mol NaOH = 0,05 mol. q_reaksi = −2,842 kJ, sehingga ΔH = −2,842 / 0,05 = −56,8 kJ/mol.'
+    },
+    {
+      s: 's2', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah pernyataan mengenai variabel percobaan kalorimeter pada Stimulus 2.',
+      items: [
+        ['Jika volume HCl 1 M dan NaOH 1 M masing-masing digandakan menjadi 100 mL + 100 mL, kenaikan suhu ΔT tetap sekitar 6,8 °C.', true],
+        ['Walaupun volume larutan digandakan menjadi dua kali lipat pada konsentrasi sama, nilai ΔH dalam satuan kJ/mol tetap konstan.', true],
+        ['Karena suhu campuran meningkat dari 25,0 °C ke 31,8 °C, nilai ΔH reaksi bertanda positif (+).', false]
+      ],
+      exp: 'Suhu naik berarti reaksi melepas kalor ke larutan (eksoterm), sehingga ΔH reaksi bertanda negatif (−).'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Dengan menerapkan Hukum Hess pada Stimulus 3, nilai ΔH pembentukan 1 mol gas CO(g) menurut reaksi C(s) + ½ O₂(g) → CO(g) adalah …',
+      opts: [
+        '−110,5 kJ',
+        '+110,5 kJ',
+        '−676,5 kJ',
+        '−283,0 kJ'
+      ],
+      ans: 0,
+      exp: 'Reaksi target = Persamaan (1) + balik Persamaan (2): (−393,5) + (+283,0) = −110,5 kJ.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai hukum dan manipulasi persamaan termokimia.',
+      items: [
+        ['Apabila koefisien reaksi C(s) + O₂(g) → CO₂(g) dikalikan 2, maka ΔH menjadi −787,0 kJ.', true],
+        ['Apabila arah reaksi dibalik menjadi CO₂(g) → C(s) + O₂(g), nilai ΔH berubah tanda menjadi +393,5 kJ.', true],
+        ['Nilai ΔH pembentukan CO₂ berubah apabila reaksi berlangsung dua tahap lewat CO dibanding satu tahap langsung.', false]
+      ],
+      exp: 'Sesuai Hukum Hess, ΔH merupakan fungsi keadaan sehingga total ΔH kedua jalur sama persis.'
+    },
+    {
+      s: 's4', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Menggunakan tabel Stimulus 4, hitunglah ΔH reaksi H₂(g) + Cl₂(g) → 2 HCl(g)!',
+      opts: [
+        '−184 kJ/mol',
+        '+184 kJ/mol',
+        '−247 kJ/mol',
+        '+247 kJ/mol'
+      ],
+      ans: 0,
+      exp: 'ΔH = ΣD(putus) − ΣD(bentuk) = (436 + 242) − (2 × 431) = 678 − 862 = −184 kJ.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada pembakaran gas metana: CH₄ + 2 O₂ → CO₂ + 2 H₂O (dengan D(C–H)=413, D(O=O)=495, D(C=O)=799, D(O–H)=463), mengapa nilai ΔH-nya sangat negatif (−808 kJ)?',
+      opts: [
+        'Karena energi yang dilepaskan saat pembentukan 2 ikatan C=O dan 4 ikatan O–H jauh lebih besar dibanding energi pemutusan 4 C–H dan 2 O=O',
+        'Karena ikatan CH₄ terlepas tanpa memerlukan energi sedikit pun',
+        'Karena energi ikatan produk CO₂ lebih kecil daripada ikatan reaktan',
+        'Karena gas O₂ tidak mengalami pemutusan ikatan rangkap'
+      ],
+      ans: 0,
+      exp: 'ΣD(putus) = 4(413) + 2(495) = 2642 kJ; ΣD(bentuk) = 2(799) + 4(463) = 3450 kJ. Selisihnya −808 kJ dilepas sebagai panas.'
+    },
+    {
+      s: 's4', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai konsep energi ikatan.',
+      items: [
+        ['Pemutusan ikatan kimia selalu memerlukan energi (proses endoterm).', true],
+        ['Semakin besar energi ikatan rata-rata suatu ikatan kovalen, semakin stabil dan sukar diputus ikatan tersebut.', true],
+        ['Dalam rumus ΔH = ΣD(produk) − ΣD(reaktan), ikatan produk ditulis terlebih dahulu sebelum reaktan.', false]
+      ],
+      exp: 'Urutan yang benar adalah ΔH = ΣD(reaktan / putus) − ΣD(produk / terbentuk).'
+    }
+  ]
+});
+</script>
+</body>
+</html>

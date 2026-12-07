@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia X — Larutan Elektrolit &amp; Konsep Redoks (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">⚡</div>
+      <div class="brand-text">
+        <h1>Lab Kimia X</h1>
+        <p>Elektrolit &amp; Redoks · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Daya Hantar Listrik Larutan</div>
+      <button class="nav-item active" data-tab="daya-hantar" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Uji Daya Hantar 3D</b><span>Lampu, elektroda &amp; gelembung gas</span></span>
+      </button>
+      <button class="nav-item" data-tab="ionisasi" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Ionisasi Larutan 3D</b><span>Kuat, lemah, nonelektrolit &amp; medan DC</span></span>
+      </button>
+      <div class="nav-title">Reaksi Reduksi–Oksidasi</div>
+      <button class="nav-item" data-tab="biloks" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Biloks &amp; Transfer e⁻</b><span>Reaksi Zn + CuSO₄ &amp; penentuan biloks</span></span>
+      </button>
+      <button class="nav-item" data-tab="redoks" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Analisis Reaksi Redoks</b><span>Reduktor, oksidator &amp; autoredoks</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Uji Daya Hantar Listrik Larutan 3D</h2>
+          <span class="pill">Kimia SMA/MA Kelas X · Fase E</span>
+        </div>
+        <div class="tp" id="top-tp">Menguji daya hantar listrik larutan elektrolit kuat, lemah, dan nonelektrolit berdasarkan nyala lampu dan gelembung gas pada elektroda.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. UJI DAYA HANTAR 3D ================= -->
+      <section class="panel active" id="panel-daya-hantar">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Rangkaian Alat Uji Elektrolit 3D</h3>
+              <span class="hint">Amati nyala lampu pijar dan gelembung gas di sekitar elektroda karbon</span>
+            </div>
+            <div class="chem3d-stage" id="stage-hantar"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pemilih Larutan Uji (0,5 M)</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="dh-lar">Jenis Larutan dalam Gelas Kimia</label>
+                <select id="dh-lar" class="field">
+                  <option value="nacl">NaCl(aq) — Garam Dapur (Senyawa Ion)</option>
+                  <option value="hcl">HCl(aq) — Asam Klorida (Kovalen Polar)</option>
+                  <option value="ch3cooh">CH₃COOH(aq) — Asam Cuka</option>
+                  <option value="nh3">NH₃(aq) — Larutan Amonia</option>
+                  <option value="gula">C₁₂H₂₂O₁₁(aq) — Larutan Gula Sukrosa</option>
+                  <option value="akuades">H₂O(l) — Akuades Murni / Etanol</option>
+                </select>
+              </div>
+              <div class="chem-eq" id="rdh-eq">NaCl(aq) → Na⁺(aq) + Cl⁻(aq)</div>
+              <div class="read">
+                <div class="r hl"><span>Klasifikasi</span><b id="rdh-klas">Elektrolit Kuat</b></div>
+                <div class="r"><span>Derajat Ionisasi (α)</span><b id="rdh-alpha">α = 1 (100%)</b></div>
+                <div class="r"><span>Nyala Lampu</span><b id="rdh-lampu">Menyala Terang</b></div>
+                <div class="r"><span>Gelembung Elektroda</span><b id="rdh-gel">Banyak Sekali</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Larutan Elektrolit</h3></div><div class="body">
+            <p>Larutan dapat menghantarkan listrik apabila mengandung <b>ion-ion yang bergerak bebas</b>. <b>Elektrolit kuat</b> (α = 1) terionisasi sempurna (lampu terang, banyak gelembung); <b>elektrolit lemah</b> (0 &lt; α &lt; 1) terionisasi sebagian (lampu redup/padam dengan sedikit gelembung); sedangkan <b>nonelektrolit</b> (α = 0) tetap berupa molekul netral.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Uji <b>HCl(aq)</b> dan <b>Larutan Gula</b>. Mengapa HCl yang berikatan kovalen dapat menghantar listrik sangat kuat seperti NaCl (ionik)?</li>
+            <li><span class="tag">Mengamati</span>Amati <b>CH₃COOH(aq)</b>: mengapa meskipun lampu tampak sangat redup, tetap muncul sedikit gelembung gas pada elektroda?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. IONISASI LARUTAN 3D ================= -->
+      <section class="panel" id="panel-ionisasi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Model Mikroskopik Ionisasi &amp; Migrasi Ion 3D</h3>
+              <span class="hint">Nyalakan medan listrik DC untuk melihat kation menuju katoda (−) dan anion ke anoda (+)</span>
+            </div>
+            <div class="chem3d-stage" id="stage-ion"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Spesies &amp; Medan Listrik</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="io-jenis">Tipe Zat Terlarut</label>
+                <select id="io-jenis" class="field">
+                  <option value="kuat">Elektrolit Kuat (100% Kation + Anion Bebas)</option>
+                  <option value="lemah">Elektrolit Lemah (~10% Ion + 90% Molekul Netral)</option>
+                  <option value="non">Nonelektrolit (100% Molekul Netral)</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="io-medan">⚡ Sakelar Medan Listrik DC: MATI</button>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Partikel Pembawa Muatan</span><b id="rio-part" style="font-size:.86rem">12 Pasang Ion Bebas</b></div>
+                <div class="r"><span>Arah Migrasi Kation (+)</span><b id="rio-kat" style="font-size:.84rem">Acak (Gerak Termal)</b></div>
+                <div class="r" style="grid-column:span 2"><span>Arah Migrasi Anion (−)</span><b id="rio-an" style="font-size:.84rem">Acak (Gerak Termal)</b></div>
+              </div>
+              <div class="formula">
+                <small>Perbandingan Senyawa Ion vs Kovalen Polar</small>
+                Padatan NaCl = Isolator (ion terkunci di kisi)<br>
+                Lelehan &amp; Larutan NaCl = Konduktor (ion bebas)<br>
+                HCl murni (cair) = Isolator · HCl(aq) = Konduktor
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Mekanisme Hantaran Ion</h3></div><div class="body">
+            <p>Berbeda dari logam yang menghantar listrik lewat elektron bebas, larutan elektrolit menghantar listrik melalui <b>pergerakan ion</b>: kation (+) bermigrasi menuju elektroda negatif (<b>katoda</b>), sedangkan anion (−) menuju elektroda positif (<b>anoda</b>).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Nyalakan <b>Sakelar Medan Listrik DC</b> pada mode <b>Nonelektrolit</b> vs <b>Elektrolit Kuat</b>. Mengapa molekul gula netral tidak bermigrasi ke elektroda?</li>
+            <li><span class="tag">Menghubungkan</span>Mengapa NaCl padat tidak menghantarkan listrik, padahal saat dilarutkan atau dilelehkan lampu langsung menyala terang?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. BILOKS & TRANSFER ELEKTRON ================= -->
+      <section class="panel" id="panel-biloks">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Reaksi Spontan Zn(s) + CuSO₄(aq) → ZnSO₄(aq) + Cu(s)</h3>
+              <span class="hint">Amati pemudaran warna biru Cu²⁺ dan pembentukan endapan Cu di lempeng Zn</span>
+            </div>
+            <div class="chem3d-stage" id="stage-biloks"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Reaksi &amp; Penentuan Biloks</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="bl-prog">Progres Waktu Pencelupan Zn dalam CuSO₄ <output id="o-blprog">0%</output></label>
+                <input type="range" id="bl-prog" min="0" max="100" step="1" value="0">
+              </div>
+              <div class="chem-eq">Zn(0) + Cu²⁺(+2) → Zn²⁺(+2) + Cu(0)</div>
+              <div class="ctrl">
+                <label for="bl-spesies">Cek Aturan Bilangan Oksidasi Spesies Kunci</label>
+                <select id="bl-spesies" class="field">
+                  <option value="h2so4">H₂SO₄ — Asam Sulfat (Cari biloks S)</option>
+                  <option value="kmno4">KMnO₄ — Kalium Permanganat (Cari biloks Mn)</option>
+                  <option value="k2cr2o7">K₂Cr₂O₇ — Kalium Dikromat (Cari biloks Cr)</option>
+                  <option value="nh4">NH₄⁺ — Ion Amonium (Cari biloks N)</option>
+                  <option value="no3">NO₃⁻ — Ion Nitrat (Cari biloks N)</option>
+                  <option value="h2o2">H₂O₂ — Hidrogen Peroksida (Pengecualian O)</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Biloks Unsur Target</span><b id="rbl-nilai">S = +6</b></div>
+                <div class="r"><span>Langkah Hitungan</span><b id="rbl-hitung" style="font-size:.82rem">2(+1) + S + 4(−2) = 0</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Bilangan Oksidasi</h3></div><div class="body">
+            <p><b>Bilangan oksidasi (biloks)</b> adalah muatan semu suatu atom bila seluruh elektron ikatan dianggap dimiliki atom yang lebih elektronegatif. Aturan kunci: unsur bebas = 0; H = +1 (kecuali hidrida logam −1); O = −2 (kecuali peroksida H<sub>2</sub>O<sub>2</sub> = −1 dan OF<sub>2</sub> = +2); jumlah biloks senyawa netral = 0 dan ion poliatom = muatannya.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Geser progres reaksi Zn + CuSO₄ ke 100%. Mengapa warna biru larutan memudar dan lempeng Zn tertutupi lapisan cokelat kemerahan?</li>
+            <li><span class="tag">Menghitung</span>Periksa biloks O pada <b>H₂O₂</b>. Mengapa biloks O pada peroksida adalah −1, bukan −2?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. ANALISIS REAKSI REDOKS ================= -->
+      <section class="panel" id="panel-redoks">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Visualisasi Transfer Elektron &amp; Jembatan Biloks</h3>
+              <span class="hint">Amati aliran elektron dari reduktor (oksidasi) menuju oksidator (reduksi)</span>
+            </div>
+            <div class="chem3d-stage" id="stage-redoks"></div>
+            <canvas class="c-graph" id="g-redoks" aria-label="Diagram jembatan perubahan bilangan oksidasi"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pemilih Reaksi Redoks Kunci</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="rd-sel">Pilih Persamaan Reaksi</label>
+                <select id="rd-sel" class="field">
+                  <option value="zn-cu">1. Reaksi Pendesakan Logam: Zn + Cu²⁺ → Zn²⁺ + Cu</option>
+                  <option value="fe-co">2. Tanur Tiup Besi: Fe₂O₃ + 3CO → 2Fe + 3CO₂</option>
+                  <option value="cl2-naoh">3. Autoredoks (Disproporsionasi): Cl₂ + 2NaOH → NaCl + NaClO + H₂O</option>
+                  <option value="mno4-fe">4. Titrasi Permanganometri: MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O</option>
+                </select>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Reduktor (Mengalami Oksidasi)</span><b id="rrd-red" style="font-size:.86rem">Zn (0 → +2)</b></div>
+                <div class="r hl"><span>Oksidator (Mengalami Reduksi)</span><b id="rrd-oks" style="font-size:.86rem">Cu²⁺ (+2 → 0)</b></div>
+                <div class="r"><span>Hasil Oksidasi</span><b id="rrd-ho" style="font-size:.84rem">Zn²⁺</b></div>
+                <div class="r"><span>Hasil Reduksi</span><b id="rrd-hr" style="font-size:.84rem">Cu</b></div>
+                <div class="r" style="grid-column:span 2"><span>Tipe &amp; Elektron Ditransfer</span><b id="rrd-info" style="font-size:.84rem">Redoks biasa · 2 mol e⁻ per mol Zn</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Oksidasi, Reduksi &amp; Autoredoks</h3></div><div class="body">
+            <p><b>Oksidasi</b> adalah kenaikan biloks (pelepasan elektron), sedangkan <b>reduksi</b> adalah penurunan biloks (penerimaan elektron). Zat yang mengalami oksidasi disebut <b>reduktor</b>; zat yang mengalami reduksi disebut <b>oksidator</b>. Pada <b>autoredoks (disproporsionasi)</b>, satu spesi yang sama sekaligus mengalami oksidasi dan reduksi (contoh: Cl<sub>2</sub> berubah menjadi Cl<sup>−</sup> dan ClO<sup>−</sup>).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menganalisis</span>Buka reaksi #3 (<b>Cl₂ + 2NaOH</b>) dan periksa diagram jembatan biloks. Mengapa Cl<sub>2</sub> berperan sekaligus sebagai oksidator dan reduktor?</li>
+            <li><span class="tag">Menghitung</span>Pada reaksi #4 (<b>MnO₄⁻ + 5Fe²⁺</b>), buktikan kesetaraan elektron antara reduksi Mn (+7 → +2) dan oksidasi 5 Fe (+2 → +3)!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Elektrolit &amp; Redoks</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase E (Kelas X).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Mengklasifikasikan larutan elektrolit kuat, elektrolit lemah, dan nonelektrolit berdasarkan data uji daya hantar listrik dan derajat ionisasi (α).</li>
+      <li>Menjelaskan perbedaan hantaran listrik pada senyawa ion (padatan, lelehan, larutan) dan senyawa kovalen polar.</li>
+      <li>Menentukan bilangan oksidasi atom dalam senyawa maupun ion poliatom termasuk pengecualian peroksida dan hidrida.</li>
+      <li>Mengidentifikasi reaksi redoks, autoredoks, reduktor, oksidator, hasil oksidasi, dan hasil reduksi serta menyetarakan transfer elektronnya.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js"></script>
+<script type="module" src="../../assets/scenes3d/redoks-elektrolit.js"></script>
+<script>
+initChemTabs({
+  'daya-hantar': { title: 'Uji Daya Hantar Listrik Larutan 3D', tp: 'Menguji daya hantar listrik larutan elektrolit kuat, lemah, dan nonelektrolit berdasarkan nyala lampu dan gelembung gas pada elektroda.' },
+  ionisasi:      { title: 'Model Mikroskopik Ionisasi & Migrasi Ion 3D', tp: 'Menghubungkan derajat ionisasi zat terlarut dengan pergerakan bebas kation dan anion di dalam medan listrik DC.' },
+  biloks:        { title: 'Bilangan Oksidasi & Reaksi Zn + CuSO₄ 3D', tp: 'Mengamati perpindahan elektron pada reaksi logam seng dengan ion tembaga(II) dan menentukan bilangan oksidasi unsur.' },
+  redoks:        { title: 'Analisis Reduktor, Oksidator & Autoredoks', tp: 'Menentukan zat reduktor, oksidator, hasil oksidasi, hasil reduksi, dan reaksi disproporsionasi melalui diagram biloks.' },
+  kuis:          { title: 'Uji Pemahaman Elektrolit & Konsep Redoks', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) mengenai uji daya hantar larutan, ionisasi, bilangan oksidasi, dan reaksi redoks.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Larutan Elektrolit & Konsep Redoks',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Data Pengujian Daya Hantar Listrik 4 Larutan',
+      title: 'Pengamatan Lampu dan Elektroda Karbon',
+      text: 'Empat gelas kimia berisi larutan berbeda diuji dengan alat uji elektrolit bertegangan sama:',
+      html: '<table><tr><th>Larutan</th><th>Kondisi Lampu</th><th>Gelembung Elektroda</th></tr>' +
+            '<tr><td><b>P</b></td><td>Menyala terang</td><td>Sangat banyak</td></tr>' +
+            '<tr><td><b>Q</b></td><td>Padam</td><td>Sedikit gelembung</td></tr>' +
+            '<tr><td><b>R</b></td><td>Padam</td><td>Tidak ada gelembung</td></tr>' +
+            '<tr><td><b>S (lelehan KBr)</b></td><td>Menyala terang</td><td>Banyak</td></tr></table>'
+    },
+    s2: {
+      badge: 'Stimulus 2 · Uji Senyawa Kovalen Polar vs Senyawa Ion',
+      title: 'Perbandingan HCl Murni, HCl(aq), dan Padatan NaCl',
+      text: 'Pada kondisi tanpa air, cairan HCl murni (bersifat kovalen polar) dan padatan kristal NaCl sama-sama tidak mampu menyalakan lampu alat uji. Namun setelah masing-masing dilarutkan dalam air murni, keduanya menyalakan lampu dengan sangat terang.',
+      html: ''
+    },
+    s3: {
+      badge: 'Stimulus 3 · Pencelupan Lempeng Seng & Senyawa Oksidator',
+      title: 'Reaksi Zn(s) + CuSO₄(aq) dan Penentuan Biloks',
+      text: 'Sepotong logam seng (Zn) dicelupkan ke dalam larutan CuSO₄ biru. Setelah 20 menit, warna biru memudar dan di permukaan Zn terbentuk endapan tembaga. Di laboratorium analitik, sering digunakan pula oksidator kuat KMnO₄, K₂Cr₂O₇, dan H₂O₂.',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Pengolahan Logam Besi & Disinfektan Klorin',
+      title: 'Dua Reaksi Redoks Industri',
+      text: 'Perhatikan dua persamaan reaksi berikut:<br>(1) Fe₂O₃(s) + 3CO(g) → 2Fe(l) + 3CO₂(g)<br>(2) Cl₂(g) + 2NaOH(aq) → NaCl(aq) + NaClO(aq) + H₂O(l)',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan tabel Stimulus 1, pasangan yang merupakan elektrolit lemah dan nonelektrolit berturut-turut adalah …',
+      opts: ['P dan Q', 'Q dan R', 'R dan S', 'Q dan S'],
+      ans: 1,
+      exp: 'Larutan Q hanya menghasilkan sedikit gelembung dan lampu padam → elektrolit lemah (mis. CH₃COOH/NH₃). Larutan R tidak menyalakan lampu dan tidak ada gelembung → nonelektrolit (mis. urea/sukrosa).'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa pada Larutan Q lampu padam tetapi gelembung gas tetap muncul di sekitar elektroda?',
+      opts: [
+        'Karena zat Q menguap sendiri tanpa listrik',
+        'Karena zat Q terionisasi sebagian menghasilkan sedikit ion, cukup untuk reaksi reduksi/oksidasi kecil di elektroda tetapi arusnya belum kuat memijarkan filamen lampu',
+        'Karena elektroda karbon meleleh di dalam air',
+        'Karena larutan Q memiliki derajat ionisasi α = 1'
+      ],
+      ans: 1,
+      exp: 'Pada elektrolit lemah (0 < α < 1), konsentrasi ion bebas rendah sehingga arus listrik kecil: cukup menimbulkan sedikit gelembung gas tetapi belum mampu menyalakan lampu secara terang.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa HCl cair murni tidak menghantarkan listrik, tetapi HCl(aq) menjadi elektrolit kuat?',
+      opts: [
+        'Karena air mengubah ikatan kovalen HCl menjadi ikatan logam',
+        'Karena dalam HCl murni molekul masih netral, sedangkan dalam air molekul kovalen polar HCl terionisasi sempurna menjadi H₃O⁺ dan Cl⁻ yang bebas bergerak',
+        'Karena air murni sudah merupakan elektrolit kuat',
+        'Karena ion Cl⁻ langsung menguap saat terkena air'
+      ],
+      ans: 1,
+      exp: 'HCl adalah senyawa kovalen polar yang di keadaan murni berupa molekul netral; pelarut air mengionkannya hampir 100% menjadi H₃O⁺(aq) dan Cl⁻(aq).'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai daya hantar listrik senyawa.',
+      items: [
+        ['Padatan kristal NaCl tidak menghantarkan listrik karena ion Na⁺ dan Cl⁻ terkunci rapat di kisi sehingga tidak dapat bergerak bebas.', true],
+        ['Lelehan NaCl maupun lelehan KBr dapat menyalakan lampu terang karena kisi kristalnya hancur dan ion-ionnya bebas bergerak.', true],
+        ['Dalam larutan elektrolit di bawah medan listrik DC, ion positif (kation) bergerak menuju anoda bermuatan positif.', false]
+      ],
+      exp: 'Kation bermuatan positif tertarik menuju KATODA yang bermuatan negatif, sedangkan anion (−) menuju ANODA (+).'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada reaksi Zn(s) + CuSO₄(aq) → ZnSO₄(aq) + Cu(s), perubahan bilangan oksidasi dan peran masing-masing spesi yang tepat adalah …',
+      opts: [
+        'Zn tereduksi dari 0 ke +2; Cu²⁺ adalah reduktor',
+        'Zn bertindak sebagai reduktor (biloks naik 0 → +2); Cu²⁺ bertindak sebagai oksidator (biloks turun +2 → 0)',
+        'Ion SO₄²⁻ mengalami reduksi menjadi Cu(s)',
+        'Tidak terjadi perpindahan elektron karena kedua logam bermuatan netral'
+      ],
+      ans: 1,
+      exp: 'Zn melepas 2 elektron (oksidasi: 0 → +2) sehingga Zn adalah reduktor. Ion Cu²⁺ menerima 2 elektron (reduksi: +2 → 0) sehingga menjadi oksidator.'
+    },
+    {
+      s: 's3', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berapakah bilangan oksidasi atom Mn dalam KMnO₄, atom Cr dalam K₂Cr₂O₇, dan atom O dalam H₂O₂ berturut-turut?',
+      opts: ['+7, +6, dan −1', '+7, +3, dan −2', '+5, +6, dan −2', '+6, +7, dan −1'],
+      ans: 0,
+      exp: 'KMnO₄: (+1) + Mn + 4(−2) = 0 → Mn = +7. K₂Cr₂O₇: 2(+1) + 2Cr + 7(−2) = 0 → Cr = +6. H₂O₂ (peroksida): 2(+1) + 2O = 0 → O = −1.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah perhitungan bilangan oksidasi pada ion poliatom dan senyawa.',
+      items: [
+        ['Bilangan oksidasi atom N dalam ion amonium (NH₄⁺) adalah −3, sedangkan dalam ion nitrat (NO₃⁻) adalah +5.', true],
+        ['Bilangan oksidasi atom S dalam asam sulfat (H₂SO₄) adalah +6.', true],
+        ['Bilangan oksidasi setiap unsur dalam keadaan bebas (seperti O₂, Cl₂, Fe) selalu bernilai +1.', false]
+      ],
+      exp: 'Setiap unsur bebas (monoatomik maupun diatomik homonuklir seperti O₂, Cl₂, Fe) memiliki bilangan oksidasi tepat 0.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Pada reaksi (1) Stimulus 4: Fe₂O₃ + 3CO → 2Fe + 3CO₂, pasangan reduktor dan hasil oksidasinya adalah …',
+      opts: ['Fe₂O₃ dan Fe', 'CO dan CO₂', 'CO dan Fe', 'Fe₂O₃ dan CO₂'],
+      ans: 1,
+      exp: 'Biloks C pada CO naik dari +2 menjadi +4 pada CO₂ (oksidasi), sehingga CO adalah reduktor dan CO₂ adalah hasil oksidasi. Fe dalam Fe₂O₃ turun dari +3 ke 0 (Fe).'
+    },
+    {
+      s: 's4', lv: 'C5 · Mengevaluasi', type: 'pg',
+      q: 'Reaksi (2) Stimulus 4: Cl₂ + 2NaOH → NaCl + NaClO + H₂O tergolong reaksi autoredoks (disproporsionasi). Mengapa demikian?',
+      opts: [
+        'Karena Na berubah biloks dari +1 menjadi +2',
+        'Karena atom Cl pada Cl₂ (biloks 0) mengalami reduksi menjadi NaCl (−1) sekaligus mengalami oksidasi menjadi NaClO (+1)',
+        'Karena H₂O mengoksidasi NaOH menjadi gas oksigen',
+        'Karena seluruh koefisien reaksinya genap'
+      ],
+      ans: 1,
+      exp: 'Autoredoks terjadi saat satu unsur dalam satu spesi yang sama (Cl₂, biloks 0) terbagi menjadi dua hasil dengan biloks lebih rendah (Cl⁻ = −1) dan lebih tinggi (ClO⁻ = +1).'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Evaluasilah pernyataan tentang penyetaraan dan konsep redoks.',
+      items: [
+        ['Reaksi penetralan HCl + NaOH → NaCl + H₂O BUKAN merupakan reaksi redoks karena tidak ada atom yang mengalami perubahan biloks.', true],
+        ['Dalam reaksi MnO₄⁻ + 5Fe²⁺ + 8H⁺ → Mn²⁺ + 5Fe³⁺ + 4H₂O, 1 mol ion MnO₄⁻ menerima 5 mol elektron dari 5 mol Fe²⁺.', true],
+        ['Zat oksidator mengalami kenaikan bilangan oksidasi saat bereaksi.', false]
+      ],
+      exp: 'Zat oksidator mengoksidasi zat lain, sehingga dirinya sendiri mengalami REDUKSI (penurunan bilangan oksidasi).'
+    }
+  ]
+});
+</script>
+</body>
+</html>

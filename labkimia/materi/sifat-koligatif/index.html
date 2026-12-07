@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kimia XII — Sifat Koligatif Larutan (3D)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/chem3d-studio.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">❄️</div>
+      <div class="brand-text">
+        <h1>Lab Kimia XII</h1>
+        <p>Sifat Koligatif · 3D</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Tekanan Uap &amp; Suhu</div>
+      <button class="nav-item active" data-tab="tekanan-uap" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Tekanan Uap Jenuh 3D</b><span>Hukum Raoult &amp; ΔP pelarut vs larutan</span></span>
+      </button>
+      <button class="nav-item" data-tab="didih-beku" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Titik Didih &amp; Titik Beku</b><span>Perbandingan ΔTb &amp; ΔTf non/elektrolit</span></span>
+      </button>
+      <div class="nav-title">Osmosis &amp; Diagram P–T</div>
+      <button class="nav-item" data-tab="osmosis" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Osmosis Membran 3D</b><span>Tabung U, π &amp; osmosis balik</span></span>
+      </button>
+      <button class="nav-item" data-tab="diagram-fase" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Diagram Fase &amp; Faktor i</b><span>Kurva P–T &amp; faktor van't Hoff</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">5</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>10 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab Kimia">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · BSKAP 046/H/KR/2025</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Penurunan Tekanan Uap Jenuh (ΔP) — Hukum Raoult 3D</h2>
+          <span class="pill">Kimia SMA/MA Kelas XII · Fase F</span>
+        </div>
+        <div class="tp" id="top-tp">Menganalisis penurunan tekanan uap jenuh pelarut akibat penambahan zat terlarut non-volatil berdasarkan fraksi mol (Hukum Raoult).</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. TEKANAN UAP JENUH 3D ================= -->
+      <section class="panel active" id="panel-tekanan-uap">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Dua Kubah Kesetimbangan Uap 3D · Pelarut Murni vs Larutan</h3>
+              <span class="hint">Partikel zat terlarut ungu di kanan menghambat molekul air menguap ke ruang kaca</span>
+            </div>
+            <div class="chem3d-stage" id="stage-uap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Parameter Hukum Raoult</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="sk-xt">Fraksi Mol Zat Terlarut (X<sub>t</sub>) <output id="o-skxt">0,20</output></label>
+                <input type="range" id="sk-xt" min="0" max="0.4" step="0.02" value="0.20">
+              </div>
+              <div class="ctrl">
+                <label for="sk-t">Suhu Ruang Kubah (P° Air) <output id="o-skt">25 °C (23,8 mmHg)</output></label>
+                <input type="range" id="sk-t" min="25" max="80" step="5" value="25">
+              </div>
+              <div class="formula">
+                <small>Persamaan Hukum Raoult (Zat Non-Volatil)</small>
+                P = P° · X<sub>p</sub> &nbsp;&nbsp;|&nbsp;&nbsp; ΔP = P° − P = P° · X<sub>t</sub>
+              </div>
+              <div class="read">
+                <div class="r"><span>Tekanan Uap Pelarut Murni (P°)</span><b id="rsk-p0">23,8 mmHg</b></div>
+                <div class="r"><span>Tekanan Uap Larutan (P)</span><b id="rsk-p">19,0 mmHg</b></div>
+                <div class="r hl"><span>Penurunan Tekanan Uap (ΔP)</span><b id="rsk-dp">4,8 mmHg (X<sub>p</sub> = 0,80)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Mengapa Penurunan Tekanan Uap Terjadi?</h3></div><div class="body">
+            <p><b>Sifat koligatif</b> hanya bergantung pada <b>jumlah partikel zat terlarut</b>, bukan jenis zatnya. Partikel terlarut non-volatil menempati sebagian ruang permukaan cairan dan berinteraksi dengan molekul pelarut, sehingga laju penguapan berkurang dan tekanan uap jenuh larutan (<b>P</b>) selalu lebih kecil dari pelarut murninya (<b>P°</b>).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Naikkan X<sub>t</sub> dari <b>0,04</b> ke <b>0,40</b>. Bandingkan kepadatan molekul uap biru di kubah kiri vs kubah kanan.</li>
+            <li><span class="tag">Menghitung</span>Mengapa penambahan garam di Laut Mati membuat air laut jauh lebih sulit menguap pada suhu yang sama?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. TITIK DIDIH & TITIK BEKU ================= -->
+      <section class="panel" id="panel-didih-beku">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Gelas Reaksi BORO 3.3 · Kenaikan Titik Didih &amp; Penurunan Titik Beku</h3>
+              <span class="hint">Bandingkan efek jumlah ion partikel (i = 1, 2, 3) terhadap pergeseran suhu didih &amp; beku</span>
+            </div>
+            <div class="chem3d-stage" id="stage-db"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Uji ΔT<sub>b</sub> &amp; ΔT<sub>f</sub></h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Mode Pengukuran Termal</label>
+                <div class="seg" id="db-mode">
+                  <button type="button" class="active" data-db="didih">Kenaikan Titik Didih (ΔT<sub>b</sub>)</button>
+                  <button type="button" data-db="beku">Penurunan Titik Beku (ΔT<sub>f</sub>)</button>
+                </div>
+              </div>
+              <div class="ctrl">
+                <label for="db-zat">Zat Terlarut (Non-Elektrolit vs Elektrolit Kuat)</label>
+                <select id="db-zat" class="field">
+                  <option value="1">Glukosa C₆H₁₂O₆ (Non-elektrolit · i = 1)</option>
+                  <option value="2" selected>Garam Dapur NaCl (Elektrolit · i = 2)</option>
+                  <option value="3">Kalsium Klorida CaCl₂ (Elektrolit · i = 3)</option>
+                </select>
+              </div>
+              <div class="ctrl">
+                <label for="db-m">Molalitas Larutan (m) <output id="o-dbm">1,50 m</output></label>
+                <input type="range" id="db-m" min="0.2" max="3.0" step="0.1" value="1.5">
+              </div>
+              <div class="read">
+                <div class="r"><span>Faktor van't Hoff (i)</span><b id="rdb-i">i = 2 (Na⁺ + Cl⁻)</b></div>
+                <div class="r hl"><span>Pergeseran Suhu (ΔT)</span><b id="rdb-dt">+1,56 °C</b></div>
+                <div class="r"><span>Titik Didih / Beku Larutan</span><b id="rdb-t">T<sub>b</sub> = 101,56 °C (Air: 100 °C)</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Rumus Kenaikan Titik Didih &amp; Penurunan Titik Beku</h3></div><div class="body">
+            <p>Karena tekanan uap larutan lebih rendah, dibutuhkan suhu lebih tinggi untuk mendidih (<b>ΔT<sub>b</sub> = m · K<sub>b</sub> · i</b>, K<sub>b air</sub> = 0,52 °C/m) dan suhu lebih rendah untuk membeku (<b>ΔT<sub>f</sub> = m · K<sub>f</sub> · i</b>, K<sub>f air</sub> = 1,86 °C/m). Pada molalitas sama, CaCl₂ (3 ion) memberi efek 3× lipat glukosa (1 molekul).</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Membandingkan</span>Ubah ke mode <b>Penurunan Titik Beku</b> lalu pilih <b>CaCl₂ (i = 3)</b> pada 2,0 m. Mengapa CaCl₂ ditaburkan di jalan bersalju di negara bermusim dingin?</li>
+            <li><span class="tag">Menganalisis</span>Pada molalitas sama, bandingkan selisih nilai ΔT<sub>f</sub> terhadap ΔT<sub>b</sub> air!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. OSMOSIS MEMBRAN 3D ================= -->
+      <section class="panel" id="panel-osmosis">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Tabung U Membran Semipermeabel 3D · Osmosis &amp; Osmosis Balik</h3>
+              <span class="hint">Molekul pelarut mengalir dari sisi encer (kiri) ke sisi pekat (kanan) melewati membran</span>
+            </div>
+            <div class="chem3d-stage" id="stage-osmosis"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Konsentrasi &amp; Tekanan Osmotik (π)</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="os-mol">Molaritas Larutan Kanan (i = 1) <output id="o-osmol">0,40 M</output></label>
+                <input type="range" id="os-mol" min="0.05" max="1.0" step="0.05" value="0.40">
+              </div>
+              <div class="ctrl">
+                <label for="os-t">Suhu Larutan (T Kelvin) <output id="o-ost">298 K (25 °C)</output></label>
+                <input type="range" id="os-t" min="273" max="350" step="5" value="298">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="os-rev">▶ Terapkan Tekanan Balik (&gt; π)</button>
+                <button type="button" class="btn warn" id="os-norm">↺ Osmosis Normal</button>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Tekanan Osmotik (π = M·R·T)</span><b id="ros-pi">9,78 atm</b></div>
+                <div class="r"><span>Arah Aliran Bersih H₂O</span><b id="ros-arah">Kiri (Encer) → Kanan (Pekat)</b></div>
+                <div class="r"><span>Aplikasi Nyata</span><b id="ros-app" style="font-size:.82rem">Penyerapan air akar &amp; cairan infus isotonik</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Osmosis &amp; Desalinasi Air Laut</h3></div><div class="body">
+            <p><b>Osmosis</b> adalah perpindahan molekul pelarut melalui <b>membran semipermeabel</b> dari larutan encer (hipotonik) menuju larutan pekat (hipertonik). Jika tekanan luar lebih besar dari <b>π = M · R · T · i</b> diberikan pada sisi pekat, pelarut dipaksa berbalik arah (<b>Reverse Osmosis</b>) yang digunakan untuk desalinasi air laut menjadi air tawar.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Klik <b>Terapkan Tekanan Balik (&gt; π)</b> dan amati perubahan tinggi kolom cairan kiri vs kanan serta arah partikel air menembus membran!</li>
+            <li><span class="tag">Menghitung</span>Mengapa cairan infus medis harus isotonik (π ≈ 7,7 atm) dengan sel darah merah?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. DIAGRAM FASE & FAKTOR VAN'T HOFF ================= -->
+      <section class="panel" id="panel-diagram-fase">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Diagram Fase P–T 3D (Air Murni vs Larutan) &amp; Faktor van't Hoff (i)</h3>
+              <span class="hint">Penambahan zat terlarut memperluas rentang fasa cair ke kiri (−ΔTf) dan kanan (+ΔTb)</span>
+            </div>
+            <div class="chem3d-stage" id="stage-fase"></div>
+            <canvas class="c-graph" id="g-fase" aria-label="Diagram fase P terhadap T air murni vs larutan"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kalkulator Faktor van't Hoff i = 1 + (n − 1)α</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="df-n">Jumlah Ion Terurai per Rumus (n) <output id="o-dfn">n = 2 (NaCl / HCl)</output></label>
+                <input type="range" id="df-n" min="1" max="4" step="1" value="2">
+              </div>
+              <div class="ctrl">
+                <label for="df-alpha">Derajat Ionisasi (α) <output id="o-dfa">0,85 (85%)</output></label>
+                <input type="range" id="df-alpha" min="0" max="1" step="0.05" value="0.85">
+              </div>
+              <div class="ctrl">
+                <label for="df-m">Molalitas Larutan (m) <output id="o-dfm">1,00 m</output></label>
+                <input type="range" id="df-m" min="0.2" max="2.5" step="0.1" value="1.0">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Faktor van't Hoff (i)</span><b id="rdf-i">1,85</b></div>
+                <div class="r"><span>Rentang Fasa Cair (T<sub>f</sub> → T<sub>b</sub>)</span><b id="rdf-range">−3,44 °C s.d. 100,96 °C</b></div>
+                <div class="r"><span>Jenis Elektrolit</span><b id="rdf-jenis">Elektrolit Kuat / Menengah</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Membaca Diagram Fase P–T Larutan</h3></div><div class="body">
+            <p>Pada diagram tekanan (P) vs suhu (T), kurva uap larutan selalu berada <b>di bawah</b> kurva uap pelarut murni. Pada garis 1 atm (760 mmHg), pergeseran kurva ini otomatis menggeser titik beku ke suhu lebih rendah (<b>−ΔT<sub>f</sub></b>) dan titik didih ke suhu lebih tinggi (<b>+ΔT<sub>b</sub></b>), memperlebar daerah fasa cair.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Naikkan jumlah ion <b>n = 4</b> (misal AlCl₃ atau FeCl₃) dan α = <b>1,0</b>. Perhatikan pelebaran celah kurva merah vs biru pada grafik diagram fase!</li>
+            <li><span class="tag">Menghitung</span>Jika garam MgSO₄ 0,1 m berderajat ionisasi α = 0,8, berapakah nilai faktor van't Hoff i-nya?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Sifat Koligatif Larutan</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Regulasi Kurikulum Merdeka</h4>
+    <p><b>Permendikdasmen No. 13 Tahun 2025</b> &amp; <b>Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025</b> — Kimia SMA/MA Fase F (Kelas XII).</p>
+    <h4>Tujuan Pembelajaran</h4>
+    <ol>
+      <li>Menghitung penurunan tekanan uap jenuh larutan non-volatil menggunakan Hukum Raoult.</li>
+      <li>Membandingkan kenaikan titik didih (ΔT<sub>b</sub>) dan penurunan titik beku (ΔT<sub>f</sub>) larutan non-elektrolit vs elektrolit menggunakan faktor van't Hoff (i).</li>
+      <li>Menganalisis fenomena osmosis, perhitungan tekanan osmotik (π = MRTi), serta prinsip osmosis balik (desalinasi).</li>
+      <li>Menafsirkan diagram fase P–T pelarut murni terhadap larutan dalam menjelaskan sifat koligatif.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/chem3d-studio.js"></script>
+<script src="../../assets/chem-quiz.js"></script>
+<script type="module" src="../../assets/chem3d-engine.js?v=6"></script>
+<script type="module" src="../../assets/scenes3d/sifat-koligatif.js?v=6"></script>
+<script>
+initChemTabs({
+  'tekanan-uap':  { title: 'Penurunan Tekanan Uap Jenuh (ΔP) — Hukum Raoult 3D', tp: 'Menganalisis penurunan tekanan uap jenuh pelarut akibat penambahan zat terlarut non-volatil berdasarkan fraksi mol (Hukum Raoult).' },
+  'didih-beku':   { title: 'Kenaikan Titik Didih (ΔTb) & Penurunan Titik Beku (ΔTf)', tp: 'Membandingkan perubahan titik didih dan titik beku larutan non-elektrolit terhadap elektrolit pada molalitas yang sama.' },
+  osmosis:        { title: 'Osmosis Membran Semipermeabel & Tekanan Osmotik (π)', tp: 'Menjelaskan arah aliran pelarut melewati membran semipermeabel serta aplikasi osmosis balik untuk pemurnian air.' },
+  'diagram-fase': { title: 'Diagram Fase P–T & Faktor van\'t Hoff (i)', tp: 'Menafsirkan pergeseran garis didih dan garis beku larutan pada diagram P–T akibat penambahan partikel zat terlarut.' },
+  kuis:           { title: 'Uji Pemahaman Sifat Koligatif Larutan', tp: 'Menjawab 10 soal HOTS berstimulus (C3–C5) terkait Hukum Raoult, ΔTb–ΔTf, tekanan osmotik, dan faktor van\'t Hoff.' }
+});
+
+initChemQuiz({
+  title: 'Rekap Uji Pemahaman Sifat Koligatif Larutan',
+  stim: {
+    s1: {
+      badge: 'Stimulus 1 · Data Tekanan Uap Jenuh Larutan Glukosa & Urea',
+      title: 'Uji Hukum Raoult pada Suhu 25 °C (P° Air = 24,0 mmHg)',
+      text: 'Sebanyak 18 gram glukosa (Mr = 180) dilarutkan ke dalam 162 gram air murni (Mr = 18) di dalam wadah tertutup bersuhu 25 °C (P° air = 24,0 mmHg).',
+      html: ''
+    },
+    s2: {
+      badge: 'Stimulus 2 · Tabel Pengujian Titik Beku Tiga Larutan Berbeda',
+      title: 'Antibeku Radiator & Pengawetan Es di Laboratorium',
+      text: 'Tiga larutan disiapkan dalam 1.000 gram air murni (Kf = 1,86 °C/m; Kb = 0,52 °C/m):',
+      html: '<table><tr><th>Larutan</th><th>Zat Terlarut</th><th>Molalitas (m)</th><th>Sifat Elektrolit</th></tr>' +
+            '<tr><td>I</td><td>Urea CO(NH₂)₂</td><td>0,20 m</td><td>Non-elektrolit (i = 1)</td></tr>' +
+            '<tr><td>II</td><td>NaCl</td><td>0,20 m</td><td>Elektrolit kuat (i = 2)</td></tr>' +
+            '<tr><td>III</td><td>BaCl₂</td><td>0,20 m</td><td>Elektrolit kuat (i = 3)</td></tr></table>'
+    },
+    s3: {
+      badge: 'Stimulus 3 · Cairan Infus & Sel Darah Merah Manusia',
+      title: 'Aplikasi Tekanan Osmotik di Bidang Medis & Pengolahan Air',
+      text: 'Pada suhu tubuh 37 °C (310 K), cairan di dalam sel darah merah manusia memiliki tekanan osmotik rata-rata 7,7 atm (setara larutan NaCl 0,15 M atau glukosa 0,30 M). R = 0,082 L·atm/(mol·K).',
+      html: ''
+    },
+    s4: {
+      badge: 'Stimulus 4 · Diagram P–T Air Murni vs Larutan Elektrolit',
+      title: 'Pergeseran Garis Kesetimbangan Fase Larutan CaCl₂',
+      text: 'Diagram P–T membandingkan kurva pelarut air murni dengan larutan CaCl₂ 1,0 m (Kf = 1,86 °C/m, Kb = 0,52 °C/m) pada tekanan udara standar 1 atm.',
+      html: ''
+    }
+  },
+  quiz: [
+    {
+      s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berdasarkan Stimulus 1, fraksi mol air (Xp) dan tekanan uap jenuh larutan glukosa (P) adalah …',
+      opts: [
+        'n(glukosa) = 0,1 mol; n(air) = 9,0 mol → Xp = 9,0 / 9,1 ≈ 0,989 → P ≈ 23,74 mmHg',
+        'Xp = 0,50 → P = 12,0 mmHg',
+        'Xt = 0,10 → P = 21,6 mmHg',
+        'P = 24,0 mmHg (tidak berubah)'
+      ],
+      ans: 0,
+      exp: 'mol glukosa = 18/180 = 0,1 mol; mol air = 162/18 = 9,0 mol. Xp = 9,0/9,1 = 0,989. P = P° · Xp = 24,0 × 0,989 = 23,74 mmHg.'
+    },
+    {
+      s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengapa tekanan uap jenuh larutan glukosa lebih rendah daripada air murni pada suhu yang sama?',
+      opts: [
+        'Molekul glukosa non-volatil di permukaan cairan mengurangi peluang molekul air melepaskan diri ke fase uap',
+        'Glukosa bereaksi dengan oksigen menyerap uap air',
+        'Mr air lebih besar dari glukosa',
+        'Air membeku lebih dahulu pada 25 °C'
+      ],
+      ans: 0,
+      exp: 'Partikel terlarut non-volatil mengurangi fraksi molekul pelarut di permukaan dan menghalangi penguapan pelarut.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Berdasarkan tabel Stimulus 2, urutan ketiga larutan dari titik beku TERTINGGI menuju TERENDAH adalah …',
+      opts: [
+        'Larutan I (Urea) > Larutan II (NaCl) > Larutan III (BaCl₂)',
+        'Larutan III (BaCl₂) > Larutan II (NaCl) > Larutan I (Urea)',
+        'Ketiganya membeku pada suhu tepat 0 °C karena molalitasnya sama',
+        'Larutan II > Larutan I > Larutan III'
+      ],
+      ans: 0,
+      exp: 'Penurunan ΔTf = m · Kf · i. Larutan III (BaCl₂, i=3) mengalami ΔTf terbesar (−1,116 °C) sehingga titik bekunya paling rendah, sedangkan Larutan I (Urea, i=1) paling tinggi (−0,372 °C).'
+    },
+    {
+      s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berapakah titik didih Larutan II (NaCl 0,20 m terionisasi sempurna dalam air; Kb = 0,52 °C/m) pada tekanan 1 atm?',
+      opts: [
+        '100,208 °C (ΔTb = 0,20 × 0,52 × 2 = +0,208 °C)',
+        '100,104 °C',
+        '100,312 °C',
+        '99,792 °C'
+      ],
+      ans: 0,
+      exp: 'NaCl menghasilkan n = 2 ion (i = 2). ΔTb = 0,20 × 0,52 × 2 = 0,208 °C → Tb = 100 + 0,208 = 100,208 °C.'
+    },
+    {
+      s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+      q: 'Tentukan Benar atau Salah pernyataan mengenai perbandingan sifat koligatif pada Stimulus 2.',
+      items: [
+        ['Larutan Urea 0,60 m memiliki titik beku yang kira-kira sama dengan larutan NaCl 0,30 m (keduanya 0,60 mol partikel/kg air).', true],
+        ['Elektrolit lemah CH₃COOH 0,20 m (α = 0,1) memiliki ΔTf lebih besar daripada NaCl 0,20 m.', false],
+        ['Kenaikan jumlah partikel terlarut tidak bergantung pada jenis ion, melainkan jumlah total spesi partikel terlarut.', true]
+      ],
+      exp: 'CH₃COOH 0,20 m memiliki i = 1 + (2−1)(0,1) = 1,1 < i NaCl (2,0), sehingga ΔTf asam asetat lebih kecil daripada NaCl.'
+    },
+    {
+      s: 's3', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu Stimulus 3, apa yang terjadi apabila sel darah merah dimasukkan ke dalam air suling murni (hipotonik)?',
+      opts: [
+        'Air mengalir secara osmosis masuk ke dalam sel darah merah hingga sel membengkak dan pecah (hemolisis)',
+        'Air keluar dari sel darah merah hingga sel mengkerut (krenasi)',
+        'Sel darah tetap utuh tanpa pertukaran air',
+        'Garam NaCl masuk ke air suling menembus membran'
+      ],
+      ans: 0,
+      exp: 'Air murni lebih encer daripada sitoplasma sel (hipotonik), sehingga air masuk melalui membran semipermeabel sel dan dapat menyebabkan hemolisis.'
+    },
+    {
+      s: 's3', lv: 'C3 · Menerapkan', type: 'pg',
+      q: 'Berapakah perkiraan tekanan osmotik larutan urea 0,20 M pada suhu 27 °C (300 K) dengan R = 0,082 L·atm/mol·K?',
+      opts: [
+        '4,92 atm',
+        '2,46 atm',
+        '9,84 atm',
+        '0,49 atm'
+      ],
+      ans: 0,
+      exp: 'Urea non-elektrolit (i = 1), maka π = M · R · T = 0,20 × 0,082 × 300 = 4,92 atm.'
+    },
+    {
+      s: 's3', lv: 'C5 · Mengevaluasi', type: 'bs',
+      q: 'Evaluasilah pernyataan tentang aplikasi osmosis dan osmosis balik (Reverse Osmosis).',
+      items: [
+        ['Untuk menghasilkan air tawar dari air laut (π ≈ 27 atm) lewat osmosis balik, tekanan mekanik yang diberikan pada air laut harus lebih besar dari 27 atm.', true],
+        ['Penambahan garam berlebih pada pembuatan ikan asin menyerap air dari bakteri pembusuk lewat osmosis sehingga mengawetkan makanan.', true],
+        ['Pada proses osmosis murni, partikel garam besar dapat bebas menembus membran ke arah air tawar.', false]
+      ],
+      exp: 'Membran semipermeabel hanya melewatkan molekul pelarut (air) berukuran kecil dan menahan ion/zat terlarut.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Mengacu Stimulus 4, pada diagram fase P–T, bagaimana posisi kurva batas cair–gas dan titik beku larutan CaCl₂ dibanding air murni pada 1 atm?',
+      opts: [
+        'Kurva uap larutan turun di bawah air murni, sehingga pada 1 atm titik beku bergeser ke kiri (lebih rendah dari 0 °C) dan titik didih bergeser ke kanan (lebih tinggi dari 100 °C)',
+        'Titik beku naik ke atas 0 °C dan titik didih turun di bawah 100 °C',
+        'Kedua kurva berhimpit identik di semua suhu',
+        'Daerah fase cair larutan menjadi jauh lebih sempit'
+      ],
+      ans: 0,
+      exp: 'Sifat koligatif menurunkan titik beku (−ΔTf) dan menaikkan titik didih (+ΔTb), sehingga daerah fasa cair larutan pada diagram P–T menjadi lebih lebar.'
+    },
+    {
+      s: 's4', lv: 'C4 · Menganalisis', type: 'pg',
+      q: 'Jika CaCl₂ pada Stimulus 4 diasumsikan terionisasi sempurna (α = 1,0; n = 3) pada molalitas 1,0 m, maka besar ΔTf dan titik bekunya adalah …',
+      opts: [
+        'ΔTf = 1,0 × 1,86 × 3 = 5,58 °C → Tf = −5,58 °C',
+        'ΔTf = 1,86 °C → Tf = −1,86 °C',
+        'ΔTf = 0,52 °C → Tf = −0,52 °C',
+        'ΔTf = 3,72 °C → Tf = −3,72 °C'
+      ],
+      ans: 0,
+      exp: 'CaCl₂ → Ca²⁺ + 2 Cl⁻ (n = 3, i = 3). ΔTf = 1,0 × 1,86 × 3 = 5,58 °C → Tf = 0 − 5,58 = −5,58 °C.'
+    }
+  ]
+});
+</script>
+</body>
+</html>
