@@ -7,6 +7,7 @@
    ========================================================================= */
 import { INDONESIA_GEO } from './indonesia-geo.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 Bio3D.ready(function ({ THREE, createViewer, makeOrganicMaterial, makeOrganicBlob, makeTube }) {
 
@@ -203,6 +204,9 @@ Bio3D.ready(function ({ THREE, createViewer, makeOrganicMaterial, makeOrganicBlo
   });
 
   const gltfLoader = new GLTFLoader();
+  const dracoLoader = new DRACOLoader();
+  dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+  gltfLoader.setDRACOLoader(dracoLoader);
   const gltfCache = new Map();
   function loadGltf(url) {
     if (!gltfCache.has(url)) {

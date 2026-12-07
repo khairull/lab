@@ -6,10 +6,14 @@
    4. Elektroforesis Gel Agarosa UV & Thermal Cycler PCR 3D (Amplifikasi 2^n)
    ========================================================================= */
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 Bio3D.ready(function ({ THREE, createViewer, makeOrganicMaterial, makeOrganicBlob, makeTube }) {
 
   const gltfLoader = new GLTFLoader();
+  const dracoLoader = new DRACOLoader();
+  dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+  gltfLoader.setDRACOLoader(dracoLoader);
   const gltfCache = new Map();
   function loadGltf(url) {
     if (!gltfCache.has(url)) {

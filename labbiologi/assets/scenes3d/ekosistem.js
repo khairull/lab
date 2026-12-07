@@ -6,6 +6,7 @@
    4. Planet Bumi NASA Blue Marble 2K, Awan, Es Kutub & Efek Rumah Kaca 3D
    ========================================================================= */
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 Bio3D.ready(function ({ THREE, createViewer, makeOrganicMaterial, makeOrganicBlob, makeTube }) {
@@ -15,6 +16,9 @@ Bio3D.ready(function ({ THREE, createViewer, makeOrganicMaterial, makeOrganicBlo
   const earthBase = '../../assets/models3d/earth/';
 
   const gltfLoader = new GLTFLoader();
+  const dracoLoader = new DRACOLoader();
+  dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+  gltfLoader.setDRACOLoader(dracoLoader);
   const gltfCache = new Map();
   function loadGltf(url) {
     if (!gltfCache.has(url)) {
