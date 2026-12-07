@@ -20,10 +20,39 @@ Bio3D.ready(function ({ THREE, createViewer, makeOrganicMaterial, makeOrganicBlo
   dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
   gltfLoader.setDRACOLoader(dracoLoader);
   const gltfCache = new Map();
+  const MAX_CONCURRENT = 4;
+  let activeLoads = 0;
+  const loadQueue = [];
+  function pumpQueue() {
+    while (activeLoads < MAX_CONCURRENT && loadQueue.length) {
+      const task = loadQueue.shift();
+      activeLoads++;
+      task().finally(() => {
+        activeLoads--;
+        pumpQueue();
+      });
+    }
+  }
+  function loadGltfOnce(url, attempt) {
+    const reqUrl = attempt > 0 ? `${url}${url.includes('?') ? '&' : '?'}r=${attempt}` : url;
+    return new Promise((resolve, reject) => {
+      gltfLoader.load(reqUrl, (gltf) => resolve(gltf.scene), undefined, reject);
+    });
+  }
   function loadGltf(url) {
     if (!gltfCache.has(url)) {
       gltfCache.set(url, new Promise((resolve, reject) => {
-        gltfLoader.load(url, (gltf) => resolve(gltf.scene), undefined, reject);
+        const delays = [350, 900];
+        const runAttempt = (attempt) => {
+          loadQueue.push(() => loadGltfOnce(url, attempt).then(resolve).catch((err) => {
+            if (attempt < delays.length) {
+              return new Promise((res) => setTimeout(res, delays[attempt])).then(() => runAttempt(attempt + 1));
+            }
+            reject(err);
+          }));
+          pumpQueue();
+        };
+        runAttempt(0);
       }));
     }
     return gltfCache.get(url);
@@ -661,20 +690,46 @@ Bio3D.ready(function ({ THREE, createViewer, makeOrganicMaterial, makeOrganicBlo
   });
 
   const texLoader = new THREE.TextureLoader();
-  const earthMap = texLoader.load(`${earthBase}earth_atmos_2048.jpg`);
-  earthMap.colorSpace = THREE.SRGBColorSpace;
-  const earthNorm = texLoader.load(`${earthBase}earth_normal_2048.jpg`);
-  const cloudMap = texLoader.load(`${earthBase}earth_clouds_1024.png`);
-  cloudMap.colorSpace = THREE.SRGBColorSpace;
+  let earthMat, cloudMat;
+  function loadTex(url, isSRGB, onDone) {
+    const tex = new THREE.Texture();
+    if (isSRGB) tex.colorSpace = THREE.SRGBColorSpace;
+    const delays = [350, 900];
+    const tryLoad = (attempt) => {
+      const reqUrl = attempt > 0 ? `${url}?r=${attempt}` : url;
+      texLoader.load(
+        reqUrl,
+        (loaded) => {
+          tex.image = loaded.image;
+          tex.needsUpdate = true;
+          if (earthMat) earthMat.needsUpdate = true;
+          if (cloudMat) cloudMat.needsUpdate = true;
+          if (onDone) onDone(tex);
+        },
+        undefined,
+        () => {
+          if (attempt < delays.length) {
+            setTimeout(() => tryLoad(attempt + 1), delays[attempt]);
+          }
+        }
+      );
+    };
+    tryLoad(0);
+    return tex;
+  }
 
-  const earthMat = new THREE.MeshStandardMaterial({
+  const earthMap = loadTex(`${earthBase}earth_atmos_2048.jpg`, true);
+  const earthNorm = loadTex(`${earthBase}earth_normal_2048.jpg`, false);
+  const cloudMap = loadTex(`${earthBase}earth_clouds_1024.png`, true);
+
+  earthMat = new THREE.MeshStandardMaterial({
     map: earthMap,
     normalMap: earthNorm,
     normalScale: new THREE.Vector2(0.85, 0.85),
     roughness: 0.72,
     metalness: 0.04
   });
-  texLoader.load(`${earthBase}earth_specular_2048.jpg`, (specTex) => {
+  loadTex(`${earthBase}earth_specular_2048.jpg`, false, (specTex) => {
     const img = specTex.image;
     const c = document.createElement('canvas'); c.width = 512; c.height = 256;
     const ctx = c.getContext('2d');
@@ -705,9 +760,10 @@ Bio3D.ready(function ({ THREE, createViewer, makeOrganicMaterial, makeOrganicBlo
   const iceCapS = new THREE.Mesh(new THREE.SphereGeometry(1.252, 36, 16, 0, Math.PI * 2, Math.PI * 0.81, Math.PI * 0.19), iceMat);
 
   // Lapisan awan satelit NASA 1024px transparan berputar halus
+  cloudMat = new THREE.MeshStandardMaterial({ map: cloudMap, transparent: true, opacity: 0.58, depthWrite: false, roughness: 0.9 });
   const cloudHalo = new THREE.Mesh(
     new THREE.SphereGeometry(1.268, 48, 36),
-    new THREE.MeshStandardMaterial({ map: cloudMap, transparent: true, opacity: 0.58, depthWrite: false, roughness: 0.9 })
+    cloudMat
   );
 
   // Atmosfer Halo Additive (sejuk biru -> hangat oranye -> merah kritis, tidak pernah cokelat keruh!)

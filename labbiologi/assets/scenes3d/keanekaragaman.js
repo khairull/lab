@@ -208,10 +208,39 @@ Bio3D.ready(function ({ THREE, createViewer, makeOrganicMaterial, makeOrganicBlo
   dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
   gltfLoader.setDRACOLoader(dracoLoader);
   const gltfCache = new Map();
+  const MAX_CONCURRENT = 4;
+  let activeLoads = 0;
+  const loadQueue = [];
+  function pumpQueue() {
+    while (activeLoads < MAX_CONCURRENT && loadQueue.length) {
+      const task = loadQueue.shift();
+      activeLoads++;
+      task().finally(() => {
+        activeLoads--;
+        pumpQueue();
+      });
+    }
+  }
+  function loadGltfOnce(url, attempt) {
+    const reqUrl = attempt > 0 ? `${url}${url.includes('?') ? '&' : '?'}r=${attempt}` : url;
+    return new Promise((resolve, reject) => {
+      gltfLoader.load(reqUrl, (gltf) => resolve(gltf.scene), undefined, reject);
+    });
+  }
   function loadGltf(url) {
     if (!gltfCache.has(url)) {
       gltfCache.set(url, new Promise((resolve, reject) => {
-        gltfLoader.load(url, (gltf) => resolve(gltf.scene), undefined, reject);
+        const delays = [350, 900];
+        const runAttempt = (attempt) => {
+          loadQueue.push(() => loadGltfOnce(url, attempt).then(resolve).catch((err) => {
+            if (attempt < delays.length) {
+              return new Promise((res) => setTimeout(res, delays[attempt])).then(() => runAttempt(attempt + 1));
+            }
+            reject(err);
+          }));
+          pumpQueue();
+        };
+        runAttempt(0);
       }));
     }
     return gltfCache.get(url);
