@@ -4,6 +4,17 @@ Koleksi laboratorium virtual interaktif berbasis web dan **WebGL 3D (Three.js)**
 
 ---
 
+## Portal Utama & Tautan Live
+
+| Layanan | URL Live | Direktori | Cakupan |
+| --- | --- | --- | --- |
+| **Portal Lab Sains 3D** | https://lab.elkhair.my.id | [`portal/`](portal/) | Portal terpadu & pencari 51 topik lintas lab |
+| **Lab Fisika Interaktif** | https://labfisika.elkhair.my.id | [`labfisika/`](labfisika/) | 15 topik · Kelas X–XII |
+| **Lab Biologi 3D** | https://labbiologi.elkhair.my.id | [`labbiologi/`](labbiologi/) | 18 topik · 70 lab 3D aktif |
+| **Lab Kimia 3D** | https://labkimia.elkhair.my.id | [`labkimia/`](labkimia/) | 18 topik · 72 adegan 3D · 180 soal HOTS |
+
+---
+
 ## Fitur Utama
 
 - **Eksplorasi 3D Real-Time 360°**: Putar, zoom, dan inspeksi struktur fisis, anatomi manusia, botani, mikroorganisme, maupun molekul biologi.
