@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab IPA VIII — Sel Hewan dan Sel Tumbuhan (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230B1B33'/%3E%3Cpath d='M16 8h8M17 8v8l-7 12a3 3 0 0 0 2.6 4.5h14.8A3 3 0 0 0 30 28l-7-12V8' fill='none' stroke='%232DD4BF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='25.5' r='2.8' fill='%23F26B1D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ipa3d-studio.css?v=5">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-topik="sel">
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="11" r="3"/><path d="M7 16c1.5-1 3.5-1 5 0"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Lab IPA VIII</h1>
+        <p>Biologi Sel · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Bedah Organel Sel 3D</div>
+      <button class="nav-item active" data-tab="sel-hewan" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Sel Hewan 3D</b><span>10 organel organik lepas-pasang</span></span>
+      </button>
+      <button class="nav-item" data-tab="sel-tumbuhan" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Sel Tumbuhan 3D</b><span>Dinding sel, kloroplas &amp; vakuola</span></span>
+      </button>
+      <div class="nav-title">Struktur Organisasi</div>
+      <button class="nav-item" data-tab="hierarki" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Organisasi Kehidupan</b><span>Sel → Jaringan → Organ → Organisme</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>8 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab IPA">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · Fase D (Kelas VIII)</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Atlas Bedah Sel Hewan 3D (Lepas-Pasang)</h2>
+          <span class="pill">IPA SMP Kelas VIII · Biologi</span>
+        </div>
+        <div class="tp" id="top-tp">Mengidentifikasi struktur dan fungsi 10 organel utama pada sel hewan melalui model 3D lepas-pasang.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. SEL HEWAN 3D ================= -->
+      <section class="panel active" id="panel-sel-hewan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Bedah Sel Hewan 3D</h3>
+              <span class="hint">Klik organel untuk melepas, mengisolasi, atau membedah</span>
+            </div>
+            <div class="bio3d-stage" id="stage-hewan"></div>
+            <div class="bio-challenge" id="chal-hewan"></div>
+            <div class="toolbar" id="tb-hewan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Organel Sel Hewan</h3></div>
+            <div class="body">
+              <div id="insp-hewan"></div>
+              <div>
+                <div style="font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">Daftar Organel (10 Komponen)</div>
+                <div class="part-list" id="parts-hewan"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Sel Hewan</h3></div><div class="body">
+            <p><b>Sel hewan</b> adalah sel eukariotik tanpa dinding sel dan tanpa kloroplas sehingga bentuknya fleksibel. Ciri khasnya memiliki <b>Sentrosom (sepasang sentriol)</b> untuk pembelahan sel dan <b>Lisosom</b> untuk pencernaan intraseluler.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Lepaskan <b>Membran Plasma</b> dan <b>Sitoplasma</b>, lalu amati letak <b>Inti Sel (Nukleus)</b> dan <b>Mitokondria</b> di dalamnya.</li>
+            <li><span class="tag">Mengisolasi</span>Klik <b>Mitokondria</b> lalu tekan <b>Isolasi</b> untuk melihat lipatan krista penghasil energi ATP.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. SEL TUMBUHAN 3D ================= -->
+      <section class="panel" id="panel-sel-tumbuhan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Bedah Sel Tumbuhan 3D</h3>
+              <span class="hint">Dinding sel selulosa, kloroplas berklorofil &amp; vakuola sentral</span>
+            </div>
+            <div class="bio3d-stage" id="stage-tumbuhan"></div>
+            <div class="bio-challenge" id="chal-tumbuhan"></div>
+            <div class="toolbar" id="tb-tumbuhan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Organel Sel Tumbuhan</h3></div>
+            <div class="body">
+              <div id="insp-tumbuhan"></div>
+              <div>
+                <div style="font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px">Daftar Organel (10 Komponen)</div>
+                <div class="part-list" id="parts-tumbuhan"></div>
+              </div>
+              <div class="formula">
+                <small>Pembeda Utama Sel Tumbuhan vs Hewan</small>
+                + Dinding Sel Selulosa &amp; Plasmodesmata<br>
+                + Kloroplas (Fotosintesis) &amp; Amiloplas<br>
+                + Vakuola Sentral Besar · − Sentriol
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. ORGANISASI KEHIDUPAN 3D ================= -->
+      <section class="panel" id="panel-hierarki">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Hierarki Organisasi Kehidupan 3D (Lepas-Pasang)</h3>
+              <span class="hint">Pilih sistem organ &amp; tingkat organisasi, lalu klik atau lepaskan komponen 3D satu per satu</span>
+            </div>
+            <div class="bio3d-stage" id="stage-hierarki"></div>
+            <div class="bio-challenge" id="chal-hierarki"></div>
+            <div class="toolbar" id="tb-hierarki"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilihan Sistem Organ &amp; Inspektor 3D</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Pilih Sistem Organ</label>
+                <div class="pilihan" id="hr-sys">
+                  <button type="button" data-sys="pencernaan" aria-pressed="true">🍽️ Pencernaan</button>
+                  <button type="button" data-sys="pernapasan" aria-pressed="false">🫁 Pernapasan</button>
+                  <button type="button" data-sys="sirkulasi" aria-pressed="false">🫀 Peredaran Darah</button>
+                  <button type="button" data-sys="ekskresi" aria-pressed="false">🫘 Ekskresi</button>
+                </div>
+              </div>
+              <div class="ctrl">
+                <label>Pilih Tingkat Organisasi</label>
+                <div class="pilihan" id="hr-lvl">
+                  <button type="button" data-l="0" aria-pressed="true">1. Sel</button>
+                  <button type="button" data-l="1" aria-pressed="false">2. Jaringan</button>
+                  <button type="button" data-l="2" aria-pressed="false">3. Organ</button>
+                  <button type="button" data-l="3" aria-pressed="false">4. Sistem Organ</button>
+                </div>
+              </div>
+              <div class="status-bar" id="hr-status">1. Sel (Sistem Pencernaan): Sel Epitel Penyerap Usus (Enterosit) dengan mikrovili penyaring sari makanan.</div>
+              <div id="insp-hierarki"></div>
+              <div>
+                <div style="font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:6px" id="parts-hr-label">Daftar Bagian 3D (Lepas-Pasang Satu per Satu)</div>
+                <div class="part-list" id="parts-hierarki"></div>
+              </div>
+              <div class="formula">
+                <small>Alur Hierarki Biologis Konsisten</small>
+                Sel Spesifik → Jaringan → Organ → Sistem Organ → Organisme Utuh
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid" style="margin-top:16px">
+          <div class="card"><div class="card-h"><h3>Ringkasan Pembeda Sel Hewan vs Sel Tumbuhan</h3><span class="hint">Acuan perbandingan struktur sel</span></div><div class="body">
+            <div class="tbl-wrap"><table class="tbl-data">
+              <tr><th>Pembeda</th><th>Sel Hewan</th><th>Sel Tumbuhan</th></tr>
+              <tr><td>Dinding sel</td><td>Tidak ada</td><td>Ada (selulosa kaku)</td></tr>
+              <tr><td>Bentuk</td><td>Fleksibel sesuai fungsi jaringan</td><td>Tetap (kotak/heksagonal)</td></tr>
+              <tr><td>Kloroplas &amp; Vakuola</td><td>Tanpa kloroplas · Vakuola kecil</td><td>Ada kloroplas · Vakuola sentral besar</td></tr>
+              <tr><td>Sentriol &amp; Lisosom</td><td>Ada</td><td>Tidak ada (sentriol)</td></tr>
+            </table></div>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki Keterkaitan Tingkat Organisasi</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Pilih <b>Sistem Pencernaan</b> atau <b>Sistem Pernapasan</b>, lalu telusuri tingkat <b>1. Sel</b> hingga <b>4. Sistem Organ</b>.</li>
+            <li><span class="tag">Membedah</span>Geser <b>Eksplosi</b> atau klik pin 3D untuk melepas komponen satu per satu dan melihat hubungan bentuk dengan fungsinya.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Sel Hewan &amp; Tumbuhan</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Kurikulum Merdeka</h4>
+    <p>IPA SMP/MTs Fase D (Kelas VIII) — Pengenalan Sel dan Organisasi Kehidupan.</p>
+    <h4>Tujuan Pembelajaran (TP)</h4>
+    <ol>
+      <li>Menjelaskan sel sebagai unit terkecil penyusun makhluk hidup serta hierarki sel → jaringan → organ → sistem organ → organisme.</li>
+      <li>Membedah dan mengidentifikasi fungsi organel utama pada sel hewan dan sel tumbuhan.</li>
+      <li>Membandingkan perbedaan struktur sel hewan dan sel tumbuhan beserta implikasinya terhadap bentuk dan fungsi sel.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/ipa3d-studio.js"></script>
+<script src="../../assets/ipa-quiz.js"></script>
+<script type="module" src="../../assets/ipa3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/sel.js?v=5"></script>
+<script>
+(function () {
+  initIpaTabs({
+    'sel-hewan':    { title: 'Atlas Bedah Sel Hewan 3D (Lepas-Pasang)', tp: 'Mengidentifikasi struktur dan fungsi 10 organel sel hewan melalui model 3D lepas-pasang.' },
+    'sel-tumbuhan': { title: 'Atlas Bedah Sel Tumbuhan 3D (Lepas-Pasang)', tp: 'Menganalisis dinding sel selulosa, kloroplas berklorofil, dan vakuola sentral pada sel tumbuhan.' },
+    hierarki:       { title: 'Tingkat Organisasi Kehidupan 3D', tp: 'Memahami susunan sel menjadi jaringan, organ, sistem organ, hingga organisme utuh.' },
+    kuis:           { title: 'Uji Pemahaman Sel Hewan & Sel Tumbuhan', tp: 'Menjawab 8 soal kontekstual berstimulus (C3–C5) tentang organel sel dan organisasi kehidupan.' }
+  });
+
+  initIpaQuiz({
+    title: 'Rekap Uji Pemahaman Sel Hewan & Tumbuhan',
+    stim: {
+      s1: {
+        badge: 'Stimulus 1 · Pengamatan Preparat Mikroskop',
+        title: 'Identifikasi Dua Spesimen Sel (Sel P dan Sel Q)',
+        text: 'Seorang siswa mengamati dua preparat sel di mikroskop cahaya dan mencatat struktur organel yang ditemukan.',
+        html: '<table><tr><th>Struktur Teramati</th><th>Sel P</th><th>Sel Q</th></tr>' +
+              '<tr><td>Dinding sel selulosa kaku</td><td>Ada</td><td>Tidak ada</td></tr>' +
+              '<tr><td>Kloroplas hijau &amp; Vakuola besar</td><td>Ada</td><td>Tidak ada</td></tr>' +
+              '<tr><td>Sentriol &amp; Lisosom</td><td>Tidak ada</td><td>Ada</td></tr>' +
+              '<tr><td>Nukleus, Mitokondria, Membran sel</td><td>Ada</td><td>Ada</td></tr></table>'
+      },
+      s2: {
+        badge: 'Stimulus 2 · Fungsi Organel & Organisasi Kehidupan',
+        title: 'Keterkaitan Organel dalam Sel Jaringan Aktif',
+        text: 'Sel otot jantung manusia membutuhkan pasokan energi sangat besar untuk memompa darah terus-menerus, sedangkan sel daun palisade banyak menangkap energi cahaya Matahari.',
+        html: '<p style="background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line);margin:0">Tingkat organisasi kehidupan: Sel → Jaringan → Organ → Sistem Organ → Organisme.</p>'
+      }
+    },
+    quiz: [
+      { s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Berdasarkan tabel pengamatan Stimulus 1, kesimpulan identitas Sel P dan Sel Q yang benar adalah…',
+        opts: [
+          'Sel P adalah sel hewan; Sel Q adalah sel tumbuhan',
+          'Sel P adalah sel tumbuhan; Sel Q adalah sel hewan',
+          'Keduanya adalah sel bakteri tanpa inti sel',
+          'Sel P tidak dapat melakukan respirasi sel'
+        ],
+        ans: 1,
+        exp: 'Dinding sel selulosa, kloroplas, dan vakuola besar adalah ciri khas sel tumbuhan (Sel P), sedangkan sentriol dan lisosom mencirikan sel hewan (Sel Q).'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa bentuk sel hewan cenderung lentur dan mudah berubah sedangkan sel tumbuhan berbentuk kotak kaku tetap?',
+        opts: [
+          'Karena sel hewan tidak memiliki inti sel',
+          'Karena sel tumbuhan memiliki dinding sel selulosa yang kaku di luar membran selnya',
+          'Karena sel hewan tidak memiliki sitoplasma',
+          'Karena kloroplas membuat sel tumbuhan menjadi keras seperti batu'
+        ],
+        ans: 1,
+        exp: 'Sel tumbuhan dikelilingi dinding sel dari selulosa yang kaku untuk mempertahankan bentuk tetap dan menahan tekanan turgor air di vakuola.'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Evaluasilah pernyataan mengenai bagian utama sel pada Stimulus 1.',
+        items: [
+          ['Membran sel dimiliki oleh Sel P maupun Sel Q untuk mengatur keluar masuknya zat.', true],
+          ['Nukleus (inti sel) berperan mengendalikan seluruh kegiatan sel dan menyimpan materi genetik (DNA).', true],
+          ['Vakuola sentral yang besar pada sel hewan berfungsi melakukan fotosintesis.', false]
+        ],
+        exp: 'Vakuola sentral besar dan fotosintesis (oleh kloroplas) terdapat pada sel tumbuhan, bukan sel hewan.'
+      },
+      { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Organel apakah yang jumlahnya sangat melimpah di dalam sel otot jantung pada Stimulus 2 untuk menghasilkan energi (ATP)?',
+        opts: ['Kloroplas', 'Mitokondria', 'Vakuola', 'Dinding sel'],
+        ans: 1,
+        exp: 'Mitokondria adalah tempat berlangsungnya respirasi sel untuk menghasilkan energi ATP bagi aktivitas otot jantung.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Pada daun tumbuhan hijau, organel penangkap energi cahaya untuk mengubah air dan CO₂ menjadi glukosa adalah…',
+        opts: ['Ribosom', 'Lisosom', 'Kloroplas', 'Badan Golgi'],
+        ans: 2,
+        exp: 'Kloroplas mengandung pigmen hijau klorofil yang menangkap cahaya Matahari untuk proses fotosintesis.'
+      },
+      { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Kumpulan sel yang memiliki bentuk dan fungsi yang sama (misalnya sel-sel otot jantung bekerja sama) akan membentuk…',
+        opts: ['Organel', 'Jaringan', 'Organ', 'Organisme'],
+        ans: 1,
+        exp: 'Urutan organisasi kehidupan adalah Sel → Jaringan (kumpulan sel sejenis) → Organ → Sistem Organ → Organisme.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Tentukan Benar atau Salah pernyataan mengenai organel sintesis dan pencernaan sel.',
+        items: [
+          ['Ribosom berfungsi sebagai tempat pembuatan (sintesis) protein.', true],
+          ['Badan Golgi memodifikasi dan mengemas zat hasil sintesis untuk diedarkan atau dikeluarkan dari sel.', true],
+          ['Lambung, jantung, dan daun adalah contoh tingkat organisasi Jaringan.', false]
+        ],
+        exp: 'Lambung, jantung, dan daun tersusun atas berbagai jaringan berbeda sehingga termasuk tingkat Organ.'
+      },
+      { s: 's1', lv: 'C5 · Mengevaluasi', type: 'pg',
+        q: 'Jika ribosom di dalam sebuah sel mengalami kerusakan total, proses biologis yang langsung terhenti adalah…',
+        opts: ['Pembentukan protein sel', 'Penyerapan air oleh dinding sel', 'Gerakan sentriol', 'Penyimpanan cadangan air di vakuola'],
+        ans: 0,
+        exp: 'Ribosom adalah pabrik pembuat protein (baik yang bebas di sitoplasma maupun menempel pada Retikulum Endoplasma Kasar).'
+      }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

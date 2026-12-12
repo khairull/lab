@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab IPA VII — Tata Surya (3D Real Image 2K)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230B1B33'/%3E%3Cpath d='M16 8h8M17 8v8l-7 12a3 3 0 0 0 2.6 4.5h14.8A3 3 0 0 0 30 28l-7-12V8' fill='none' stroke='%232DD4BF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='25.5' r='2.8' fill='%23F26B1D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ipa3d-studio.css?v=5">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-topik="tata-surya">
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-25 12 12)"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Lab IPA VII</h1>
+        <p>Tata Surya · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Eksplorasi Antariksa 3D</div>
+      <button class="nav-item active" data-tab="orbit" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Orbit Tata Surya 3D</b><span>8 planet 2K + sabuk asteroid</span></span>
+      </button>
+      <button class="nav-item" data-tab="planet" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Inspektor Planet 3D</b><span>Planet dalam vs luar &amp; data NASA</span></span>
+      </button>
+      <button class="nav-item" data-tab="musim" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Musim Bumi 3D</b><span>Kemiringan 23,5° &amp; gerak revolusi</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>8 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab IPA">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · Fase D (Kelas VII)</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Simulasi 3D Orbit Tata Surya (Tekstur Real Image 2K)</h2>
+          <span class="pill">IPA SMP Kelas VII · Bumi &amp; Antariksa</span>
+        </div>
+        <div class="tp" id="top-tp">Mengamati Matahari dan delapan planet berevolusi dengan tekstur foto nyata, mengatur kecepatan waktu, dan menelusuri data NASA.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. ORBIT TATA SURYA 3D ================= -->
+      <section class="panel active" id="panel-orbit">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi 3D: Matahari &amp; Delapan Planet Bertekstur 2K</h3>
+              <span class="hint">Ketuk planet untuk mengikutinya · Ketuk Matahari/ruang kosong untuk lihat semua</span>
+            </div>
+            <div class="bio3d-stage" id="stage-orbit"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Waktu &amp; Data NASA</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ts-laju">Kecepatan Waktu <output id="o-tslaju">20 hari/detik</output></label>
+                <input type="range" id="ts-laju" min="0" max="8" step="1" value="3">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="ts-jeda">⏸ Jeda</button>
+                <button type="button" class="btn" id="ts-ulang">🔄 Ulangi</button>
+                <button type="button" class="btn active" id="ts-orbit">⭕ Lintasan</button>
+                <button type="button" class="btn active" id="ts-nama">🏷️ Nama</button>
+              </div>
+              <div class="read">
+                <div class="r"><span>Waktu Berlalu</span><b id="rts-hari">0 hari</b></div>
+                <div class="r hl"><span>Putaran Bumi</span><b id="rts-tahun">0,00 tahun</b></div>
+              </div>
+              <div class="inspector-card" id="ts-info">
+                <div class="insp-head">
+                  <div><h4 class="insp-title" id="ts-nama-pl">Tata Surya (8 Planet)</h4><div class="insp-latin" id="ts-kat-pl">Klik planet untuk mengikuti orbitnya</div></div>
+                </div>
+                <div class="insp-sec" id="ts-ket-pl">Merkurius hingga Neptunus mengorbit Matahari sesuai kala revolusi nyata data NASA.</div>
+              </div>
+              <div class="read">
+                <div class="r"><span>Diameter</span><b id="rts-diam">–</b></div>
+                <div class="r"><span>Jarak ke Matahari</span><b id="rts-jarak">–</b></div>
+                <div class="r"><span>Kala Revolusi</span><b id="rts-rev">–</b></div>
+                <div class="r"><span>Lama 1 Hari (Rotasi)</span><b id="rts-rot">–</b></div>
+              </div>
+              <div class="ctrl">
+                <label>Fokus Cepat ke Planet</label>
+                <div class="pilihan" id="ts-daftar"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. INSPEKTOR PLANET 3D ================= -->
+      <section class="panel" id="panel-planet">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Inspektor Bola Planet 3D Close-Up (Tekstur 2K Nyata)</h3>
+              <span class="hint">Seret 360° untuk memeriksa permukaan, atmosfer, dan cincin planet</span>
+            </div>
+            <div class="bio3d-stage" id="stage-planet"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Perbandingan Planet Dalam vs Luar</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Pilih Benda Langit</label>
+                <div class="pilihan" id="pl-pick"></div>
+              </div>
+              <div class="status-bar" id="pl-desc">Pilih planet untuk melihat detail komposisi dan karakteristiknya.</div>
+              <div class="tbl-wrap"><table class="tbl-data" id="pl-table">
+                <thead><tr><th>Planet</th><th>Kelompok</th><th>Diameter</th><th>Revolusi</th></tr></thead>
+                <tbody></tbody>
+              </table></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. MUSIM BUMI 3D ================= -->
+      <section class="panel" id="panel-musim">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Kemiringan Sumbu Bumi 23,5° &amp; Pergantian Musim 3D</h3>
+              <span class="hint">Bumi NASA 2K + awan mengorbit Matahari · Amati belahan utara vs selatan</span>
+            </div>
+            <div class="bio3d-stage" id="stage-musim"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Posisi Orbit Tahunan Bumi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ms-bln">Posisi Bulan dalam Tahun <output id="o-msbln">Juni (Solstis)</output></label>
+                <input type="range" id="ms-bln" min="0" max="359" step="5" value="0">
+              </div>
+              <div class="pilihan" id="ms-jump">
+                <button type="button" data-a="0">21 Juni (Solstis Utara)</button>
+                <button type="button" data-a="90">23 Sept (Ekuinoks)</button>
+                <button type="button" data-a="180">21 Des (Solstis Selatan)</button>
+                <button type="button" data-a="270">21 Maret (Ekuinoks)</button>
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Belahan Bumi Utara</span><b id="rms-u">Musim Panas</b></div>
+                <div class="r"><span>Belahan Bumi Selatan</span><b id="rms-s">Musim Dingin</b></div>
+              </div>
+              <div class="status-bar" id="ms-status">Pada 21 Juni, kutub utara miring ke arah Matahari sehingga belahan utara mengalami musim panas (siang lebih panjang).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Tata Surya</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Kurikulum Merdeka</h4>
+    <p>IPA SMP/MTs Fase D (Kelas VII) — Bumi dan Tata Surya.</p>
+    <h4>Tujuan Pembelajaran (TP)</h4>
+    <ol>
+      <li>Mengurutkan delapan planet dalam tata surya serta membedakan ciri planet dalam (terestrial) dan planet luar (raksasa gas/es).</li>
+      <li>Membedakan gerak rotasi (siang–malam) dan gerak revolusi (tahun &amp; musim akibat kemiringan sumbu 23,5°).</li>
+      <li>Menganalisis hubungan jarak planet ke Matahari dengan kala revolusinya.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/ipa3d-studio.js"></script>
+<script src="../../assets/ipa-quiz.js"></script>
+<script type="module" src="../../assets/ipa3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/tata-surya.js?v=5"></script>
+<script>
+(function () {
+  initIpaTabs({
+    orbit:  { title: 'Simulasi 3D Orbit Tata Surya (Tekstur Real Image 2K)', tp: 'Mengamati gerak revolusi delapan planet, sabuk asteroid, dan data astronomi NASA.' },
+    planet: { title: 'Inspektor Bola Planet 3D Close-Up', tp: 'Membandingkan ukuran, komposisi batuan/gas, dan cincin planet dalam vs planet luar.' },
+    musim:  { title: 'Kemiringan Sumbu 23,5° & Pergantian Musim', tp: 'Menganalisis pengaruh kemiringan poros Bumi saat berevolusi terhadap musim dan lama siang–malam.' },
+    kuis:   { title: 'Uji Pemahaman Tata Surya', tp: 'Menjawab 8 soal kontekstual berstimulus (C3–C5) tentang planet, rotasi, revolusi, dan musim.' }
+  });
+
+  initIpaQuiz({
+    title: 'Rekap Uji Pemahaman Tata Surya',
+    stim: {
+      s1: {
+        badge: 'Stimulus 1 · Data Planet NASA (Planetary Fact Sheet)',
+        title: 'Karakteristik Empat Planet dalam Tata Surya',
+        text: 'Tabel berikut menyajikan data diameter, jarak rata-rata ke Matahari, serta kala rotasi dan revolusi empat planet.',
+        html: '<table><tr><th>Planet</th><th>Diameter (km)</th><th>Jarak (juta km)</th><th>Kala Revolusi</th><th>Lama 1 Hari</th></tr>' +
+              '<tr><td>Merkurius</td><td>4.879</td><td>57,9</td><td>88 hari</td><td>1.408 jam</td></tr>' +
+              '<tr><td>Venus</td><td>12.104</td><td>108,2</td><td>225 hari</td><td>5.832 jam (retrograde)</td></tr>' +
+              '<tr><td>Bumi</td><td>12.756</td><td>149,6</td><td>365,2 hari</td><td>24 jam</td></tr>' +
+              '<tr><td>Neptunus</td><td>49.528</td><td>4.495</td><td>164,8 tahun</td><td>16 jam</td></tr></table>'
+      },
+      s2: {
+        badge: 'Stimulus 2 · Kemiringan Sumbu Bumi 23,5°',
+        title: 'Posisi Bumi pada Solstis Juni dan Solstis Desember',
+        text: 'Poros rotasi Bumi miring 23,5° terhadap garis tegak lurus bidang orbitnya. Akibatnya, selama berevolusi, belahan Bumi utara dan selatan bergantian menghadap lebih condong ke Matahari.',
+        html: '<p style="background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line);margin:0">Di antara orbit Mars dan Jupiter terdapat Sabuk Asteroid yang memisahkan kelompok planet dalam (berbatu) dan planet luar (gas/es).</p>'
+      }
+    },
+    quiz: [
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa kala revolusi Neptunus sangat lama (164,8 tahun Bumi) sedangkan Merkurius hanya 88 hari?',
+        opts: [
+          'Karena Neptunus letaknya paling jauh dari Matahari sehingga lintasan orbitnya paling panjang dan laju orbitnya paling lambat',
+          'Karena Neptunus tidak berotasi pada porosnya',
+          'Karena diameter Neptunus paling kecil',
+          'Karena Merkurius tidak dipengaruhi gravitasi Matahari'
+        ],
+        ans: 0,
+        exp: 'Makin jauh sebuah planet dari Matahari, makin panjang lintasan revolusinya dan makin lemah tarikan gravitasi Matahari sehingga kecepatan orbitnya makin lambat.'
+      },
+      { s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Berdasarkan tabel Stimulus 1, planet manakah yang lama satu harinya (kala rotasi) justru lebih lama daripada satu tahunnya (kala revolusi)?',
+        opts: ['Merkurius', 'Venus', 'Bumi', 'Neptunus'],
+        ans: 1,
+        exp: 'Venus memerlukan 243 hari Bumi (5.832 jam) untuk berotasi satu kali, lebih lama daripada kala revolusinya mengelilingi Matahari yang hanya 225 hari.'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Evaluasilah pernyataan tentang planet dalam, planet luar, dan gerakan planet.',
+        items: [
+          ['Merkurius, Venus, Bumi, dan Mars tergolong planet dalam yang permukaannya tersusun atas batuan padat.', true],
+          ['Planet terbesar di tata surya yang sebagian besar tersusun atas gas hidrogen dan helium adalah Jupiter.', true],
+          ['Pergantian siang dan malam di Bumi disebabkan oleh gerak revolusi Bumi mengelilingi Matahari.', false]
+        ],
+        exp: 'Pergantian siang dan malam disebabkan oleh gerak ROTASI Bumi pada porosnya (sekitar 24 jam).'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Apa penyebab utama terjadinya pergantian empat musim (panas, gugur, dingin, semi) di wilayah lintang sedang Bumi?',
+        opts: [
+          'Jarak Bumi–Matahari berubah drastis hingga membeku di bulan Januari',
+          'Sumbu rotasi Bumi miring 23,5° saat Bumi berevolusi mengelilingi Matahari',
+          'Bulan menghalangi sinar Matahari selama 6 bulan',
+          'Kecepatan rotasi Bumi berhenti pada bulan Desember'
+        ],
+        ans: 1,
+        exp: 'Kemiringan sumbu 23,5° membuat belahan utara dan selatan menerima sudut datang sinar Matahari serta panjang siang yang berbeda sepanjang tahun.'
+      },
+      { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Pada tanggal 21 Juni, kutub utara Bumi miring menghadap ke arah Matahari. Musim yang berlangsung di Jepang/Eropa (utara) dan Australia (selatan) saat itu adalah…',
+        opts: [
+          'Utara musim panas; Selatan musim dingin',
+          'Utara musim dingin; Selatan musim panas',
+          'Keduanya mengalami musim dingin',
+          'Keduanya mengalami musim gugur'
+        ],
+        ans: 0,
+        exp: 'Saat belahan utara condong ke Matahari (Juni), belahan utara menerima penyinaran maksimal (musim panas), sedangkan belahan selatan mengalami musim dingin.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Tentukan Benar atau Salah pernyataan mengenai benda-benda langit di tata surya.',
+        items: [
+          ['Sabuk asteroid terletak di antara orbit planet Mars dan planet Jupiter.', true],
+          ['Semua planet di tata surya bercahaya sendiri seperti Matahari melalui reaksi fusi nuklir.', false],
+          ['Planet Saturnus terkenal memiliki sistem cincin spektakuler yang tersusun atas bongkahan es dan batuan.', true]
+        ],
+        exp: 'Planet tidak memancarkan cahaya sendiri; planet hanya memantulkan cahaya dari Matahari.'
+      },
+      { s: 's2', lv: 'C5 · Mengevaluasi', type: 'pg',
+        q: 'Jika poros rotasi Bumi berdiri tegak lurus (kemiringan 0°) terhadap bidang orbitnya, akibat yang paling mungkin terjadi adalah…',
+        opts: [
+          'Tidak akan ada lagi siang dan malam',
+          'Tidak akan ada perbedaan musim tahunan dan panjang siang–malam selalu sama 12 jam di hampir seluruh Bumi',
+          'Bumi akan berhenti mengelilingi Matahari',
+          'Satu tahun menjadi hanya 24 jam'
+        ],
+        ans: 1,
+        exp: 'Tanpa kemiringan poros (0°), sudut penyinaran Matahari di setiap lintang tidak berubah sepanjang tahun sehingga pergantian musim menghilang.'
+      },
+      { s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Urutan planet dari yang paling dekat hingga terjauh dari Matahari setelah Mars adalah…',
+        opts: [
+          'Saturnus – Jupiter – Uranus – Neptunus',
+          'Jupiter – Saturnus – Uranus – Neptunus',
+          'Jupiter – Uranus – Saturnus – Neptunus',
+          'Uranus – Jupiter – Saturnus – Neptunus'
+        ],
+        ans: 1,
+        exp: 'Urutan planet luar setelah Mars & sabuk asteroid: Jupiter, Saturnus, Uranus, dan Neptunus.'
+      }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

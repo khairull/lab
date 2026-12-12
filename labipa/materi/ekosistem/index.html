@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab IPA VII — Ekosistem dan Rantai Makanan (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230B1B33'/%3E%3Cpath d='M16 8h8M17 8v8l-7 12a3 3 0 0 0 2.6 4.5h14.8A3 3 0 0 0 30 28l-7-12V8' fill='none' stroke='%232DD4BF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='25.5' r='2.8' fill='%23F26B1D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ipa3d-studio.css?v=5">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-topik="ekosistem">
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12"/><path d="M12 12C12 7 7 4 3 5c0 4 3 7 9 7z"/><path d="M12 12c0-5 5-8 9-7 0 4-3 7-9 7z"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Lab IPA VII</h1>
+        <p>Ekosistem · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Simulasi Ekologi 3D</div>
+      <button class="nav-item active" data-tab="sawah" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Diorama Sawah 3D</b><span>Padi, tikus, ular, elang &amp; grafik</span></span>
+      </button>
+      <button class="nav-item" data-tab="piramida" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Piramida Energi 3D</b><span>5 tingkat trofik lepas-pasang</span></span>
+      </button>
+      <button class="nav-item" data-tab="jaring" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Jaring Makanan 3D</b><span>Aliran energi biotik–abiotik</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>8 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab IPA">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · Fase D (Kelas VII)</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Diorama Ekosistem Sawah 3D (Fotogrametri Nyata)</h2>
+          <span class="pill">IPA SMP Kelas VII · Biologi</span>
+        </div>
+        <div class="tp" id="top-tp">Menganalisis dinamika populasi padi, tikus, ular, dan elang saat terjadi gangguan ekosistem serta peran komponen biotik–abiotik.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. DIORAMA SAWAH 3D ================= -->
+      <section class="panel active" id="panel-sawah">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Diorama Ekosistem Sawah 3D (Rantai Makanan)</h3>
+              <span class="hint">Aktifkan gangguan untuk melihat reaksi berantai di grafik populasi</span>
+            </div>
+            <div class="bio3d-stage" id="stage-sawah"></div>
+            <canvas class="c-graph" id="g-eko" width="700" height="195" aria-label="Grafik populasi ekosistem sawah"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Gangguan Ekosistem &amp; Populasi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Gangguan Ekosistem (Aktifkan/Matikan)</label>
+                <div class="pilihan" id="ek-event">
+                  <button type="button" data-e="buru" aria-pressed="false">🐍 Ular Diburu</button>
+                  <button type="button" data-e="racun" aria-pressed="false">🐀 Tikus Diracun</button>
+                  <button type="button" data-e="kemarau" aria-pressed="false">☀️ Kemarau Panjang</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="ek-jeda">⏸ Jeda</button>
+                <button type="button" class="btn" id="ek-ulang">🔄 Kembali Seimbang</button>
+              </div>
+              <div class="status-bar" id="ek-status">Ekosistem sawah seimbang: padi → tikus → ular → elang stabil.</div>
+              <div class="read">
+                <div class="r hl"><span>Rumpun Padi (Produsen)</span><b id="rek-padi">100% (16 rumpun)</b></div>
+                <div class="r"><span>Tikus (Konsumen I)</span><b id="rek-tikus">100% (6 ekor)</b></div>
+                <div class="r"><span>Ular (Konsumen II)</span><b id="rek-ular">100% (5 ekor)</b></div>
+                <div class="r"><span>Elang (Konsumen III)</span><b id="rek-elang">100% (4 ekor)</b></div>
+              </div>
+              <div class="formula">
+                <small>Legenda Grafik Populasi</small>
+                🟢 Padi &nbsp;|&nbsp; 🟡 Tikus &nbsp;|&nbsp; 🔵 Ular &nbsp;|&nbsp; 🔴 Elang
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Interaksi Biotik &amp; Abiotik</h3></div><div class="body">
+            <p>Ekosistem terdiri dari komponen <b>biotik</b> (padi, tikus, ular, elang, pengurai) dan <b>abiotik</b> (cahaya Matahari, air sawah, tanah, udara). Gangguan pada satu populasi langsung memengaruhi tingkat trofik di atas dan di bawahnya.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menganalisis</span>Nyalakan <b>Ular Diburu</b> dan amati grafik: apa yang terjadi pada tikus, padi, dan elang?</li>
+            <li><span class="tag">Memulihkan</span>Matikan gangguan perburuan ular dan amati bagaimana ekosistem kembali menuju keseimbangan.</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. PIRAMIDA ENERGI 3D ================= -->
+      <section class="panel" id="panel-piramida">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Piramida Energi Ekologi 3D (5 Tingkat Trofik)</h3>
+              <span class="hint">Klik tingkat trofik untuk melepas atau membedah aturan transfer energi 10%</span>
+            </div>
+            <div class="bio3d-stage" id="stage-piramida"></div>
+            <div class="bio-challenge" id="chal-piramida"></div>
+            <div class="toolbar" id="tb-piramida"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kalkulator Energi 10% &amp; Inspektor</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ep-prod">Energi Produsen (Trofik I) <output id="o-epprod">10.000 kkal</output></label>
+                <input type="range" id="ep-prod" min="1000" max="50000" step="1000" value="10000">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Produsen (100%)</span><b id="rep-p">10.000 kkal</b></div>
+                <div class="r"><span>Konsumen I (10%)</span><b id="rep-k1">1.000 kkal</b></div>
+                <div class="r"><span>Konsumen II (1%)</span><b id="rep-k2">100 kkal</b></div>
+                <div class="r"><span>Puncak (0,1%)</span><b id="rep-k3">10 kkal</b></div>
+              </div>
+              <div id="insp-piramida"></div>
+              <div class="part-list" id="parts-piramida"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. JARING MAKANAN 3D ================= -->
+      <section class="panel" id="panel-jaring">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Jaring-Jaring Makanan &amp; Aliran Energi Matahari 3D</h3>
+              <span class="hint">Amati aliran paket energi dari Matahari → Produsen → Konsumen → Dekomposer</span>
+            </div>
+            <div class="bio3d-stage" id="stage-jaring"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Peran Organisme dalam Jaring Makanan</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Faktor Abiotik Cahaya Matahari</label>
+                <div class="pilihan" id="jr-sun">
+                  <button type="button" data-s="terang" aria-pressed="true">☀️ Cahaya Optimal</button>
+                  <button type="button" data-s="redup" aria-pressed="false">☁️ Tertutup Awan</button>
+                </div>
+              </div>
+              <div class="status-bar" id="jr-status">Energi Matahari mengalir terus menerus melalui fotosintesis produsen dan terlepas sebagian sebagai panas di tiap tingkat trofik.</div>
+              <div class="tbl-wrap"><table class="tbl-data">
+                <tr><th>Peran</th><th>Ciri</th><th>Contoh</th></tr>
+                <tr><td>Produsen</td><td>Fotosintesis (autotrof)</td><td>Padi, rumput</td></tr>
+                <tr><td>Konsumen I</td><td>Herbivora</td><td>Tikus, belalang</td></tr>
+                <tr><td>Konsumen II–III</td><td>Karnivora / omnivora</td><td>Katak, ular, elang</td></tr>
+                <tr><td>Dekomposer</td><td>Pengurai zat organik</td><td>Jamur, bakteri</td></tr>
+              </table></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Ekosistem</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Kurikulum Merdeka</h4>
+    <p>IPA SMP/MTs Fase D (Kelas VII) — Ekologi dan Keanekaragaman Hayati Indonesia.</p>
+    <h4>Tujuan Pembelajaran (TP)</h4>
+    <ol>
+      <li>Membedakan komponen biotik dan abiotik serta perannya (produsen, konsumen, dekomposer) dalam ekosistem.</li>
+      <li>Menganalisis dampak perubahan salah satu populasi terhadap keseimbangan rantai makanan dan jaring-jaring makanan.</li>
+      <li>Menjelaskan perpindahan energi pada piramida ekologi (aturan 10%).</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/ipa3d-studio.js"></script>
+<script src="../../assets/ipa-quiz.js"></script>
+<script type="module" src="../../assets/ipa3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/ekosistem.js?v=5"></script>
+<script>
+(function () {
+  initIpaTabs({
+    sawah:    { title: 'Diorama Ekosistem Sawah 3D (Fotogrametri Nyata)', tp: 'Mengamati keseimbangan populasi padi, tikus, ular, dan elang serta dampak gangguan manusia/alam.' },
+    piramida: { title: 'Atlas Piramida Energi Ekologi 3D', tp: 'Membedah 5 tingkat trofik dari produsen hingga dekomposer beserta aturan transfer energi 10%.' },
+    jaring:   { title: 'Jaring-Jaring Makanan & Aliran Energi 3D', tp: 'Memahami keterkaitan beberapa rantai makanan dan peran energi Matahari sebagai sumber utama.' },
+    kuis:     { title: 'Uji Pemahaman Ekosistem & Rantai Makanan', tp: 'Menjawab 8 soal kontekstual berstimulus (C3–C5) tentang rantai makanan, piramida energi, dan keseimbangan ekosistem.' }
+  });
+
+  initIpaQuiz({
+    title: 'Rekap Uji Pemahaman Ekosistem',
+    stim: {
+      s1: {
+        badge: 'Stimulus 1 · Rantai Makanan Ekosistem Sawah',
+        title: 'Perubahan Populasi Akibat Perburuan Ular Sawah',
+        text: 'Pada ekosistem sawah berlaku rantai makanan: Matahari → Padi → Tikus → Ular → Elang. Selama dua musim panen terakhir, ular sawah diburu besar-besaran.',
+        html: '<table><tr><th>Komponen</th><th>Peran Trofik</th><th>Kondisi Setelah Ular Diburu</th></tr>' +
+              '<tr><td>Padi</td><td>Produsen</td><td>Menurun drastis</td></tr>' +
+              '<tr><td>Tikus</td><td>Konsumen I</td><td>Meledak sangat banyak</td></tr>' +
+              '<tr><td>Ular</td><td>Konsumen II</td><td>Hampir punah</td></tr>' +
+              '<tr><td>Elang</td><td>Konsumen III</td><td>Berkurang / bermigrasi</td></tr></table>'
+      },
+      s2: {
+        badge: 'Stimulus 2 · Piramida Energi & Pengurai',
+        title: 'Aliran Energi dari Produsen ke Konsumen Puncak',
+        text: 'Dalam suatu padang rumput, total energi kimia yang tersimpan pada tumbuhan produsen sebesar 20.000 kkal. Sekitar 10% energi diteruskan ke setiap tingkat trofik berikutnya.',
+        html: '<p style="background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line);margin:0">Jamur dan bakteri pengurai (dekomposer) menguraikan bangkai dan serasah dari semua tingkat trofik kembali menjadi zat hara tanah.</p>'
+      }
+    },
+    quiz: [
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa perburuan ular sawah menyebabkan hasil panen padi petani justru menurun drastis?',
+        opts: [
+          'Karena padi membutuhkan ular untuk penyerbukan',
+          'Karena predator tikus berkurang sehingga populasi tikus meledak dan memakan lebih banyak padi',
+          'Karena elang turun memakan tanaman padi',
+          'Karena tanah sawah kekurangan air akibat ular hilang'
+        ],
+        ans: 1,
+        exp: 'Hilangnya ular (predator tikus) menyebabkan populasi tikus berkembang tak terkendali sehingga tanaman padi habis dimakan tikus.'
+      },
+      { s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Dalam rantai makanan Padi → Tikus → Ular → Elang, kedudukan Ular dan Tikus berturut-turut adalah…',
+        opts: [
+          'Konsumen I dan Produsen',
+          'Konsumen II dan Konsumen I',
+          'Konsumen III dan Konsumen II',
+          'Dekomposer dan Konsumen I'
+        ],
+        ans: 1,
+        exp: 'Tikus memakan produsen (padi) sehingga disebut Konsumen I; ular memakan konsumen I sehingga disebut Konsumen II.'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Evaluasilah pernyataan tentang pengendalian hama dan komponen ekosistem.',
+        items: [
+          ['Cahaya Matahari, air irigasi, dan pH tanah termasuk komponen abiotik penyusun ekosistem sawah.', true],
+          ['Menjaga keberadaan burung hantu atau elang membantu mengendalikan hama tikus secara alami (pengendalian hayati).', true],
+          ['Jika kemarau panjang mematikan produsen padi, populasi elang di puncak piramida tidak akan terpengaruh.', false]
+        ],
+        exp: 'Semua konsumen bergantung pada energi yang ditangkap produsen. Jika produsen menurun akibat kemarau, seluruh tingkat trofik di atasnya ikut merosot.'
+      },
+      { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Jika energi di tingkat Produsen adalah 20.000 kkal dan aturan transfer energi sebesar 10%, berapa energi yang sampai ke Konsumen II?',
+        opts: ['2.000 kkal', '200 kkal', '20 kkal', '2 kkal'],
+        ans: 1,
+        exp: 'Produsen = 20.000 kkal → Konsumen I (10%) = 2.000 kkal → Konsumen II (10% dari 2.000) = 200 kkal.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa jumlah individu Elang (konsumen puncak) di alam jauh lebih sedikit daripada jumlah tumbuhan padi dan tikus?',
+        opts: [
+          'Karena sebagian besar energi (~90%) hilang sebagai panas dan aktivitas hidup di tiap tingkat trofik',
+          'Karena elang tidak memerlukan makanan',
+          'Karena elang hidup di air',
+          'Karena energi makin bertambah besar di puncak piramida'
+        ],
+        ans: 0,
+        exp: 'Hanya sekitar 10% energi yang diteruskan ke tingkat trofik berikutnya sehingga energi yang tersisa di puncak piramida sangat kecil dan hanya mampu menopang sedikit predator.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Tentukan Benar atau Salah pernyataan mengenai peran dekomposer dan aliran energi.',
+        items: [
+          ['Dekomposer (jamur dan bakteri) mengembalikan unsur hara mineral ke tanah agar dapat diserap kembali oleh tumbuhan produsen.', true],
+          ['Sumber energi utama yang mengawali seluruh rantai makanan di ekosistem darat dan laut dangkal adalah cahaya Matahari.', true],
+          ['Di alam nyata, satu jenis hewan hanya memakan tepat satu jenis makanan saja sehingga tidak ada jaring-jaring makanan.', false]
+        ],
+        exp: 'Di alam nyata, berbagai rantai makanan saling bercabang dan terhubung membentuk jaring-jaring makanan.'
+      },
+      { s: 's1', lv: 'C5 · Mengevaluasi', type: 'pg',
+        q: 'Petani menyemprotkan pestisida racun tikus dosis tinggi secara terus-menerus. Dampak buruk jangka panjang bagi elang sebagai konsumen puncak adalah…',
+        opts: [
+          'Elang menjadi tahan terhadap kelaparan',
+          'Penumpukan racun (biomagnifikasi) tertinggi terjadi pada tubuh elang dan dapat membunuh elang',
+          'Padi berubah menjadi karnivora',
+          'Tikus berubah menjadi produsen'
+        ],
+        ans: 1,
+        exp: 'Zat racun persisten terakumulasi makin pekat pada tingkat trofik paling atas (biomagnifikasi) dan meracuni predator puncak.'
+      },
+      { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Organisme berikut yang tergolong autotrof karena mampu membuat makanannya sendiri melalui fotosintesis adalah…',
+        opts: ['Jamur merang', 'Tikus sawah', 'Tanaman padi dan fitoplankton', 'Cacing tanah'],
+        ans: 2,
+        exp: 'Tumbuhan hijau dan fitoplankton berklorofil mampu menyintesis glukosa dari CO₂ dan H₂O menggunakan energi cahaya (autotrof/produsen).'
+      }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

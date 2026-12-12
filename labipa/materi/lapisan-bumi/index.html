@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab IPA VIII — Lapisan Bumi (3D Real Image)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230B1B33'/%3E%3Cpath d='M16 8h8M17 8v8l-7 12a3 3 0 0 0 2.6 4.5h14.8A3 3 0 0 0 30 28l-7-12V8' fill='none' stroke='%232DD4BF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='25.5' r='2.8' fill='%23F26B1D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ipa3d-studio.css?v=5">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-topik="lapisan-bumi">
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7.8 4.5"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Lab IPA VIII</h1>
+        <p>Struktur Bumi · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Bedah &amp; Simulasi Bumi 3D</div>
+      <button class="nav-item active" data-tab="lapisan" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Bedah Lapisan 3D</b><span>Bumi NASA 2K + bor 6.380 km</span></span>
+      </button>
+      <button class="nav-item" data-tab="tektonik" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Tektonik Lempeng</b><span>Konvergen, divergen &amp; transform</span></span>
+      </button>
+      <button class="nav-item" data-tab="seismik" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Gelombang P &amp; S</b><span>Deteksi inti luar cair lewat gempa</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>8 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab IPA">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · Fase D (Kelas VIII)</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Atlas Bedah Lapisan Bumi 3D (NASA Blue Marble 2K)</h2>
+          <span class="pill">IPA SMP Kelas VIII · Bumi &amp; Antariksa</span>
+        </div>
+        <div class="tp" id="top-tp">Membedah struktur internal Bumi (kerak, mantel, inti luar cair, inti dalam padat) serta mengebor virtual ke kedalaman 6.380 km.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. BEDAH LAPISAN BUMI 3D ================= -->
+      <section class="panel active" id="panel-lapisan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Bedah Bola Bumi 3D (Potongan &amp; Lepas-Pasang)</h3>
+              <span class="hint">Klik lapisan Bumi untuk melepas/mengisolasi · Geser kedalaman bor</span>
+            </div>
+            <div class="bio3d-stage" id="stage-lapisan"></div>
+            <div class="bio-challenge" id="chal-lapisan"></div>
+            <div class="toolbar" id="tb-lapisan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Bor Virtual &amp; Inspektor Lapisan</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="lb-bor">Kedalaman Bor Virtual <output id="o-lbbor">0 km</output></label>
+                <input type="range" id="lb-bor" min="0" max="6380" step="20" value="0">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Lapisan Ditembus</span><b id="rlb-lap">Kerak Bumi</b></div>
+                <div class="r"><span>Wujud &amp; Suhu</span><b id="rlb-wuj">Padat · ~25 °C</b></div>
+              </div>
+              <div id="insp-lapisan"></div>
+              <div class="part-list" id="parts-lapisan"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. TEKTONIK LEMPENG 3D ================= -->
+      <section class="panel" id="panel-tektonik">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Penampang Litosfer, Astenosfer &amp; Pergerakan Lempeng 3D</h3>
+              <span class="hint">Pilih batas lempeng untuk melihat subduksi gunung api, pemekaran samudra, atau sesar</span>
+            </div>
+            <div class="bio3d-stage" id="stage-tektonik"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Jenis Batas Lempeng Tektonik</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Pilih Jenis Gerakan Lempeng</label>
+                <div class="pilihan" id="tk-mode">
+                  <button type="button" data-t="konvergen" aria-pressed="true">Konvergen (Bertumbukan)</button>
+                  <button type="button" data-t="divergen" aria-pressed="false">Divergen (Menjauh)</button>
+                  <button type="button" data-t="transform" aria-pressed="false">Transform (Berpapasan)</button>
+                </div>
+              </div>
+              <div class="status-bar" id="tk-status">Konvergen: Lempeng samudra yang lebih rapat menunjam ke bawah lempeng benua (subduksi), membentuk palung laut, gempa, dan deretan gunung api!</div>
+              <div class="formula">
+                <small>Litosfer vs Astenosfer</small>
+                Litosfer = Kerak + Mantel atas yang kaku (terpecah jadi lempeng).<br>
+                Astenosfer = Zona mantel lunak tempat arus konveksi menggerakkan lempeng.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. GELOMBANG GEMPA P & S 3D ================= -->
+      <section class="panel" id="panel-seismik">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi Gelombang Gempa P &amp; S Menembus Bumi 3D</h3>
+              <span class="hint">Tekan Picu Gempa · Amati gelombang S (merah) terhalang oleh Inti Luar Cair!</span>
+            </div>
+            <div class="bio3d-stage" id="stage-seismik"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Bukti Ilmiah Struktur Inti Bumi</h3></div>
+            <div class="body">
+              <button type="button" class="btn primary" id="sm-fire">📡 Picu Gelombang Gempa</button>
+              <div class="status-bar" id="sm-status">Gelombang P (biru, longitudinal) mampu menembus zat padat &amp; cair. Gelombang S (merah, transversal) TIDAK dapat melewati zat cair sehingga terhenti di Inti Luar!</div>
+              <div class="tbl-wrap"><table class="tbl-data">
+                <tr><th>Lapisan</th><th>Tebal Rata-Rata</th><th>Wujud</th><th>Penyusun</th></tr>
+                <tr><td>Kerak</td><td>5–70 km</td><td>Padat kaku</td><td>Batuan silikat</td></tr>
+                <tr><td>Mantel</td><td>~2.900 km</td><td>Semi-padat</td><td>Silikat kaya Fe &amp; Mg</td></tr>
+                <tr><td>Inti Luar</td><td>~2.200 km</td><td>Cair</td><td>Logam besi &amp; nikel</td></tr>
+                <tr><td>Inti Dalam</td><td>~1.250 km</td><td>Padat</td><td>Logam besi &amp; nikel</td></tr>
+              </table></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Lapisan Bumi</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Kurikulum Merdeka</h4>
+    <p>IPA SMP/MTs Fase D (Kelas VIII) — Struktur Lapisan Bumi, Lempeng Tektonik &amp; Bencana Geologi.</p>
+    <h4>Tujuan Pembelajaran (TP)</h4>
+    <ol>
+      <li>Mengurutkan empat lapisan utama Bumi (kerak, mantel, inti luar, inti dalam) beserta ketebalan, wujud, dan penyusunnya.</li>
+      <li>Menjelaskan mekanisme pergerakan lempeng tektonik (konvergen, divergen, transform) dan dampaknya di Indonesia.</li>
+      <li>Menganalisis bukti keberadaan inti luar cair melalui rambatan gelombang seismik P dan S.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/ipa3d-studio.js"></script>
+<script src="../../assets/ipa-quiz.js"></script>
+<script type="module" src="../../assets/ipa3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/lapisan-bumi.js?v=5"></script>
+<script>
+(function () {
+  initIpaTabs({
+    lapisan:  { title: 'Atlas Bedah Lapisan Bumi 3D (NASA Blue Marble 2K)', tp: 'Membedah kerak, mantel, inti luar cair, dan inti dalam padat serta mengebor hingga 6.380 km.' },
+    tektonik: { title: 'Litosfer, Astenosfer & Pergerakan Lempeng Tektonik', tp: 'Membandingkan gerak lempeng konvergen (subduksi), divergen, dan transform.' },
+    seismik:  { title: 'Gelombang Gempa P & S Menembus Lapisan Bumi', tp: 'Membuktikan wujud cair inti luar Bumi berdasarkan zona bayangan gelombang S.' },
+    kuis:     { title: 'Uji Pemahaman Lapisan Bumi', tp: 'Menjawab 8 soal kontekstual berstimulus (C3–C5) tentang struktur Bumi, lempeng, dan gelombang gempa.' }
+  });
+
+  initIpaQuiz({
+    title: 'Rekap Uji Pemahaman Lapisan Bumi',
+    stim: {
+      s1: {
+        badge: 'Stimulus 1 · Data Struktur Lapisan Bumi',
+        title: 'Perbandingan Tebal, Wujud, dan Bahan Lapisan Bumi',
+        text: 'Jari-jari Bumi sekitar 6.370–6.400 km. Para geofisikawan membagi interior Bumi menjadi empat lapisan utama berdasarkan sifat mekanik dan komposisinya.',
+        html: '<table><tr><th>Lapisan</th><th>Tebal Perkiraan</th><th>Wujud</th><th>Komposisi Utama</th></tr>' +
+              '<tr><td>Kerak</td><td>5–70 km</td><td>Padat kaku</td><td>Batuan granit &amp; basal</td></tr>' +
+              '<tr><td>Mantel</td><td>2.900 km</td><td>Semi-padat (plastis)</td><td>Silikat kaya Fe &amp; Mg</td></tr>' +
+              '<tr><td>Inti Luar</td><td>2.200 km</td><td>Cair</td><td>Logam Besi (Fe) &amp; Nikel (Ni)</td></tr>' +
+              '<tr><td>Inti Dalam</td><td>1.250 km</td><td>Padat</td><td>Logam Besi (Fe) &amp; Nikel (Ni)</td></tr></table>'
+      },
+      s2: {
+        badge: 'Stimulus 2 · Seismologi & Tektonik Indonesia',
+        title: 'Catatan Seismograf Gempa & Zona Subduksi Nusantara',
+        text: 'Saat gempa bumi besar terjadi, stasiun seismograf di sisi Bumi yang berseberangan hanya mencatat kedatangan Gelombang P, sedangkan Gelombang S menghilang di wilayah bayangan (sudut >103°).',
+        html: '<p style="background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line);margin:0">Indonesia berada di pertemuan tiga lempeng besar (Indo-Australia, Eurasia, dan Pasifik) yang saling bertumbukan (konvergen).</p>'
+      }
+    },
+    quiz: [
+      { s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Urutan lapisan penyusun Bumi dari permukaan paling luar menuju pusat Bumi adalah…',
+        opts: [
+          'Kerak – Inti luar – Mantel – Inti dalam',
+          'Kerak – Mantel – Inti luar – Inti dalam',
+          'Mantel – Kerak – Inti dalam – Inti luar',
+          'Inti dalam – Inti luar – Mantel – Kerak'
+        ],
+        ans: 1,
+        exp: 'Dari luar ke pusat Bumi berturut-turut: Kerak Bumi, Mantel Bumi, Inti Luar, dan Inti Dalam.'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa Inti Dalam Bumi tetap berwujud PADAT meskipun suhunya lebih panas (>5.000 °C) daripada Inti Luar?',
+        opts: [
+          'Karena inti dalam tersusun atas es purba',
+          'Karena tekanan dari seluruh lapisan di atasnya sangat ekstrem sehingga atom besi–nikel tetap terkompresi padat',
+          'Karena tidak ada panas di pusat Bumi',
+          'Karena inti dalam didinginkan oleh air samudra'
+        ],
+        ans: 1,
+        exp: 'Tekanan sangat tinggi (jutaan atmosfer) di pusat Bumi menaikkan titik lebur besi–nikel jauh di atas suhunya sehingga tetap berwujud padat.'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Evaluasilah pernyataan tentang kerak Bumi dan mantel.',
+        items: [
+          ['Lapisan Bumi yang memiliki ketebalan paling besar (~2.900 km) adalah Mantel Bumi.', true],
+          ['Kerak samudra umumnya lebih tipis (~5–10 km) namun lebih padat daripada kerak benua (~30–70 km).', true],
+          ['Kerak Bumi dan mantel bagian atas yang kaku bersama-sama membentuk lapisan atmosfer.', false]
+        ],
+        exp: 'Kerak Bumi bersama bagian atas mantel yang kaku membentuk LITOSFER, bukan atmosfer.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Bagaimana para ilmuwan memastikan bahwa Inti Luar Bumi berwujud CAIR padahal belum pernah ada bor yang menembusnya?',
+        opts: [
+          'Dengan melihat warna lava gunung berapi',
+          'Karena Gelombang S (transversal) gempa bumi tidak dapat merambat melewati inti luar dan menghasilkan zona bayangan',
+          'Karena gelombang air laut masuk hingga ke inti luar',
+          'Melalui foto satelit dari luar angkasa'
+        ],
+        ans: 1,
+        exp: 'Gelombang S hanya dapat merambat melalui zat padat dan terhenti saat mengenai fluida cair, sedangkan Gelombang P dapat menembus padat maupun cair.'
+      },
+      { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Jenis pergerakan lempeng tektonik yang memicu terbentuknya deretan gunung berapi (Ring of Fire) dan gempa bumi kuat di Indonesia adalah…',
+        opts: [
+          'Konvergen (lempeng saling bertumbukan / subduksi)',
+          'Divergen (lempeng saling menjauh)',
+          'Tidak adanya arus konveksi di mantel',
+          'Erosi oleh air sungai'
+        ],
+        ans: 0,
+        exp: 'Pada batas konvergen di selatan Jawa–Sumatra, Lempeng Samudra Indo-Australia menunjam (subduksi) di bawah Lempeng Eurasia, memicu magma naik menjadi gunung api serta gempa.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Tentukan Benar atau Salah pernyataan mengenai mekanisme tektonik lempeng.',
+        items: [
+          ['Tenaga penggerak lempeng-lempeng litosfer berasal dari arus konveksi panas di lapisan astenosfer/mantel.', true],
+          ['Batas divergen di dasar samudra membentuk pematang tengah samudra dan kerak samudra baru.', true],
+          ['Pada batas transform, dua lempeng bertumbukan saling menunjam hingga membentuk pegunungan Himalaya.', false]
+        ],
+        exp: 'Pada batas transform, dua lempeng saling bergeser mendatar berlawanan arah (contoh: Sesar San Andreas), sedangkan Himalaya terbentuk oleh tumbukan konvergen.'
+      },
+      { s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Jika bor virtual menembus hingga kedalaman 3.500 km dari permukaan Bumi, bor tersebut sedang berada di lapisan…',
+        opts: ['Kerak Bumi', 'Mantel Bumi', 'Inti Luar', 'Inti Dalam'],
+        ans: 2,
+        exp: 'Kerak + Mantel berakhir pada kedalaman ~2.900 km. Kedalaman 2.900–5.100 km berada di Inti Luar cair.'
+      },
+      { s: 's2', lv: 'C5 · Mengevaluasi', type: 'pg',
+        q: 'Langkah mitigasi paling tepat untuk mengurangi risiko korban jiwa akibat gempa bumi tektonik di daerah rawan subduksi adalah…',
+        opts: [
+          'Membangun rumah tahan gempa, mengenali jalur evakuasi, dan berlindung di bawah meja kokoh saat guncangan terjadi',
+          'Melarang seluruh aktivitas pertanian di pegunungan',
+          'Menggali sumur hingga kedalaman mantel Bumi',
+          'Menggunakan lift saat gempa sedang berlangsung'
+        ],
+        ans: 0,
+        exp: 'Bangunan tahan gempa dan edukasi tanggap darurat (berlindung di tempat aman, hindari lift, kenali jalur evakuasi) adalah mitigasi bencana gempa paling efektif.'
+      }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

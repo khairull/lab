@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab IPA VIII — Campuran dan Pemisahan (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230B1B33'/%3E%3Cpath d='M16 8h8M17 8v8l-7 12a3 3 0 0 0 2.6 4.5h14.8A3 3 0 0 0 30 28l-7-12V8' fill='none' stroke='%232DD4BF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='25.5' r='2.8' fill='%23F26B1D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ipa3d-studio.css?v=5">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-topik="campuran">
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v5l5 9a2 2 0 0 1-1.7 3H5.7A2 2 0 0 1 4 17l5-9V3z"/><path d="M6 15h12"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Lab IPA VIII</h1>
+        <p>Campuran · 3D Studio</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Praktikum Pemisahan 3D</div>
+      <button class="nav-item active" data-tab="pemisahan" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>4 Metode Pemisahan</b><span>Filtrasi, evaporasi, magnet &amp; kroma</span></span>
+      </button>
+      <button class="nav-item" data-tab="distilasi" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Alat Distilasi 3D</b><span>Bedah kondensor Liebig lepas-pasang</span></span>
+      </button>
+      <button class="nav-item" data-tab="campuran-mikro" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Efek Tyndall 3D</b><span>Larutan vs koloid vs suspensi</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>8 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab IPA">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · Fase D (Kelas VIII)</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Simulasi 4 Metode Pemisahan Campuran 3D</h2>
+          <span class="pill">IPA SMP Kelas VIII · Kimia</span>
+        </div>
+        <div class="tp" id="top-tp">Menguji kecocokan metode penyaringan, penguapan, pemisahan magnet, dan kromatografi berdasarkan sifat fisik zat.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. EMPAT METODE PEMISAHAN 3D ================= -->
+      <section class="panel active" id="panel-pemisahan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Meja Praktikum 3D: Pemisahan Campuran</h3>
+              <span class="hint">Pasangkan campuran dan cara pemisahan, lalu tekan Pisahkan</span>
+            </div>
+            <div class="bio3d-stage" id="stage-pemisahan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pilih Campuran &amp; Metode</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>1. Campuran</label>
+                <div class="pilihan" id="cp-mix">
+                  <button type="button" data-c="pasir-air" aria-pressed="true">Pasir + Air</button>
+                  <button type="button" data-c="garam-air" aria-pressed="false">Garam + Air</button>
+                  <button type="button" data-c="besi-pasir" aria-pressed="false">Serbuk Besi + Pasir</button>
+                  <button type="button" data-c="tinta" aria-pressed="false">Tinta Spidol</button>
+                </div>
+              </div>
+              <div class="ctrl">
+                <label>2. Metode Pemisahan</label>
+                <div class="pilihan" id="cp-met">
+                  <button type="button" data-m="saring" aria-pressed="true">Penyaringan</button>
+                  <button type="button" data-m="uap" aria-pressed="false">Penguapan</button>
+                  <button type="button" data-m="magnet" aria-pressed="false">Magnet</button>
+                  <button type="button" data-m="kroma" aria-pressed="false">Kromatografi</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="cp-run">🧪 Pisahkan</button>
+                <button type="button" class="btn" id="cp-reset">🔄 Ulangi</button>
+              </div>
+              <div class="status-bar" id="cp-status">Pilih campuran dan metode, lalu tekan Pisahkan.</div>
+              <div class="read">
+                <div class="r"><span>Campuran</span><b id="rcp-mix">Pasir + Air</b></div>
+                <div class="r"><span>Metode</span><b id="rcp-met">Penyaringan</b></div>
+                <div class="r hl" style="grid-column:span 2"><span>Hasil Pemisahan</span><b id="rcp-res">Belum dijalankan</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Dasar Pemisahan Campuran</h3></div><div class="body">
+            <p>Zat dalam campuran masih mempertahankan sifat fisiknya. <b>Filtrasi</b> memanfaatkan perbedaan ukuran partikel (residu vs filtrat), <b>evaporasi</b> memanfaatkan zat terlarut yang tidak ikut menguap, <b>magnetik</b> memanfaatkan sifat feromagnetik besi, dan <b>kromatografi</b> memanfaatkan perbedaan kelarutan zat warna.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Coba pisahkan <b>Garam + Air</b> dengan <b>Penyaringan</b>. Mengapa gagal? Metode apa yang tepat?</li>
+            <li><span class="tag">Mengamati</span>Jalankan <b>Kromatografi</b> pada <b>Tinta Spidol</b> dan amati pita warna mana yang merambat paling jauh!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. ALAT DISTILASI LIEBIG 3D ================= -->
+      <section class="panel" id="panel-distilasi">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Bedah Alat Distilasi (Penyulingan) Liebig 3D</h3>
+              <span class="hint">Klik komponen labu, termometer, atau kondensor untuk membedah</span>
+            </div>
+            <div class="bio3d-stage" id="stage-distilasi"></div>
+            <div class="bio-challenge" id="chal-distilasi"></div>
+            <div class="toolbar" id="tb-distilasi"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Rangkaian Distilasi</h3></div>
+            <div class="body">
+              <div id="insp-distilasi"></div>
+              <div class="part-list" id="parts-distilasi"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. EFEK TYNDALL 3D ================= -->
+      <section class="panel" id="panel-campuran-mikro">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Uji Sinar Laser 3D: Larutan vs Koloid vs Suspensi</h3>
+              <span class="hint">Nyalakan laser untuk mengamati hamburan cahaya (Efek Tyndall)</span>
+            </div>
+            <div class="bio3d-stage" id="stage-campuran-mikro"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Laser &amp; Karakteristik</h3></div>
+            <div class="body">
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="ty-laser">🔦 Nyalakan Laser</button>
+                <button type="button" class="btn" id="ty-diam">⏳ Endapkan Suspensi</button>
+              </div>
+              <div class="status-bar" id="ty-status">Nyalakan sinar laser untuk melihat berkas cahaya menembus Larutan Garam, Koloid Susu, dan Suspensi Pasir.</div>
+              <div class="tbl-wrap"><table class="tbl-data">
+                <tr><th>Jenis</th><th>Ukuran Partikel</th><th>Efek Tyndall</th><th>Kestabilan</th></tr>
+                <tr><td>Larutan (Homogen)</td><td>&lt; 1 nm</td><td>Tidak menghamburkan</td><td>Stabil</td></tr>
+                <tr><td>Koloid</td><td>1–100 nm</td><td>Menghamburkan cahaya</td><td>Stabil</td></tr>
+                <tr><td>Suspensi (Heterogen)</td><td>&gt; 100 nm</td><td>Menghamburkan / keruh</td><td>Mengendap</td></tr>
+              </table></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Campuran &amp; Pemisahan</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Kurikulum Merdeka</h4>
+    <p>IPA SMP/MTs Fase D (Kelas VIII) — Unsur, Senyawa, Campuran &amp; Pemisahannya.</p>
+    <h4>Tujuan Pembelajaran (TP)</h4>
+    <ol>
+      <li>Membedakan campuran homogen (larutan), koloid, dan heterogen (suspensi).</li>
+      <li>Memilih metode pemisahan campuran yang tepat (filtrasi, evaporasi, magnet, kromatografi, distilasi, sublimasi).</li>
+      <li>Mengidentifikasi bagian dan fungsi perangkat penyulingan (distilasi) sederhana.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/ipa3d-studio.js"></script>
+<script src="../../assets/ipa-quiz.js"></script>
+<script type="module" src="../../assets/ipa3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/campuran.js?v=5"></script>
+<script>
+(function () {
+  initIpaTabs({
+    pemisahan:        { title: 'Simulasi 4 Metode Pemisahan Campuran 3D', tp: 'Menguji kecocokan penyaringan, penguapan, magnet, dan kromatografi untuk empat jenis campuran.' },
+    distilasi:        { title: 'Bedah Alat Distilasi Liebig 3D', tp: 'Membedah bagian-bagian rangkaian penyulingan (labu didih, kondensor, destilat) dan prinsip titik didih.' },
+    'campuran-mikro': { title: 'Uji Efek Tyndall 3D: Larutan, Koloid & Suspensi', tp: 'Membandingkan homogenitas dan hamburan cahaya laser pada tiga jenis campuran.' },
+    kuis:             { title: 'Uji Pemahaman Campuran dan Pemisahan', tp: 'Menjawab 8 soal kontekstual berstimulus (C3–C5) tentang metode pemisahan dan jenis campuran.' }
+  });
+
+  initIpaQuiz({
+    title: 'Rekap Uji Pemahaman Campuran & Pemisahan',
+    stim: {
+      s1: {
+        badge: 'Stimulus 1 · Praktikum Pemisahan Campuran',
+        title: 'Tabel Hasil Uji Laboratorium Empat Campuran',
+        text: 'Kelompok siswa mendapat empat wadah berisi campuran berbeda dan mengujinya dengan kertas saring, cawan penguapan, magnet, dan kertas kromatografi.',
+        html: '<table><tr><th>Wadah</th><th>Isi Campuran</th><th>Sifat Fisik Pembeda</th></tr>' +
+              '<tr><td>1</td><td>Pasir + Air</td><td>Pasir tak larut &amp; berukuran kasar</td></tr>' +
+              '<tr><td>2</td><td>Garam + Air</td><td>Garam larut sempurna, tidak menguap</td></tr>' +
+              '<tr><td>3</td><td>Serbuk Besi + Pasir</td><td>Besi ditarik magnet, pasir tidak</td></tr>' +
+              '<tr><td>4</td><td>Tinta Spidol</td><td>Zat warna berbeda kelarutan di air</td></tr></table>'
+      },
+      s2: {
+        badge: 'Stimulus 2 · Distilasi & Efek Tyndall',
+        title: 'Pemisahan Alkohol–Air & Uji Laser Tiga Gelas',
+        text: 'Alkohol (titik didih 78 °C) bercampur homogen dengan air (titik didih 100 °C). Sementara itu, sinar laser diarahkan menembus gelas larutan garam, susu encer, dan air keruh berpasir.',
+        html: '<p style="background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line);margin:0">Pada alat distilasi, uap yang keluar dari labu didih dialirkan melewati kondensor berpendingin air dingin sehingga mengembun menjadi cairan murni (destilat).</p>'
+      }
+    },
+    quiz: [
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa campuran Garam + Air (Wadah 2) TIDAK bisa dipisahkan menggunakan kertas saring?',
+        opts: [
+          'Karena partikel garam yang larut berukuran sangat kecil (<1 nm) sehingga ikut lolos menembus pori kertas saring bersama air',
+          'Karena garam bersifat magnetis',
+          'Karena air membeku di atas kertas saring',
+          'Karena garam lebih berat daripada pasir'
+        ],
+        ans: 0,
+        exp: 'Dalam larutan garam, ion Na⁺ dan Cl⁻ tersebar merata berukuran sub-nanometer sehingga lolos melewati pori kertas saring. Pemisahannya harus memakai penguapan atau distilasi.'
+      },
+      { s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Pada penyaringan Pasir + Air, pasir yang tertahan di kertas saring dan air jernih yang lolos ke gelas kimia masing-masing disebut…',
+        opts: [
+          'Filtrat dan residu',
+          'Residu dan filtrat',
+          'Destilat dan sublimat',
+          'Pelarut dan koloid'
+        ],
+        ans: 1,
+        exp: 'Zat padat yang tertahan di kertas saring disebut residu, sedangkan cairan yang lolos menembus kertas saring disebut filtrat.'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Evaluasilah pernyataan tentang pemisahan campuran di Wadah 3 dan Wadah 4.',
+        items: [
+          ['Pada kromatografi tinta spidol, pita warna yang paling mudah larut dan paling lemah menempel pada kertas akan bergerak paling tinggi.', true],
+          ['Serbuk besi dan pasir paling efektif dipisahkan menggunakan penguapan.', false],
+          ['Tambak garam di tepi pantai memanfaatkan penguapan air laut oleh sinar matahari.', true]
+        ],
+        exp: 'Serbuk besi dan pasir sama-sama padat dan tidak menguap, sehingga pemisahan paling tepat adalah dengan magnet.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Metode terbaik untuk memperoleh air tawar murni dari air laut atau memisahkan alkohol dari air adalah…',
+        opts: ['Filtrasi', 'Kromatografi', 'Distilasi (penyulingan)', 'Dekantasi'],
+        ans: 2,
+        exp: 'Distilasi memisahkan campuran homogen cair-cair atau memurnikan pelarut berdasarkan perbedaan titik didih, lalu uapnya dikondensasi kembali menjadi cairan murni (destilat).'
+      },
+      { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Pada alat distilasi Liebig, suhu pemanasan dijaga sekitar 80 °C saat memisahkan alkohol (78 °C) dan air (100 °C). Cairan yang lebih dulu menetes di erlenmeyer destilat adalah…',
+        opts: ['Air murni', 'Alkohol', 'Campuran pasir', 'Uap air yang membeku'],
+        ans: 1,
+        exp: 'Alkohol bertitik didih lebih rendah (78 °C) sehingga menguap lebih dulu pada suhu 80 °C, masuk ke kondensor, dan mengembun sebagai destilat.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Tentukan Benar atau Salah hasil uji sinar laser (Efek Tyndall) pada Stimulus 2.',
+        items: [
+          ['Berkas sinar laser tampak jelas menghambur di dalam gelas koloid susu encer.', true],
+          ['Di dalam larutan garam murni, berkas sinar laser menembus lurus tanpa dihamburkan karena ukuran partikel < 1 nm.', true],
+          ['Suspensi pasir tetap homogen stabil tanpa pernah mengendap bila didiamkan.', false]
+        ],
+        exp: 'Suspensi bersifat heterogen dengan partikel besar (>100 nm) yang akan mengendap di dasar wadah bila didiamkan.'
+      },
+      { s: 's1', lv: 'C5 · Mengevaluasi', type: 'pg',
+        q: 'Jika kapur barus (kamper) kotor tercampur dengan pasir, cara paling tepat untuk memurnikan kapur barus adalah…',
+        opts: ['Sublimasi', 'Kromatografi', 'Magnetik', 'Penyaringan langsung tanpa pelarut'],
+        ans: 0,
+        exp: 'Kapur barus dapat menyublim (padat langsung menjadi gas saat dipanaskan lalu mengkristal kembali di bagian dingin), sedangkan pasir tidak menyublim.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Pada kondensor Liebig, air pendingin dialirkan masuk dari lubang bawah dan keluar melalui lubang atas dengan tujuan…',
+        opts: [
+          'Agar air mengalir lebih cepat karena gravitasi',
+          'Agar seluruh jaket kaca kondensor terisi penuh air pendingin sehingga pengembunan uap berlangsung maksimal',
+          'Agar uap panas terdorong kembali ke labu didih',
+          'Agar termometer tidak pecah'
+        ],
+        ans: 1,
+        exp: 'Aliran berlawanan arah (dari bawah ke atas) memastikan selubung pendingin selalu penuh berisi air dingin tanpa rongga udara.'
+      }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

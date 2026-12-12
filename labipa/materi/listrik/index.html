@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab IPA IX — Rangkaian Listrik Sederhana (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230B1B33'/%3E%3Cpath d='M16 8h8M17 8v8l-7 12a3 3 0 0 0 2.6 4.5h14.8A3 3 0 0 0 30 28l-7-12V8' fill='none' stroke='%232DD4BF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='25.5' r='2.8' fill='%23F26B1D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ipa3d-studio.css?v=5">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-topik="listrik">
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Lab IPA IX</h1>
+        <p>Listrik · 3D Studio</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Simulasi &amp; Bedah 3D</div>
+      <button class="nav-item active" data-tab="rangkaian" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Seri &amp; Paralel 3D</b><span>Papan rangkaian &amp; aliran elektron</span></span>
+      </button>
+      <button class="nav-item" data-tab="ohm" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Hukum Ohm 3D</b><span>Reostat, voltase &amp; grafik I–V</span></span>
+      </button>
+      <button class="nav-item" data-tab="komponen" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Bedah Bohlam &amp; Baterai</b><span>Anatomi 3D lepas-pasang</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>8 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab IPA">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · Fase D (Kelas IX)</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Rangkaian Listrik Seri &amp; Paralel 3D</h2>
+          <span class="pill">IPA SMP Kelas IX · Fisika</span>
+        </div>
+        <div class="tp" id="top-tp">Membandingkan nyala lampu, kuat arus, serta efek pelepasan satu lampu pada rangkaian seri dan paralel.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. RANGKAIAN SERI & PARALEL 3D ================= -->
+      <section class="panel active" id="panel-rangkaian">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Meja Praktikum 3D: Lampu Seri &amp; Paralel</h3>
+              <span class="hint">Klik saklar atau lampu 3D langsung, atau pakai kontrol panel</span>
+            </div>
+            <div class="bio3d-stage" id="stage-rangkaian"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Panel Rangkaian &amp; Pengukuran</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Susunan Lampu (R₁ = R₂ = 4 Ω)</label>
+                <div class="pilihan" id="lr-susun">
+                  <button type="button" data-s="seri" aria-pressed="true">Seri (1 Jalur)</button>
+                  <button type="button" data-s="paralel" aria-pressed="false">Paralel (Bercabang)</button>
+                </div>
+              </div>
+              <div class="ctrl">
+                <label>Jumlah Baterai (1,5 V per buah)</label>
+                <div class="pilihan" id="lr-bat">
+                  <button type="button" data-n="1" aria-pressed="false">1 Baterai (1,5 V)</button>
+                  <button type="button" data-n="2" aria-pressed="true">2 Baterai (3,0 V)</button>
+                  <button type="button" data-n="3" aria-pressed="false">3 Baterai (4,5 V)</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button type="button" class="btn primary" id="btn-saklar">⚡ Buka Saklar</button>
+                <button type="button" class="btn warn" id="btn-lampu1">💡 Lepas Lampu 1</button>
+              </div>
+              <div class="status-bar" id="lr-status">Rangkaian tertutup seri: arus mengalir melalui kedua lampu.</div>
+              <div class="read">
+                <div class="r hl"><span>Tegangan Total (V)</span><b id="rl-v">3,0 V</b></div>
+                <div class="r hl"><span>Arus Total (I)</span><b id="rl-i">0,38 A</b></div>
+                <div class="r"><span>Lampu 1</span><b id="rl-l1">Redup</b></div>
+                <div class="r"><span>Lampu 2</span><b id="rl-l2">Redup</b></div>
+              </div>
+              <div class="formula">
+                <small>Hambatan &amp; Daya Listrik</small>
+                Seri: R_tot = R₁ + R₂ &nbsp;|&nbsp; Paralel: 1/R_tot = 1/R₁ + 1/R₂<br>
+                I = V / R_tot &nbsp;|&nbsp; P = V · I
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. HUKUM OHM 3D ================= -->
+      <section class="panel" id="panel-ohm">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Bangku Uji Hukum Ohm 3D (Reostat Geser &amp; Amperemeter)</h3>
+              <span class="hint">Geser tegangan V dan hambatan R untuk melihat hubungan I = V / R</span>
+            </div>
+            <div class="bio3d-stage" id="stage-ohm"></div>
+            <canvas class="c-graph" id="g-ohm" width="700" height="195" aria-label="Grafik kuat arus terhadap tegangan"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pengatur Sumber &amp; Reostat</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="ohm-v">Tegangan Sumber (V) <output id="o-ohmv">6,0 V</output></label>
+                <input type="range" id="ohm-v" min="1.5" max="12" step="0.5" value="6">
+              </div>
+              <div class="ctrl">
+                <label for="ohm-r">Hambatan Reostat (R) <output id="o-ohmr">6 Ω</output></label>
+                <input type="range" id="ohm-r" min="2" max="20" step="1" value="6">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Kuat Arus (I = V/R)</span><b id="ro-i">1,00 A</b></div>
+                <div class="r hl"><span>Daya Listrik (P = V·I)</span><b id="ro-p">6,00 W</b></div>
+              </div>
+              <div class="formula">
+                <small>Hukum Ohm &amp; Daya</small>
+                I = V / R (ampere) &nbsp;|&nbsp; P = V × I (watt)<br>
+                Makin besar hambatan R, makin kecil arus listrik I.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. BEDAH BOHLAM & BATERAI 3D ================= -->
+      <section class="panel" id="panel-komponen">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Bedah Bohlam Pijar &amp; Baterai Kering 3D</h3>
+              <span class="hint">Klik komponen untuk melepas, mengisolasi, atau membedah</span>
+            </div>
+            <div class="bio3d-stage" id="stage-komponen"></div>
+            <div class="bio-challenge" id="chal-komponen"></div>
+            <div class="toolbar" id="tb-komponen"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Komponen Listrik</h3></div>
+            <div class="body">
+              <div id="insp-komponen"></div>
+              <div class="part-list" id="parts-komponen"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Modal CP & TP -->
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Rangkaian Listrik</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Kurikulum Merdeka</h4>
+    <p>IPA SMP/MTs Fase D (Kelas IX) — Kelistrikan dan Pemanfaatannya.</p>
+    <h4>Tujuan Pembelajaran (TP)</h4>
+    <ol>
+      <li>Membedakan karakteristik rangkaian listrik seri dan paralel (arus, tegangan, serta nyala lampu).</li>
+      <li>Menerapkan Hukum Ohm (I = V/R) dan perhitungan daya listrik (P = V·I).</li>
+      <li>Mengidentifikasi bagian utama lampu pijar dan baterai sel kering serta fungsinya.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/ipa3d-studio.js"></script>
+<script src="../../assets/ipa-quiz.js"></script>
+<script type="module" src="../../assets/ipa3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/listrik.js?v=5"></script>
+<script>
+(function () {
+  initIpaTabs({
+    rangkaian: { title: 'Rangkaian Listrik Seri & Paralel 3D', tp: 'Membandingkan nyala lampu, arus total, dan perilaku rangkaian saat satu lampu dilepas.' },
+    ohm:       { title: 'Simulasi Hukum Ohm & Reostat 3D', tp: 'Menganalisis kesebandingan kuat arus listrik terhadap tegangan dan hambatan (I = V/R).' },
+    komponen:  { title: 'Bedah Anatomi Bohlam & Baterai 3D', tp: 'Membedah bagian-bagian lampu pijar (filamen wolfram, gas argon) dan sel kering karbon–seng.' },
+    kuis:      { title: 'Uji Pemahaman Rangkaian Listrik', tp: 'Menjawab 8 soal kontekstual berstimulus (C3–C5) tentang listrik dinamis dan Hukum Ohm.' }
+  });
+
+  initIpaQuiz({
+    title: 'Rekap Uji Pemahaman Rangkaian Listrik',
+    stim: {
+      s1: {
+        badge: 'Stimulus 1 · Praktikum Seri vs Paralel',
+        title: 'Pengujian Dua Lampu Identik (4 Ω) dengan Baterai 3 V',
+        text: 'Siswa merangkai dua lampu identik L1 dan L2 (masing-masing 4 Ω) dengan sumber 3 V secara seri lalu paralel.',
+        html: '<table><tr><th>Susunan</th><th>R Total</th><th>Arus Total (I)</th><th>Jika L1 Dilepas</th></tr>' +
+              '<tr><td>Seri</td><td>8 Ω</td><td>0,375 A</td><td>L2 ikut padam</td></tr>' +
+              '<tr><td>Paralel</td><td>2 Ω</td><td>1,50 A</td><td>L2 tetap menyala terang</td></tr></table>'
+      },
+      s2: {
+        badge: 'Stimulus 2 · Hukum Ohm & Daya',
+        title: 'Uji Hambatan Kawat & Instalasi Lampu Rumah',
+        text: 'Sebuah lampu bertuliskan 6 Ω dihubungkan ke sumber tegangan DC yang dapat diubah dari 3 V hingga 12 V.',
+        html: '<p style="background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line);margin:0">Diketahui: Hukum Ohm I = V / R dan Daya listrik P = V × I.</p>'
+      }
+    },
+    quiz: [
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa pada susunan paralel kedua lampu menyala lebih terang daripada saat disusun seri dengan baterai yang sama?',
+        opts: [
+          'Karena pada susunan paralel setiap lampu mendapat tegangan penuh 3 V dari baterai dan hambatan total lebih kecil',
+          'Karena pada susunan paralel arus listrik tidak melewati lampu',
+          'Karena baterai menghasilkan elektron dua kali lebih besar tanpa pengaruh hambatan',
+          'Karena lampu paralel tidak memiliki hambatan'
+        ],
+        ans: 0,
+        exp: 'Pada susunan paralel setiap cabang menerima tegangan penuh 3 V dan hambatan pengganti total (2 Ω) jauh lebih kecil dibanding seri (8 Ω), sehingga daya tiap lampu lebih besar.'
+      },
+      { s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Jika pada susunan seri Lampu 1 dilepas dari dudukannya, apa yang terjadi pada Lampu 2?',
+        opts: ['Menyala dua kali lebih terang', 'Tetap menyala normal', 'Ikut padam karena rangkaian menjadi terbuka', 'Meledak karena kelebihan arus'],
+        ans: 2,
+        exp: 'Rangkaian seri hanya memiliki satu jalur arus. Melepas satu lampu memutus jalur tersebut (rangkaian terbuka) sehingga arus berhenti dan Lampu 2 padam.'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Evaluasilah pernyataan tentang elektron, arus listrik, dan susunan rangkaian.',
+        items: [
+          ['Instalasi lampu di rumah disusun secara paralel agar jika satu lampu padam, lampu di ruangan lain tetap menyala.', true],
+          ['Kuat arus listrik pada setiap komponen dalam rangkaian seri selalu sama besar.', true],
+          ['Pada rangkaian seri, hambatan total lebih kecil daripada hambatan masing-masing lampu.', false]
+        ],
+        exp: 'Pada rangkaian seri, hambatan total R_tot = R₁ + R₂ justru lebih besar daripada hambatan tiap komponen.'
+      },
+      { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Saat lampu 6 Ω dihubungkan ke tegangan 3 V, besar kuat arus yang mengalir adalah…',
+        opts: ['0,5 A', '2,0 A', '9,0 A', '18,0 A'],
+        ans: 0,
+        exp: 'Berdasarkan Hukum Ohm, I = V / R = 3 V / 6 Ω = 0,5 A.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Jika tegangan dinaikkan dari 3 V menjadi 12 V pada lampu 6 Ω yang sama, berapa daya listrik (P) yang diserap lampu sekarang?',
+        opts: ['6 W', '12 W', '24 W', '72 W'],
+        ans: 2,
+        exp: 'Pada V = 12 V, arus I = 12 / 6 = 2 A. Daya P = V × I = 12 V × 2 A = 24 W.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Tentukan Benar atau Salah pernyataan mengenai komponen lampu pijar dan baterai sel kering.',
+        items: [
+          ['Filamen bohlam dibuat dari logam wolfram (tungsten) karena titik leburnya sangat tinggi.', true],
+          ['Bola kaca bohlam diisi gas mulia argon/nitrogen untuk mencegah filamen terbakar habis oleh oksigen.', true],
+          ['Pada baterai sel kering, batang karbon di tengah berfungsi sebagai kutub negatif (anoda).', false]
+        ],
+        exp: 'Pada sel kering karbon-seng, batang karbon adalah kutub POSITIF (katoda), sedangkan selubung seng adalah kutub NEGATIF (anoda).'
+      },
+      { s: 's2', lv: 'C5 · Mengevaluasi', type: 'pg',
+        q: 'Seorang siswa mengukur kuat arus untuk berbagai tegangan pada resistor tetap. Grafik hubungan I (sumbu Y) terhadap V (sumbu X) berbentuk…',
+        opts: [
+          'Garis lurus miring ke atas melewati titik (0, 0)',
+          'Garis mendatar sejajar sumbu V',
+          'Kurva melengkung turun menuju nol',
+          'Garis vertikal sejajar sumbu I'
+        ],
+        ans: 0,
+        exp: 'Karena I = V / R dan R tetap, kuat arus I berbanding lurus dengan tegangan V sehingga grafiknya berupa garis lurus naik dari titik asal (0,0).'
+      },
+      { s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Dua hambatan masing-masing 6 Ω disusun paralel. Hambatan pengganti totalnya adalah…',
+        opts: ['12 Ω', '6 Ω', '3 Ω', '1 Ω'],
+        ans: 2,
+        exp: '1/R_p = 1/6 + 1/6 = 2/6, maka R_p = 6/2 = 3 Ω.'
+      }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

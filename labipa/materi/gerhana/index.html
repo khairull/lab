@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab IPA VII — Gerhana dan Fase Bulan (3D Real Image)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230B1B33'/%3E%3Cpath d='M16 8h8M17 8v8l-7 12a3 3 0 0 0 2.6 4.5h14.8A3 3 0 0 0 30 28l-7-12V8' fill='none' stroke='%232DD4BF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='25.5' r='2.8' fill='%23F26B1D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ipa3d-studio.css?v=5">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-topik="gerhana">
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Lab IPA VII</h1>
+        <p>Gerhana &amp; Bulan · 3D</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Astronomi Bumi–Bulan 3D</div>
+      <button class="nav-item active" data-tab="gerhana" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Simulasi Gerhana 3D</b><span>Matahari–Bumi–Bulan &amp; fase</span></span>
+      </button>
+      <button class="nav-item" data-tab="umbra" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Bedah Umbra 3D</b><span>Umbra, penumbra &amp; jenis gerhana</span></span>
+      </button>
+      <button class="nav-item" data-tab="fase" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Fase &amp; Pasang Surut</b><span>8 fase Bulan &amp; gravitasi laut</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>8 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab IPA">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · Fase D (Kelas VII)</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Simulasi 3D Gerhana Matahari, Gerhana Bulan &amp; Fase Bulan</h2>
+          <span class="pill">IPA SMP Kelas VII · Bumi &amp; Antariksa</span>
+        </div>
+        <div class="tp" id="top-tp">Mengamati perubahan bentuk Bulan yang tampak dari Bumi serta syarat terjadinya gerhana Matahari dan gerhana Bulan.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. SIMULASI GERHANA 3D ================= -->
+      <section class="panel active" id="panel-gerhana">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi 3D: Matahari, Bumi (NASA 2K), dan Bulan</h3>
+              <span class="hint">Geser sudut orbit Bulan · Amati kerucut bayangan Umbra &amp; Penumbra</span>
+            </div>
+            <div class="bio3d-stage" id="stage-gerhana"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Posisi Bulan &amp; Tampak dari Bumi</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="gr-pos">Sudut Orbit Bulan <output id="o-grpos">40°</output></label>
+                <input type="range" id="gr-pos" min="0" max="359" step="1" value="40">
+              </div>
+              <div class="pilihan" id="gr-fase">
+                <button type="button" data-e="0">Bulan Baru (0°)</button>
+                <button type="button" data-e="90">Kuartal I (90°)</button>
+                <button type="button" data-e="180">Purnama (180°)</button>
+                <button type="button" data-e="270">Kuartal III (270°)</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="gr-run">▶ Jalankan Bulan</button>
+                <button type="button" class="btn active" id="gr-tilt">Orbit Miring 5°: Ya</button>
+              </div>
+              <div class="pilihan" id="gr-musim">
+                <button type="button" data-m="musim" aria-pressed="true">Musim Gerhana (Titik Simpul)</button>
+                <button type="button" data-m="bukan" aria-pressed="false">Bukan Musim Gerhana</button>
+              </div>
+              <div class="read">
+                <div class="r"><span>Fase Bulan</span><b id="rgr-fase">Sabit Awal</b></div>
+                <div class="r"><span>Hari ke-</span><b id="rgr-hari">3,3 hari</b></div>
+                <div class="r hl" style="grid-column:span 2"><span>Peristiwa Gerhana</span><b id="rgr-evt">Tidak ada gerhana</b></div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px">
+                <canvas id="c-tampak" width="110" height="110" style="width:96px;height:96px;border-radius:12px;flex-shrink:0;background:#030712"></canvas>
+                <div style="font-size:.84rem"><b>Tampak dari Bumi</b><p style="margin:4px 0 0;color:var(--muted)">Menampilkan bentuk fase Bulan atau piringan Matahari yang tertutup saat gerhana.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. BEDAH UMBRA & JENIS GERHANA 3D ================= -->
+      <section class="panel" id="panel-umbra">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Geometri Bayangan Umbra &amp; Penumbra 3D</h3>
+              <span class="hint">Klik komponen bayangan atau pilih jenis gerhana untuk membedah</span>
+            </div>
+            <div class="bio3d-stage" id="stage-umbra"></div>
+            <div class="bio-challenge" id="chal-umbra"></div>
+            <div class="toolbar" id="tb-umbra"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Inspektor Geometri Gerhana</h3></div>
+            <div class="body">
+              <div class="pilihan" id="um-jenis">
+                <button type="button" data-j="matahari" aria-pressed="true">☀️ Gerhana Matahari</button>
+                <button type="button" data-j="bulan" aria-pressed="false">🌕 Gerhana Bulan</button>
+              </div>
+              <div id="insp-umbra"></div>
+              <div class="part-list" id="parts-umbra"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. FASE BULAN & PASANG SURUT 3D ================= -->
+      <section class="panel" id="panel-fase">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>8 Fase Bulan &amp; Pasang Surut Air Laut 3D</h3>
+              <span class="hint">Pilih fase untuk melihat pengaruh gravitasi Bulan terhadap tonjolan air laut</span>
+            </div>
+            <div class="bio3d-stage" id="stage-fase"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Pasang Purnama vs Pasang Perbani</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Pilih Posisi Bulan</label>
+                <div class="pilihan" id="fs-pick">
+                  <button type="button" data-ang="0" aria-pressed="true">Bulan Baru (Pasang Purnama)</button>
+                  <button type="button" data-ang="90" aria-pressed="false">Kuartal I (Pasang Perbani)</button>
+                  <button type="button" data-ang="180" aria-pressed="false">Purnama (Pasang Purnama)</button>
+                  <button type="button" data-ang="270" aria-pressed="false">Kuartal III (Pasang Perbani)</button>
+                </div>
+              </div>
+              <div class="status-bar" id="fs-status">Pasang Purnama (Spring Tide): Matahari, Bumi, dan Bulan segaris → gaya tarik gravitasi saling menguatkan sehingga pasang laut sangat tinggi!</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Gerhana &amp; Fase Bulan</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Kurikulum Merdeka</h4>
+    <p>IPA SMP/MTs Fase D (Kelas VII) — Interaksi Matahari, Bumi, dan Bulan.</p>
+    <h4>Tujuan Pembelajaran (TP)</h4>
+    <ol>
+      <li>Menjelaskan penyebab terjadinya 8 fase Bulan dalam siklus sinodis ~29,5 hari.</li>
+      <li>Membedakan posisi dan bayangan umbra/penumbra pada gerhana Matahari dan gerhana Bulan.</li>
+      <li>Menganalisis mengapa gerhana tidak terjadi setiap bulan (kemiringan orbit Bulan ~5°) serta efek gravitasi Bulan pada pasang surut laut.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/ipa3d-studio.js"></script>
+<script src="../../assets/ipa-quiz.js"></script>
+<script type="module" src="../../assets/ipa3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/gerhana.js?v=5"></script>
+<script>
+(function () {
+  initIpaTabs({
+    gerhana: { title: 'Simulasi 3D Gerhana Matahari, Gerhana Bulan & Fase Bulan', tp: 'Mengatur posisi orbit Bulan dan kemiringannya untuk melihat fase Bulan, umbra, dan gerhana.' },
+    umbra:   { title: 'Bedah Geometri Umbra & Penumbra 3D', tp: 'Membedah bayangan inti (umbra) dan bayangan kabur (penumbra) saat gerhana Matahari dan Bulan.' },
+    fase:    { title: '8 Fase Bulan & Pasang Surut Air Laut 3D', tp: 'Menganalisis pasang purnama (segaris) dan pasang perbani (tegak lurus) akibat gravitasi Bulan–Matahari.' },
+    kuis:    { title: 'Uji Pemahaman Gerhana & Fase Bulan', tp: 'Menjawab 8 soal kontekstual berstimulus (C3–C5) tentang fase Bulan, gerhana, dan pasang surut.' }
+  });
+
+  initIpaQuiz({
+    title: 'Rekap Uji Pemahaman Gerhana & Fase Bulan',
+    stim: {
+      s1: {
+        badge: 'Stimulus 1 · Pengamatan Posisi Matahari–Bumi–Bulan',
+        title: 'Data Siklus Bulan & Kemiringan Orbit 5°',
+        text: 'Bulan mengelilingi Bumi setiap ~29,5 hari (bulan sinodis). Bidang orbit Bulan miring sekitar 5° terhadap bidang orbit Bumi mengelilingi Matahari.',
+        html: '<table><tr><th>Sudut Orbit</th><th>Fase Bulan</th><th>Syarat Gerhana (Jika Segaris di Titik Simpul)</th></tr>' +
+              '<tr><td>0°</td><td>Bulan Baru</td><td>Gerhana Matahari</td></tr>' +
+              '<tr><td>90°</td><td>Kuartal Pertama</td><td>Tidak mungkin gerhana</td></tr>' +
+              '<tr><td>180°</td><td>Bulan Purnama</td><td>Gerhana Bulan</td></tr>' +
+              '<tr><td>270°</td><td>Kuartal Ketiga</td><td>Tidak mungkin gerhana</td></tr></table>'
+      },
+      s2: {
+        badge: 'Stimulus 2 · Bayangan Umbra, Penumbra & Pasang Surut',
+        title: 'Fenomena Gerhana Bulan Total & Pasang Air Laut',
+        text: 'Saat gerhana Bulan total, Bulan masuk seluruhnya ke dalam kerucut umbra Bumi dan tampak berwarna merah tembaga (Blood Moon). Sementara saat gerhana Matahari total, hanya wilayah sempit di Bumi yang mengalami gelap di siang hari.',
+        html: '<p style="background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line);margin:0">Gravitasi Bulan dan Matahari juga menarik air laut Bumi sehingga menimbulkan pasang purnama (tertinggi) dan pasang perbani (terendah).</p>'
+      }
+    },
+    quiz: [
+      { s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Gerhana Matahari hanya dapat terjadi ketika Bulan berada pada fase…',
+        opts: ['Bulan purnama', 'Kuartal pertama', 'Bulan baru', 'Kuartal ketiga'],
+        ans: 2,
+        exp: 'Gerhana Matahari terjadi ketika Bulan berada di antara Matahari dan Bumi (fase Bulan Baru), sehingga bayangan Bulan jatuh ke Bumi.'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa gerhana Bulan dan gerhana Matahari TIDAK terjadi setiap bulan purnama dan bulan baru?',
+        opts: [
+          'Karena Bulan tidak selalu mengelilingi Bumi',
+          'Karena bidang orbit Bulan miring sekitar 5° terhadap orbit Bumi sehingga bayangan sering meleset di atas atau di bawah',
+          'Karena cahaya Matahari mati setiap dua bulan',
+          'Karena Bumi berhenti berotasi'
+        ],
+        ans: 1,
+        exp: 'Kemiringan orbit Bulan (~5°) membuat saat Bulan baru atau purnama, bayangan umumnya melintas di atas atau di bawah Bumi/Bulan kecuali saat musim gerhana.'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Evaluasilah pernyataan tentang fase-fase Bulan.',
+        items: [
+          ['Separuh bagian Bulan sebenarnya selalu mendapat cahaya Matahari, namun porsi bagian terang yang menghadap Bumi berubah-ubah.', true],
+          ['Pada fase Bulan baru, sisi Bulan yang gelap menghadap ke Bumi sehingga Bulan hampir tidak tampak di langit.', true],
+          ['Bulan memancarkan cahaya putih sendiri dari inti batuan pijarnya.', false]
+        ],
+        exp: 'Bulan tidak memancarkan cahaya sendiri; Bulan hanya memantulkan sinar Matahari.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa saat gerhana Bulan total, permukaan Bulan masih tampak berwarna merah tembaga alih-alih hitam total?',
+        opts: [
+          'Karena atmosfer Bumi membelokkan (membias) dan menyaring cahaya merah Matahari masuk ke dalam umbra Bumi',
+          'Karena gunung berapi di Bulan meletus bersamaan',
+          'Karena Bulan memancarkan cahaya inframerah sendiri',
+          'Karena Matahari berubah menjadi bintang merah'
+        ],
+        ans: 0,
+        exp: 'Atmosfer Bumi menghamburkan cahaya biru dan membiaskan cahaya merah ke kerucut umbra sehingga menerangi Bulan dengan warna tembaga.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa daerah di Bumi yang mengalami gerhana Matahari total sangat sempit dibandingkan gerhana Bulan total yang bisa dilihat separuh belahan Bumi?',
+        opts: [
+          'Karena ukuran Bulan jauh lebih kecil daripada Bumi sehingga kerucut umbra Bulan yang menyentuh permukaan Bumi sangat sempit',
+          'Karena Matahari bergerak jauh lebih cepat daripada Bulan',
+          'Karena gerhana Matahari hanya terjadi di kutub utara',
+          'Karena lautan menyerap bayangan penumbra'
+        ],
+        ans: 0,
+        exp: 'Diameter Bulan hanya sekitar seperempat diameter Bumi sehingga ujung kerucut umbra Bulan hanya menutupi jalur sempit selebar ~100–250 km di permukaan Bumi.'
+      },
+      { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Daerah bayangan inti yang paling gelap tempat cahaya Matahari tertutup seluruhnya disebut…',
+        opts: ['Penumbra', 'Umbra', 'Kromosfer', 'Ekuinoks'],
+        ans: 1,
+        exp: 'Umbra adalah bayangan inti yang gelap pekat, sedangkan penumbra adalah bayangan kabur di sekelilingnya.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Tentukan Benar atau Salah pernyataan tentang pasang surut air laut dan gerhana.',
+        items: [
+          ['Pasang purnama (pasang sangat tinggi) terjadi saat fase Bulan baru dan Purnama karena posisi Matahari–Bumi–Bulan segaris.', true],
+          ['Pasang perbani (pasang rendah) terjadi pada fase Kuartal I dan Kuartal III karena tarikan Bulan dan Matahari saling tegak lurus.', true],
+          ['Mengamati gerhana Matahari langsung dengan mata telanjang tanpa filter aman bagi retina mata.', false]
+        ],
+        exp: 'Melihat gerhana Matahari secara langsung tanpa kacamata filter gerhana dapat merusak retina mata secara permanen.'
+      },
+      { s: 's1', lv: 'C5 · Mengevaluasi', type: 'pg',
+        q: 'Jika seorang pengamat di Bumi berada di wilayah bayangan PENUMBRA Bulan pada siang hari, peristiwa yang ia lihat adalah…',
+        opts: [
+          'Gerhana Matahari total',
+          'Gerhana Matahari sebagian',
+          'Gerhana Bulan total',
+          'Tidak melihat Matahari sama sekali selama 12 jam'
+        ],
+        ans: 1,
+        exp: 'Pengamat yang berada di daerah penumbra melihat piringan Matahari tertutup sebagian oleh Bulan (gerhana Matahari sebagian).'
+      }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

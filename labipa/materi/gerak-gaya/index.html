@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab IPA VII — Gerak dan Gaya (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230B1B33'/%3E%3Cpath d='M16 8h8M17 8v8l-7 12a3 3 0 0 0 2.6 4.5h14.8A3 3 0 0 0 30 28l-7-12V8' fill='none' stroke='%232DD4BF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='25.5' r='2.8' fill='%23F26B1D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ipa3d-studio.css?v=5">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-topik="gerak-gaya">
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="12" height="7" rx="1.5"/><path d="M15 16.5h6M18.5 14l2.5 2.5-2.5 2.5"/><path d="M3 21h18"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Lab IPA VII</h1>
+        <p>Gerak &amp; Gaya · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Simulasi Fisika 3D</div>
+      <button class="nav-item active" data-tab="dorong" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Lintasan Gesek 3D</b><span>Es, kayu &amp; karpet + grafik v–t</span></span>
+      </button>
+      <button class="nav-item" data-tab="miring" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Bidang Miring 3D</b><span>Bedah vektor gaya &amp; sudut θ</span></span>
+      </button>
+      <button class="nav-item" data-tab="newton" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Hukum Newton I–III</b><span>Inersia, ΣF = m·a &amp; aksi–reaksi</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>8 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab IPA">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · Fase D (Kelas VII)</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Lintasan Gesek &amp; Dinamika Balok 3D</h2>
+          <span class="pill">IPA SMP Kelas VII · Fisika</span>
+        </div>
+        <div class="tp" id="top-tp">Menguji pengaruh gaya dorong, massa benda, dan kekasaran permukaan terhadap gaya gesek, percepatan, serta jarak tempuh.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. LINTASAN GESEK 3D ================= -->
+      <section class="panel active" id="panel-dorong">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Simulasi 3D: Mendorong Balok di Lintasan Nyata</h3>
+              <span class="hint">Seret 360° · Amati panah gaya dorong (biru) &amp; gesek (merah)</span>
+            </div>
+            <div class="bio3d-stage" id="stage-dorong"></div>
+            <canvas class="c-graph" id="g-vt" width="700" height="195" aria-label="Grafik kecepatan terhadap waktu"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Gaya &amp; Pengukuran</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="gg-f">Gaya Dorong (F) <output id="o-ggf">30 N</output></label>
+                <input type="range" id="gg-f" min="0" max="80" step="1" value="30">
+              </div>
+              <div class="ctrl">
+                <label for="gg-m">Massa Balok (m) <output id="o-ggm">5 kg</output></label>
+                <input type="range" id="gg-m" min="1" max="10" step="1" value="5">
+              </div>
+              <div class="ctrl">
+                <label>Permukaan Lintasan (Koefisien Gesek μ)</label>
+                <div class="pilihan" id="gg-surf">
+                  <button type="button" data-mu="0.05" data-tex="iceFrozen" aria-pressed="false">Es (μ=0,05)</button>
+                  <button type="button" data-mu="0.30" data-tex="woodOak" aria-pressed="true">Kayu (μ=0,30)</button>
+                  <button type="button" data-mu="0.50" data-tex="carpetWoven" aria-pressed="false">Karpet (μ=0,50)</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button type="button" class="btn primary" id="btn-dorong">▶ Dorong</button>
+                <button type="button" class="btn warn" id="btn-lepas">✋ Lepas Gaya</button>
+                <button type="button" class="btn" id="btn-ulang-gg">🔄 Ulangi</button>
+              </div>
+              <div class="status-bar" id="gg-status" aria-live="polite">Balok diam. Tekan Dorong untuk memulai simulasi.</div>
+              <div class="read">
+                <div class="r"><span>Waktu (t)</span><b id="r-t">0,0 s</b></div>
+                <div class="r"><span>Jarak Tempuh (s)</span><b id="r-s">0,0 m</b></div>
+                <div class="r hl"><span>Kecepatan (v)</span><b id="r-v">0,0 m/s</b></div>
+                <div class="r hl"><span>Percepatan (a)</span><b id="r-a">0,0 m/s²</b></div>
+                <div class="r"><span>Gaya Gesek (f)</span><b id="r-f">0 N</b></div>
+                <div class="r"><span>Resultan (ΣF)</span><b id="r-r">0 N</b></div>
+              </div>
+              <div class="formula">
+                <small>Persamaan Dinamika &amp; Gaya Gesek</small>
+                f_maks = μ · m · g &nbsp;|&nbsp; ΣF = F − f<br>
+                a = ΣF / m &nbsp;(g = 9,8 m/s²)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Gerak &amp; Gaya</h3></div><div class="body">
+            <p><b>Gaya gesek</b> selalu melawan arah kecenderungan gerak. Selama gaya dorong F masih lebih kecil atau sama dengan gaya gesek statis maksimum (μ·m·g), resultan gaya ΣF = 0 sehingga balok tetap diam.</p>
+            <p>Saat gaya dorong dilepas di tengah gerak, gaya gesek memperlambat balok secara beraturan (<b>GLBB diperlambat</b>) hingga berhenti.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Menguji</span>Pada lantai <b>Kayu</b> dan massa 5 kg, atur F = 10 N lalu tekan Dorong. Mengapa balok tetap diam?</li>
+            <li><span class="tag">Membandingkan</span>Dorong dengan F = 30 N lalu tekan <b>Lepas Gaya</b> di lantai <b>Es</b> vs <b>Karpet</b>. Bandingkan kemiringan grafik v–t!</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. BIDANG MIRING 3D ================= -->
+      <section class="panel" id="panel-miring">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Atlas Vektor Bidang Miring 3D (Lepas-Pasang Komponen)</h3>
+              <span class="hint">Klik komponen gaya untuk membedah vektor pada bidang miring</span>
+            </div>
+            <div class="bio3d-stage" id="stage-miring"></div>
+            <div class="bio-challenge" id="chal-miring"></div>
+            <div class="toolbar" id="tb-miring"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Sudut Kemiringan &amp; Inspektor Vektor</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="bm-deg">Sudut Bidang Miring (θ) <output id="o-bmdeg">25°</output></label>
+                <input type="range" id="bm-deg" min="5" max="45" step="1" value="25">
+              </div>
+              <div class="read">
+                <div class="r"><span>Komponen Sejajar (W sin θ)</span><b id="rb-wx">20,7 N</b></div>
+                <div class="r"><span>Gaya Normal (N = W cos θ)</span><b id="rb-n">44,4 N</b></div>
+                <div class="r hl" style="grid-column:span 2"><span>Status Balok (m=5 kg, μ=0,30)</span><b id="rb-stat">Meluncur ke Bawah</b></div>
+              </div>
+              <div id="insp-miring"></div>
+              <div class="part-list" id="parts-miring"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. HUKUM NEWTON I–III ================= -->
+      <section class="panel" id="panel-newton">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Laboratorium Interaktif Hukum Newton I, II &amp; III 3D</h3>
+              <span class="hint">Pilih hukum Newton untuk melihat demonstrasi 3D nyata</span>
+            </div>
+            <div class="bio3d-stage" id="stage-newton"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Demonstrasi Hukum Newton</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Pilih Percobaan Hukum Newton</label>
+                <div class="pilihan" id="nw-mode">
+                  <button type="button" data-nw="1" aria-pressed="true">Hukum I (Inersia)</button>
+                  <button type="button" data-nw="2" aria-pressed="false">Hukum II (ΣF = m·a)</button>
+                  <button type="button" data-nw="3" aria-pressed="false">Hukum III (Aksi–Reaksi)</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" id="nw-run">▶ Jalankan Aksi</button>
+                <button type="button" class="btn" id="nw-reset">🔄 Reset</button>
+              </div>
+              <div class="status-bar" id="nw-status">Hukum I Newton: Koin di atas kartu tetap mempertahankan keadaan diam saat kartu disentil cepat!</div>
+              <div class="formula" id="nw-formula">
+                <small>Bunyi &amp; Rumus Hukum Newton Terpilih</small>
+                ΣF = 0 → Benda diam tetap diam, benda bergerak lurus beraturan tetap bergerak lurus beraturan.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Modal CP & TP -->
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Gerak dan Gaya</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Kurikulum Merdeka</h4>
+    <p>IPA SMP/MTs Fase D (Kelas VII) — Elemen Pemahaman IPA &amp; Keterampilan Proses.</p>
+    <h4>Capaian Pembelajaran (CP)</h4>
+    <p>Peserta didik memahami gerak, gaya, gaya gesek, serta penerapan Hukum Newton I, II, dan III dalam kehidupan sehari-hari melalui penyelidikan ilmiah dan simulasi 3D.</p>
+    <h4>Tujuan Pembelajaran (TP)</h4>
+    <ol>
+      <li>Menganalisis pengaruh gaya dorong, massa benda, dan jenis permukaan (μ) terhadap besar gaya gesek dan percepatan gerak balok.</li>
+      <li>Menguraikan gaya berat benda pada bidang miring menjadi komponen sejajar dan tegak lurus bidang.</li>
+      <li>Membuktikan peristiwa inersia (Hukum I), kesebandingan percepatan (Hukum II), serta pasangan gaya aksi–reaksi (Hukum III Newton).</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/ipa3d-studio.js"></script>
+<script src="../../assets/ipa-quiz.js"></script>
+<script type="module" src="../../assets/ipa3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/gerak-gaya.js?v=5"></script>
+<script>
+(function () {
+  initIpaTabs({
+    dorong: {
+      title: 'Lintasan Gesek & Dinamika Balok 3D',
+      tp: 'Menguji pengaruh gaya dorong, massa benda, dan kekasaran permukaan terhadap gaya gesek, percepatan, serta grafik v–t.'
+    },
+    miring: {
+      title: 'Bedah Vektor Gaya Bidang Miring 3D',
+      tp: 'Menguraikan gaya berat (W), gaya normal (N), dan gaya gesek (f) pada bidang miring bersudut θ.'
+    },
+    newton: {
+      title: 'Demonstrasi Hukum Newton I, II & III',
+      tp: 'Membandingkan sifat kelembaman (inersia), hukum percepatan ΣF = m·a, dan gaya aksi–reaksi.'
+    },
+    kuis: {
+      title: 'Uji Pemahaman Gerak dan Gaya',
+      tp: 'Menjawab 8 soal kontekstual berstimulus (level kognitif C3–C5) tentang dinamika gerak dan hukum Newton.'
+    }
+  });
+
+  initIpaQuiz({
+    title: 'Rekap Uji Pemahaman Gerak & Gaya',
+    stim: {
+      s1: {
+        badge: 'Stimulus 1 · Praktikum Lintasan Gesek',
+        title: 'Data Dorongan Balok 5 kg di Tiga Permukaan',
+        text: 'Siswa mendorong balok bermassa m = 5 kg (g = 10 m/s²) di atas tiga lintasan dengan gaya dorong F = 25 N selama 4 detik.',
+        html: '<table><tr><th>Permukaan</th><th>Koefisien Gesek (μ)</th><th>Gaya Gesek Maks (N)</th><th>Kondisi Balok</th></tr>' +
+              '<tr><td>Es</td><td>0,05</td><td>2,5 N</td><td>Meluncur sangat cepat</td></tr>' +
+              '<tr><td>Kayu</td><td>0,30</td><td>15 N</td><td>Meluncur dipercepat</td></tr>' +
+              '<tr><td>Karpet</td><td>0,60</td><td>30 N</td><td>Tetap diam</td></tr></table>'
+      },
+      s2: {
+        badge: 'Stimulus 2 · Hukum Newton II & III',
+        title: 'Uji Kereta Lab & Gaya Aksi–Reaksi',
+        text: 'Dua kereta lab A (massa 2 kg) dan B (massa 4 kg) diletakkan di rel licin tanpa gesekan lalu dihubungkan pegas tertekan di antara keduanya.',
+        html: '<p style="background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line);margin:0">Saat pegas dilepas, Kereta A mendapat gaya dorong ke kiri sebesar 12 N dan Kereta B mendapat gaya dorong ke kanan.</p>'
+      }
+    },
+    quiz: [
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa balok 5 kg tetap diam ketika didorong dengan gaya 25 N di atas karpet?',
+        opts: [
+          'Karena gaya dorong 25 N lebih kecil dari gaya gesek statis maksimum karpet (30 N)',
+          'Karena massa balok berubah menjadi nol di atas karpet',
+          'Karena gaya gravitasi menarik balok ke belakang',
+          'Karena koefisien gesek karpet bernilai negatif'
+        ],
+        ans: 0,
+        exp: 'Gaya gesek statis maksimum karpet = μ·m·g = 0,6 × 5 × 10 = 30 N. Karena F = 25 N < 30 N, gesek statis mengimbangi dorongan sehingga ΣF = 0 dan balok tetap diam.'
+      },
+      { s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Berapa percepatan balok 5 kg saat didorong gaya 25 N di atas permukaan Kayu (gaya gesek 15 N)?',
+        opts: ['1,0 m/s²', '2,0 m/s²', '5,0 m/s²', '8,0 m/s²'],
+        ans: 1,
+        exp: 'Resultan gaya ΣF = F − f = 25 − 15 = 10 N. Menurut Hukum II Newton, a = ΣF / m = 10 / 5 = 2,0 m/s².'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Evaluasilah pernyataan tentang grafik v–t dan gaya gesek dari Stimulus 1.',
+        items: [
+          ['Setelah gaya dorong dilepas, balok di lantai Es akan meluncur paling jauh sebelum berhenti.', true],
+          ['Gaya gesek selalu bekerja searah dengan arah gerak benda agar benda makin cepat.', false],
+          ['Jika massa balok digandakan menjadi 10 kg di lantai Kayu, gaya gesek maksimumnya juga menjadi dua kali lipat (30 N).', true]
+        ],
+        exp: 'Gaya gesek selalu berlawanan arah gerak (memperlambat) dan sebanding dengan gaya normal (m·g).'
+      },
+      { s: 's1', lv: 'C5 · Mengevaluasi', type: 'pg',
+        q: 'Jika kamu ingin menghemat tenaga saat memindahkan lemari berat di lantai kayu, cara fisika paling tepat adalah…',
+        opts: [
+          'Menambah beban di atas lemari agar lebih stabil',
+          'Memasang roda atau alas licin di bawah lemari untuk memperkecil koefisien gesek (μ)',
+          'Mengganti lantai kayu dengan karpet tebal',
+          'Mendorong lemari ke arah vertikal ke bawah'
+        ],
+        ans: 1,
+        exp: 'Memasang roda mengubah gesekan luncur menjadi gesekan gelinding yang nilai μ-nya jauh lebih kecil sehingga gaya dorong yang dibutuhkan lebih kecil.'
+      },
+      { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Berdasarkan Hukum III Newton, besar gaya yang diterima Kereta B (4 kg) ke kanan adalah…',
+        opts: ['6 N', '12 N', '24 N', '48 N'],
+        ans: 1,
+        exp: 'Hukum III Newton: F_aksi = −F_reaksi. Besar gaya yang bekerja pada kedua kereta sama persis yaitu 12 N, hanya arahnya berlawanan.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Berapa percepatan Kereta A (2 kg) dan Kereta B (4 kg) sesaat setelah pegas dilepas?',
+        opts: [
+          'a_A = 6 m/s² dan a_B = 3 m/s²',
+          'a_A = 3 m/s² dan a_B = 6 m/s²',
+          'Keduanya memiliki percepatan sama 4 m/s²',
+          'a_A = 24 m/s² dan a_B = 48 m/s²'
+        ],
+        ans: 0,
+        exp: 'a_A = F / m_A = 12 / 2 = 6 m/s², sedangkan a_B = F / m_B = 12 / 4 = 3 m/s². Benda bermassa lebih kecil mengalami percepatan lebih besar.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Tentukan Benar atau Salah pernyataan mengenai penerapan Hukum Newton.',
+        items: [
+          ['Penumpang terdorong ke depan saat bus direm mendadak adalah contoh sifat kelembaman (Hukum I Newton).', true],
+          ['Gaya aksi dan reaksi pada Hukum III Newton bekerja pada satu benda yang sama sehingga saling meniadakan.', false],
+          ['Pada bidang miring yang makin curam (θ membesar), komponen gaya berat sejajar bidang (W sin θ) makin besar.', true]
+        ],
+        exp: 'Pasangan aksi–reaksi selalu bekerja pada DUA benda yang berbeda (A mendorong B, B mendorong A) sehingga tidak saling meniadakan.'
+      },
+      { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Sebuah buku diam di atas meja datar. Pasangan gaya aksi–reaksi yang benar menurut Hukum III Newton adalah…',
+        opts: [
+          'Gaya berat buku ke bawah dan gaya normal meja ke atas pada buku',
+          'Gaya tekan buku ke bawah pada meja dan gaya normal meja ke atas pada buku',
+          'Gaya gesek buku dan gaya dorong angin',
+          'Massa buku dan percepatan gravitasi'
+        ],
+        ans: 1,
+        exp: 'Aksi–reaksi harus terjadi antara dua benda yang sama: buku menekan meja ke bawah ↔ meja menahan buku ke atas (gaya normal).'
+      }
+    ]
+  });
+})();
+</script>
+</body>
+</html>

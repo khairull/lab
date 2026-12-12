@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab IPA VII — Zat dan Wujudnya (3D Realistik)</title>
+<meta name="theme-color" content="#07101f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230B1B33'/%3E%3Cpath d='M16 8h8M17 8v8l-7 12a3 3 0 0 0 2.6 4.5h14.8A3 3 0 0 0 30 28l-7-12V8' fill='none' stroke='%232DD4BF' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='25.5' r='2.8' fill='%23F26B1D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/ipa3d-studio.css?v=5">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body data-topik="zat-wujud">
+<div class="app" id="app">
+  <div class="scrim" onclick="toggleMenu(false)"></div>
+
+  <aside class="sidebar" aria-label="Menu materi">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>Lab IPA VII</h1>
+        <p>Zat &amp; Wujud · 3D Lab</p>
+      </div>
+      <button class="close-mobile" type="button" onclick="toggleMenu(false)" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="nav" role="tablist">
+      <div class="nav-title">Model Partikel &amp; Wujud 3D</div>
+      <button class="nav-item active" data-tab="partikel" role="tab">
+        <span class="nav-num">1</span>
+        <span class="nav-text"><b>Partikel Zat 3D</b><span>Air &amp; Etanol: Padat–Cair–Gas</span></span>
+      </button>
+      <button class="nav-item" data-tab="kurva" role="tab">
+        <span class="nav-num">2</span>
+        <span class="nav-text"><b>Kurva Pemanasan</b><span>Kalor laten &amp; 6 perubahan wujud</span></span>
+      </button>
+      <button class="nav-item" data-tab="perubahan" role="tab">
+        <span class="nav-num">3</span>
+        <span class="nav-text"><b>Fisika vs Kimia 3D</b><span>Es mencair vs besi berkarat/bakar</span></span>
+      </button>
+      <div class="nav-title">Evaluasi</div>
+      <button class="nav-item" data-tab="kuis" role="tab">
+        <span class="nav-num">4</span>
+        <span class="nav-text"><b>Uji Pemahaman</b><span>8 soal berstimulus (C3–C5)</span></span>
+      </button>
+    </nav>
+
+    <div class="sb-foot">
+      <a class="tool" href="../../" title="Kembali ke Dashboard Lab IPA">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="t">Dashboard</span>
+      </a>
+      <button class="tool" type="button" onclick="toggleFullscreen()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <span class="t" id="fs-label">Layar Penuh (TV)</span>
+      </button>
+      <button class="tool" id="btn-collapse" type="button" onclick="toggleCollapse()">
+        <span id="collapse-ico">◀</span><span class="t">Sembunyikan Menu</span>
+      </button>
+      <div class="sb-note">Kurikulum Merdeka · Fase D (Kelas VII)</div>
+    </div>
+  </aside>
+
+  <div class="work">
+    <header class="topbar">
+      <button class="menu-btn" type="button" onclick="toggleMenu(true)" aria-label="Buka menu materi">☰</button>
+      <div class="top-main">
+        <div class="title-row">
+          <h2 id="top-title">Simulasi Partikel Zat 3D (Padat, Cair, Gas)</h2>
+          <span class="pill">IPA SMP Kelas VII · Kimia</span>
+        </div>
+        <div class="tp" id="top-tp">Mengamati susunan dan gerak molekul air serta etanol pada perubahan suhu dari −150 °C hingga 150 °C.</div>
+      </div>
+      <button class="cp-btn" type="button" onclick="openCP(true)" aria-label="Capaian dan Tujuan Pembelajaran">
+        <span aria-hidden="true">ⓘ</span> <span class="t">CP &amp; TP</span>
+      </button>
+    </header>
+
+    <main class="stage">
+      <!-- ================= 1. PARTIKEL 3D ================= -->
+      <section class="panel active" id="panel-partikel">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Bejana Kaca Molekul 3D (H₂O &amp; Etanol)</h3>
+              <span class="hint">Seret 360° · Amati jarak dan energi kinetik partikel saat suhu berubah</span>
+            </div>
+            <div class="bio3d-stage" id="stage-partikel"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Kontrol Zat &amp; Suhu</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Pilih Zat (Tekanan 1 atm)</label>
+                <div class="pilihan" id="zw-zat">
+                  <button type="button" data-zat="air" aria-pressed="true">Air (H₂O)</button>
+                  <button type="button" data-zat="etanol" aria-pressed="false">Etanol (C₂H₅OH)</button>
+                </div>
+              </div>
+              <div class="ctrl">
+                <label for="zw-suhu">Suhu Wadah <output id="o-zwsuhu">25 °C</output></label>
+                <input type="range" id="zw-suhu" min="-150" max="150" step="1" value="25">
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button type="button" class="btn primary" id="zw-panas">🔥 Panaskan</button>
+                <button type="button" class="btn" id="zw-dingin">❄️ Dinginkan</button>
+                <button type="button" class="btn warn" id="zw-henti">⏸ Berhenti</button>
+              </div>
+              <div class="status-bar" id="zw-status">Pada 25 °C air berwujud cair.</div>
+              <div class="read">
+                <div class="r hl"><span>Wujud Zat</span><b id="rzw-wujud">Cair</b></div>
+                <div class="r"><span>Suhu Saat Ini</span><b id="rzw-suhu">25 °C</b></div>
+                <div class="r"><span>Bentuk</span><b id="rzw-bentuk">Mengikuti wadah</b></div>
+                <div class="r"><span>Volume</span><b id="rzw-vol">Tetap</b></div>
+              </div>
+              <div class="formula" id="zw-titik">
+                <small>Titik Lebur &amp; Titik Didih (1 atm)</small>
+                Air: Titik lebur 0 °C · Titik didih 100 °C
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="card concept"><div class="card-h"><h3>Konsep Kunci Partikel Zat</h3></div><div class="body">
+            <p>Pada wujud <b>padat</b> partikel tersusun sangat rapat dan teratur (hanya bergetar di tempat). Pada wujud <b>cair</b> partikel berdekatan namun dapat bergeser. Pada wujud <b>gas</b> partikel berjauhan dan bergerak bebas berkecepatan tinggi memenuhi wadah.</p>
+          </div></div>
+          <div class="card inq"><div class="card-h"><h3>Ayo Selidiki</h3><span class="hint">Keterampilan Proses</span></div><div class="body"><ol>
+            <li><span class="tag">Mengamati</span>Atur Air ke suhu −20 °C lalu tekan <b>Panaskan</b>. Catat perubahan susunan partikel saat melewati 0 °C dan 100 °C!</li>
+            <li><span class="tag">Membandingkan</span>Atur suhu ke 90 °C untuk <b>Air</b> lalu ganti ke <b>Etanol</b>. Mengapa wujudnya berbeda pada suhu yang sama?</li>
+          </ol></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. KURVA PEMANASAN & 6 PERUBAHAN WUJUD ================= -->
+      <section class="panel" id="panel-kurva">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Kalorimeter 3D &amp; Kurva Pemanasan Air (−30 °C → 130 °C)</h3>
+              <span class="hint">Perhatikan garis mendatar (kalor laten) saat mencair &amp; mendidih</span>
+            </div>
+            <div class="bio3d-stage" id="stage-kurva"></div>
+            <canvas class="c-graph" id="g-kurva" width="700" height="195" aria-label="Kurva pemanasan air"></canvas>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>6 Perubahan Wujud Zat</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label for="kv-q">Energi Kalor Diberikan (Q) <output id="o-kvq">45%</output></label>
+                <input type="range" id="kv-q" min="0" max="100" step="1" value="45">
+              </div>
+              <div class="read">
+                <div class="r hl"><span>Suhu Campuran</span><b id="rkv-temp">28 °C</b></div>
+                <div class="r"><span>Fase / Proses</span><b id="rkv-fase">Air Cair Dipanaskan</b></div>
+              </div>
+              <div class="ctrl">
+                <label>Klik Proses Perubahan Wujud</label>
+                <div class="pilihan" id="kv-proses">
+                  <button type="button" data-p="mencair" aria-pressed="true">Mencair (+Kalor)</button>
+                  <button type="button" data-p="membeku" aria-pressed="false">Membeku (−Kalor)</button>
+                  <button type="button" data-p="menguap" aria-pressed="false">Menguap (+Kalor)</button>
+                  <button type="button" data-p="mengembun" aria-pressed="false">Mengembun (−Kalor)</button>
+                  <button type="button" data-p="menyublim" aria-pressed="false">Menyublim (+Kalor)</button>
+                  <button type="button" data-p="mengkristal" aria-pressed="false">Mengkristal (−Kalor)</button>
+                </div>
+              </div>
+              <div class="status-bar" id="kv-info">Mencair: Padat → Cair (menyerap kalor laten lebur, suhu tetap di titik lebur).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. PERUBAHAN FISIKA VS KIMIA 3D ================= -->
+      <section class="panel" id="panel-perubahan">
+        <div class="grid">
+          <div class="card">
+            <div class="card-h">
+              <h3>Meja Perbandingan 3D: Perubahan Fisika vs Perubahan Kimia</h3>
+              <span class="hint">Bandingkan es batu yang mencair dengan logam/kayu yang bereaksi kimia</span>
+            </div>
+            <div class="bio3d-stage" id="stage-perubahan"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h3>Uji Jenis Perubahan Zat</h3></div>
+            <div class="body">
+              <div class="ctrl">
+                <label>Pilih Skenario Percobaan</label>
+                <div class="pilihan" id="pb-mode">
+                  <button type="button" data-m="fisika" aria-pressed="true">Perubahan Fisika (Es Mencair)</button>
+                  <button type="button" data-m="kimia" aria-pressed="false">Perubahan Kimia (Pembakaran)</button>
+                </div>
+              </div>
+              <button type="button" class="btn primary" id="pb-run">▶ Jalankan Perubahan</button>
+              <div class="status-bar" id="pb-status">Es batu (H₂O padat) berubah menjadi air (H₂O cair). Jenis molekul TIDAK berubah — hanya wujudnya!</div>
+              <div class="formula" id="pb-ciri">
+                <small>Ciri Pembeda Utama</small>
+                Fisika: Tidak menghasilkan zat baru · Reversibel.<br>
+                Kimia: Menghasilkan zat baru (gas, endapan, warna, suhu).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. UJI PEMAHAMAN ================= -->
+      <section class="panel" id="panel-kuis">
+        <div id="quiz-root"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal" id="cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <h3 id="cp-title">Capaian &amp; Tujuan Pembelajaran — Zat dan Wujudnya</h3>
+      <button class="btn" type="button" onclick="openCP(false)">✕ Tutup</button>
+    </div>
+    <h4>Acuan Kurikulum Merdeka</h4>
+    <p>IPA SMP/MTs Fase D (Kelas VII) — Zat dan Perubahannya.</p>
+    <h4>Tujuan Pembelajaran (TP)</h4>
+    <ol>
+      <li>Menjelaskan perbedaan susunan dan gerak partikel pada zat padat, cair, dan gas.</li>
+      <li>Menganalisis perubahan wujud zat beserta titik lebur, titik didih, dan penyerapan/pelepasan kalor.</li>
+      <li>Membedakan perubahan fisika dan perubahan kimia dalam kehidupan sehari-hari.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="../../assets/ipa3d-studio.js"></script>
+<script src="../../assets/ipa-quiz.js"></script>
+<script type="module" src="../../assets/ipa3d-engine.js?v=5"></script>
+<script type="module" src="../../assets/scenes3d/zat-wujud.js?v=5"></script>
+<script>
+(function () {
+  initIpaTabs({
+    partikel:  { title: 'Simulasi Partikel Zat 3D (Padat, Cair, Gas)', tp: 'Mengamati susunan dan gerak partikel air dan etanol dari −150 °C hingga 150 °C.' },
+    kurva:     { title: 'Kurva Pemanasan & 6 Perubahan Wujud', tp: 'Menganalisis suhu tetap saat perubahan fase (kalor laten) serta proses menyerap/melepas kalor.' },
+    perubahan: { title: 'Perbandingan Perubahan Fisika vs Kimia 3D', tp: 'Membedakan perubahan wujud tanpa zat baru dengan reaksi kimia yang menghasilkan zat baru.' },
+    kuis:      { title: 'Uji Pemahaman Zat dan Wujudnya', tp: 'Menjawab 8 soal kontekstual berstimulus (C3–C5) tentang partikel zat, wujud, dan perubahannya.' }
+  });
+
+  initIpaQuiz({
+    title: 'Rekap Uji Pemahaman Zat & Wujudnya',
+    stim: {
+      s1: {
+        badge: 'Stimulus 1 · Data Titik Lebur & Titik Didih',
+        title: 'Perbandingan Air dan Etanol pada Tekanan 1 atm',
+        text: 'Seorang siswa menguji dua cairan bening (Air dan Etanol) di ruang laboratorium bersuhu 25 °C dan memanaskannya hingga 90 °C.',
+        html: '<table><tr><th>Zat</th><th>Titik Lebur</th><th>Titik Didih</th><th>Wujud pada 25 °C</th></tr>' +
+              '<tr><td>Air (H₂O)</td><td>0 °C</td><td>100 °C</td><td>Cair</td></tr>' +
+              '<tr><td>Etanol (C₂H₅OH)</td><td>−114 °C</td><td>78 °C</td><td>Cair</td></tr></table>'
+      },
+      s2: {
+        badge: 'Stimulus 2 · Kurva Pemanasan & Perubahan Zat',
+        title: 'Pemanasan Es −20 °C Menjadi Uap Air 110 °C',
+        text: 'Balok es bersuhu −20 °C dipanaskan terus-menerus hingga seluruhnya menjadi uap air. Pada suhu 0 °C dan 100 °C, termometer sempat berhenti naik meski api tetap menyala.',
+        html: '<p style="background:#fff;padding:10px;border-radius:10px;border:1px solid var(--line);margin:0">Perubahan lain yang diamati di lab: (1) Lilin meleleh, (2) Besi berkarat di udara lembap, (3) Kapur barus menyublim, (4) Nasi membusuk.</p>'
+      }
+    },
+    quiz: [
+      { s: 's1', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Pada suhu 90 °C dan tekanan 1 atm, bagaimana wujud Air dan Etanol?',
+        opts: [
+          'Air berwujud cair, Etanol berwujud gas',
+          'Air berwujud gas, Etanol berwujud cair',
+          'Keduanya berwujud gas',
+          'Keduanya berwujud cair'
+        ],
+        ans: 0,
+        exp: 'Suhu 90 °C berada di antara titik lebur dan titik didih air (0–100 °C) sehingga air berwujud cair, namun sudah melampaui titik didih etanol (78 °C) sehingga etanol berwujud gas.'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa gas jauh lebih mudah dimampatkan (dikompresi) ke dalam tabung dibanding zat padat atau cair?',
+        opts: [
+          'Karena massa molekul gas nol',
+          'Karena jarak antarpartikel gas sangat berjauhan dengan banyak ruang kosong',
+          'Karena partikel gas tidak bergerak sama sekali',
+          'Karena gaya tarik antarpartikel gas paling kuat'
+        ],
+        ans: 1,
+        exp: 'Pada gas, jarak antarpartikel sangat renggang sehingga masih ada ruang kosong yang luas untuk didorong saling mendekat saat ditekan.'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Evaluasilah pernyataan tentang sifat partikel zat padat, cair, dan gas.',
+        items: [
+          ['Pada suhu −10 °C, molekul es tetap bergetar di tempat dalam kisi kristal yang teratur.', true],
+          ['Zat cair memiliki bentuk tetap dan volume yang berubah mengikuti wadahnya.', false],
+          ['Alkohol di kulit terasa dingin saat menguap karena menyerap kalor dari kulit untuk berubah menjadi gas.', true]
+        ],
+        exp: 'Zat cair justru memiliki VOLUME tetap dan BENTUK yang berubah mengikuti wadahnya.'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Mengapa pada suhu 0 °C dan 100 °C suhu tidak naik meskipun kalor terus diberikan?',
+        opts: [
+          'Termometer rusak pada suhu 0 °C dan 100 °C',
+          'Kalor yang masuk digunakan seluruhnya untuk memutus ikatan/jarak antarpartikel saat berubah wujud (kalor laten)',
+          'Api pembakar mati otomatis selama es mencair',
+          'Air memantulkan semua energi panas saat mendidih'
+        ],
+        ans: 1,
+        exp: 'Selama perubahan wujud berlangsung, energi kalor (kalor laten) dipakai untuk mengubah susunan partikel dari padat→cair atau cair→gas, bukan untuk menaikkan suhu.'
+      },
+      { s: 's2', lv: 'C3 · Menerapkan', type: 'pg',
+        q: 'Dari keempat peristiwa pada Stimulus 2, manakah yang termasuk perubahan KIMIA?',
+        opts: [
+          '(1) dan (3)',
+          '(2) dan (4)',
+          '(1) dan (2)',
+          '(3) dan (4)'
+        ],
+        ans: 1,
+        exp: 'Besi berkarat (membentuk oksida besi) dan nasi membusuk membentuk zat baru dengan sifat berbeda sehingga merupakan perubahan kimia. Lilin meleleh dan kapur barus menyublim hanya berubah wujud (fisika).'
+      },
+      { s: 's2', lv: 'C4 · Menganalisis', type: 'bs',
+        q: 'Tentukan Benar atau Salah pernyataan mengenai perubahan wujud dan pelepasan/penyerapan kalor.',
+        items: [
+          ['Embun di pagi hari terbentuk saat uap air di udara melepas kalor dan mengembun menjadi titik air.', true],
+          ['Kapur barus di lemari pakaian mengecil karena mengalami penyubliman (padat langsung menjadi gas).', true],
+          ['Proses pembekuan air menjadi es di dalam freezer memerlukan penyerapan kalor oleh air.', false]
+        ],
+        exp: 'Air membeku menjadi es dengan cara MELEPASKAN kalor ke udara dingin freezer.'
+      },
+      { s: 's1', lv: 'C4 · Menganalisis', type: 'pg',
+        q: 'Pada suhu −130 °C, wujud zat Etanol (titik lebur −114 °C) dan Air (titik lebur 0 °C) adalah…',
+        opts: ['Keduanya padat', 'Etanol cair, Air padat', 'Etanol gas, Air cair', 'Keduanya cair'],
+        ans: 0,
+        exp: 'Suhu −130 °C berada di bawah titik lebur keduanya (−114 °C dan 0 °C), sehingga air maupun etanol berwujud padat.'
+      },
+      { s: 's2', lv: 'C5 · Mengevaluasi', type: 'pg',
+        q: 'Peristiwa berikut menunjukkan perubahan fisika karena TIDAK terbentuk zat baru, KECUALI…',
+        opts: [
+          'Gula dilarutkan ke dalam air hangat',
+          'Kawat tembaga dipanaskan hingga membara lalu didinginkan kembali',
+          'Kertas dibakar hingga menjadi abu dan asap',
+          'Besi ditempa menjadi bilah pisau'
+        ],
+        ans: 2,
+        exp: 'Pembakaran kertas menghasilkan zat baru (abu, CO₂, asap) yang tidak bisa dikembalikan menjadi kertas — ciri khas perubahan kimia.'
+      }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
