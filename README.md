@@ -1,6 +1,6 @@
-# Lab Sains Virtual Interaktif — Fisika, Biologi & Kimia 3D
+# Lab Sains Virtual Interaktif — Fisika, Biologi, Kimia & IPA SMP 3D
 
-Koleksi laboratorium virtual interaktif berbasis web dan **WebGL 3D (Three.js)** untuk jenjang **SMA/MA Kelas X, XI, dan XII**, disusun selaras dengan **Kurikulum Merdeka (Permendikdasmen No. 13 Tahun 2025 & Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025 · Fase E & Fase F)**. Dirancang agar nyaman digunakan di **TV kelas (mode layar penuh)**, laptop, tablet, maupun ponsel tanpa memerlukan proses build atau server backend.
+Koleksi laboratorium virtual interaktif berbasis web dan **WebGL 3D (Three.js)** untuk jenjang **SMP/MTs Kelas VII–IX (Fase D)** serta **SMA/MA Kelas X, XI, dan XII (Fase E & Fase F)**, disusun selaras dengan **Kurikulum Merdeka (Permendikdasmen No. 13 Tahun 2025 & Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025)**. Dirancang agar nyaman digunakan di **TV kelas (mode layar penuh)**, laptop, tablet, maupun ponsel tanpa memerlukan proses build atau server backend.
 
 ---
 
@@ -8,18 +8,19 @@ Koleksi laboratorium virtual interaktif berbasis web dan **WebGL 3D (Three.js)**
 
 | Layanan | URL Live | Direktori | Cakupan |
 | --- | --- | --- | --- |
-| **Portal Lab Sains 3D** | https://lab.elkhair.my.id | [`portal/`](portal/) | Portal terpadu & pencari 51 topik lintas lab |
+| **Portal Lab Sains 3D** | https://lab.elkhair.my.id | [`portal/`](portal/) | Portal terpadu & pencari 51 topik lintas lab SMA |
 | **Lab Fisika Interaktif** | https://labfisika.elkhair.my.id | [`labfisika/`](labfisika/) | 15 topik · Kelas X–XII |
 | **Lab Biologi 3D** | https://labbiologi.elkhair.my.id | [`labbiologi/`](labbiologi/) | 18 topik · 70 lab 3D aktif |
 | **Lab Kimia 3D** | https://labkimia.elkhair.my.id | [`labkimia/`](labkimia/) | 18 topik · 72 adegan 3D · 180 soal HOTS |
+| **Lab IPA SMP 3D** | https://labipa.elkhair.my.id | [`labipa/`](labipa/) | 12 topik · Kelas VII–IX · 36 adegan 3D · 96 soal HOTS |
 
 ---
 
 ## Fitur Utama
 
-- **Eksplorasi 3D Real-Time 360°**: Putar, zoom, dan inspeksi struktur fisis, anatomi manusia, botani, mikroorganisme, maupun molekul biologi.
-- **Bedah Lepas-Pasang (*Dissectable*), X-Ray & Bidang Iris (*Clipping Plane*)**: Pisahkan bagian organ/sel (`Eksplosi`), lepaskan komponen tertentu, atau iris melintang untuk mengamati bagian dalam (tersedia di topik anatomi & seluler Lab Biologi dan model 3D Lab Fisika).
-- **Simulasi Parameter & Kalkulator Ilmiah Langsung**: Uji hukum fisika, enzim–suhu–pH, seleksi alam *Biston betularia*, kesetimbangan Hardy–Weinberg, persilangan genetika & NPS, PCR $2^n$, hingga elektroforesis gel agarosa.
+- **Eksplorasi 3D Real-Time 360°**: Putar, zoom, dan inspeksi struktur fisis, anatomi manusia, botani, mikroorganisme, tata surya 2K, maupun molekul biologi & kimia.
+- **Bedah Lepas-Pasang (*Dissectable*), X-Ray & Bidang Iris (*Clipping Plane*)**: Pisahkan bagian organ/sel (`Eksplosi`), lepaskan komponen tertentu, atau iris melintang untuk mengamati bagian dalam (tersedia di topik anatomi & seluler Lab Biologi, topik sel/pencernaan/hierarki kehidupan/lapisan bumi Lab IPA SMP, dan model 3D Lab Fisika).
+- **Simulasi Parameter, Fotogrametri & Kalkulator Ilmiah Langsung**: Uji hukum fisika, rangkaian listrik seri–paralel, titrasi netralisasi asam–basa, diorama sawah fotogrametri berpopulasi dinamis, perjalanan bolus peristaltik pencernaan, tata surya 2K & gerhana NASA, enzim–suhu–pH, seleksi alam *Biston betularia*, kesetimbangan Hardy–Weinberg, persilangan genetika & NPS, PCR $2^n$, hingga elektroforesis gel agarosa.
 - **Evaluasi HOTS Berstimulus (C3–C5)**: Setiap topik dilengkapi bank soal berstimulus (Pilihan Ganda & Benar–Salah Kompleks) lengkap dengan rekap per level kognitif dan pembahasan.
 - **Tanpa Build Step (*Zero-Build Static Web*)**: Cukup dilayani oleh HTTP server statis apa pun.
 
@@ -93,6 +94,23 @@ Koleksi laboratorium virtual interaktif berbasis web dan **WebGL 3D (Three.js)**
 | **XII** | Benzena & Turunannya | Resonansi Elektron π 3D, Tata Nama o–m–p 3D, Substitusi Elektrofilik, Turunan Benzena Penting | [`labkimia/materi/benzena/`](labkimia/materi/benzena/) |
 | **XII** | Polimer & Biomolekul | Polimerisasi 3D, Plastik & Daur Ulang, Karbohidrat–Protein–Lipid, Uji Benedict & Biuret | [`labkimia/materi/makromolekul/`](labkimia/materi/makromolekul/) |
 
+### 4. Lab IPA SMP 3D (`labipa/` — 12 Topik · 36 Adegan 3D Aktif · 96 Soal HOTS)
+
+| Kelas | Kelompok | Topik | Sub-Lab Interaktif | Direktori |
+| :---: | :---: | --- | --- | --- |
+| **VII** | Fisika | Gerak dan Gaya | Lintasan Gesek 3D, Bidang Miring 3D, Hukum Newton I–III | [`labipa/materi/gerak-gaya/`](labipa/materi/gerak-gaya/) |
+| **VII** | Fisika | Suhu dan Kalor | Konduksi 3D, Konveksi Air 3D, Radiasi & Kalor | [`labipa/materi/suhu-kalor/`](labipa/materi/suhu-kalor/) |
+| **VII** | Kimia | Zat dan Wujudnya | Partikel 3D, Kurva Pemanasan, Fisika vs Kimia 3D | [`labipa/materi/zat-wujud/`](labipa/materi/zat-wujud/) |
+| **VII** | Biologi | Ekosistem & Rantai Makanan | Diorama Sawah 3D, Piramida Energi 3D, Jaring Makanan 3D | [`labipa/materi/ekosistem/`](labipa/materi/ekosistem/) |
+| **VII** | Bumi & Antariksa | Tata Surya | Orbit Tata Surya 3D, Inspektor Planet 3D, Musim Bumi 3D | [`labipa/materi/tata-surya/`](labipa/materi/tata-surya/) |
+| **VII** | Bumi & Antariksa | Gerhana dan Fase Bulan | Simulasi Gerhana 3D, Bedah Umbra 3D, Fase & Pasang Surut | [`labipa/materi/gerhana/`](labipa/materi/gerhana/) |
+| **VIII** | Kimia | Campuran dan Pemisahan | 4 Metode Pemisahan, Alat Distilasi 3D, Efek Tyndall 3D | [`labipa/materi/campuran/`](labipa/materi/campuran/) |
+| **VIII** | Biologi | Sel Hewan & Sel Tumbuhan | Sel Hewan 3D, Sel Tumbuhan 3D, Organisasi Kehidupan (4 Sistem Organ) | [`labipa/materi/sel/`](labipa/materi/sel/) |
+| **VIII** | Biologi | Sistem Pencernaan | Bedah Organ 3D, Perjalanan Makanan & Peristaltik, Vili & Enzim 3D | [`labipa/materi/pencernaan/`](labipa/materi/pencernaan/) |
+| **VIII** | Bumi & Antariksa | Lapisan Bumi | Bedah Lapisan 3D, Tektonik Lempeng, Gelombang P & S | [`labipa/materi/lapisan-bumi/`](labipa/materi/lapisan-bumi/) |
+| **IX** | Fisika | Rangkaian Listrik Sederhana | Seri & Paralel 3D, Hukum Ohm 3D, Bedah Bohlam & Baterai | [`labipa/materi/listrik/`](labipa/materi/listrik/) |
+| **IX** | Kimia | Asam, Basa, dan Indikator | Uji Indikator 3D, Skala pH & Ion 3D, Titrasi Netralisasi | [`labipa/materi/asam-basa/`](labipa/materi/asam-basa/) |
+
 ---
 
 ## Cara Menjalankan Secara Lokal
@@ -112,11 +130,14 @@ python -m http.server 8766 --directory labfisika
 
 # Menjalankan Lab Kimia
 python -m http.server 8767 --directory labkimia
+
+# Menjalankan Lab IPA SMP
+python -m http.server 8768 --directory labipa
 ```
-Kemudian buka `http://localhost:8765`, `http://localhost:8766`, atau `http://localhost:8767` di browser modern (Chrome, Edge, Firefox, Safari).
+Kemudian buka `http://localhost:8765`, `http://localhost:8766`, `http://localhost:8767`, atau `http://localhost:8768` di browser modern (Chrome, Edge, Firefox, Safari).
 
 ### Deployment Statis
-Karena seluruh aplikasi bersifat statis (HTML/CSS/JS + aset `.glb`/`.gltf`/tekstur), folder `labfisika/`, `labbiologi/`, dan `labkimia/` dapat langsung di-host di **GitHub Pages**, **Netlify**, **Cloudflare Pages**, **Nginx/Apache**, atau **cPanel** tanpa langkah kompilasi.
+Karena seluruh aplikasi bersifat statis (HTML/CSS/JS + aset `.glb`/`.gltf`/tekstur), folder `labfisika/`, `labbiologi/`, `labkimia/`, dan `labipa/` dapat langsung di-host di **GitHub Pages**, **Netlify**, **Cloudflare Pages**, **Nginx/Apache**, atau **cPanel** tanpa langkah kompilasi.
 
 ---
 
@@ -124,43 +145,52 @@ Karena seluruh aplikasi bersifat statis (HTML/CSS/JS + aset `.glb`/`.gltf`/tekst
 
 | Pustaka / Layanan | Versi / Kegunaan | Lisensi | Sumber |
 | --- | --- | --- | --- |
-| **Three.js** | `r168` (`labbiologi` ES Module + `OrbitControls`, `GLTFLoader`, `DRACOLoader`, `RoomEnvironment`, `SkeletonUtils`) & `r128` (`labfisika`) | MIT License | https://threejs.org / jsDelivr & cdnjs CDN |
-| **Google Draco Decoder** | `1.5.7` — dekompresi geometri `.glb` terkompresi Draco | Apache-2.0 | https://www.gstatic.com/draco/versioned/decoders/1.5.7/ |
+| **Three.js** | `r168` (`labbiologi`, `labkimia`, & `labipa` ES Module + `OrbitControls`, `GLTFLoader`, `DRACOLoader`, `RoomEnvironment`, `SkeletonUtils`) & `r128` (`labfisika`) | MIT License | https://threejs.org / jsDelivr & cdnjs CDN |
+| **Google Draco Decoder** | `1.5.7` — dekompresi geometri `.glb` terkompresi Draco (`labbiologi`, `labkimia`, `labipa`) | Apache-2.0 | https://www.gstatic.com/draco/versioned/decoders/1.5.7/ |
 | **Google Fonts** | Tipografi UI & rumus: `Inter`, `Space Grotesk`, `JetBrains Mono` | SIL Open Font License 1.1 | https://fonts.google.com |
 
 ---
 
 ## Sumber Data, Model 3D, Tekstur & Atribusi Lisensi
 
-Seluruh model 3D nyata, tekstur planet, dan data geospasial disimpan secara lokal di `labbiologi/assets/models/` dan `labbiologi/assets/models3d/` agar cepat dimuat dan tangguh saat dipakai di kelas:
+Seluruh model 3D nyata, tekstur planet, dan data geospasial disimpan secara lokal di `labbiologi/assets/models/`, `labbiologi/assets/models3d/`, `labkimia/assets/`, dan `labipa/assets/` agar cepat dimuat dan tangguh saat dipakai di kelas:
 
 1. **Acuan Kurikulum Nasional**
-   - **Kurikulum Merdeka — Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025** (Capaian & Tujuan Pembelajaran Fisika & Biologi SMA/MA Fase E & Fase F).
-2. **Model Anatomi Manusia 3D (`16` berkas `.glb` di `labbiologi/assets/models/`)**
+   - **Kurikulum Merdeka — Keputusan Kepala BSKAP Kemendikdasmen No. 046/H/KR/2025** (Capaian & Tujuan Pembelajaran IPA SMP Fase D serta Fisika, Biologi & Kimia SMA/MA Fase E & Fase F).
+2. **Model Anatomi Manusia 3D (`BodyParts3D`)**
    - **Sumber**: **BodyParts3D / Anatomography**, Database Center for Life Science (DBCLS), The University of Tokyo — https://lifesciencedb.jp/bp3d/
    - **Lisensi**: **Creative Commons Attribution-ShareAlike 2.1 Japan (CC BY-SA 2.1 JP)**
-   - **Organ**: `heart.glb`, `lungs.glb`, `larynx.glb`, `brain.glb`, `eye.glb`, `ear.glb`, `skeleton.glb`, `stomach.glb`, `liver.glb`, `pancreas.glb`, `intestines.glb`, `kidneys.glb`, `skin.glb`, `bladder.glb`, `prostate.glb`, `reproductive.glb`.
-3. **Aset Fotogrametri Botani, Ekologi & Satwa (`19` paket `.gltf` 1K di `labbiologi/assets/models3d/biodiv/`)**
+   - **Lab Biologi (`16` berkas `.glb` di `labbiologi/assets/models/`)**: `heart.glb`, `lungs.glb`, `larynx.glb`, `brain.glb`, `eye.glb`, `ear.glb`, `skeleton.glb`, `stomach.glb`, `liver.glb`, `pancreas.glb`, `intestines.glb`, `kidneys.glb`, `skin.glb`, `bladder.glb`, `prostate.glb`, `reproductive.glb`.
+   - **Lab IPA SMP (`8` berkas `.glb` di `labipa/assets/models/pencernaan/` & `labipa/assets/models/organisasi/`)**: `stomach.glb`, `liver.glb`, `pancreas.glb`, `intestines.glb`, `heart.glb`, `lungs.glb`, `larynx.glb`, `kidneys.glb`.
+3. **Aset Fotogrametri Botani, Ekologi & Satwa (`Poly Haven`)**
    - **Sumber**: **Poly Haven** — https://polyhaven.com/models
    - **Lisensi**: **CC0 1.0 Universal (Public Domain)**
-   - **Model**: `food_apple_01`, `flower_gazania`, `dandelion_01`, `flower_ursinia`, `periwinkle_plant`, `fern_02`, `calathea_orbifolia_01`, `grass_medium_02`, `lambis_shell`, `rock_moss_set_01`, `shrub_02`, `shrub_03`, `shrub_04`, `street_rat`, `tree_stump_01`, `wild_rooibos_bush`, `planter_box_01`, `potted_plant_02`, `potted_plant_04`.
+   - **Lab Biologi (`19` paket `.gltf` 1K di `labbiologi/assets/models3d/biodiv/`)**: `food_apple_01`, `flower_gazania`, `dandelion_01`, `flower_ursinia`, `periwinkle_plant`, `fern_02`, `calathea_orbifolia_01`, `grass_medium_02`, `lambis_shell`, `rock_moss_set_01`, `shrub_02`, `shrub_03`, `shrub_04`, `street_rat`, `tree_stump_01`, `wild_rooibos_bush`, `planter_box_01`, `potted_plant_02`, `potted_plant_04`.
+   - **Lab IPA SMP (`6` paket `.gltf` 1K di `labipa/assets/models/biodiv/`)**: `fern_02`, `grass_medium_02`, `rock_moss_set_01`, `shrub_03`, `street_rat`, `tree_stump_01`.
 4. **Model Fauna 3D Animasi & Rigged (`labbiologi/assets/models3d/fauna/`)**
    - **Sumber**: **Khronos Group glTF Sample Assets** — https://github.com/KhronosGroup/glTF-Sample-Assets
    - **Model**: `BarramundiFish.glb` (ikan air tawar/ekosistem akuatik) & `Fox.glb` (*SkinnedMesh* berkerangka 26 tulang untuk simulasi koridor satwa/piramida trofik).
-5. **Tekstur Planet Bumi 2K (`labbiologi/assets/models3d/earth/` & `labkimia/assets/models3d/earth/`)**
+5. **Tekstur Planet Bumi 2K (`labbiologi/assets/models3d/earth/`, `labkimia/assets/models3d/earth/`, & `labipa/assets/textures/earth/`)**
    - **Sumber**: **NASA Visible Earth — Blue Marble Next Generation** (didistribusikan bersama contoh Three.js, Public Domain)
    - **Berkas**: `earth_atmos_2048.jpg`, `earth_normal_2048.jpg`, `earth_specular_2048.jpg`, `earth_clouds_1024.png`.
-6. **HDRI Studio, Tekstur PBR & Model Lab Kimia (`labkimia/assets/textures/` & `labkimia/assets/models3d/polyhaven/`)**
+6. **Tekstur Planet & Bima Sakti 2K (`labipa/assets/textures/planets/`)**
+   - **Sumber**: **Solar System Scope** — https://www.solarsystemscope.com/textures/
+   - **Lisensi**: **Creative Commons Attribution 4.0 International (CC BY 4.0)**
+   - **Berkas (`11` tekstur 2K)**: `2k_sun.jpg`, `2k_mercury.jpg`, `2k_venus_surface.jpg`, `2k_moon.jpg`, `2k_mars.jpg`, `2k_jupiter.jpg`, `2k_saturn.jpg`, `2k_saturn_ring_alpha.png`, `2k_uranus.jpg`, `2k_neptune.jpg`, `2k_stars_milky_way.jpg`.
+7. **HDRI Studio, Tekstur PBR & Model Lab (`labkimia/` & `labipa/`)**
    - **Sumber**: **Poly Haven** — https://polyhaven.com (**CC0 1.0 Universal**)
-   - **Aset**: HDRI studio `studio_small_09` (`studio_lab.hdr`), tekstur PBR 1K `granite_tile` (`bench/`), `wood_table_001` (`wood/`), `metal_plate` (`metal/`), serta model fotogrametri glTF 1K `lightbulb_01` dan `plastic_thermos`.
-6. **Data Vektor Kepulauan Nusantara (`labbiologi/assets/scenes3d/indonesia-geo.js`)**
+   - **Lab Kimia (`labkimia/assets/textures/` & `labkimia/assets/models3d/polyhaven/`)**: HDRI studio `studio_small_09` (`studio_lab.hdr`), tekstur PBR 1K `granite_tile` (`bench/`), `wood_table_001` (`wood/`), `metal_plate` (`metal/`), serta model fotogrametri glTF 1K `lightbulb_01` dan `plastic_thermos`.
+   - **Lab IPA SMP (`24` berkas tekstur PBR `.jpg` diffuse + normal di `labipa/assets/textures/lab/` & `labipa/assets/textures/geology/`)**: pasangan tekstur untuk `wood_bench`, `wood_oak`, `carpet`, `ice_frost`, `metal_brushed`, `cast_iron`, `sand_quartz`, `porcelain`, `organic_tissue`, `cliff_basalt`, `strata_rock`, dan `terrain_grass`.
+8. **Model 3D PBR Terkompresi Draco/WebP Lab IPA (`42` berkas `.glb` di `labipa/assets/models/`)**
+   - Model peralatan laboratorium nyata (`23` berkas di `labipa/assets/models/lab/`), ekosistem sawah (`8` berkas di `labipa/assets/models/ekosistem/`), struktur sel & organel (`10` berkas di `labipa/assets/models/sel/`), dan vulkanisme (`erupting_volcano.glb` di `labipa/assets/models/geology/`) untuk mendukung pembelajaran berbasis visual 3D nyata.
+9. **Data Vektor Kepulauan Nusantara (`labbiologi/assets/scenes3d/indonesia-geo.js`)**
    - **Sumber**: **Natural Earth 1:50m Cultural/Physical Vectors** — https://www.naturalearthdata.com/ (**Public Domain**) untuk relief 3D Paparan Sunda, Zona Peralihan (Wallacea), dan Paparan Sahul lengkap dengan garis Wallace & Weber.
-7. **Model & Tekstur Prosedural Three.js**
-   - Seluruh aparatus eksperimen fisika, struktur seluler/organel, kromosom G-band, heliks DNA nukleotida ekstrusi, busto ayam jantan (*Atavisme*), rangka homologi 4 vertebrata, ngengat *Biston betularia*, serta perangkat PCR/elektroforesis/plasmid dibangun secara prosedural dengan `THREE.LatheGeometry`, `ExtrudeGeometry`, `TubeGeometry`, dan *procedural canvas PBR textures* (albedo, normal, bump, roughness).
+10. **Model & Tekstur Prosedural Three.js**
+    - Seluruh aparatus eksperimen fisika, struktur seluler/organel, kromosom G-band, heliks DNA nukleotida ekstrusi, busto ayam jantan (*Atavisme*), rangka homologi 4 vertebrata, ngengat *Biston betularia*, serta perangkat PCR/elektroforesis/plasmid dibangun secara prosedural dengan `THREE.LatheGeometry`, `ExtrudeGeometry`, `TubeGeometry`, dan *procedural canvas PBR textures* (albedo, normal, bump, roughness).
 
 ---
 
 ## Dokumentasi Teknis Lanjutan
 
-- [**docs/ARSITEKTUR.md**](docs/ARSITEKTUR.md) — Penjelasan struktur kode, API engine `Bio3D` & `Lab3D`, preset material organik, serta konvensi teknis pengembangan modul baru.
+- [**docs/ARSITEKTUR.md**](docs/ARSITEKTUR.md) — Penjelasan struktur kode, API engine `Bio3D`, `IPA3D`, & `Lab3D`, preset material organik, serta konvensi teknis pengembangan modul baru.
 - [**docs/SUMBER-ASET.md**](docs/SUMBER-ASET.md) — Inventaris rinci seluruh berkas aset 3D, tekstur, sumber, lisensi, dan topik penggunaannya.

@@ -8,17 +8,17 @@ Seluruh aset di bawah ini tersimpan secara lokal di dalam repositori untuk menja
 
 - **Sumber**: [BodyParts3D / Anatomography](https://lifesciencedb.jp/bp3d/) — Database Center for Life Science (DBCLS), The University of Tokyo
 - **Lisensi**: Creative Commons Attribution-ShareAlike 2.1 Japan (**CC BY-SA 2.1 JP**)
-- **Lokasi**: `labbiologi/assets/models/<topik>/`
+- **Lokasi**: `labbiologi/assets/models/<topik>/`, `labipa/assets/models/pencernaan/`, dan `labipa/assets/models/organisasi/`
 
-| Berkas | Topik Lab Biologi | Deskripsi Anatomi |
-| --- | --- | --- |
-| `heart.glb` | `sistem-sirkulasi` | Jantung manusia & pangkal pembuluh besar |
-| `lungs.glb`, `larynx.glb` | `sistem-pernapasan` | Paru-paru, percabangan bronkus, trakea & laring |
-| `skeleton.glb` | `sistem-gerak` | Rangka aksial & apendikular manusia |
-| `brain.glb`, `eye.glb`, `ear.glb` | `sistem-koordinasi` | Otak (serebrum/serebelum/batang otak), bola mata & telinga |
-| `stomach.glb`, `liver.glb`, `pancreas.glb`, `intestines.glb` | `sistem-pencernaan` | Lambung, hati, pankreas & saluran usus |
-| `kidneys.glb`, `skin.glb` | `sistem-ekskresi` | Sepasang ginjal + pembuluh renal & struktur anatomi kulit |
-| `reproductive.glb`, `bladder.glb`, `prostate.glb` | `reproduksi-imun` | Sistem reproduksi edukatif, kandung kemih & prostat |
+| Berkas | Topik Lab Biologi | Topik Lab IPA SMP | Deskripsi Anatomi |
+| --- | --- | --- | --- |
+| `heart.glb` | `sistem-sirkulasi` | `sel` (Organisasi Kehidupan) | Jantung manusia & pangkal pembuluh besar |
+| `lungs.glb`, `larynx.glb` | `sistem-pernapasan` | `sel` (Organisasi Kehidupan) | Paru-paru, percabangan bronkus, trakea & laring |
+| `skeleton.glb` | `sistem-gerak` | — | Rangka aksial & apendikular manusia |
+| `brain.glb`, `eye.glb`, `ear.glb` | `sistem-koordinasi` | — | Otak (serebrum/serebelum/batang otak), bola mata & telinga |
+| `stomach.glb`, `liver.glb`, `pancreas.glb`, `intestines.glb` | `sistem-pencernaan` | `pencernaan`, `sel` | Lambung, hati, pankreas & saluran usus |
+| `kidneys.glb`, `skin.glb` | `sistem-ekskresi` | `sel` (`kidneys.glb`) | Sepasang ginjal + pembuluh renal & struktur anatomi kulit |
+| `reproductive.glb`, `bladder.glb`, `prostate.glb` | `reproduksi-imun` | — | Sistem reproduksi edukatif, kandung kemih & prostat |
 
 ---
 
@@ -26,7 +26,7 @@ Seluruh aset di bawah ini tersimpan secara lokal di dalam repositori untuk menja
 
 - **Sumber**: [Poly Haven 3D Models](https://polyhaven.com/models)
 - **Lisensi**: **CC0 1.0 Universal (Public Domain)**
-- **Lokasi**: `labbiologi/assets/models3d/biodiv/<nama_model>/<nama_model>_1k.gltf`
+- **Lokasi**: `labbiologi/assets/models3d/biodiv/<nama_model>/<nama_model>_1k.gltf` serta `6` paket di `labipa/assets/models/biodiv/` (`fern_02`, `grass_medium_02`, `rock_moss_set_01`, `shrub_03`, `street_rat`, `tree_stump_01` untuk topik `ekosistem`)
 
 | ID Model | Digunakan Pada Topik | Peran dalam Adegan 3D |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Seluruh aset di bawah ini tersimpan secara lokal di dalam repositori untuk menja
 
 - **Sumber**: [NASA Visible Earth — Blue Marble Next Generation](https://visibleearth.nasa.gov/) (via Three.js textures)
 - **Lisensi**: **Public Domain**
-- **Lokasi**: `labbiologi/assets/models3d/earth/`
+- **Lokasi**: `labbiologi/assets/models3d/earth/` & `labipa/assets/textures/earth/` (dipakai di `gerhana`, `lapisan-bumi`, dan `tata-surya`)
 
 | Berkas | Topik Lab Biologi | Kegunaan |
 | --- | --- | --- |
@@ -76,3 +76,47 @@ Seluruh aset di bawah ini tersimpan secara lokal di dalam repositori untuk menja
 - **Lisensi**: **Public Domain**
 - **Berkas**: `labbiologi/assets/scenes3d/indonesia-geo.js`
 - **Cakupan**: Poligon garis pantai aktual Kepulauan Indonesia yang dipetakan ke koordinat 3D dan dibagi menjadi Zona Asiatis / Paparan Sunda (46 poligon), Zona Peralihan / Wallacea (55 poligon), Zona Australis / Paparan Sahul (16 poligon), serta wilayah konteks sekitar (20 poligon), lengkap dengan garis Wallace dan garis Weber pada Tab 2 [`keanekaragaman`](../labbiologi/materi/keanekaragaman/).
+
+---
+
+## 6. Tekstur Planet & Bima Sakti 2K (`Solar System Scope`)
+
+- **Sumber**: [Solar System Scope Textures](https://www.solarsystemscope.com/textures/)
+- **Lisensi**: Creative Commons Attribution 4.0 International (**CC BY 4.0**)
+- **Lokasi**: `labipa/assets/textures/planets/` (`11` berkas untuk topik [`tata-surya`](../labipa/materi/tata-surya/) & [`gerhana`](../labipa/materi/gerhana/))
+
+| Berkas | Objek Astronomi |
+| --- | --- |
+| `2k_sun.jpg` | Fotosfer Matahari |
+| `2k_mercury.jpg`, `2k_venus_surface.jpg`, `2k_mars.jpg` | Planet kebumian (Merkurius, Venus, Mars) |
+| `2k_moon.jpg` | Permukaan Bulan |
+| `2k_jupiter.jpg`, `2k_saturn.jpg`, `2k_saturn_ring_alpha.png`, `2k_uranus.jpg`, `2k_neptune.jpg` | Planet raksasa & cincin Saturnus |
+| `2k_stars_milky_way.jpg` | Latar langit Bima Sakti (*skybox*) |
+
+---
+
+## 7. Tekstur PBR Permukaan Lab & Geologi (`Poly Haven`)
+
+- **Sumber**: [Poly Haven Textures](https://polyhaven.com/textures)
+- **Lisensi**: **CC0 1.0 Universal (Public Domain)**
+- **Lokasi**: `labipa/assets/textures/lab/` & `labipa/assets/textures/geology/` (`12` pasangan diffuse + normal = `24` berkas `.jpg`)
+
+| Pasangan Berkas (`*_diff.jpg`, `*_nor.jpg`) | Lokasi | Penggunaan di Lab IPA |
+| --- | --- | --- |
+| `wood_bench`, `wood_oak`, `carpet`, `ice_frost` | `textures/lab/` | Lintasan gesek (`gerak-gaya`) & meja praktikum |
+| `metal_brushed`, `cast_iron`, `sand_quartz`, `porcelain` | `textures/lab/` | Alat logam, kalorimeter, kertas saring, cawan porselen (`suhu-kalor`, `campuran`, `listrik`, `asam-basa`) |
+| `organic_tissue` | `textures/lab/` | Lapisan jaringan biologis (`sel`, `pencernaan`) |
+| `cliff_basalt`, `strata_rock`, `terrain_grass` | `textures/geology/` | Relief kerak bumi, batuan, dan lempeng tektonik (`lapisan-bumi`) |
+
+---
+
+## 8. Model 3D PBR Terkompresi Draco/WebP (`.glb`) Lab IPA
+
+- **Lokasi**: `labipa/assets/models/{ekosistem,geology,lab,sel}/` (`42` berkas terkompresi Draco + WebP)
+
+| Kategori | Jumlah | Daftar Berkas | Topik Pengguna |
+| --- | :---: | --- | --- |
+| **Ekosistem (`ekosistem/`)** | 8 | `brown_bolete_mushroom.glb`, `flying_bald_eagle.glb`, `grass_medium_02.glb`, `green_grasshopper.glb`, `reticulated_python.glb`, `rice_plant.glb`, `street_rat.glb`, `tree_stump_01.glb` | [`ekosistem`](../labipa/materi/ekosistem/) |
+| **Geologi (`geology/`)** | 1 | `erupting_volcano.glb` | [`lapisan-bumi`](../labipa/materi/lapisan-bumi/) |
+| **Peralatan Lab (`lab/`)** | 23 | `aa_battery.glb`, `aluminum_can.glb`, `bunsen_burner.glb`, `burette_stand.glb`, `campfire_logs.glb`, `clear_glass.glb`, `coil_spring.glb`, `digital_multimeter.glb`, `erlenmeyer_flask.glb`, `evaporating_dish.glb`, `glass_test_tube.glb`, `horseshoe_magnet.glb`, `hotplate_stirrer.glb`, `ice_cube.glb`, `lab_funnel.glb`, `lab_thermometer.glb`, `liebig_condenser.glb`, `light_bulb.glb`, `round_bottom_flask.glb`, `test_tube_rack.glb`, `tripod_stand.glb`, `wooden_crate.glb`, `wooden_toy_car.glb` | `gerak-gaya`, `suhu-kalor`, `listrik`, `zat-wujud`, `campuran`, `asam-basa` |
+| **Sel & Organel (`sel/`)** | 10 | `cell_nucleus.glb`, `centriole.glb`, `chloroplast.glb`, `epithelial_cell.glb`, `golgi_apparatus.glb`, `human_cell.glb`, `lysosome.glb`, `mitochondria.glb`, `rough_er.glb`, `small_intestine_villi.glb` | [`sel`](../labipa/materi/sel/), [`pencernaan`](../labipa/materi/pencernaan/) |
